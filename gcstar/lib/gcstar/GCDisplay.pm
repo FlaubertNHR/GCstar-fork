@@ -724,7 +724,7 @@ use Gtk3;
         # If saving the search is not possible, hides the corresponding button
         if (!$self->{canSave})
         {
-            ($self->action_area->get_children)[3]->hide;
+            ($self->get_action_area->get_children)[3]->hide;
         }
         $self->{search} = undef;
         my $ended = 0;

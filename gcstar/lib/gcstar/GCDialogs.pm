@@ -46,19 +46,19 @@ $hasAboutDialog = 0 if $@;
     sub activateOkButton
     {
         my ($self, $value) = @_;
-        ($self->action_area->get_children)[$self->{okPosition}]->set_sensitive($value);
+        ($self->get_action_area->get_children)[$self->{okPosition}]->set_sensitive($value);
     }
 
     sub activateExtraButton
     {
         my ($self, $value) = @_;
-        ($self->action_area->get_children)[$self->{extraPosition}]->set_sensitive($value);
+        ($self->get_action_area->get_children)[$self->{extraPosition}]->set_sensitive($value);
     }
 
     sub setOkLabel
     {
         my ($self, $label) = @_;
-        my @buttons = $self->action_area->get_children;
+        my @buttons = $self->get_action_area->get_children;
         my $tmpWidget = $buttons[0];
         $tmpWidget = $tmpWidget->get_child while ! $tmpWidget->isa('Gtk3::HBox');
         ($tmpWidget->get_children)[1]->set_label($label);        
@@ -67,7 +67,7 @@ $hasAboutDialog = 0 if $@;
     sub setCancelLabel
     {
         my ($self, $label) = @_;
-        my @buttons = $self->action_area->get_children;
+        my @buttons = $self->get_action_area->get_children;
         my $tmpWidget = $buttons[1];
         $tmpWidget = $tmpWidget->get_child while ! $tmpWidget->isa('Gtk3::HBox');
         ($tmpWidget->get_children)[1]->set_label($label);        
@@ -264,8 +264,8 @@ $hasAboutDialog = 0 if $@;
     	       $dialog->run;
     	       $dialog->destroy;
     	    });
-    	    $self->action_area->pack_start($teamButton,0,0,0);
-    	    $self->action_area->reorder_child($teamButton,0);
+    	    $self->get_action_area->pack_start($teamButton,0,0,0);
+    	    $self->get_action_area->reorder_child($teamButton,0);
     	
     	
     	    #$self->get_content_area->set_size_request(400,-1);
@@ -709,7 +709,7 @@ $hasAboutDialog = 0 if $@;
         }
         return \%properties;
     }
-    
+
     sub new
     {
         my ($proto, $parent) = @_;
@@ -809,55 +809,13 @@ $hasAboutDialog = 0 if $@;
 
         bless ($self, $class);
         return $self;
-    }
+    }    
 }
 
 {
     package GCQueryReplaceDialog;
     use base "GCModalDialog";
     
-    sub show
-    {
-        my $self = shift;
-        
-        $self->SUPER::show();
-        $self->show_all;
-        my $response = $self->run;
-        $self->{field} = $self->{fieldsOption}->getValue;
-        $self->{oldValue} = $self->{old}->getValue;
-        $self->{newValue} = $self->{new}->getValue;
-        $self->{caseSensitive} = $self->{useCase}->getValue;
-        $self->hide;
-        return ($response eq 'ok');
-    }
-
-    sub setModel
-    {
-        my ($self, $model) = @_;
-
-        $self->{model} = $model;
-        $self->{fieldsOption}->setModel($model);
-    }
-    
-    sub updateFields
-    {
-        my $self = shift;
-
-        $self->{layoutTable}->remove($self->{old});
-        ($self->{old}, undef) = $self->{fieldsOption}->createEntryWidget($self, 'eq', $self->{old});
-        $self->{old}->signal_connect('activate' => sub {$self->response('ok')} )
-            if $self->{old}->isa('GCShortText');
-        $self->{layoutTable}->attach($self->{old}, 1, 2, 1, 2, 'fill', 'expand', 0, 0);
-        $self->{old}->show_all;
-
-        $self->{layoutTable}->remove($self->{new});
-        ($self->{new}, undef) = $self->{fieldsOption}->createEntryWidget($self, 'eq', $self->{new});
-        $self->{new}->signal_connect('activate' => sub {$self->response('ok')} )
-            if $self->{new}->isa('GCShortText');
-        $self->{layoutTable}->attach($self->{new}, 1, 2, 2, 3, 'fill', 'expand', 0, 0);
-        $self->{new}->show_all;
-    }
-
     sub new
     {
         my ($proto, $parent) = @_;
@@ -911,6 +869,49 @@ $hasAboutDialog = 0 if $@;
         bless ($self, $class);
         return $self;
     }
+    
+    sub show
+    {
+        my $self = shift;
+        
+        $self->SUPER::show();
+        $self->show_all;
+        my $response = $self->run;
+        $self->{field} = $self->{fieldsOption}->getValue;
+        $self->{oldValue} = $self->{old}->getValue;
+        $self->{newValue} = $self->{new}->getValue;
+        $self->{caseSensitive} = $self->{useCase}->getValue;
+        $self->hide;
+        return ($response eq 'ok');
+    }
+
+    sub setModel
+    {
+        my ($self, $model) = @_;
+
+        $self->{model} = $model;
+        $self->{fieldsOption}->setModel($model);
+    }
+    
+    sub updateFields
+    {
+        my $self = shift;
+
+        $self->{layoutTable}->remove($self->{old});
+        ($self->{old}, undef) = $self->{fieldsOption}->createEntryWidget($self, 'eq', $self->{old});
+        $self->{old}->signal_connect('activate' => sub {$self->response('ok')} )
+            if $self->{old}->isa('GCShortText');
+        $self->{layoutTable}->attach($self->{old}, 1, 2, 1, 2, 'fill', 'expand', 0, 0);
+        $self->{old}->show_all;
+
+        $self->{layoutTable}->remove($self->{new});
+        ($self->{new}, undef) = $self->{fieldsOption}->createEntryWidget($self, 'eq', $self->{new});
+        $self->{new}->signal_connect('activate' => sub {$self->response('ok')} )
+            if $self->{new}->isa('GCShortText');
+        $self->{layoutTable}->attach($self->{new}, 1, 2, 2, 3, 'fill', 'expand', 0, 0);
+        $self->{new}->show_all;
+    }
+
 }
 
 {
@@ -1456,8 +1457,8 @@ $hasAboutDialog = 0 if $@;
         
         $self->{panel}->deactivate;
 
-        ($self->action_area->get_children)[1]->set_tooltip_text($parent->{lang}->{RandomOkTip});
-        ($self->action_area->get_children)[0]->set_tooltip_text($parent->{lang}->{RandomNextTip});
+        ($self->get_action_area->get_children)[1]->set_tooltip_text($parent->{lang}->{RandomOkTip});
+        ($self->get_action_area->get_children)[0]->set_tooltip_text($parent->{lang}->{RandomNextTip});
 
         $self->set_default_response('no');
         return $self;
@@ -1507,8 +1508,8 @@ $hasAboutDialog = 0 if $@;
         my $label = $parent->{lang}->{MenuBugReport};
         $label =~ s/_//g;
         my $bugReport = new Gtk3::Button($label);
-        $self->action_area->pack_start($bugReport,0,0,0);
-        $self->action_area->reorder_child($bugReport,0);
+        $self->get_action_area->pack_start($bugReport,0,0,0);
+        $self->get_action_area->reorder_child($bugReport,0);
         $bugReport->show_all;
         $bugReport->signal_connect('clicked' => sub {
             $self->reportBug;

@@ -432,7 +432,7 @@ sub loadAllPlugins
             my $self = shift;
             $self->SUPER::show();
             $self->show_all;
-            ($self->action_area->get_children)[1]->hide_all;
+            ($self->get_action_area->get_children)[1]->hide_all;
             my $response = $self->run;
             $self->hide;
         }
@@ -1656,7 +1656,7 @@ sub loadAllPlugins
         {
             $self->{selectAll}->hide;
             $self->{selectNone}->hide;
-            ($self->action_area->get_children)[1]->hide;
+            ($self->get_action_area->get_children)[1]->hide;
         }
         
         foreach (keys %{$self->{imagesButton}})

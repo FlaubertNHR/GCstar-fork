@@ -127,8 +127,8 @@ use strict;
         # Let gtk know how large we want the control to be
         my ($self, $requisition) = @_;
 
-        $requisition->width(($self->{pixbufWidth} * $self->{maxStars}) + (BORDER_WIDTH * 2));
-        $requisition->height($self->{pixbufHeight});
+        $requisition->set_width(($self->{pixbufWidth} * $self->{maxStars}) + (BORDER_WIDTH * 2));
+        $requisition->set_height($self->{pixbufHeight});
 
         # chain up to the parent class.
         shift->signal_chain_from_overridden(@_);

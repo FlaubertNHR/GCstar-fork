@@ -114,8 +114,8 @@ use Gtk3;
         my ($width, $height) = $self->get_size;
         $self->{options}->file('')
             if $self->{options}->noautoload;
-        $self->{options}->width($width);
-        $self->{options}->height($height);
+        $self->{options}->set_width($width);
+        $self->{options}->set_height($height);
         $self->{options}->split($self->{pane}->get_position) if ($self->{pane});
         $self->{options}->listPaneSplit($self->{listPane}->get_position) if ($self->{listPane});
 
@@ -3580,8 +3580,7 @@ use Gtk3;
         my $pixbuf48 = Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'48x48.png');
         my $pixbuf64 = Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'64x64.png');
 
-	Gtk3::Window::set_default_icon_list([$pixbuf16, $pixbuf32, $pixbuf48, $pixbuf64]);
-	Gtk3::Window::set_default_icon($pixbuf32);
+        Gtk3::Window::set_default_icon_list([$pixbuf16, $pixbuf32, $pixbuf48, $pixbuf64]);
 
         $self->signal_connect(delete_event => \&beforeDestroy, $self);
         $self->signal_connect(destroy => sub { Gtk3->main_quit; });
@@ -3626,7 +3625,7 @@ use Gtk3;
 
         $self->setSensitive(0);
         $self->checkToolbarPosition;
-	
+
         $self->set_default_size($self->{options}->width,$self->{options}->height);
 
         $splash->setProgress(0.3) if $splash;

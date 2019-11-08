@@ -88,7 +88,7 @@ use GCImport::GCImportBase;
         $self->get_content_area->pack_start($table, 1, 1, 0);
         $table->show_all;
         $self->setCancelLabel($lang->{Terminate});
-        $self->action_area->remove(($self->action_area->get_children)[$self->{okPosition}]);
+        $self->get_action_area->remove(($self->get_action_area->get_children)[$self->{okPosition}]);
         return $self;
     }
     

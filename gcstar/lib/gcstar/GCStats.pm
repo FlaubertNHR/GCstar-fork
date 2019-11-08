@@ -358,7 +358,7 @@ BEGIN {
         $self->get_content_area->pack_start($self->{image},1,1,0);
         $self->get_content_area->pack_start($table,0,0,0);
 
-        ($self->action_area->get_children)[1]->set_sensitive(0);
+        ($self->get_action_area->get_children)[1]->set_sensitive(0);
 
         return $self;
     }
@@ -464,7 +464,7 @@ BEGIN {
         $loader->close;
         $self->{pixbuf} = $loader->get_pixbuf;
         $self->{image}->set_from_pixbuf($self->{pixbuf});
-        ($self->action_area->get_children)[1]->set_sensitive(1);
+        ($self->get_action_area->get_children)[1]->set_sensitive(1);
     }
 
     sub save

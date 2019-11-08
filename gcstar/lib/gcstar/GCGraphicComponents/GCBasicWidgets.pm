@@ -372,6 +372,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setValue
     {
         my ($self, $value) = @_;
+        return if (! defined $value); #GTK
         $self->set_text($value);
     }
     
@@ -1070,6 +1071,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setValue
     {
         my ($self, $text) = @_;
+        return if (! $text); #GTK
         $text = GCPreProcess::restoreDate($text) if $self->{reverseDate};
         if ($text eq 'current')
         {
@@ -1111,6 +1113,78 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     @GCFile::ISA = ('Gtk3::HBox', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
 
     use File::Basename;
+
+    sub new
+    {
+        my ($proto, $parent, $title, $type, $withFilter, $defaultValue, $allowContextMenu, $fieldType) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new;
+        bless ($self, $class);
+        $self->{parent} = $parent;
+        $self->getMainParent;
+
+        $title ||= $self->{parent}->{lang}->{PanelSelectFileTitle};
+        $self->{title} = $title;
+        $type ||= 'open';
+        $self->{type} = $type;
+        $withFilter = 0 if !$withFilter;
+        $self->{withFilter} = $withFilter;
+
+        $self->{entry} = Gtk3::Entry->new;
+        
+        $self->{button} = new GCButton($self->{parent}->{lang}->{PanelSelectFileTitle});
+
+        # For video/ebook/audio files, set file pattern filters
+        if (($fieldType eq 'video') || ($fieldType eq 'ebook') || ($fieldType eq 'audio'))
+        {
+            $self->setPatternFilter([$self->{parent}->{lang}->{FileVideoFiles}, \@videoExtensions])
+                if ($fieldType eq 'video');
+            $self->setPatternFilter([$self->{parent}->{lang}->{FileEbookFiles}, \@ebookExtensions])
+                if ($fieldType eq 'ebook');
+            $self->setPatternFilter([$self->{parent}->{lang}->{FileAudioFiles}, \@audioExtensions])
+                if ($fieldType eq 'audio');
+            $self->{withFilter} = 1;
+        }
+
+        $self->{button}->signal_connect('clicked' => sub {
+            $self->selectValue;
+        });
+
+        if ($allowContextMenu)
+        {
+            my @subMenuFileChoose;
+            $subMenuFileChoose[0] = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{ContextChooseFile});
+            $subMenuFileChoose[0]->signal_connect("activate" , sub {$self->selectValue});
+            $subMenuFileChoose[1] = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{ContextChooseFolder});
+            $subMenuFileChoose[1]->signal_connect("activate" , sub {
+                $self->{type} = 'select-folder';
+                $self->{title} = $parent->{lang}->{ContextChooseFolder};
+                $self->selectValue;
+            });
+            $self->{button}->setContextMenu(\@subMenuFileChoose);
+            $self->{button}->enableContextMenu;
+        }
+        
+        $self->pack_start($self->{entry}, 1, 1, 0);
+
+        if ($defaultValue)
+        {
+            $self->{defaultButton} = GCButton->newFromStock('gtk-undo', 0, $parent->{lang}->{PanelRestoreDefault});
+            $self->{defaultButton}->set_tooltip($parent->{lang}->{PanelRestoreDefault}.$parent->{lang}->{Separator}.$defaultValue)
+                    if $parent->{tooltips};
+            $self->pack_start($self->{defaultButton}, 0, 0, 0);
+            $self->{defaultButton}->signal_connect('clicked' => sub {
+                $self->setValue($defaultValue);
+            });
+        }
+        
+        # Add the 'select file' button only if the field is not a url field
+        $self->pack_start($self->{button}, 0, 0, 0)
+            if ($fieldType ne 'url');
+
+        return $self;
+    }
 
     sub selectValue
     {
@@ -1190,78 +1264,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         }
     }
 
-    sub new
-    {
-        my ($proto, $parent, $title, $type, $withFilter, $defaultValue, $allowContextMenu, $fieldType) = @_;
-        my $class = ref($proto) || $proto;
-    
-        my $self = $class->SUPER::new;
-        bless ($self, $class);
-        $self->{parent} = $parent;
-        $self->getMainParent;
-
-        $title ||= $self->{parent}->{lang}->{PanelSelectFileTitle};
-        $self->{title} = $title;
-        $type ||= 'open';
-        $self->{type} = $type;
-        $withFilter = 0 if !$withFilter;
-        $self->{withFilter} = $withFilter;
-
-        $self->{entry} = Gtk3::Entry->new;
-        
-        $self->{button} = new GCButton($self->{parent}->{lang}->{PanelSelectFileTitle});
-
-        # For video/ebook/audio files, set file pattern filters
-        if (($fieldType eq 'video') || ($fieldType eq 'ebook') || ($fieldType eq 'audio'))
-        {
-            $self->setPatternFilter([$self->{parent}->{lang}->{FileVideoFiles}, \@videoExtensions])
-                if ($fieldType eq 'video');
-            $self->setPatternFilter([$self->{parent}->{lang}->{FileEbookFiles}, \@ebookExtensions])
-                if ($fieldType eq 'ebook');
-            $self->setPatternFilter([$self->{parent}->{lang}->{FileAudioFiles}, \@audioExtensions])
-                if ($fieldType eq 'audio');
-            $self->{withFilter} = 1;
-        }
-
-        $self->{button}->signal_connect('clicked' => sub {
-            $self->selectValue;
-        });
-
-        if ($allowContextMenu)
-        {
-            my @subMenuFileChoose;
-            $subMenuFileChoose[0] = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{ContextChooseFile});
-            $subMenuFileChoose[0]->signal_connect("activate" , sub {$self->selectValue});
-            $subMenuFileChoose[1] = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{ContextChooseFolder});
-            $subMenuFileChoose[1]->signal_connect("activate" , sub {
-                $self->{type} = 'select-folder';
-                $self->{title} = $parent->{lang}->{ContextChooseFolder};
-                $self->selectValue;
-            });
-            $self->{button}->setContextMenu(\@subMenuFileChoose);
-            $self->{button}->enableContextMenu;
-        }
-        
-        $self->pack_start($self->{entry}, 1, 1, 0);
-
-        if ($defaultValue)
-        {
-            $self->{defaultButton} = GCButton->newFromStock('gtk-undo', 0, $parent->{lang}->{PanelRestoreDefault});
-            $self->{defaultButton}->set_tooltip($parent->{lang}->{PanelRestoreDefault}.$parent->{lang}->{Separator}.$defaultValue)
-                    if $parent->{tooltips};
-            $self->pack_start($self->{defaultButton}, 0, 0, 0);
-            $self->{defaultButton}->signal_connect('clicked' => sub {
-                $self->setValue($defaultValue);
-            });
-        }
-        
-        # Add the 'select file' button only if the field is not a url field
-        $self->pack_start($self->{button}, 0, 0, 0)
-            if ($fieldType ne 'url');
-
-        return $self;
-    }
-
     sub activateStateTracking
     {
         my $self = shift;
@@ -1286,6 +1288,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setValue
     {
         my ($self, $text) = @_;
+        return if (! $text); #GTK
         $self->{entry}->set_text($text);
     }
     
@@ -1354,7 +1357,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new($label);
-       
+        
         bless ($self, $class);
         return $self;
     }
@@ -2928,8 +2931,8 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         else
         {
             $self->{signalHandler} = $self->signal_connect('size-allocate' => sub {
-                my $width = $self->get_allocation->get_width 
-                          - $self->{label}->get_allocation->get_width
+                my $width = $self->get_allocation->width 
+                          - $self->{label}->get_allocation->width
                           - ( 4 * $GCUtils::margin);
                 $self->{description}->set_size_request(($width >= -1) ? $width : -1 , -1);
                 return 0;

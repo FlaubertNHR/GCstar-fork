@@ -1,10 +1,10 @@
 # Migration from GTK2 to GTK3
 As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to keep GCstar up-to-date. 
 
-## Plan
+## Process
 
 - Try to rapidly achieve a version with the major screens and dialog
-- Commenting some non essentiel code with #GTK to come back later to fix it
+- Commenting out some non essential code with #GTK to come back later to fix it
 - Identify systematic refactoring (from the docs)
 - Test on Windows, Linux, MacOS
 
@@ -17,6 +17,10 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - changes to radiobutton
 - adaptation to models where tables are missing cols or rows
 - models fixed for missing cols or rows attributes
+- panels begin to show for some models
+- some menus and dialog begin to work
+- importation seems ok
+- changing picture
 
 ## To check
 
