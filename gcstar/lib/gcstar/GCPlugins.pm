@@ -230,7 +230,7 @@ sub loadAllPlugins
             $queryHbox->pack_start($self->{query}, 1, 1, 0);
             $queryHbox->pack_start($self->{fieldsList}, 0, 0, $GCUtils::halfMargin);
             $self->{titleGroup}->addWidget($queryHbox);
-            $self->vbox->pack_start($self->{titleGroup}, 0, 0, 0);
+            $self->get_content_area->pack_start($self->{titleGroup}, 0, 0, 0);
         
         
             my $pluginGroup = undef;
@@ -298,7 +298,7 @@ sub loadAllPlugins
             $pluginBox->pack_start($self->{useThisSite}, 0, 0, 0);
             
             $pluginsFrame->addWidget($pluginBox);
-            $self->vbox->pack_start($pluginsFrame, 1, 1, 0);
+            $self->get_content_area->pack_start($pluginsFrame, 1, 1, 0);
 
             $self->set_default_size(1,550);
             
@@ -432,7 +432,7 @@ sub loadAllPlugins
             my $self = shift;
             $self->SUPER::show();
             $self->show_all;
-            ($self->get_action_area->get_children)[1]->hide_all;
+            #GTK ($self->get_action_area->get_children)[1]->hide_all;
             my $response = $self->run;
             $self->hide;
         }
@@ -509,7 +509,7 @@ sub loadAllPlugins
                 }
             }
 
-            $self->vbox->pack_start($pluginBox, 1, 1, 0);
+            $self->get_content_area->pack_start($pluginBox, 1, 1, 0);
 
             $self->set_default_size(1,550);
             
@@ -835,7 +835,7 @@ sub loadAllPlugins
             $self->set_default_size(1,500);
             my $layoutHbox = new Gtk3::HBox(0,0);
             $self->{layoutVBox} = new Gtk3::VBox(0,0);
-            $self->vbox->pack_start($layoutHbox, 1,1,0);
+            $self->get_content_area->pack_start($layoutHbox, 1,1,0);
             $layoutHbox->pack_start($self->{layoutVBox},0,0,$GCUtils::margin);
     
             $self->{table} = new Gtk3::Table(1, 3, 0);
@@ -1288,8 +1288,8 @@ sub loadAllPlugins
         $self->{scrollPanelList}->set_policy ('never', 'automatic');
         $self->{scrollPanelList}->set_shadow_type('etched-in');
                                             
-        $self->vbox->pack_start($self->{scrollPanelList}, 1, 1, 0);
-        $self->vbox->pack_start(Gtk3::HSeparator->new, 0, 0, 0);
+        $self->get_content_area->pack_start($self->{scrollPanelList}, 1, 1, 0);
+        $self->get_content_area->pack_start(Gtk3::HSeparator->new, 0, 0, 0);
         my $fillBox = new Gtk3::HBox(0,0);
         $self->{multipleSelectionLabel} = GCLabel->new('<i>'.$parent->{lang}->{ResultsInfo}.'</i>');
         $self->{multipleSelectionLabel}->set_line_wrap(1);
@@ -1298,7 +1298,7 @@ sub loadAllPlugins
         $fillBox->pack_start(Gtk3::HBox->new(0,0),1,1,0);
         $fillBox->pack_start($self->{multipleSelectionLabel}, 0, 0, $GCUtils::margin);
         $fillBox->pack_start(Gtk3::HBox->new(0,0),1,1,0);
-        $self->vbox->pack_start($fillBox, 0 , 0, $GCUtils::margin);
+        $self->get_content_area->pack_start($fillBox, 0 , 0, $GCUtils::margin);
          
         # To create a tooltip as it is not implemented directly in Gtk3
         $self->{tooltipLabel} = Gtk3::Label->new;
@@ -1712,7 +1712,7 @@ sub loadAllPlugins
         $self->{scrollPanelList}->set_shadow_type('none');
         $self->{scrollPanelList}->add_with_viewport($self->{table});
 
-        $self->vbox->pack_start($self->{scrollPanelList},1,1,$GCUtils::margin);
+        $self->get_content_area->pack_start($self->{scrollPanelList},1,1,$GCUtils::margin);
 
         $self->setModel($parent->{model});
 

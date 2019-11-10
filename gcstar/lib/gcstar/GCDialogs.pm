@@ -647,6 +647,7 @@ $hasAboutDialog = 0 if $@;
     use Glib::Object::Subclass
                 Gtk3::Dialog::
     ;
+    use GCUtils 'localName';
     
     @GCPropertiesDialog::ISA = ('GCModalDialog');
     
@@ -694,8 +695,9 @@ $hasAboutDialog = 0 if $@;
         }
         $self->{info}->{file}->setValue($file);
         $self->{info}->{items}->setValue($count);
-        $self->{info}->{size}->setValue(GCUtils::sizeToHuman((-s $file),
-                                        $self->{parent}->{lang}->{PropertiesFileSizeSymbols}));
+        $self->{info}->{size}->setValue(GCUtils::sizeToHuman((-s localName($file)),
+                                        $self->{parent}->{lang}->{PropertiesFileSizeSymbols}))
+                                        if ($file && (-f localName($file)));
     }
 
     sub getProperties
@@ -1088,6 +1090,7 @@ $hasAboutDialog = 0 if $@;
 
 {
     package GCFileChooserDialog;
+    
     use GCGraphicComponents::GCWidgets;
     use File::Basename;
     use File::Spec;
@@ -1386,6 +1389,7 @@ $hasAboutDialog = 0 if $@;
 {
     package GCItemWindow;
     use base 'GCModalDialog';
+    
     use GCGraphicComponents::GCWidgets;
 
     sub show

@@ -1206,10 +1206,11 @@ use strict;
         $self->{displayToolBar}->set_active($value);
         $self->{displayToolBar}->{acceptEvents} = 1;
     }
-}
+};
 
 {
     package GCToolBar;
+    
     use base 'Gtk3::Toolbar';
     use GCUtils 'localName';
 
@@ -1496,7 +1497,9 @@ use strict;
         $separator->set_draw(0);
 
         my $logoPixbuf = Gtk3::Gdk::Pixbuf->new_from_file($self->{parent}->{logosDir}.'/button.png');
-        my ($width, $height) = Gtk3::IconSize::lookup($self->get_icon_size);
+        #GTK my ($width, $height) = Gtk3::IconSize::lookup($self->get_icon_size);
+        my ($width, $height) = Gtk3::IconSize::lookup(2);
+        print "\nDBG ToolBar width ".$width." ".$height;
         $logoPixbuf = GCUtils::scaleMaxPixbuf($logoPixbuf, $width, $height);
         
         my $logo = Gtk3::Image->new_from_pixbuf($logoPixbuf);
@@ -1695,8 +1698,7 @@ use strict;
         $self->{blocked} = 0;
     }
 
-}
-
+};
 
 {
     package GCToolbarOptionsDialog;

@@ -838,7 +838,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         bless ($self, $class);
 
         $self->{allShown} = 0;
-        $self->set_has_separator(0);
+        #GTK set in initialize # "$self->set_has_separator(0);
 
         $options = $parent->{options} if !$options;
         $self->{options} = $options;
@@ -1661,7 +1661,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             $frame->add($scroll);
             $scroll->add_with_viewport($vbox);
             $scroll->set_shadow_type('none');
-            $scroll->get_child->set_shadow_type('none');
+            ($scroll->get_children)[0]->set_shadow_type('none');
             $self->{tabs}->append_page($frame); #GTK, $_->{title});
         }
 		

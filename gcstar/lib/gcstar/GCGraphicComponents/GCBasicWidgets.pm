@@ -1133,7 +1133,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         $self->{entry} = Gtk3::Entry->new;
         
-        $self->{button} = new GCButton($self->{parent}->{lang}->{PanelSelectFileTitle});
+        $self->{button} = new GCButton($self->{parent}->{parent}->{lang}->{PanelSelectFileTitle});
 
         # For video/ebook/audio files, set file pattern filters
         if (($fieldType eq 'video') || ($fieldType eq 'ebook') || ($fieldType eq 'audio'))
@@ -1374,13 +1374,12 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         if ($nolabel)
         {
             my $tmpWidget = $self;
-            $tmpWidget = $tmpWidget->get_child while ! $tmpWidget->isa('Gtk3::HBox');
+            $tmpWidget = ($tmpWidget->get_children)[0] while (! $tmpWidget->isa('Gtk3::Box'));
             ($tmpWidget->get_children)[1]->destroy;
         }
         elsif ($label)
         {
             my $tmpWidget = $self;
-            $tmpWidget = $tmpWidget->get_child while ! $tmpWidget->isa('Gtk3::HBox');
             ($tmpWidget->get_children)[1]->set_label($label);
         }
 

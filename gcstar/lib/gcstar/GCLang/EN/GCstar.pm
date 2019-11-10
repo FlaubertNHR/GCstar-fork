@@ -318,6 +318,7 @@ Logo and webdesign by le Spektre',
         'PluginsLang' => 'Language',
         'PluginsUseSite' => 'Use selected site for future searches',
         'PluginsPreferredTooltip' => 'Site recommended by GCstar',
+        'PluginsPreferred' => 'Recommended',
         'PluginDisabled' => 'Disabled',
 
         'ResultsTitle' => 'Select a {lowercase1}', # Accepts model codes

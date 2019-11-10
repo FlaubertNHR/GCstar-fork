@@ -1975,9 +1975,9 @@ use Gtk3;
             $self->{modelsModel}->set($iter, (0 => $_->{description}));
         }
 
-        #GTK $self->{modelsList}->expand_row($self->{modelsModel}->get_path($defaultIter), 0);
+        $self->{modelsList}->expand_row($self->{modelsModel}->get_path($defaultIter), 0);
 	    my $myTreeSelection = $self->{modelsList}->get_selection();
-        #GTK $self->{modelsList}->get_selection->select_iter($self->{modelsModel}->get_iter_first);
+        $self->{modelsList}->get_selection->select_iter($self->{modelsModel}->get_iter_first);
 
         $self->addImport if $self->{initVersion};
 

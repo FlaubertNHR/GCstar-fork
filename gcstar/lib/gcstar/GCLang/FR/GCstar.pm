@@ -551,6 +551,7 @@ Logo et webdesign par le Spektre',
         'PluginsLang' => 'Langue',
         'PluginsUseSite' => 'Utiliser le site sélectionné pour les futures recherches',
         'PluginsPreferredTooltip' => 'Site recommandé par GCstar',
+        'PluginsPreferred' => 'Recommandé',
         'PluginDisabled' => 'Désactivé',
         
         'BorrowersTitle' => 'Configuration des emprunteurs',
