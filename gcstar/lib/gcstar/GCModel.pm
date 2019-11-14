@@ -2780,7 +2780,7 @@ use Gtk3;
         $hboxFields->set_border_width($GCUtils::margin);
         $self->{fieldsPane} = new Gtk3::HPaned;
         $self->{fieldsPane}->signal_connect('size-allocate' => sub {
-            $self->{scrollPanelFilters}->set_size_request($self->{scrollPanelFields}->get_allocation->width, -1);
+            $self->{scrollPanelFilters}->set_size_request($self->{scrollPanelFields}->get_allocation->{width}, -1);
         });
         $hboxFields->pack_start($vboxFieldsList, 1, 1, 0);
         $hboxFields->pack_start($vboxMove, 0, 0, $GCUtils::halfMargin);

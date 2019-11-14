@@ -246,7 +246,7 @@ BEGIN {
     {
         my ($self) = @_;
         my ($picWidth, $picHeight) = $self->{img}->getSize;
-        my ($buttonWidth, $buttonHeight) = ($self->get_allocation->width, $self->get_allocation->height);
+        my ($buttonWidth, $buttonHeight) = ($self->get_allocation->{width}, $self->get_allocation->{height});
         my $x = int(($buttonWidth - $picWidth - $GCUtils::margin)/ 2);
         my $y = int(($buttonHeight -$picHeight - $GCUtils::margin)/ 2);
 
@@ -885,7 +885,7 @@ BEGIN {
         $self->{signalHandler} = $self->signal_connect('size-allocate' => sub {
             if (($self->{realParent}) && ($self->{realParent}->isa('GCExpander')))
             {
-                my $width = $self->get_allocation->width - ( 2 * $GCUtils::margin) ;
+                my $width = $self->get_allocation->{width} - ( 2 * $GCUtils::margin) ;
                 $self->set_size_request(($width >= -1) ? $width : -1 , -1);
                 return 0;
             }
@@ -927,7 +927,8 @@ BEGIN {
         #FIXME Without this hack, the pictures are not initially shown until something is done
         #It seems to force a refresh
         Glib::Timeout->add(100, sub {
-            $self->{list}->signal_emit('size-allocate', Gtk3::Gdk::Rectangle->new(0,0,$self->{list}->get_allocation->width,$self->{list}->get_allocation->height));
+            #GTK $self->{list}->signal_emit('size-allocate', Gtk3::Gdk::Rectangle::new(0,0,$self->{list}->get_allocation->{width},$self->{list}->get_allocation->{height}));
+            $self->{list}->signal_emit('size-allocate', {x=>0,y=>0,width=>$self->{list}->get_allocation->{width},height=>$self->{list}->get_allocation->{height}});
             return 0;
         });
     }

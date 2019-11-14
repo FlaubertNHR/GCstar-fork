@@ -1334,12 +1334,6 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tabs->append_page_menu($vboxInternet, $internetButton); #GTK, Gtk3::Label->new($parent->{lang}->{OptionsInternet}));
         $tabs->append_page_menu($vboxConvenience, $conveniencesButton); #GTK, Gtk3::Label->new($parent->{lang}->{OptionsConveniences}));
 
-        $tabs->set_tab_label_packing ($vboxMain, 1, 0, 'start');
-        $tabs->set_tab_label_packing ($vboxDisplay, 1, 0, 'start');
-        $tabs->set_tab_label_packing ($vboxPath, 1, 0, 'start');
-        $tabs->set_tab_label_packing ($vboxInternet, 1, 0, 'start');
-        $tabs->set_tab_label_packing ($vboxConvenience, 1, 0, 'start');
-
         $self->get_content_area->pack_start($tabs, 1, 1, 0);
         $self->{optionstabs}=$tabs;
         $self->{expert} = new Gtk3::CheckButton($parent->{lang}->{OptionsExpertMode});

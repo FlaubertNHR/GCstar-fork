@@ -21,6 +21,8 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - some menus and dialog begin to work
 - importation seems ok
 - changing picture
+- get_allocation changes
+
 
 ## To check
 

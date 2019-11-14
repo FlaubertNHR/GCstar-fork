@@ -156,7 +156,7 @@ use Gtk3;
                                                                                     $self->{lang}->{RemoveConfirm});
 
             my $delButton = Gtk3::Button->new_from_stock('gtk-delete');
-            $delButton->can_default(1);
+            $delButton->set_can_default(1);
             $dialog->add_action_widget($delButton, 'yes');
             $delButton->show_all;
             $dialog->set_default_response('yes');
@@ -1673,7 +1673,7 @@ use Gtk3;
         my $cancelButton = Gtk3::Button->new_from_stock('gtk-cancel');
         $dialog->add_action_widget($cancelButton, 'cancel');
         my $saveButton = Gtk3::Button->new_from_stock('gtk-save');
-        $saveButton->can_default(1);
+        $saveButton->set_can_default(1);
         $dialog->add_action_widget($saveButton, 'yes');
         $noButton->show_all;
         $cancelButton->show_all;
@@ -2715,7 +2715,7 @@ use Gtk3;
                             my $cancelButton = Gtk3::Button->new_from_stock('gtk-cancel');
                             $dialog->add_action_widget($cancelButton, 'cancel');
                             my $retryButton = Gtk3::Button->new($self->{lang}->{PlayRetry});
-                            $retryButton->can_default(1);
+                            $retryButton->set_can_default(1);
                             $dialog->add_action_widget($retryButton, 'yes');
                             $cancelButton->show_all;
                             $retryButton->show_all;
@@ -3629,7 +3629,7 @@ use Gtk3;
         $self->set_default_size($self->{options}->width,$self->{options}->height);
 
         $splash->setProgress(0.3) if $splash;
-        #$self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
+        #GTK $self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
         $splash->setProgress(0.4) if $splash;
 
         $self->signal_connect(drag_data_received => \&drop_handler, $self);
@@ -3646,7 +3646,7 @@ use Gtk3;
             $target_list->add($atom3, 0, 0);
         }
         
-        #$self->drag_dest_set_target_list($target_list);
+        #GTK $self->drag_dest_set_target_list($target_list);
 
         $splash->setProgress(0.6) if $splash;
 

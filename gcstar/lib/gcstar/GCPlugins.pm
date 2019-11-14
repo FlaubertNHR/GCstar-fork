@@ -1324,10 +1324,10 @@ sub loadAllPlugins
             my ($x, $y) = ($event->x_root, $event->y_root);
             my ($xoffset, $yoffset) = $widget->window->get_root_origin;
             my $allocation = $widget->get_allocation();
-            my $x1 = $xoffset + 2 * $allocation->x;
-            my $y1 = $yoffset + 2 * $allocation->y;
-            my $x2 = $x1 + $allocation->width;
-            my $y2 = $y1 + $allocation->height;
+            my $x1 = $xoffset + 2 * $allocation->{x};
+            my $y1 = $yoffset + 2 * $allocation->{y};
+            my $x2 = $x1 + $allocation->{width};
+            my $y2 = $y1 + $allocation->{height};
             my $isInWidget = ($x > $x1 && $x < $x2 && $y > $y1 && $y < $y2);
             
             return if $isInWidget;

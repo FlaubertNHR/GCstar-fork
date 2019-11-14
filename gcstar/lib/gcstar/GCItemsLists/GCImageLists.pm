@@ -935,10 +935,10 @@ my $timeOutBetweenEnhancements = 50;
         my $ypos = 0;
         if ($self->{header})
         {
-            $ypos = $self->{header}->get_allocation->y;
+            $ypos = $self->{header}->get_allocation->{y};
             # We scroll also the size of the header.
             # But we don't do that for the 1st row to have it displayed then.
-            $ypos += $self->{header}->get_allocation->height
+            $ypos += $self->{header}->get_allocation->{height}
                 if $row;
         }
         # Add the items before
@@ -1281,7 +1281,7 @@ my $timeOutBetweenEnhancements = 50;
     {
         my $self = shift;
         return if !$self->{style}->{vboxWidth};
-        my $width = $self->{scroll}->get_child->get_allocation->width - 15;
+        my $width = $self->{scroll}->get_child->get_allocation->{width} - 15;
         return if $width < 0;
         if (($self->{scroll}->get_hscrollbar->visible)
          || ($width > (($self->{columns} + 1) * $self->{style}->{vboxWidth})))

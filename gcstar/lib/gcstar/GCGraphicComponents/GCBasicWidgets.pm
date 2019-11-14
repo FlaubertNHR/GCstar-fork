@@ -1380,7 +1380,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         elsif ($label)
         {
             my $tmpWidget = $self;
-            ($tmpWidget->get_children)[1]->set_label($label);
+            $tmpWidget->set_label($label);
         }
 
         bless ($self, $class);
@@ -1784,7 +1784,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{box}->{signalHandler} = $self->{box}->signal_connect('size-allocate' => sub {
             if (($self->{realParent}) && ($self->{realParent}->isa('GCExpander')))
             {
-                my $width = $self->get_allocation->width - ( 2 * $GCUtils::margin) ;
+                my $width = $self->get_allocation->{width} - ( 2 * $GCUtils::margin) ;
                 $self->{box}->set_size_request(($width >= -1) ? $width : -1 , -1);
                 return 0;
             }
@@ -2798,6 +2798,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         
         return $self;
     }
+    
     sub new_from_stock
     {
         my ($proto, $stockId, $label) = @_;
@@ -2807,7 +2808,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         bless ($self, $class);
 
         #my $image = Gtk3::Image::new_from_stock($stockId, 'large-toolbar');
-        my $image = Gtk3::Image::new_from_stock($stockId, 2);
+        my $image = Gtk3::Image->new_from_stock($stockId, 6);
         $self->init($image, $label);
          
         return $self;        
@@ -2930,8 +2931,8 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         else
         {
             $self->{signalHandler} = $self->signal_connect('size-allocate' => sub {
-                my $width = $self->get_allocation->width 
-                          - $self->{label}->get_allocation->width
+                my $width = $self->get_allocation->{width} 
+                          - $self->{label}->get_allocation->{width}
                           - ( 4 * $GCUtils::margin);
                 $self->{description}->set_size_request(($width >= -1) ? $width : -1 , -1);
                 return 0;

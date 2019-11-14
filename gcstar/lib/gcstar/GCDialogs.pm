@@ -293,7 +293,7 @@ $hasAboutDialog = 0 if $@;
             my ($width, $height) = $self->get_size;
             return if ($width == $self->{width}) && ($height == $self->{height});
             my $allocation = $self->{scrollArea}->get_allocation;
-            return if $allocation->height < 10;
+            return if $allocation->{height} < 10;
             $self->{image}->get_parent->set_size_request(-1, -1);
             $self->set_position('center');
             my $pixbuf = GCUtils::scaleMaxPixbuf($self->{originalPixbuf}, $allocation->width, $allocation->height);

@@ -302,7 +302,7 @@ sub RtfToString
     sub wrapText
     {
         my ($widget, $text) = @_;
-        my $width = $widget->get_allocation->width;
+        my $width = $widget->get_allocation->{width};
         $width -= 30;
         (my $oneline = $text) =~ s/\n/ /gm;
         my $layout = $widget->create_pango_layout($oneline);

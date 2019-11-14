@@ -190,9 +190,9 @@ use strict;
                 {
                    # Right to Left
                    $starPixbuf->composite($targetPixbuf,
-                                                  $self->get_allocation->width - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0,
+                                                  $self->get_allocation->{width} - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0,
                                                   $self->{pixbufWidth} , $self->{pixbufHeight},
-                                                  $self->get_allocation->width - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0, 
+                                                  $self->get_allocation->{width} - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0, 
                                                   1, 1, 
                                                   'nearest', 255);
                 }
@@ -204,8 +204,8 @@ use strict;
             $targetPixbuf->render_to_drawable($self->window,
                                               $windowgc,
                                               0, 0, 0, 0,
-                                              $self->get_allocation->width,
-                                              $self->get_allocation->height,
+                                              $self->get_allocation->{width},
+                                              $self->get_allocation->{height},
                                               'normal', 0,0);
         }
     }
@@ -218,7 +218,7 @@ use strict;
         if ($self->{direction} ne 'LTR')
         {
             # Right to Left, easiest just to flip to coordinate over
-            $x = $self->get_allocation->width - $x;
+            $x = $self->get_allocation->{width} - $x;
         }
 
         if ($x < ($self->{pixbufWidth} / 3))
@@ -251,8 +251,8 @@ use strict;
                                                 1);
                                                 
         # Now, resize this pixbuf to the full size of the control
-        $self->{blankPixbuf} = $self->{blankPixbuf}->scale_simple($self->get_allocation->width,
-                                                                  $self->get_allocation->height,
+        $self->{blankPixbuf} = $self->{blankPixbuf}->scale_simple($self->get_allocation->{width},
+                                                                  $self->get_allocation->{height},
                                                                   'nearest');                                         
         
         # Draw the initial control
