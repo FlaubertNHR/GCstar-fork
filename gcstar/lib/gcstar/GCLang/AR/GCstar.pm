@@ -560,6 +560,7 @@ mbnoimi@gmail.com',
         'PluginsLang' => 'اللغة',
         'PluginsUseSite' => 'أستخدم الموقع المحدّد من أجل عمليات البحث المستقبلية',
         'PluginsPreferredTooltip' => 'Site recommended by GCstar',
+        'PluginsPreferred' => 'Recommended',
         'PluginDisabled' => 'Disabled',
 
         'BorrowersTitle' => 'إعدادات الإستعارة',

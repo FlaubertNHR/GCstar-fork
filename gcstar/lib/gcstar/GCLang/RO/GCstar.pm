@@ -540,6 +540,7 @@ Logo şi design web de către le Spektre',
         'PluginsLang' => 'Limbă',
         'PluginsUseSite' => 'Foloseşte situl selectat pentru viitoarele căutări',
         'PluginsPreferredTooltip' => 'Site recommended by GCstar',
+        'PluginsPreferred' => 'Recommended',
         'PluginDisabled' => 'Disabled',
 
         'BorrowersTitle' => 'Configurare împrumuturi',

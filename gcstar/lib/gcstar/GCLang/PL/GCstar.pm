@@ -540,6 +540,7 @@ Logo i webmaster: le Spektre',
         'PluginsLang' => 'Język',
         'PluginsUseSite' => 'Używaj wybranej witryny w kolejnych wyszukiwaniach',
         'PluginsPreferredTooltip' => 'Site recommended by GCstar',
+        'PluginsPreferred' => 'Recommended',
         'PluginDisabled' => 'Disabled',
 
         'BorrowersTitle' => 'Konfiguracja dłużnika',

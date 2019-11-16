@@ -541,6 +541,7 @@ Logo dan desain web oleh le Spektre',
         'PluginsLang' => 'Bahasa',
         'PluginsUseSite' => 'Gunakan situs yang dipilih untuk pencarian seterusnya',
         'PluginsPreferredTooltip' => 'Site recommended by GCstar',
+        'PluginsPreferred' => 'Recommended',
         'PluginDisabled' => 'Disabled',
 
         'BorrowersTitle' => 'Borrower Configuration',

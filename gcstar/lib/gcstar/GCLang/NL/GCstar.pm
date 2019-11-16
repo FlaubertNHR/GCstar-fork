@@ -539,6 +539,7 @@ Logo en webdesign door le Spektre',
         'PluginsLang' => 'Taal',
         'PluginsUseSite' => 'Gebruik geselecteerde website voor verdere zoekacties',
         'PluginsPreferredTooltip' => 'Site recommended by GCstar',
+        'PluginsPreferred' => 'Recommended',
         'PluginDisabled' => 'Disabled',
 
         'BorrowersTitle' => 'Lenersconfiguratie',

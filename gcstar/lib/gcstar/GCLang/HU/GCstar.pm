@@ -541,6 +541,7 @@ Logó és webdizájn: le Spektre',
         'PluginsLang' => 'Nyelv',
         'PluginsUseSite' => 'A kiválasztott oldal használata további keresésekhez',
         'PluginsPreferredTooltip' => 'Site recommended by GCstar',
+        'PluginsPreferred' => 'Recommended',
         'PluginDisabled' => 'Disabled',
 
         'BorrowersTitle' => 'Kölcsönvevők beállításai',

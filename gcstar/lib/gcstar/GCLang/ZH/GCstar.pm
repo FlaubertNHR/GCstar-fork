@@ -522,6 +522,7 @@ Logo和網路設計： le Spektre',
         'PluginsLang' => '語言',
         'PluginsUseSite' => '使用被選擇的站點供未來搜尋',
         'PluginsPreferredTooltip' => 'Site recommended by GCstar',
+        'PluginsPreferred' => 'Recommended',
         'PluginDisabled' => 'Disabled',
 
         'BorrowersTitle' => '出借對象設定',

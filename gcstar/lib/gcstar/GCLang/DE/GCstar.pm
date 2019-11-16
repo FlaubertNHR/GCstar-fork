@@ -540,6 +540,7 @@ Logo und Webdesign von le Spektre',
         'PluginsLang' => 'Sprache',
         'PluginsUseSite' => 'Gewählte Seite für zukünftige Suchen verwenden',
         'PluginsPreferredTooltip' => 'Empfohlen von GCstar',
+        'PluginsPreferred' => 'Empfohlen',
         'PluginDisabled' => 'Deaktiviert',
 
         'BorrowersTitle' => 'Entleiher bearbeiten',

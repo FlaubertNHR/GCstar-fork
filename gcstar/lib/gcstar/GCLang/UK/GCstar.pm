@@ -541,6 +541,7 @@ Adolfo González : програміст
         'PluginsLang' => 'Мова',
         'PluginsUseSite' => 'Використовувати поточний сайт для майбутніх пошуків',
         'PluginsPreferredTooltip' => 'Site recommended by GCstar',
+        'PluginsPreferred' => 'Recommended',
         'PluginDisabled' => 'Disabled',
 
         'BorrowersTitle' => 'Налаштування боржників',

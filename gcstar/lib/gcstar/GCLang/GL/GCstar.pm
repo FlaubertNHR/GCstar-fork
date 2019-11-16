@@ -542,6 +542,7 @@ Logo e deseño web por le Spektre',
         'PluginsLang' => 'Linguaxe',
         'PluginsUseSite' => 'Utilizar sitio web seleccionado para outras procuras no futuro',
         'PluginsPreferredTooltip' => 'Site recommended by GCstar',
+        'PluginsPreferred' => 'Recommended',
         'PluginDisabled' => 'Disabled',
 
         'BorrowersTitle' => 'Configuración do prestatario',

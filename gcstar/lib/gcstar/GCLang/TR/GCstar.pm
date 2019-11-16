@@ -545,6 +545,7 @@ Logo ve webtasarımı: le Spektre',
         'PluginsLang' => 'Dil',
         'PluginsUseSite' => 'Her zaman bu siteyi kullan',
         'PluginsPreferredTooltip' => 'Site recommended by GCstar',
+        'PluginsPreferred' => 'Recommended',
         'PluginDisabled' => 'Disabled',
 
         'BorrowersTitle' => 'Ödünç Seçenekleri',

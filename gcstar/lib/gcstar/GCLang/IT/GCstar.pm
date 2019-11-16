@@ -546,6 +546,7 @@ Logo e webdesign di le Spektre',
         'PluginsLang' => 'Lingua',
         'PluginsUseSite' => 'Utilizza il sito selezionato per ricerche future',
         'PluginsPreferredTooltip' => 'Sito raccomandato da GCstar',
+        'PluginsPreferred' => 'Raccomandato',
         'PluginDisabled' => 'Disabilitato',
 
         'BorrowersTitle' => 'Configurazione prestiti',

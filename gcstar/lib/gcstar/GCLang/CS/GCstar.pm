@@ -540,6 +540,7 @@ Logo a webdesign od le Spektre',
         'PluginsLang' => 'Jazyk',
         'PluginsUseSite' => 'Použít vybraný server pro další hledání',
         'PluginsPreferredTooltip' => 'Site recommended by GCstar',
+        'PluginsPreferred' => 'Recommended',
         'PluginDisabled' => 'Disabled',
 
         'BorrowersTitle' => 'Konfigurace dlužníků',

@@ -537,6 +537,7 @@ Logotyper och webbdesign skapad av le Spektre',
         'PluginsLang' => 'Språk',
         'PluginsUseSite' => 'Använd valda hemsidor för framtida sökningar',
         'PluginsPreferredTooltip' => 'Sajt rekommenderad av GCstar',
+        'PluginsPreferred' => 'Rekommenderad',
         'PluginDisabled' => 'Avaktiverad',
 
         'BorrowersTitle' => 'Konfigurera låntagare',

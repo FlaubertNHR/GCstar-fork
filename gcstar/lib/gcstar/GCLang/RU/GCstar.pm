@@ -540,6 +540,7 @@ Adolfo González: Программист
         'PluginsLang' => 'Язык',
         'PluginsUseSite' => 'Использовать выбранный сайт для последующего поиска',
         'PluginsPreferredTooltip' => 'Site recommended by GCstar',
+        'PluginsPreferred' => 'Recommended',
         'PluginDisabled' => 'Disabled',
 
         'BorrowersTitle' => 'Конфигурация должника',

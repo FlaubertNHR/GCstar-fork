@@ -537,6 +537,7 @@ Logo i web dizajn le Spektre',
         'PluginsLang' => 'Jezik',
         'PluginsUseSite' => 'Koristi odabrani sajt za sledeće pretrage',
         'PluginsPreferredTooltip' => 'Site recommended by GCstar',
+        'PluginsPreferred' => 'Recommended',
         'PluginDisabled' => 'Disabled',
 
         'BorrowersTitle' => 'Opcije za pozajmljivače',
