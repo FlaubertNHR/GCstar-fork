@@ -47,11 +47,13 @@ use strict;
     {
         my $self = shift;
         
+        my $bookmarks;
+        $self->{bookmarks} = $bookmarks;
+        return if (! -f localName($ENV{GCS_CONFIG_HOME}."/$bookmarksFile"));
         open BOOKMARKS, localName($ENV{GCS_CONFIG_HOME}."/$bookmarksFile");
         my $xmlString = do {local $/; <BOOKMARKS>};
         close BOOKMARKS;
         $self->{menu}->clearBookmarks;
-        my $bookmarks;
         if ($xmlString)
         {
             my $xs = XML::Simple->new;
