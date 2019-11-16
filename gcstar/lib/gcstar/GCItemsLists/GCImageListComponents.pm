@@ -94,7 +94,7 @@ use strict;
                 $self->modify_bg('normal', $self->{style}->{inactiveBg});
             }
             $self->{previousPixbuf} = $pixbuf->copy;
-            $self->get_child->set_from_pixbuf($pixbuf);
+            ($self->get_children)[0]->set_from_pixbuf($pixbuf);
         }        
         if ($self->{selected})
         {
@@ -122,15 +122,15 @@ use strict;
     sub savePicture
     {
         my $self = shift;
-        $self->{previousPixbuf} = $self->get_child->get_pixbuf->copy
-           if $self->get_child;
+        $self->{previousPixbuf} = ($self->get_children)[0]->get_pixbuf->copy
+           if ($self->get_children)[0];
     }
     
     sub restorePicture
     {
         my $self = shift;
-        $self->get_child->set_from_pixbuf($self->{previousPixbuf})
-            if $self->{previousPixbuf} && $self->get_child;
+        ($self->get_children)[0]->set_from_pixbuf($self->{previousPixbuf})
+            if $self->{previousPixbuf} && ($self->get_children)[0];
     }
     
     sub startZoomAnimation
@@ -138,7 +138,7 @@ use strict;
         my $self = shift;
         $self->{currentZoom} = 1.01;
         my $pixbuf = $self->createPixbuf($self->{info}, 0, 1.01);
-        $self->get_child->set_from_pixbuf($pixbuf);
+        ($self->get_children)[0]->set_from_pixbuf($pixbuf);
         $self->{zoomTimeout} = Glib::Timeout->add(20 , sub {
             my $widget = shift;
             $widget->{currentZoom} += 0.02;
@@ -309,7 +309,7 @@ use strict;
         
         $pixbuf->saturate_and_pixelate($pixbuf, 1.5, 0);
         $pixbuf = $pixbuf->composite_color_simple ($pixbuf->get_width, $pixbuf->get_height, 'nearest',220, 128, $self->{style}->{activeBgValue}, $self->{style}->{activeBgValue});
-        $self->get_child->set_from_pixbuf($pixbuf);
+        ($self->get_children)[0]->set_from_pixbuf($pixbuf);
     }
     
     sub unhighlight

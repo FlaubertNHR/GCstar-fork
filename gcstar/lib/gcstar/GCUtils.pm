@@ -426,7 +426,7 @@ sub findPosition
     my $child;
     foreach $child(@children)
     {
-        return $i if (($i !=0) && ($child->get_child->get_label() gt $label));
+        return $i if (($i !=0) && (($child->get_children)[0]->get_label() gt $label));
         $i++;
     }
     return $i;

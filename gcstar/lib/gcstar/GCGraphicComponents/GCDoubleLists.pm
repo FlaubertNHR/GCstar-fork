@@ -477,7 +477,6 @@ use GCUtils;
         $self->{model} = $model;
         if ($model)
         {
-            print "\nDBG DoubleList setModel ".$model;
             my $groups = $model->getGroups();
             $self->{separator} = $model->getDisplayedText('Separator');
             while (my ($key, $value) = each %{$model->{fieldsInfo}})

@@ -113,9 +113,7 @@ use GCExportImport;
         $vboxInsert->set_border_width(0);
 
         $self->{newList} = Gtk3::RadioButton->new_with_label_from_widget(undef,$parent->{lang}->{ImportNewList});
-        $self->{newList}->signal_connect( toggled => \&toggled, 1 );
         $self->{currentList} = Gtk3::RadioButton->new_with_label_from_widget($self->{newList}, $parent->{lang}->{ImportCurrentList});
-        $self->{currentList}->signal_connect( toggled => \&toggled, 2 );
                
 #       $vboxInsert->pack_start($self->{newList},1,1,0);
 #       $vboxInsert->pack_start($self->{currentList},1,1,0);

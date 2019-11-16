@@ -260,12 +260,19 @@ BEGIN {
         my $aaImage = GD::Image->new($options{width},  $options{height}, 1);
         $aaImage->copyResampled($gd, 0, 0, 0, 0, $options{width}, $options{height}, $scaledWidth, $scaledHeight);
 
-	return $aaImage->png;
+        #GTK : replace GC by Cairo
+        #TODO : avoid creating a temporary file
+        open (TEST,">GCstar_statistics_image.png") || die;
+        binmode TEST;
+        print TEST $aaImage->png;
+        close TEST;
+	    return $aaImage->png;
     }
 }
 
 {
     package GCStatsDialog;
+    
     use base "Gtk3::Dialog";
     
     use GCUtils;
@@ -299,7 +306,7 @@ BEGIN {
         my $typeLabel = new GCLabel($parent->{lang}->{StatsKindOfGraph});
         $self->{fieldLabel} = new GCLabel($parent->{lang}->{StatsFieldToUse});
         $self->{fieldOption} = new GCFieldSelector(0, undef, 1);
-        $self->{dateLabel} = new GCLabel($parent->{lang}->{StatsFieldDate});
+        $self->{dateLabel} = new GCLabel($parent->{lang}->{ModelFieldTypeDate});
         $self->{dateOption} = new GCFieldSelector(0, undef, 1, 0, 0, 'date');
         $self->{sortByNumberOption} = new GCCheckBox($parent->{lang}->{StatsSortByNumber});
         $self->{sortByNumberOption}->setValue(0);
@@ -459,10 +466,11 @@ BEGIN {
                                                fontSize     => $fontSize,
                                                showAllDates => 0);
 
-        my $loader = Gtk3::Gdk::PixbufLoader->new;
-        $loader->write($png);
-        $loader->close;
-        $self->{pixbuf} = $loader->get_pixbuf;
+        #GTK my $loader = Gtk3::Gdk::PixbufLoader->new_with_type('png');
+        #GTK $loader->write($png);
+        #GTK $loader->close;
+        #GTK $self->{pixbuf} = $loader->get_pixbuf;
+        $self->{pixbuf} = Gtk3::Gdk::Pixbuf->new_from_file('GCstar_statistics_image.png');
         $self->{image}->set_from_pixbuf($self->{pixbuf});
         ($self->get_action_area->get_children)[1]->set_sensitive(1);
     }

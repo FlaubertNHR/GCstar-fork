@@ -37,7 +37,7 @@ use Gtk3;
             $self->{currentView} = $view;
             if ($self->{panel})
             {
-                $self->{scroll}->remove($self->{scroll}->get_child);
+                $self->{scroll}->remove(($self->{scroll}->get_children)[0]);
                 $self->{panel}->destroy;
             }
             
@@ -59,7 +59,7 @@ use Gtk3;
                 $self->{panel} = new GCDetailedOptionsPanel($self->{parent}->{model}->{preferences}, $self->{parent});
             }
             $self->{scroll}->add_with_viewport($self->{panel});
-            #GTK $self->{scroll}->get_child->set_shadow_type('none');
+            ($self->{scroll}->get_child)[0]->set_shadow_type('none');
         }
         $self->{panel}->initValues;
     }

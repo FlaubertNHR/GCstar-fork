@@ -22,12 +22,18 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - importation seems ok
 - changing picture
 - get_allocation changes
+- window => get_window
+- get_child => get_children[0]
+- problem with get_active_iter returning defined value for empty list
+- statistics display using a temporary file for image
 
 
 ## To check
 
 - append_page_menu, append_page
 - ->window->set_cursor
+- preferences : date
+- importation dialog not closing
 
 
 

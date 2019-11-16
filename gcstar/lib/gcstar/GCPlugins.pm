@@ -184,8 +184,8 @@ sub loadAllPlugins
             $self->SUPER::show();
             $self->show_all;
             $self->{fieldsList}->hide if $self->{hideFieldsList};
-            my $path = $self->{pluginsList}->get_selection->get_selected_rows;
-            $self->{pluginsList}->scroll_to_cell($path) if $path;
+            my ($path, $model) = $self->{pluginsList}->get_selection->get_selected_rows;
+            $self->{pluginsList}->scroll_to_cell($path, undef, 0, 0, 0) if $path;
             
             my $response = $self->run;
             $self->{plugin} = undef;
@@ -1632,11 +1632,11 @@ sub loadAllPlugins
         if ($location =~ m|^https?://|)
         {
             my ($name,$path,$suffix) = File::Basename::fileparse($location, "\.gif", "\.jpg", "\.jpeg", "\.png");
-            #GTK $self->window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
+            $self->get_window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
             GCUtils::updateUI;
             (my $tmpFile = tmpnam) .= $suffix;
             GCUtils::downloadFile($location, $tmpFile, $self->{parent});
-            #GTK $self->window->set_cursor(Gtk3::Gdk::Cursor->new('left_ptr'));
+            $self->get_window->set_cursor(Gtk3::Gdk::Cursor->new('left_ptr'));
             $self->{parent}->launch($tmpFile, 'image', 0, $self);
             $self->{info}->{$field} = $tmpFile;
         }

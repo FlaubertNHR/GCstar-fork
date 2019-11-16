@@ -1909,7 +1909,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             push @{$self->{list}->{data}}, \@values;
             $self->{list}->select($#{$self->{list}->{data}});
             my $path = $self->{list}->get_selection->get_selected_rows;
-            $self->{list}->scroll_to_cell($path) if $path;
+            $self->{list}->scroll_to_cell($path, undef, 0, 0, 0) if $path;
         }
     }
 
@@ -2093,7 +2093,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my $self = shift;
         
-        return 1 if ! defined $self->get_active_iter;
+        return 1 if (! (%{$self->{listModel}} && defined $self->get_active_iter));
         return ($self->{listModel}->get($self->get_active_iter))[1] eq '';
         my $idx = $self->get_history;
         $idx-- if $idx >= $self->{separatorPosition};
@@ -2117,7 +2117,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my ($self, $formatted) = @_;
         my $iter = $self->get_active_iter;
         my $value = '';
-        $value = ($self->{listModel}->get($iter))[0] if $iter;
+        $value = ($self->{listModel}->get($iter))[0] if ($iter && %{$self->{listModel}});
         $value = $self->valueToDisplayed($value) if $formatted;
         return $value;
     }
@@ -2126,7 +2126,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my $self = shift;
         my $iter = $self->get_active_iter;
-        return ($self->{listModel}->get($iter))[1] if $iter;
+        return ($self->{listModel}->get($iter))[1] if ($iter && %{$self->{listModel}});
         return '';
     }
 
@@ -2400,10 +2400,10 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $self->{opener}->launch($value, 'url');
         });
         $self->signal_connect('enter-notify-event' => sub {
-            #GTK $self->window->set_cursor(Gtk3::Gdk::Cursor->new('hand2'))
-            #GTK     if $self->getValue;
+            $self->get_window->set_cursor(Gtk3::Gdk::Cursor->new('hand2'))
+                if $self->getValue;
         });
-        #GTK $self->window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
+        $self->get_window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
         return $self;
     }
 }

@@ -513,7 +513,7 @@ use strict;
         $self->{deactivated} = 1;
         my $values = $self->{parent}->{panel}->getValues($field);
         $values = $values->[0] if ref($values->[0]) eq 'ARRAY';
-        my $current = $self->{'menuFilter'.$field}->get_active->get_child->get_label;
+        my $current = ($self->{'menuFilter'.$field}->get_active->get_children)[0]->get_label;
         my $first = 1;
         foreach ($self->{'menuFilter'.$field}->get_children)
         {
@@ -1499,7 +1499,6 @@ use strict;
         my $logoPixbuf = Gtk3::Gdk::Pixbuf->new_from_file($self->{parent}->{logosDir}.'/button.png');
         #GTK my ($width, $height) = Gtk3::IconSize::lookup($self->get_icon_size);
         my ($width, $height) = Gtk3::IconSize::lookup(2);
-        print "\nDBG ToolBar width ".$width." ".$height;
         $logoPixbuf = GCUtils::scaleMaxPixbuf($logoPixbuf, $width, $height);
         
         my $logo = Gtk3::Image->new_from_pixbuf($logoPixbuf);

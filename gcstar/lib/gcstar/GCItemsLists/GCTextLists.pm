@@ -645,8 +645,8 @@ use locale;
     {
         my $self = shift;
         
-        my $path = $self->{list}->get_selection->get_selected_rows;
-        #GTK $self->{list}->scroll_to_cell($path) if $path;
+        my ($path, $model) = $self->{list}->get_selection->get_selected_rows;
+        $self->{list}->scroll_to_cell($path, undef, 0, 0 ,0) if $path;
     }
 
     sub changeCurrent
@@ -1948,8 +1948,8 @@ use locale;
     {
         my $self = shift;
 
-        my $path = $self->{list}->get_selection->get_selected_rows;
-        $self->{list}->scroll_to_cell($path) if $path;
+        my ($path, $model) = $self->{list}->get_selection->get_selected_rows;
+        $self->{list}->scroll_to_cell($path, undef, 0, 0, 0 ) if $path;
     }
 
     sub changeCurrent

@@ -60,7 +60,7 @@ $hasAboutDialog = 0 if $@;
         my ($self, $label) = @_;
         my @buttons = $self->get_action_area->get_children;
         my $tmpWidget = $buttons[0];
-        $tmpWidget = $tmpWidget->get_child while ! $tmpWidget->isa('Gtk3::HBox');
+        $tmpWidget = ($tmpWidget->get_children)[0] while (! $tmpWidget->isa('Gtk3::Box'));
         ($tmpWidget->get_children)[1]->set_label($label);        
     }
     
@@ -69,7 +69,7 @@ $hasAboutDialog = 0 if $@;
         my ($self, $label) = @_;
         my @buttons = $self->get_action_area->get_children;
         my $tmpWidget = $buttons[1];
-        $tmpWidget = $tmpWidget->get_child while ! $tmpWidget->isa('Gtk3::HBox');
+        $tmpWidget = ($tmpWidget->get_children)[0] while (! $tmpWidget->isa('Gtk3::Box'));
         ($tmpWidget->get_children)[1]->set_label($label);        
     }
     
@@ -203,7 +203,7 @@ $hasAboutDialog = 0 if $@;
             $self->{about}->set_license($license);
             $self->{about}->set_translator_credits("\n".$parent->{lang}->{AboutTranslation});
             $self->{about}->set_website("http://www.gcstar.org/");
-            $self->{vbox} = $self->{about}->get_children;
+            $self->{vbox} = ($self->{about}->get_children)[0];
             $self->{border} = $self->{vbox}->get_border_width;
             if ($self->{about}->signal_query('style_set'))
             {
@@ -229,7 +229,7 @@ $hasAboutDialog = 0 if $@;
     	    my $labelLicense = Gtk3::Label->new($parent->{lang}->{AboutLicense});
     	    $labelLicense->set_justify('center');
     	    my $button = Gtk3::Button->new_with_mnemonic('_http://www.gcstar.org/');
-    	    $button->get_child->set_padding(10,0);
+    	    ($button->get_children)[0]->set_padding(10,0);
     	    $button->signal_connect('clicked', sub {
     	        my ($widget, $parent) = @_;
     	        (my $url = $widget->get_label) =~ s/^_//;

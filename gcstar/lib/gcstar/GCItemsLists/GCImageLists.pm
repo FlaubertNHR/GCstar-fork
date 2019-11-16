@@ -1281,7 +1281,7 @@ my $timeOutBetweenEnhancements = 50;
     {
         my $self = shift;
         return if !$self->{style}->{vboxWidth};
-        my $width = $self->{scroll}->get_child->get_allocation->{width} - 15;
+        my $width = ($self->{scroll}->get_children)[0]->get_allocation->{width} - 15;
         return if $width < 0;
         if (($self->{scroll}->get_hscrollbar->visible)
          || ($width > (($self->{columns} + 1) * $self->{style}->{vboxWidth})))

@@ -574,7 +574,7 @@ BEGIN {
         });
 
         #Drag and drop a picture on a button
-        #GTK $self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
+        $self->drag_dest_set('all', [], ['copy','private','default','move','link','ask']);
         my $target_list = Gtk3::TargetList->new();
         my $atom1 = Gtk3::Gdk::Atom::intern('text/uri-list',0);
         my $atom2 = Gtk3::Gdk::Atom::intern('text/plain',0);
@@ -1023,7 +1023,7 @@ BEGIN {
         #but to be sure, we just compute its rank in the array based on coordinates.
         for my $img($self->{list}->get_children)
         {
-            my ($col, $line) = $self->{list}->get_child_get($img, qw(left-attach top-attach));
+            my ($col, $line) = $self->{list}->child_get($img, qw(left-attach top-attach));
             $orderedChildren[$self->coordToIdx($line, $col)] = $img;
         }
         return @orderedChildren;        

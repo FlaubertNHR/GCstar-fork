@@ -2058,14 +2058,14 @@ use Gtk3;
     {
         my ($self, $message) = @_;
         $self->setStatus($message);
-        #GTK $self->window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
+        $self->get_window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
         GCUtils::updateUI;
     }
     sub restoreCursor
     {
         my $self = shift;
         $self->restoreStatus;
-        #GTK $self->window->set_cursor(Gtk3::Gdk::Cursor->new('left_ptr'));
+        $self->get_window->set_cursor(Gtk3::Gdk::Cursor->new('left_ptr'));
         GCUtils::updateUI;
     }
 
@@ -3274,7 +3274,7 @@ use Gtk3;
                 {
                     my $group = $widget->get_group;
                     my $i = 0;
-                    $i++ while ($views{$i} ne $widget->get_child->get_label);
+                    $i++ while ($views{$i} ne ($widget->get_children)[0]->get_label);
                     $self->{options}->view($i);
                     $self->setItemsList(0)
                         if ! $self->{initializing};
@@ -3820,7 +3820,7 @@ use Gtk3;
                 }
                 $self->{items}->updateSelectedItemInfoFromPanel if !$modelUpdated;
             }
-            $self->{scrollPanelItem}->remove($self->{scrollPanelItem}->get_child);
+            $self->{scrollPanelItem}->remove(($self->{scrollPanelItem}->get_children)[0]);
             $self->{panel}->destroy;
             $self->{pane}->remove($self->{scrollPanelItem});
             $self->{scrollPanelItem}->destroy;
