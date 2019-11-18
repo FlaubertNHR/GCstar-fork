@@ -1067,14 +1067,12 @@ use locale;
 
         if ($self->{groupItems})
         {
-            my $targetEntryMove = {
-                target => 'MY_ROW_TARGET',
-                flags => ['same-widget'],
-                info => 42,
-            };
+            my $targetEntryMoves = [
+            	Gtk3::TargetEntry->new('MY_ROW_TARGET', ['same-widget'], 42)
+            ];
             
-            $self->{list}->enable_model_drag_source('button1-mask','move', $targetEntryMove);
-            $self->{list}->enable_model_drag_dest('move', $targetEntryMove);
+            $self->{list}->enable_model_drag_source('button1-mask', $targetEntryMoves, 'move');
+            $self->{list}->enable_model_drag_dest( $targetEntryMoves, 'move');
 
             $self->{list}->signal_connect('drag_data_get' => sub {
                 return 1;
