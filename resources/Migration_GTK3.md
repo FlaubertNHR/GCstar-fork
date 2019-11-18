@@ -26,6 +26,7 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - get_child => get_children[0]
 - problem with get_active_iter returning defined value for empty list
 - statistics display using a temporary file for image
+- use TargetEntry for drag and drop
 
 
 ## To check

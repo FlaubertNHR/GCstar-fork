@@ -111,19 +111,13 @@ use strict;
             $self->{parent}->setBookmarksList($self->{bookmarks}->[$self->{currentIdx}]);
         });
 
-        my $targetEntryReorder = {
-            target => 'text/plain',
-            flags => ['same-widget'],
-            info => 0,
-        };
-        my $targetEntryMove = {
-            target => 'text/plain',
-            flags => ['same-app'],
-            info => 1,
-        };
+        my $targetEntryMoves = [
+                Gtk3::TargetEntry->new('text/plain', ['same-app'], 1),
+                Gtk3::TargetEntry->new('text/plain', ['same-widget'], 0)
+        ];
         
-        $self->enable_model_drag_source('button1-mask','move', $targetEntryReorder, $targetEntryMove);
-        $self->enable_model_drag_dest('move', $targetEntryReorder, $targetEntryMove);
+        $self->enable_model_drag_source('button1-mask', $targetEntryMoves, 'move');
+        $self->enable_model_drag_dest($targetEntryMoves, 'move');
         $self->signal_connect_after('drag_data_received' => \&dropHandler, $self);
 
         $self->signal_connect('key-press-event' => sub {
