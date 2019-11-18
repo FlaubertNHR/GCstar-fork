@@ -14,7 +14,7 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - change Combo to ComboBox or ComboBoxText
 - some functions changes by prefixing with set_ or get_
 - some class methods call changed from -> to ::
-- changes to radiobutton
+- changes to RadioButton
 - adaptation to models where tables are missing cols or rows
 - models fixed for missing cols or rows attributes
 - panels begin to show for some models
@@ -27,6 +27,10 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - problem with get_active_iter returning defined value for empty list
 - statistics display using a temporary file for image
 - use TargetEntry for drag and drop
+- changes for iter_next for TreeModel
+- changes for get_selected_rows
+- image list displayed
+- popup menu displayed
 
 
 ## To check

@@ -1430,7 +1430,7 @@ use Gtk3;
             $#historyArray = $maxSize - 1;
         }
         $self->{options}->history(join '|', @historyArray);
-        #GTK self->{menubar}->{menuHistoryItem}->remove_submenu;
+        #GTK TODO self->{menubar}->{menuHistoryItem}->remove_submenu;
         $self->{menubar}->{menuHistory} = new Gtk3::Menu;
         $self->{menubar}->addHistoryMenu(\@historyArray);
     }
@@ -2038,7 +2038,8 @@ use Gtk3;
         $self->{menubar}->setSaveActive(0);
         $self->{toolbar}->setSaveActive(0);
 
-        return if (! defined $self->{mode});
+        return if (! defined $self->{model});
+
         # Make sure the panel status is resetted
         for my $field (@{$self->{model}->{fieldsNotFormatted}})
         {
@@ -3555,7 +3556,7 @@ use Gtk3;
 
         $self->{options}->save if $self->checkImagesDirectory(1);
         
-        # $self->createStockItems;
+        #GTK TODO $self->createStockItems;
         $splash->setProgress(0.01) if $splash;
 
         $self->{modelsFactory} = new GCModelsCache($self);
@@ -3567,6 +3568,7 @@ use Gtk3;
         $self->{ignoreString} = 'gcf_000_ignore';
         $self->{imagePrefix} = 'gcstar_';
         
+        #GTK unused $self->{tooltips} = Gtk3::Tooltips->new();
         if ($self->{searchJob}->{command})
         {
             $self->{searchJob}->{command}->autoflush(1);
@@ -3600,8 +3602,6 @@ use Gtk3;
         $self->{toolbar} = GCToolBar->new($self);
         
         $self->{mainVbox} = new Gtk3::VBox(0, 0);
-        $self->add($self->{mainVbox});
-
         $self->{mainHbox} = new Gtk3::HBox(0, 0);
         $self->{pane} = new Gtk3::HPaned;
         $self->{listPane} = new Gtk3::VPaned;
@@ -3617,7 +3617,7 @@ use Gtk3;
         $self->{mainVbox}->pack_start($self->{mainHbox}, 1, 1, 0);
 
         $self->{status} = Gtk3::Statusbar->new;
-        
+        #GTK deprecated $self->{status}->set_has_resize_grip(1);
         $self->{progress} = new Gtk3::ProgressBar;
         $self->{progress}->set_size_request(100,-1);
         $self->{status}->pack_start($self->{progress}, 0, 0, 5);
@@ -3625,16 +3625,16 @@ use Gtk3;
 
         $self->setSensitive(0);
         $self->checkToolbarPosition;
-
-        $self->set_default_size($self->{options}->width,$self->{options}->height);
+        $self->add($self->{mainVbox});
 
         $splash->setProgress(0.3) if $splash;
-        #GTK $self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
-        $splash->setProgress(0.4) if $splash;
+ 
+        $self->set_default_size($self->{options}->width,$self->{options}->height);
+
+        $self->drag_dest_set('all', [], ['copy','private','default','move','link','ask']);
 
         $self->signal_connect(drag_data_received => \&drop_handler, $self);
 
-        $splash->setProgress(0.5) if $splash;
         my $target_list = Gtk3::TargetList->new();
         my $atom1 = Gtk3::Gdk::Atom::intern('text/uri-list',0);
         my $atom2 = Gtk3::Gdk::Atom::intern('text/plain',0);
@@ -3646,9 +3646,7 @@ use Gtk3;
             $target_list->add($atom3, 0, 0);
         }
         
-        #GTK $self->drag_dest_set_target_list($target_list);
-
-        $splash->setProgress(0.6) if $splash;
+        $self->drag_dest_set_target_list($target_list);
 
         sub drop_handler {
             my ($widget, $context, $widget_x, $widget_y, $data, $info, $time, $self) = @_;

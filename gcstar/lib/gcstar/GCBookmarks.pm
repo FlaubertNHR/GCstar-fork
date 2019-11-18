@@ -122,7 +122,7 @@ use strict;
 
         $self->signal_connect('key-press-event' => sub {
                 my ($widget, $event) = @_;
-                my $key = Gtk3::Gdk->keyval_name($event->keyval);
+                my $key = Gtk3::Gdk::keyval_name($event->keyval);
                 if ($key eq 'Delete')
                 {
                     $self->removeFolder;
@@ -223,7 +223,7 @@ use strict;
         while ($childIter)
         {
             $self->copyIter($childIter, $newIter);
-            $childIter = $self->{model}->iter_next($childIter);
+            $self->{model}->iter_next($childIter);
         }
     }
     
@@ -530,7 +530,7 @@ use GCDialogs;
         $self->{bookmarksList}->enable_model_drag_source('button1-mask','move', $targetEntryMove);
         $self->{bookmarksList}->signal_connect('key-press-event' => sub {
                 my ($widget, $event) = @_;
-                my $key = Gtk3::Gdk->keyval_name($event->keyval);
+                my $key = Gtk3::Gdk::keyval_name($event->keyval);
                 if ($key eq 'Delete')
                 {
                     $self->deleteBookmark;

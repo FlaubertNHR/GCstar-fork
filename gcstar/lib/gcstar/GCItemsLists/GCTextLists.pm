@@ -115,8 +115,8 @@ use locale;
         my $self = shift;
         my $iter = undef;
         #my $iter = $self->{list}->get_selection->get_selected;
-        my @rows = $self->{list}->get_selection->get_selected_rows;
-        $iter = $self->{list}->get_model->get_iter($rows[0]) if $rows[0];
+        my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
+        $iter = $self->{list}->get_model->get_iter(@{$rows}[0]) if @{$rows}[0];
         return $iter;
     }
 
@@ -125,8 +125,8 @@ use locale;
         my $self = shift;
         my @indexes;
         my @iterators;
-        my @rows = $self->{list}->get_selection->get_selected_rows;
-        foreach (@rows)
+        my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
+        foreach (@{$rows})
         {
             my $iter = $self->{list}->get_model->get_iter($_);
             push @iterators, $iter;
@@ -347,15 +347,17 @@ use locale;
         });
         $self->{list}->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
+            # process right clicks only
             return 0 if $event->button ne 3;
             
+
             # Check if row clicked on is in the current selection
             my ($path, $column, $cell_x, $cell_y) = $widget->get_path_at_pos( $event->x, $event->y );
             my $selection = $widget->get_selection;
-            my @rows = $selection->get_selected_rows;
+            my ($rows, $model) = $selection->get_selected_rows;
             my $clickedOnSelection = 0;
             # Loop through selection to see if current row is selected
-            foreach my $row(@rows)
+            foreach my $row(@{$rows})
             {
                 if ($row->to_string eq $path->to_string)
                 {
@@ -380,7 +382,7 @@ use locale;
 
         $self->{list}->signal_connect('key-press-event' => sub {
                 my ($widget, $event) = @_;
-                my $key = Gtk3::Gdk->keyval_name($event->keyval);
+                my $key = Gtk3::Gdk::keyval_name($event->keyval);
                 if ($key eq 'Delete')
                 {
                     $self->{parent}->deleteCurrentItem;
@@ -552,7 +554,8 @@ use locale;
     sub getNextIter
     {
         my ($self, $viewedIter) = @_;
-        my $nextIter = $self->{completeModel}->iter_next($viewedIter);
+        my $nextIter = $viewedIter;
+        $self->{completeModel}->iter_next($nextIter);
         # If we removed the last one, we are using the previous one.
         $nextIter = $self->{completeModel}->iter_nth_child(undef, $self->{count} - 1)
             if !$nextIter && ($self->{count} > 0);
@@ -612,8 +615,10 @@ use locale;
     sub select
     {
         my ($self, $idx, $init) = @_;
+
         if ($idx == -1)
         {
+            return -1 if (! defined $self->{completeModel}); #GTK 
             $self->{currentIterString} = '0';
             my $currentIter = $self->{completeModel}->get_iter_first;
             if (!$currentIter)
@@ -645,8 +650,8 @@ use locale;
     {
         my $self = shift;
         
-        my ($path, $model) = $self->{list}->get_selection->get_selected_rows;
-        $self->{list}->scroll_to_cell($path, undef, 0, 0 ,0) if $path;
+        my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
+        $self->{list}->scroll_to_cell(@{$rows}[0], undef, 0, 0 ,0) if @{$rows}[0];
     }
 
     sub changeCurrent
@@ -1018,15 +1023,16 @@ use locale;
         
         $self->{list}->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
+            # process only right clicks
             return 0 if $event->button ne 3;
            
             # Check if row clicked on is in the current selection
             my ($path, $column, $cell_x, $cell_y) = $widget->get_path_at_pos( $event->x, $event->y );
             my $selection = $widget->get_selection;
-            my @rows = $selection->get_selected_rows;
+            my ($rows, $model) = $selection->get_selected_rows;
             my $clickedOnSelection = 0;
             # Loop through selection to see if current row is selected
-            foreach my $row(@rows)
+            foreach my $row(@{$rows})
             {
                 if ($row->to_string eq $path->to_string)
                 {
@@ -1051,7 +1057,7 @@ use locale;
 
         $self->{list}->signal_connect('key-press-event' => sub {
             my ($treeview, $event) = @_;
-            my $key = Gtk3::Gdk->keyval_name($event->keyval);
+            my $key = Gtk3::Gdk::keyval_name($event->keyval);
             if ($key eq 'Delete')
             {
                 return 1 if !$self->{count};
@@ -1068,7 +1074,7 @@ use locale;
         if ($self->{groupItems})
         {
             my $targetEntryMoves = [
-            	Gtk3::TargetEntry->new('MY_ROW_TARGET', ['same-widget'], 42)
+                Gtk3::TargetEntry->new('MY_ROW_TARGET', ['same-widget'], 42)
             ];
             
             $self->{list}->enable_model_drag_source('button1-mask', $targetEntryMoves, 'move');
@@ -1236,8 +1242,8 @@ use locale;
             #my $origIter = $treeview->get_selection->get_selected;
             
             # Deactivate DnD for multiple selection
-            my @rows = $self->{list}->get_selection->get_selected_rows;
-            if (scalar(@rows) > 1)
+            my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
+            if (scalar(@{$rows}) > 1)
             {
                 $context->finish(1,0,$time);
                 return;
@@ -1497,7 +1503,7 @@ use locale;
                 {
                     my $displayed = GCDetailedList::testIter($self, $filter, $items, $childIter);
                     $showParent ||= $displayed;
-                    $childIter = $self->{model}->iter_next($childIter);
+                    $self->{model}->iter_next($childIter);
                 }
                 $self->{model}->set($iter,
                                     $self->{visibleCol},
@@ -1508,7 +1514,7 @@ use locale;
             {
                 GCDetailedList::testIter($self, $filter, $items, $iter);
             }
-            $iter = $self->{model}->iter_next($iter);
+            $self->{model}->iter_next($iter);
         }
         $self->{filter}->refilter;
         $self->refreshCounts if ($self->{addCount});
@@ -1604,7 +1610,7 @@ use locale;
             {
                 $totals{$field} += ($self->{subModel}->get($childIter))[$self->{fieldToId}->{$field}];
             }
-            $childIter = $self->{subModel}->iter_next($childIter);
+            $self->{subModel}->iter_next($childIter);
         }
         for $field(@{$self->{numericFields}})
         {
@@ -1724,7 +1730,7 @@ use locale;
         {
             return $master if ($self->{model}->iter_has_child($master))
                            && ($self->getIterCollection($master) eq $realCollection);
-            $master = $self->{model}->iter_next($master);
+            $self->{model}->iter_next($master);
         }
         return undef;
     }
@@ -1737,7 +1743,7 @@ use locale;
         while ($iter)
         {
             last if $idx == $self->convertChildIterToIdx($iter);
-            $iter = $self->{model}->iter_next($iter);
+            $self->{model}->iter_next($iter);
         }
         if ($iter)
         {
@@ -1844,13 +1850,15 @@ use locale;
     {
         my ($self, $iter, $indexes) = @_;
         # Return index of iter following current one in view
-        my $nextIter = $self->{completeModel}->iter_next($iter);
+        my $nextIter = $iter;
+        $self->{completeModel}->iter_next($nextIter);
         if (!$nextIter)
         {
             my $parentIter = $self->{completeModel}->iter_parent($iter);
             if ($parentIter)
             {
-                $nextIter = $self->{completeModel}->iter_next($parentIter);
+                $nextIter = $parentIter;
+                $self->{completeModel}->iter_next($nextIter);
             }
             if (!$nextIter)
             {
@@ -1884,6 +1892,7 @@ use locale;
     sub select
     {
         my ($self, $idx, $init) = @_;
+        
         my $currentIter;
         if ($idx == -1)
         {
@@ -1946,8 +1955,8 @@ use locale;
     {
         my $self = shift;
 
-        my ($path, $model) = $self->{list}->get_selection->get_selected_rows;
-        $self->{list}->scroll_to_cell($path, undef, 0, 0, 0 ) if $path;
+        my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
+        $self->{list}->scroll_to_cell(@{$rows}[0], undef, 0, 0, 0 ) if @{$rows}[0];
     }
 
     sub changeCurrent

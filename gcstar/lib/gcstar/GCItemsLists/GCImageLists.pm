@@ -1182,7 +1182,7 @@ my $timeOutBetweenEnhancements = 50;
             Glib::Source->remove($self->{searchTimeOut})
                 if $self->{searchTimeOut};
             return if ! $self->{searchEntry}->get_text;
-            my $key = Gtk3::Gdk->keyval_name($event->keyval);
+            my $key = Gtk3::Gdk::keyval_name($event->keyval);
             if ($key eq 'Escape')
             {
                 $self->hideSearch;
@@ -1283,8 +1283,8 @@ my $timeOutBetweenEnhancements = 50;
         return if !$self->{style}->{vboxWidth};
         my $width = ($self->{scroll}->get_children)[0]->get_allocation->{width} - 15;
         return if $width < 0;
-        if (($self->{scroll}->get_hscrollbar->visible)
-         || ($width > (($self->{columns} + 1) * $self->{style}->{vboxWidth})))
+        #GTK if (($self->{scroll}->get_hscrollbar->visible) ||
+        if ($width > (($self->{columns} + 1) * $self->{style}->{vboxWidth}))
         {
             my $columns = int ($width / $self->{style}->{vboxWidth});
             if ($columns)
@@ -1371,7 +1371,7 @@ my $timeOutBetweenEnhancements = 50;
             $self->{style}->{offsetX} = 22;
         }
         
-         $self->{style}->{vboxWidth} = $self->{style}->{imgWidth} + ($self->{style}->{offsetX} * $self->{style}->{factor});
+        $self->{style}->{vboxWidth} = $self->{style}->{imgWidth} + ($self->{style}->{offsetX} * $self->{style}->{factor});
         
         $self->{style}->{vboxHeight} = $self->{style}->{imgHeight} + (10 * $self->{style}->{factor});
         $self->{style}->{vboxHeight} += (20 * $self->{style}->{factor}) if $self->{style}->{withImage};
@@ -1400,7 +1400,6 @@ my $timeOutBetweenEnhancements = 50;
         {
             $self->{style}->{overlayImage} = $ENV{GCS_SHARE_DIR}.'/overlays/'.$parent->{model}->{collection}->{options}->{overlay}->{image};
             $self->{style}->{overlayPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($self->{style}->{overlayImage});
-
             $self->{style}->{overlayPaddingLeft} = $parent->{model}->{collection}->{options}->{overlay}->{paddingLeft};
             $self->{style}->{overlayPaddingRight} = $parent->{model}->{collection}->{options}->{overlay}->{paddingRight};
             $self->{style}->{overlayPaddingTop} = $parent->{model}->{collection}->{options}->{overlay}->{paddingTop};

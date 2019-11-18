@@ -863,8 +863,8 @@ use Gtk3;
         $allTable->set_border_width($GCUtils::margin);
         
         my $labelType = new GCHeaderLabel($parent->{lang}->{AdvancedSearchType});
-        $self->{testAnd} = Gtk3::RadioButton::new(undef, $parent->{lang}->{AdvancedSearchTypeAnd});
-        $self->{testOr} = Gtk3::RadioButton::new($self->{testAnd}->get_group, $parent->{lang}->{AdvancedSearchTypeOr});
+        $self->{testAnd} = Gtk3::RadioButton->new_with_label_from_widget(undef, $parent->{lang}->{AdvancedSearchTypeAnd});
+        $self->{testOr}  = Gtk3::RadioButton->new_with_label_from_widget($self->{testAnd}, $parent->{lang}->{AdvancedSearchTypeOr});
 
         my $prefStock = Gtk3::Stock::lookup('gtk-preferences');
         (my $prefLabel = $prefStock->{label}) =~ s/_//;

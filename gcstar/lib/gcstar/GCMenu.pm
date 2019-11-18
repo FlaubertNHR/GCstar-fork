@@ -1458,7 +1458,7 @@ use strict;
                     # pressing Tab or Shift-Tab
                     $self->{controls}->{quickEntry}->signal_connect('key-press-event' => sub {
                         my ($widget, $event) = @_;
-                        my $key = Gtk3::Gdk->keyval_name($event->keyval);
+                        my $key = Gtk3::Gdk::keyval_name($event->keyval);
                         if ($key eq 'Tab')
                         {
                             $self->{controls}->{quickFields}->grab_focus;
@@ -1469,7 +1469,7 @@ use strict;
                     });
                     $self->{controls}->{quickFields}->signal_connect('key-press-event' => sub {
                         my ($widget, $event) = @_;
-                        my $key = Gtk3::Gdk->keyval_name($event->keyval);
+                        my $key = Gtk3::Gdk::keyval_name($event->keyval);
                         my $state = $event->get_state;
                         if (($key =~ /Tab$/) && ($state =~ /shift-mask/))
                         {

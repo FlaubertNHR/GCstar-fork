@@ -846,7 +846,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{parent} = $parent;
 
         $self->{lang} = $parent->{lang};
-        $self->{tooltips} = $parent->{tooltips};
+        #GTK unused $self->{tooltips} = $parent->{tooltips};
 
         ################
         # Main options
@@ -1046,11 +1046,10 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $pathRow++;
         $tablePath->attach($labelProgramsGroup, 0, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
         
-        $self->{systemPrograms} = Gtk3::RadioButton::new(undef, $parent->{lang}->{OptionsProgramsSystem});
+        $self->{systemPrograms} = Gtk3::RadioButton->new_with_label_from_widget(undef, $parent->{lang}->{OptionsProgramsSystem});
         $pathRow++;
         $tablePath->attach($self->{systemPrograms}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
-        $self->{programTypeGroup} = $self->{systemPrograms}->get_group;
-        $self->{userPrograms} = Gtk3::RadioButton::new($self->{programTypeGroup}, $parent->{lang}->{OptionsProgramsUser});
+        $self->{userPrograms} = Gtk3::RadioButton->new_with_label_from_widget($self->{systemPrograms}, $parent->{lang}->{OptionsProgramsUser});
         $self->{defineProgramsButton} = new GCButton($parent->{lang}->{OptionsProgramsSet});
         $self->{defineProgramsButton}->signal_connect('clicked' => sub {
             $self->{programsDialog} = new GCProgramsOptionsDialog($self)
@@ -1098,11 +1097,10 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{picturesNameFormat} = new GCLabel($parent->{lang}->{OptionsPicturesFormat});
         $pathRow += 2;
         $tablePath->attach($self->{picturesNameFormat}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
-        $self->{picturesNameAuto} = new Gtk3::RadioButton(undef, $parent->{lang}->{OptionsPicturesFormatInternal});
+        $self->{picturesNameAuto} = Gtk3::RadioButton->new_with_label_from_widget(undef, $parent->{lang}->{OptionsPicturesFormatInternal});
         $pathRow++;
         $tablePath->attach($self->{picturesNameAuto}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 2*$GCUtils::margin, 0);
-        $self->{picturesNameGroup} = $self->{picturesNameAuto}->get_group;
-        $self->{picturesNameTitle} = new Gtk3::RadioButton($self->{picturesNameGroup}, $parent->{lang}->{OptionsPicturesFormatTitle});
+        $self->{picturesNameTitle} = Gtk3::RadioButton->new_with_label_from_widget($self->{picturesNameAuto}, $parent->{lang}->{OptionsPicturesFormatTitle});
         $pathRow++;
         $tablePath->attach($self->{picturesNameTitle}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 2*$GCUtils::margin, 0);
 

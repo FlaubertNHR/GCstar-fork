@@ -107,15 +107,15 @@ use strict;
     sub refreshPopup
     {
         my $self = shift;
-        # Old versions of Gtk3 don't support set_tooltip_markup
+        # Old versions of Gtk2 don't support set_tooltip_markup
         eval {
             $self->set_tooltip_markup($self->{dataManager}->getSummary($self->{info}->{idx}));
         };
         if ($@)
         {
-            print "$@\n";
+            print "\nDBG GCImageListItem refreshPopup $@\n";
             # So we do it the old way for them
-            $self->set_tootip_text($self->{info}->{title}, '');
+            $self->set_tooltip_text($self->{info}->{title}, '');
         }
     }
     
@@ -232,7 +232,7 @@ use strict;
         $self->{keyHandler} = $self->signal_connect('key-press-event' => sub {
             my ($widget, $event) = @_;
             my $displayed = $self->{container}->convertIdxToDisplayed($widget->{idx});
-            my $key = Gtk3::Gdk->keyval_name($event->keyval);
+            my $key = Gtk3::Gdk::keyval_name($event->keyval);
             if ($key eq 'Delete')
             {
                 $widget->{container}->{parent}->deleteCurrentItem;
@@ -243,7 +243,7 @@ use strict;
                 $widget->{container}->displayDetails(1, $widget->{idx});
                 return 1;
             }
-            my $unicode = Gtk3::Gdk->keyval_to_unicode($event->keyval);
+            my $unicode = Gtk3::Gdk::keyval_to_unicode($event->keyval);
             if ($unicode)
             {
                 $self->{container}->showSearch(pack('U',$unicode));
@@ -681,19 +681,17 @@ use strict;
             }
             $self->{forceUpdate} = 0;
             
-            eval {
-                $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($fileName));
-            };
+            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($fileName));
         }
         else
         {
             # When a zoom is requested, we have to generate the picture
             $fileName = $self->getCachedFileName($info);
             # Get picture size from cached file to avoid re-computing everything
-            my ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf->get_file_info(localName($fileName));
+            my ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(localName($fileName));
             # Then open the original file
             my $origFileName = localName($info->{picture});
-            if ((! -f localName($origFileName)) || (! -f localName($origFileName)))
+            if ((! -f localName($origFileName)) || (! -r localName($origFileName)))
             { 
                 $origFileName = $self->{defaultImage};
             }
@@ -702,12 +700,10 @@ use strict;
                 $zoom -= 0.01;
             }
             
-            eval {
-                $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($origFileName));
-                my $newWidth = int($picWidth * $zoom);
-                my $newHeight = int($picHeight * $zoom);
-                $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $newWidth, $newHeight, 1, 0);            
-            };
+            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($origFileName));
+            my $newWidth = int($picWidth * $zoom);
+            my $newHeight = int($picHeight * $zoom);
+            $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $newWidth, $newHeight, 1, 0);            
         }
             
         return $pixbuf;
@@ -760,8 +756,8 @@ use strict;
         #my $title = $info->{title};
         #$title =~ s/[^a-zA-Z0-9]*//g;
         # Get original picture format
-        my ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf->get_file_info(localName($srcImage));
-
+        my ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(localName($srcImage));
+        #GTK TODO : picFormat may sometimes be corrupted
         # Loop through possible sizes
         for (my $size = 0; $size < 5; $size++) {
             my $imgWidth;
@@ -777,14 +773,14 @@ use strict;
             
             # Scale pixbuf and save
             my $scaledPixbuf = GCUtils::scaleMaxPixbuf($origPixbuf, $imgWidth, $imgHeight, 0, 0);
-            if ($picFormat->{name} eq 'jpeg')
-            {
-                $scaledPixbuf->save (localName($cacheFilename), 'jpeg', quality => '99');     
-            }
-            else
-            {
+            #GTK if ($picFormat->{name} eq 'jpeg')
+            #GTK {
+            #GTK     $scaledPixbuf->save (localName($cacheFilename), 'jpeg', quality => '99');     
+            #GTK }
+            #GTK else
+            #GTK {
                 $scaledPixbuf->save (localName($cacheFilename), 'png');                    
-            }
+            #GTK }
         }
     }
 

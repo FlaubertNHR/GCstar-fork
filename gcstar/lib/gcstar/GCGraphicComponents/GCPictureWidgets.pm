@@ -493,7 +493,7 @@ BEGIN {
         $self->signal_connect('key-press-event' => sub {
             return 0 if ! $self->{flipActivated};
             my ($widget, $event) = @_;
-            my $key = Gtk3::Gdk->keyval_name($event->keyval);
+            my $key = Gtk3::Gdk::keyval_name($event->keyval);
             
             if (($key eq 'f') || ($key eq 'BackSpace'))
             {

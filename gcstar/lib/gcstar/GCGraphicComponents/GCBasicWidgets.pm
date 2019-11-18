@@ -1171,8 +1171,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         if ($defaultValue)
         {
             $self->{defaultButton} = GCButton->newFromStock('gtk-undo', 0, $parent->{lang}->{PanelRestoreDefault});
-            $self->{defaultButton}->set_tooltip($parent->{lang}->{PanelRestoreDefault}.$parent->{lang}->{Separator}.$defaultValue)
-                    if $parent->{tooltips};
+            $self->{defaultButton}->set_tooltip_text($parent->{lang}->{PanelRestoreDefault}.$parent->{lang}->{Separator}.$defaultValue);
             $self->pack_start($self->{defaultButton}, 0, 0, 0);
             $self->{defaultButton}->signal_connect('clicked' => sub {
                 $self->setValue($defaultValue);
@@ -1636,10 +1635,9 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $self = $class->SUPER::new(0,0);
         bless ($self, $class);
         
-        $self->{check}->[0] = Gtk3::RadioButton::new(undef,$parent->{lang}->{CheckUndef});
-        $self->{group} = $self->{check}->[0]->get_group;
-        $self->{check}->[1] = Gtk3::RadioButton::new($self->{group},$parent->{lang}->{CheckNo});
-        $self->{check}->[2] = Gtk3::RadioButton::new($self->{group},$parent->{lang}->{CheckYes});
+        $self->{check}->[0] = Gtk3::RadioButton->new_with_label_from_widget(undef,$parent->{lang}->{CheckUndef});
+        $self->{check}->[1] = Gtk3::RadioButton->new_with_label_from_widget($self->{check}->[0],$parent->{lang}->{CheckNo});
+        $self->{check}->[2] = Gtk3::RadioButton->new_with_label_from_widget($self->{check}->[1],$parent->{lang}->{CheckYes});
         
         $self->pack_start($self->{check}->[0], 0, 0, 10);
         $self->pack_start($self->{check}->[1], 0, 0, 10);
@@ -1844,7 +1842,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         
         $self->{list}->signal_connect('key-press-event' => sub {
             my ($widget, $event) = @_;
-            my $key = Gtk3::Gdk->keyval_name($event->keyval);
+            my $key = Gtk3::Gdk::keyval_name($event->keyval);
             if ((!$self->{readonly}) && ($key eq 'Delete'))
             {
                 $self->{removeButton}->activate;
@@ -1908,8 +1906,8 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         {
             push @{$self->{list}->{data}}, \@values;
             $self->{list}->select($#{$self->{list}->{data}});
-            my $path = $self->{list}->get_selection->get_selected_rows;
-            $self->{list}->scroll_to_cell($path, undef, 0, 0, 0) if $path;
+            my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
+            $self->{list}->scroll_to_cell(@{$rows}[0], undef, 0, 0, 0) if @{$rows}[0];
         }
     }
 

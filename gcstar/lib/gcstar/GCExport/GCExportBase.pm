@@ -150,7 +150,7 @@ use GCExportImport;
 
         $source =~ /.*?(\.[^.]*)$/;
         my $suffix = $1;
-        my $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($source));
+        my $pixbuf = Gtk3::Gdk::Pixbuf::new_from_file(localName($source));
         my ($width, $height) = ($pixbuf->get_width, $pixbuf->get_height);
         my $picWidth = $width * ($newHeight / $height);
         $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $picWidth, $newHeight, 1);

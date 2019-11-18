@@ -184,8 +184,8 @@ sub loadAllPlugins
             $self->SUPER::show();
             $self->show_all;
             $self->{fieldsList}->hide if $self->{hideFieldsList};
-            my ($path, $model) = $self->{pluginsList}->get_selection->get_selected_rows;
-            $self->{pluginsList}->scroll_to_cell($path, undef, 0, 0, 0) if $path;
+            my ($rows, $model) = $self->{pluginsList}->get_selection->get_selected_rows;
+            $self->{pluginsList}->scroll_to_cell(@{$rows}[0], undef, 0, 0, 0) if @{$rows}[0];
             
             my $response = $self->run;
             $self->{plugin} = undef;
@@ -1513,11 +1513,11 @@ sub loadAllPlugins
                     {
                         $self->{tooltip}->show_all;
                         Gtk3->grab_add($self->{tooltip});
-                        Gtk3::Gdk->pointer_grab(
+                        Gtk3::Gdk::pointer_grab(
                             $self->{tooltip}->window, 1,
                             [qw/button-press-mask button-release-mask pointer-motion-mask/],
                             undef, undef, 0);
-                        Gtk3::Gdk->keyboard_grab ($self->{tooltip}->window, 0, 0);
+                        Gtk3::Gdk::keyboard_grab ($self->{tooltip}->window, 0, 0);
                         $self->{tooltip}->grab_focus;
                         my ($thisx, $thisy) = $self->{tooltip}->window->get_origin;
                         # The window to be a bit away from the mouse pointer.
