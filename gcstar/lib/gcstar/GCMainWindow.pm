@@ -3486,66 +3486,68 @@ use Gtk3;
     sub createStockItems
     {
         my $self = shift;
-        
+
         my $baseStock;
         $baseStock->{translation_domain} = 'gtk30';
         $baseStock->{keyval} = 0;
         $baseStock->{modifier} = [  ];
-        
+
         $baseStock->{stock_id} = 'gtk-execute';
         $baseStock->{label} = $self->{lang}->{ToolbarRandom};
-        Gtk3::Stock::stock_add($baseStock);
-        
+        GCUtils::Stock_add($baseStock);
+
         $baseStock->{stock_id} = 'gtk-refresh';
         $baseStock->{label} = $self->{lang}->{ToolbarAll};
-        Gtk3::Stock::add($baseStock);
-        
+        GCUtils::Stock_add($baseStock);
+
         $baseStock->{stock_id} = 'gtk-convert';
         $baseStock->{label} = $self->{lang}->{MenuImport};
-        Gtk3::Stock::add($baseStock);
-        
+        GCUtils::Stock_add($baseStock);
+
         $baseStock->{stock_id} = 'gtk-revert-to-saved';
         $baseStock->{label} = $self->{lang}->{MenuExport};
-        Gtk3::Stock::add($baseStock);
+        GCUtils::Stock_add($baseStock);
 
         $baseStock->{stock_id} = 'gtk-dnd';
         $baseStock->{label} = $self->{lang}->{MenuDuplicate};
-        Gtk3::Stock::add($baseStock);
+        GCUtils::Stock_add($baseStock);
+
         my $iconFactory = Gtk3::IconFactory->new;
         $iconFactory->add('gtk-dnd', (Gtk3::IconFactory::lookup_default ('gtk-copy')));
         $iconFactory->add_default;      
 
         $baseStock->{stock_id} = 'gtk-jump-to';
         $baseStock->{label} = $self->{lang}->{PanelSearchButton};
-        Gtk3::Stock::add($baseStock);
+        GCUtils::Stock_add($baseStock);
 
         $baseStock->{stock_id} = 'gtk-help';
         #$baseStock->{keyval} = 'F1';
         #$baseStock->{modifier} = [];
         $baseStock->{label} = $self->{lang}->{MenuHelpContent};
-        Gtk3::Stock::add($baseStock);
+        GCUtils::Stock_add($baseStock);
 
         $baseStock->{stock_id} = 'gtk-about';
         $baseStock->{label} = $self->{lang}->{MenuAbout};
-        Gtk3::Stock::add($baseStock);
+        GCUtils::Stock_add($baseStock);
         
         $baseStock->{stock_id} = 'gtk-zoom-in';
         $baseStock->{label} = $self->{lang}->{ResultsPreview};
-        Gtk3::Stock::add($baseStock);
+        GCUtils::Stock_add($baseStock);
         
         my $addStock = Gtk3::Stock::lookup('gtk-add');
         # Ctrl-T
         $addStock->{keyval} = ord('T');
         $addStock->{modifier} = [ 'control-mask' ];
-        Gtk3::Stock->add($addStock);
+        GCUtils::Stock_add($addStock);
         
         my $selectAllStock = Gtk3::Stock::lookup('gtk-select-all');
         if (!$selectAllStock)
         {
+            print "\nDBG Stock setting gtk-select-all";
             $baseStock->{stock_id} = 'gtk-select-all';
             $baseStock->{label} = $self->{lang}->{DisplayOptionsAll};
             $baseStock->{modifier} = [];
-            Gtk3::Stock::add($baseStock);
+            GCUtils::Stock_add($baseStock);
         }
     }
 
@@ -3556,12 +3558,12 @@ use Gtk3;
 
         $self->{options}->save if $self->checkImagesDirectory(1);
         
-        #GTK TODO $self->createStockItems;
+        $self->createStockItems;
         $splash->setProgress(0.01) if $splash;
 
         $self->{modelsFactory} = new GCModelsCache($self);
 
-        # Gtk3::Rc->parse($self->{style}->{rcFile});
+        #GTK deprecated Gtk3::Rc->parse($self->{style}->{rcFile});
 
         $self->{AccelMapFile} = $ENV{GCS_CONFIG_HOME}.'/AccelMap';
         $self->{agent} = 'Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0';
@@ -4047,9 +4049,9 @@ use Gtk3;
 
         }
 
-        #$self->{itemsView}->setSortOrder;
+        $self->{itemsView}->setSortOrder;
 
-        #$splash->setProgress(0.99) if $splash;
+        $splash->setProgress(0.99) if $splash;
     }
     
     sub initEnd

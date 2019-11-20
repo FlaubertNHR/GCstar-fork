@@ -1055,19 +1055,24 @@ use strict;
         my $self = shift;
 
         Gtk3::AccelMap::foreach(undef, sub {
-            my ($path, $key, $modifier, $changed) = @_;
+            my ($foo, $path, $key, $modifier, $changed) = @_;
             if ($path =~ m|(gtk-.*?)$|)
             {
-                my $stockItem = Gtk3::Stock::lookup($1);
+                my $stockItem = GCUtils::Stock_lookup($1);
+                if (!$stockItem)
+                {
+                    $stockItem = Gtk3::Stock::lookup($1);
+                }
                 Gtk3::AccelMap::change_entry($path,
                                              $stockItem->{keyval},
                                              $stockItem->{modifier},
-                                             1);
+                                             1)
+                    if ($stockItem);
             }
             else
             {
                 Gtk3::AccelMap::change_entry($path,
-                                             undef,
+                                             0,
                                              [],
                                              1);
             }
@@ -1075,10 +1080,9 @@ use strict;
 
         Gtk3::AccelMap::change_entry('<main>/Bookmarks/Add',
                                      ord('d'),
- 	                            'control-mask',
+ 	                                 'control-mask',
                                      1);
         
-
         return $self;
     }
 

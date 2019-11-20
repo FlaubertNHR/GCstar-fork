@@ -31,15 +31,20 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - changes for get_selected_rows
 - image list displayed
 - popup menu displayed
+- restore acceleration map ok (with substitute to Gtk::Stock)
 
-
-## To check
+## To check and solve
 
 - append_page_menu, append_page
 - ->window->set_cursor
-- preferences : date
+- bug after saving preferences 
 - importation dialog not closing
-
+- accel_path in GCMenu (Gitlab issue)
+- detailed list configuration
+- HTML export
+- replace deprecated Gtk3::RcStyle
+- replace deprecated Gtk::Stock
+- critical dialog when pb with files
 
 
 

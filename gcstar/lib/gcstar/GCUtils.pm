@@ -191,6 +191,32 @@ sub RtfToString
     return $str;
 }
 
+# Stock : complement to Gtk::Gdk::Stock (deprecated) to allow modifications 
+
+our %Stock =  ();
+
+sub Stock_add
+{
+        my $stockItem = shift;
+        $GCUtils::Stock->{$stockItem->{stock_id}} = {};
+        for (keys %$stockItem)
+        {
+            $GCUtils::Stock->{$stockItem->{stock_id}}->{$_} = $stockItem->{$_} ;
+        };
+        return;
+};
+
+sub Stock_lookup
+{
+    my $stock_id = shift;
+    my $result = undef;
+    eval
+    {
+        $result = $GCUtils::Stock->{$stock_id};
+    };
+    return $result;
+}
+
 
 {
     package GCPreProcess;
@@ -460,14 +486,14 @@ sub inArrayTest
     return 0;
 }
 
-my $rc_style = Gtk3::RcStyle->new;
+#GTK deprecated my $rc_style = Gtk3::RcStyle->new;
 
 sub setWidgetPixmap
 {
     my ($widget, $imageFile) = @_;
-    #GTK $rc_style->bg_pixmap_name('normal', $imageFile);
-    #GTK $rc_style->bg_pixmap_name('insensitive', $imageFile);
-    $widget->modify_style($rc_style);
+    #GTK deprecated $rc_style->bg_pixmap_name('normal', $imageFile);
+    #GTK deprecated $rc_style->bg_pixmap_name('insensitive', $imageFile);
+    #GTK deprecated $widget->modify_style($rc_style);
 
 #    my $style = $widget->parent->get_style->copy;
 #    $style->bg_pixmap('normal', $image);
