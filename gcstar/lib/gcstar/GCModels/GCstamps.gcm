@@ -464,7 +464,7 @@ name="GCstamps">
       <filter comparison="contain" field="gcsfield21" numeric="false" quick="false" />
       <filter comparison="contain" field="gcsfield6" numeric="false" quick="false" />
       <filter comparison="contain" field="gcsfield7" numeric="false" quick="false" />
-      <filter comparison="contain" field="gcsfiled83" numeric="false" quick="false" />
+      <filter comparison="contain" field="gcsfield83" numeric="false" quick="false" />
     </group>
     <group label="Condition">
       <filter comparison="contain" field="gcsfield13" numeric="false" quick="false" />
