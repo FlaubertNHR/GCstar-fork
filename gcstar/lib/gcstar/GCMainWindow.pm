@@ -3543,7 +3543,6 @@ use Gtk3;
         my $selectAllStock = Gtk3::Stock::lookup('gtk-select-all');
         if (!$selectAllStock)
         {
-            print "\nDBG Stock setting gtk-select-all";
             $baseStock->{stock_id} = 'gtk-select-all';
             $baseStock->{label} = $self->{lang}->{DisplayOptionsAll};
             $baseStock->{modifier} = [];

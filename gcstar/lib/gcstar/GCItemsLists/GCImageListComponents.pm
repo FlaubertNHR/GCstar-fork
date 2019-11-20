@@ -113,7 +113,6 @@ use strict;
         };
         if ($@)
         {
-            print "\nDBG GCImageListItem refreshPopup $@\n";
             # So we do it the old way for them
             $self->set_tooltip_text($self->{info}->{title}, '');
         }
@@ -691,7 +690,7 @@ use strict;
             my ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(localName($fileName));
             # Then open the original file
             my $origFileName = localName($info->{picture});
-            if ((! -f localName($origFileName)) || (! -r localName($origFileName)))
+            if ((! -f $origFileName) || (! -r $origFileName))
             { 
                 $origFileName = $self->{defaultImage};
             }

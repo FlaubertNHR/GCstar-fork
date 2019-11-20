@@ -1135,7 +1135,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{button} = new GCButton($self->{parent}->{parent}->{lang}->{PanelSelectFileTitle});
 
         # For video/ebook/audio files, set file pattern filters
-        if (($fieldType eq 'video') || ($fieldType eq 'ebook') || ($fieldType eq 'audio'))
+        if ($fieldType && (($fieldType eq 'video') || ($fieldType eq 'ebook') || ($fieldType eq 'audio')))
         {
             $self->setPatternFilter([$self->{parent}->{lang}->{FileVideoFiles}, \@videoExtensions])
                 if ($fieldType eq 'video');
@@ -1179,7 +1179,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         
         # Add the 'select file' button only if the field is not a url field
         $self->pack_start($self->{button}, 0, 0, 0)
-            if ($fieldType ne 'url');
+            if ($fieldType && $fieldType ne 'url');
 
         return $self;
     }
@@ -2292,6 +2292,11 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my ($proto, $label, $disableMarkup) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new;
+        if (! defined $label) 
+        {
+            print "\nDBG !!!!!!! no label, setting dummy one " ;
+            $label = 'XXX Dummy label XXX';
+        }
         bless ($self, $class);
         $self->set_markup($label) unless $disableMarkup;
         $self->set_label($label) if $disableMarkup;

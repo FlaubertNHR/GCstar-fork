@@ -428,12 +428,11 @@ use strict;
         $info->{expand} = 'default' if !exists $info->{expand};
         if ($container->isa('Gtk3::Notebook'))
         {
-            $container->append_page($widget);#GTK ,$self->{model}->getDisplayedText($info->{title}));
-            
+            $container->append_page($widget, Gtk3::Label->new($self->{model}->getDisplayedText($info->{title})));
         }
         elsif ($container->isa('Gtk3::Table'))
         {
-            my $left = $info->{col};
+            my $left = ($info->{col} ? $info->{col} : 0);
             my $right = $left + ($info->{colspan} ? $info->{colspan} : 1);
             my $top = $info->{row};
             my $bottom = $top + ($info->{rowspan} ? $info->{rowspan} : 1);

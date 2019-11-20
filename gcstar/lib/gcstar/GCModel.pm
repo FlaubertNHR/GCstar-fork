@@ -1281,7 +1281,7 @@ our $linkNameSeparator = '##';
     {
         my ($self, $id) = @_;
         my @result;
-        if ($id eq $self->{commonFields}->{borrower}->{name})
+        if ($self->{commonFields}->{borrower}->{name} && $id eq $self->{commonFields}->{borrower}->{name})
         {
             @result = (
                         {value => '', displayed => ''},
@@ -2872,9 +2872,9 @@ use Gtk3;
         $hboxFilters->pack_start($self->{filtersOptionsTable}, 1, 1, $GCUtils::halfMargin);
         $vboxFilters->pack_start($hboxFilters,1,1,0);
 
-        $self->{notebook}->append_page($vboxFields); #GTK , $parent->{lang}->{ModelFields});
-        $self->{notebook}->append_page($vboxOptions); #GTK , $parent->{lang}->{ModelOptions});
-        $self->{notebook}->append_page($vboxFilters); #GTK , $parent->{lang}->{ModelFilters});
+        $self->{notebook}->append_page($vboxFields, Gtk3::Label->new($parent->{lang}->{ModelFields}));
+        $self->{notebook}->append_page($vboxOptions, Gtk3::Label->new($parent->{lang}->{ModelOptions}));
+        $self->{notebook}->append_page($vboxFilters, Gtk3::Label->new($parent->{lang}->{ModelFilters}));
         
         $self->get_content_area->pack_start($hboxCollectionName, 0, 0, $GCUtils::margin);
         $self->get_content_area->pack_start($self->{notebook}, 1, 1, 0);

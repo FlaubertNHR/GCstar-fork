@@ -1326,11 +1326,11 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $conveniencesButton = GCImageBox->new_from_stock('gtk-properties',
                                                           $parent->{lang}->{OptionsConveniences});
         
-        $tabs->append_page_menu($vboxMain, $mainButton); #GTK , Gtk3::Label->new($parent->{lang}->{OptionsMain}));
-        $tabs->append_page_menu($vboxDisplay, $displayButton); # GTK , Gtk3::Label->new($parent->{lang}->{OptionsDisplay}));
-        $tabs->append_page_menu($vboxPath, $pathButton); #GTK, Gtk3::Label->new($parent->{lang}->{OptionsPaths}));
-        $tabs->append_page_menu($vboxInternet, $internetButton); #GTK, Gtk3::Label->new($parent->{lang}->{OptionsInternet}));
-        $tabs->append_page_menu($vboxConvenience, $conveniencesButton); #GTK, Gtk3::Label->new($parent->{lang}->{OptionsConveniences}));
+        $tabs->append_page_menu($vboxMain, $mainButton, Gtk3::Label->new($parent->{lang}->{OptionsMain}));
+        $tabs->append_page_menu($vboxDisplay, $displayButton, Gtk3::Label->new($parent->{lang}->{OptionsDisplay}));
+        $tabs->append_page_menu($vboxPath, $pathButton, Gtk3::Label->new($parent->{lang}->{OptionsPaths}));
+        $tabs->append_page_menu($vboxInternet, $internetButton, Gtk3::Label->new($parent->{lang}->{OptionsInternet}));
+        $tabs->append_page_menu($vboxConvenience, $conveniencesButton, Gtk3::Label->new($parent->{lang}->{OptionsConveniences}));
 
         $self->get_content_area->pack_start($tabs, 1, 1, 0);
         $self->{optionstabs}=$tabs;
@@ -1654,7 +1654,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             $scroll->add_with_viewport($vbox);
             $scroll->set_shadow_type('none');
             ($scroll->get_children)[0]->set_shadow_type('none');
-            $self->{tabs}->append_page($frame); #GTK, $_->{title});
+            $self->{tabs}->append_page($frame, Gtk3::Label->new($_->{title}));
         }
 		
 		$self->{hboxActions} = new Gtk3::HBox(0,0);

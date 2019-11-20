@@ -1583,7 +1583,8 @@ my $timeOutBetweenEnhancements = 50;
         
         if ($self->{style}->{withImage})
         {
-            $label = new GCColorLabel(Gtk3::Gdk::Color->parse('#000000'));
+            my ($result, $color) = Gtk3::Gdk::Color::parse('#000000');
+            $label = new GCColorLabel($color);
             $label->set_markup('<span '.$self->{style}->{groupStyle}.">$fixedTitle</span>");
             GCUtils::setWidgetPixmap($label, $self->{groupBgFile});
         }
@@ -1601,7 +1602,6 @@ my $timeOutBetweenEnhancements = 50;
     sub addGroup
     {
         my ($self, $group, $refGroup, $immediate) = @_;
-        
         my $listBox = new Gtk3::VBox(0,0);
         my $list = new GCBaseImageList($self, $self->{columns});
         if ($self->{groupItems})
