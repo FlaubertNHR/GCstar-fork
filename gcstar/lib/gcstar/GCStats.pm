@@ -304,7 +304,7 @@ BEGIN {
         $self->{typeOption} = new GCMenuList($self->{choices}, 4);
         $self->{typeOption}->setValue('3dpie');
         my $typeLabel = new GCLabel($parent->{lang}->{StatsKindOfGraph});
-        $self->{fieldLabel} = new GCLabel($parent->{lang}->{ModelFieldTypeDate});
+        $self->{fieldLabel} = new GCLabel($parent->{lang}->{StatsFieldToUse});
         $self->{fieldOption} = new GCFieldSelector(0, undef, 1);
         $self->{dateLabel} = new GCLabel($parent->{lang}->{ModelFieldTypeDate});
         $self->{dateOption} = new GCFieldSelector(0, undef, 1, 0, 0, 'date');

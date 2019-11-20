@@ -555,7 +555,7 @@ use locale;
     {
         my ($self, $viewedIter) = @_;
         my $nextIter = $viewedIter;
-        $self->{completeModel}->iter_next($nextIter);
+        $nextIter = 0 if (! $self->{completeModel}->iter_next($nextIter));
         # If we removed the last one, we are using the previous one.
         $nextIter = $self->{completeModel}->iter_nth_child(undef, $self->{count} - 1)
             if !$nextIter && ($self->{count} > 0);
@@ -1448,7 +1448,16 @@ use locale;
         my ($self, $order, $splash, $willFilter) = @_;
         $self->{orderSet} = 1;
         my $progressNeeded = ($splash && !$willFilter);
-        my ($realOrder, $field) = ($self->{preferences}->sortOrder, $self->{preferences}->sortField);
+        my $realOrder;
+        my $field;
+        if ($self->{preferences}->sortOrder && $self->{preferences}->sortField)
+        {
+            ($realOrder, $field) = ($self->{preferences}->sortOrder, $self->{preferences}->sortField);
+        }
+        else
+        {
+            ($realOrder, $field) = (1, $self->{titleField});
+        }
         my $step;
         if ($progressNeeded)
         {
@@ -1464,6 +1473,7 @@ use locale;
 
     sub testIter
     {
+
         my ($self, $filter, $items, $iter) = @_;
         my $idx = $self->convertChildIterToIdx($iter);
         my $displayed;
@@ -1503,7 +1513,7 @@ use locale;
                 {
                     my $displayed = GCDetailedList::testIter($self, $filter, $items, $childIter);
                     $showParent ||= $displayed;
-                    $self->{model}->iter_next($childIter);
+                    $childIter = 0 if (! $self->{model}->iter_next($childIter));
                 }
                 $self->{model}->set($iter,
                                     $self->{visibleCol},
@@ -1514,7 +1524,7 @@ use locale;
             {
                 GCDetailedList::testIter($self, $filter, $items, $iter);
             }
-            $self->{model}->iter_next($iter);
+            $iter = 0 if (! $self->{model}->iter_next($iter));
         }
         $self->{filter}->refilter;
         $self->refreshCounts if ($self->{addCount});
@@ -1610,7 +1620,7 @@ use locale;
             {
                 $totals{$field} += ($self->{subModel}->get($childIter))[$self->{fieldToId}->{$field}];
             }
-            $self->{subModel}->iter_next($childIter);
+            $childIter = 0 if (! $self->{subModel}->iter_next($childIter));
         }
         for $field(@{$self->{numericFields}})
         {
@@ -1730,7 +1740,7 @@ use locale;
         {
             return $master if ($self->{model}->iter_has_child($master))
                            && ($self->getIterCollection($master) eq $realCollection);
-            $self->{model}->iter_next($master);
+            $master = 0 if (! $self->{model}->iter_next($master));
         }
         return undef;
     }
@@ -1743,7 +1753,7 @@ use locale;
         while ($iter)
         {
             last if $idx == $self->convertChildIterToIdx($iter);
-            $self->{model}->iter_next($iter);
+            $iter = 0 if (! $self->{model}->iter_next($iter));
         }
         if ($iter)
         {
@@ -1851,14 +1861,14 @@ use locale;
         my ($self, $iter, $indexes) = @_;
         # Return index of iter following current one in view
         my $nextIter = $iter;
-        $self->{completeModel}->iter_next($nextIter);
+        $nextIter = 0 if (! $self->{completeModel}->iter_next($nextIter));
         if (!$nextIter)
         {
             my $parentIter = $self->{completeModel}->iter_parent($iter);
             if ($parentIter)
             {
                 $nextIter = $parentIter;
-                $self->{completeModel}->iter_next($nextIter);
+                $nextIter = 0 if (! $self->{completeModel}->iter_next($nextIter));
             }
             if (!$nextIter)
             {

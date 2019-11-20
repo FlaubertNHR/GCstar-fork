@@ -602,7 +602,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub lock
     {
         my ($self, $locked) = @_;
-    
         ($self->get_children)[0]->set_can_focus(!$locked);
         ($self->get_children)[1]->set_sensitive(!$locked);
     }
@@ -2115,7 +2114,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my ($self, $formatted) = @_;
         my $iter = $self->get_active_iter;
         my $value = '';
-        $value = ($self->{listModel}->get($iter))[0] if ($iter && %{$self->{listModel}});
+        $value = ($self->{listModel}->get($iter))[0] if ($iter);
         $value = $self->valueToDisplayed($value) if $formatted;
         return $value;
     }

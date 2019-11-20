@@ -423,7 +423,7 @@ use strict;
         return $self->{loaded}->{information};
     }
 
-   sub setInformation
+    sub setInformation
     {
         my ($self, $info) = @_;
         # add $info to the current information
