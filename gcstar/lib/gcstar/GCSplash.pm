@@ -61,10 +61,10 @@ use Gtk3;
         $self->{progress} = new Gtk3::ProgressBar;
         $self->{progress}->set_size_request(240,-1);
 
-        my $color_fg = Gtk3::Gdk::Color::parse('#1c86ee');
-        my $color_progress_bg = Gtk3::Gdk::Color::parse('#ffffff');
-        my $color_progress_fg = Gtk3::Gdk::Color::parse('#1c86ee');
-        my $color_progress_text = Gtk3::Gdk::Color::parse('#cdad00');
+        my ($result1, $color_fg) = Gtk3::Gdk::Color::parse('#1c86ee');
+        my ($result2, $color_progress_bg) = Gtk3::Gdk::Color::parse('#ffffff');
+        my ($result3, $color_progress_fg) = Gtk3::Gdk::Color::parse('#1c86ee');
+        my ($result4, $color_progress_text) = Gtk3::Gdk::Color::parse('#cdad00');
 
         $self->{label}->modify_fg('normal', $color_fg);
         $self->{progress}->modify_bg('normal', $color_progress_bg);

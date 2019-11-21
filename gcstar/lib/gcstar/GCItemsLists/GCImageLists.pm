@@ -971,7 +971,7 @@ my $timeOutBetweenEnhancements = 50;
             my $newSort = $self->{sortField} eq $self->{titleField} ? $newTitle : $new->{$self->{sortField}};
 
             $self->{boxes}->[$previousDisplayed]->{info}->{title} = $newTitle;
-            $self->{boxes}->[$previousDisplayed]->set_tooltip_text($newTitle, '');
+            $self->{boxes}->[$previousDisplayed]->set_tooltip_text($newTitle);
             my $newItemsArrayIdx;
             ($newDisplayed, $newItemsArrayIdx) = $self->findPlace(undef, $newSort);
             $self->{itemsArray}[$previousDisplayed]->{sortValue} = $newSort;

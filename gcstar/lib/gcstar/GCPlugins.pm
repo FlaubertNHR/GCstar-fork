@@ -1307,8 +1307,10 @@ sub loadAllPlugins
         $self->{tooltip} = Gtk3::Window->new('popup');
         $self->{tooltip}->set_decorated(0);
         $self->{tooltip}->set_sensitive(1);
-        $self->{tooltip}->modify_fg('normal', Gtk3::Gdk::Color->parse('#000000'));
-        $self->{tooltip}->modify_bg('normal', Gtk3::Gdk::Color->parse('#ffffbf'));
+        my ($result1, $color1) = Gtk3::Gdk::Color::parse('#000000');
+        $self->{tooltip}->modify_fg('normal', $color1);
+        my ($result2, $color2) = Gtk3::Gdk::Color::parse('#ffffbf');
+        $self->{tooltip}->modify_bg('normal', $color2);
         $self->{tooltip}->set_position('mouse');
         $self->{tooltip}->add($self->{tooltipLabel});
         $self->{tooltip}->signal_connect('button_press_event' => sub {
