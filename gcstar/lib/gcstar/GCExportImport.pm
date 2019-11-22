@@ -378,11 +378,11 @@ use GCDialogs;
 #                $button->signal_connect('clicked' => sub {
 #                    my $dialog = new Gtk3::ColorSelectionDialog($label);
 #                    my $previous = Gtk3::Gdk::Color->parse($entry->get_text);
-#                    $dialog->colorsel->set_current_color($previous) if $previous;
+#                    $dialog->get_color_selection->set_current_color($previous) if $previous;
 #                    my $response = $dialog->run;
 #                    if ($response eq 'ok')
 #                    {
-#                        my $color = $dialog->colorsel->get_current_color;
+#                        my $color = $dialog->get_color_selection->get_current_color;
 #                        my $red = $color->red / 257;
 #                        my $blue = $color->blue / 257;
 #                        my $green = $color->green / 257;

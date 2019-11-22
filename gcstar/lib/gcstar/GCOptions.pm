@@ -692,46 +692,46 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         else
         {
             # Toolbar and status bar
-            $self->{labelToolbar}->hide_all;
-            $self->{toolbarOption}->hide_all;
-            $self->{labelToolbarPosition}->hide_all;
-            $self->{toolbarPositionOption}->hide_all;
-            $self->{labelExpandersMode}->hide_all;
-            $self->{expandersMode}->hide_all;
+            $self->{labelToolbar}->hide;
+            $self->{toolbarOption}->hide;
+            $self->{labelToolbarPosition}->hide;
+            $self->{toolbarPositionOption}->hide;
+            $self->{labelExpandersMode}->hide;
+            $self->{expandersMode}->hide;
             if ($self->{dateFormat})
             {
-                $self->{labelDateFormat}->hide_all;
-                $self->{dateFormat}->hide_all;
+                $self->{labelDateFormat}->hide;
+                $self->{dateFormat}->hide;
             }
-            $self->{useStars}->hide_all;
+            $self->{useStars}->hide;
             # CD Device
-            $self->{cdDeviceLabel}->hide_all;
-            $self->{cdDevice}->hide_all;
+            $self->{cdDeviceLabel}->hide;
+            $self->{cdDevice}->hide;
             # Pictures
-            $self->{picturesNameFormat}->hide_all;
-            $self->{picturesNameAuto}->hide_all;
-            $self->{picturesNameTitle}->hide_all;
-            $self->{useRelativePaths}->hide_all;
+            $self->{picturesNameFormat}->hide;
+            $self->{picturesNameAuto}->hide;
+            $self->{picturesNameTitle}->hide;
+            $self->{useRelativePaths}->hide;
             # Internet searches
-            $self->{searchStop}->hide_all;
+            $self->{searchStop}->hide;
             # Internet access
-            $self->{proxycb}->hide_all;
-            $self->{proxyurl}->hide_all;
-            $self->{cookieJarcb}->hide_all;
-            $self->{cookieJarPath}->hide_all;
-            $self->{mailerLabel}->hide_all;
-            $self->{mailerOption}->hide_all;
-            $self->{hboxSMTP}->hide_all;
-            $self->{hboxMua}->hide_all;
+            $self->{proxycb}->hide;
+            $self->{proxyurl}->hide;
+            $self->{cookieJarcb}->hide;
+            $self->{cookieJarPath}->hide;
+            $self->{mailerLabel}->hide;
+            $self->{mailerOption}->hide;
+            $self->{hboxSMTP}->hide;
+            $self->{hboxMua}->hide;
             # Features
-            $self->{tearoffMenus}->hide_all;
-            $self->{autoload}->hide_all;
-            $self->{OptionsRestoreAccelerators}->hide_all;
+            $self->{tearoffMenus}->hide;
+            $self->{autoload}->hide;
+            $self->{OptionsRestoreAccelerators}->hide;
             # History
-            $self->{fileHistoryLabel}->hide_all;
-            $self->{labelHistorysize}->hide_all;
-            $self->{historysize}->hide_all;
-            $self->{buttonClearHistory}->hide_all;
+            $self->{fileHistoryLabel}->hide;
+            $self->{labelHistorysize}->hide;
+            $self->{historysize}->hide;
+            $self->{buttonClearHistory}->hide;
         }
         $self->{allShown} = 1;
         $self->{layoutOption}->signal_emit('changed');

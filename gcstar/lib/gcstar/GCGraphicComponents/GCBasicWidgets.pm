@@ -2499,7 +2499,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($proto, $columns, $labels, $headerStyle, $contentStyle, $topHeader) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new(1, $columns);
+        my $self  = $class->SUPER::new(1, $columns, 0);
 
         bless ($self, $class);
 
@@ -2556,7 +2556,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         }
         if ($#lines < 0)
         {
-            $self->hide_all;
+            $self->hide;
             return;
         }
         my $i = $self->{firstRow};

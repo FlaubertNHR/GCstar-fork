@@ -307,7 +307,7 @@ use strict;
         my $pixbuf = $self->createPixbuf($self->{info}, 0, 1.1);
         
         $pixbuf->saturate_and_pixelate($pixbuf, 1.5, 0);
-        $pixbuf = $pixbuf->composite_color_simple ($pixbuf->get_width, $pixbuf->get_height, 'nearest',220, 128, $self->{style}->{activeBgValue}, $self->{style}->{activeBgValue});
+        $pixbuf = $pixbuf->composite_color_simple ($pixbuf->get_width, $pixbuf->get_height, 'nearest',220, 128, $self->{style}->{activeBg}, $self->{style}->{activeBg});
         ($self->get_children)[0]->set_from_pixbuf($pixbuf);
     }
     

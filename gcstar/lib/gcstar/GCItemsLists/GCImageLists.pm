@@ -1444,7 +1444,7 @@ my $timeOutBetweenEnhancements = 50;
             my $red   = int($colors[0] / 257);
             my $green = int($colors[1] / 257);
             my $blue   = int($colors[2] / 257);
-            $self->{style}->{activeBgValue} = ($red << 16) + ($green << 8) + $blue;
+            $self->{style}->{activeBg} = ($red << 16) + ($green << 8) + $blue;
 
             if ($self->{style}->{withReflect}) 
             {
@@ -1461,10 +1461,10 @@ my $timeOutBetweenEnhancements = 50;
         {
             my @colors = split m/,/, $self->{preferences}->listBgColor;
             ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors;
-            $self->{style}->{inactiveBg} = new Gtk3::Gdk::Color($colors[0], $colors[1], $colors[2]);
+            $self->{style}->{inactiveBg} = new Gtk3::Gdk::Color($colors[0], $colors[1], $colors[2], 0);
             @colors = split m/,/, $self->{preferences}->listFgColor;
             ($colors[0], $colors[1], $colors[2]) = (0, 0, 0) if !@colors;
-            $self->{style}->{activeBg} = new Gtk3::Gdk::Color($colors[0], $colors[1], $colors[2]);
+            $self->{style}->{activeBg} = new Gtk3::Gdk::Color($colors[0], $colors[1], $colors[2], 0);
             $self->{mainList}->get_parent->modify_bg('normal', $self->{style}->{inactiveBg});
             $self->{mainList}->get_parent->modify_bg('active', $self->{style}->{inactiveBg});
             $self->{mainList}->get_parent->modify_bg('prelight', $self->{style}->{inactiveBg});

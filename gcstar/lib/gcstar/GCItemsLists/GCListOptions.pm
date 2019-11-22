@@ -186,12 +186,12 @@ use Gtk3;
         my $dialog = new Gtk3::ColorSelectionDialog($self->{lang}->{ImagesOptionsSelectColor});
         my $vboxPicture = new Gtk3::VBox(0,0);
         my @colors = split m/,/, $self->{'ml'.$type};
-        my $previous = new Gtk3::Gdk::Color($colors[0], $colors[1], $colors[2]);
-        $dialog->colorsel->set_current_color($previous) if $previous;
+        my $previous = new Gtk3::Gdk::Color($colors[0], $colors[1], $colors[2], 0);
+        $dialog->get_color_selection->set_current_color($previous) if $previous;
         my $response = $dialog->run;
         if ($response eq 'ok')
         {
-            my $color = $dialog->colorsel->get_current_color;
+            my $color = $dialog->get_color_selection->get_current_color;
             $self->{'ml'.$type} = join ',',$color->red, $color->green, $color->blue;
         }
         $dialog->destroy;
@@ -213,13 +213,12 @@ use Gtk3;
         my $class = ref($proto) || $proto;
         
         my $self  = $class->SUPER::new(14,4,1);
-        #my $self  = $class->SUPER::new(0,0);
         
         $self->{optionsManager} = $optionsManager;
         $self->{parent} = $parent;
         $self->{lang} = $parent->{lang};
 
-#        $self->set_row_spacings($GCUtils::halfMargin);
+        # $self->set_row_spacings($GCUtils::halfMargin);
         $self->set_col_spacings($GCUtils::margin);
         $self->set_border_width($GCUtils::margin);
 
@@ -285,10 +284,6 @@ use Gtk3;
         $self->{secondarySortOption} = new GCFieldSelector(0, undef, 1);
         $self->{secondarySortOption}->setModel($parent->{model});
 
-#        my $tableDisplay = new Gtk3::Table(5,2);
-#        $tableDisplay->set_row_spacings($GCUtils::halfMargin);
-#        $tableDisplay->set_col_spacings($GCUtils::margin);
-#        $tableDisplay->set_border_width($GCUtils::margin);
         my $imagesDisplayExpander = new GCExpander($self->{lang}->{OptionsImagesDisplayGroup}, 1);
         $self->attach($imagesDisplayExpander, 0, 4, 0, 1, 'fill', 'fill', 0, $GCUtils::quarterMargin);
         $self->attach($self->{resizeImgList}, 2, 4, 1, 2, 'fill', 'fill', 0, $GCUtils::quarterMargin);
@@ -328,15 +323,15 @@ use Gtk3;
             }
             else
             {
-                $self->{resizeImgList}->hide_all;
-                $self->{labelColumns}->hide_all;
-                $self->{columns}->hide_all;
-                $self->{imgSizeLabel}->hide_all;
-                $self->{imgSizeOption}->hide_all;
-                $self->{groupItems}->hide_all;
-                $self->{groupByOption}->hide_all;
-                $self->{secondarySort}->hide_all;
-                $self->{secondarySortOption}->hide_all;
+                $self->{resizeImgList}->hide;
+                $self->{labelColumns}->hide;
+                $self->{columns}->hide;
+                $self->{imgSizeLabel}->hide;
+                $self->{imgSizeOption}->hide;
+                $self->{groupItems}->hide;
+                $self->{groupByOption}->hide;
+                $self->{secondarySort}->hide;
+                $self->{secondarySortOption}->hide;
             }
         });  
         $imagesStyleExpander->signal_connect('activate' => sub {
@@ -353,14 +348,14 @@ use Gtk3;
             }
             else
             {
-                $self->{useOverlays}->hide_all;
-                $self->{listBgPicture}->hide_all;
-                $self->{labelStyle}->hide_all;
-                $self->{optionStyle}->hide_all;
-                $self->{labelBg}->hide_all;
-                $self->{buttonBg}->hide_all;
-                $self->{labelFg}->hide_all;
-                $self->{buttonFg}->hide_all;
+                $self->{useOverlays}->hide;
+                $self->{listBgPicture}->hide;
+                $self->{labelStyle}->hide;
+                $self->{optionStyle}->hide;
+                $self->{labelBg}->hide;
+                $self->{buttonBg}->hide;
+                $self->{labelFg}->hide;
+                $self->{buttonFg}->hide;
             }
         });
 

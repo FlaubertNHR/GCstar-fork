@@ -432,7 +432,7 @@ sub loadAllPlugins
             my $self = shift;
             $self->SUPER::show();
             $self->show_all;
-            #GTK ($self->get_action_area->get_children)[1]->hide_all;
+            #GTK ($self->get_action_area->get_children)[1]->hide;
             my $response = $self->run;
             $self->hide;
         }

@@ -33,6 +33,9 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - popup menu displayed
 - restore acceleration map ok (with substitute to Gtk::Stock)
 - workaround in AllMovie to Gtk3::SimpleList being more strict with columns
+- compact and read only mode (deprecated hide_all)
+- color selection (changes from colorsel to get_color_selection)
+
 
 ## To check and solve
 
@@ -47,6 +50,7 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - replace deprecated Gtk::Stock
 - CriticalDialog doesn't open when pb with files
 - warnings from Gtk3.pm and Glib/Object/Introspection.pm
+- Table deprecated, to be replaced by Grid
 
 
 

@@ -819,7 +819,7 @@ use strict;
         close STYLE;
         foreach (keys %{$self->{styles}})
         {
-            $self->{styles}->{$_}->{bgColor} = Gtk3::Gdk::Color->parse($self->{styles}->{$_}->{bg});
+            $self->{styles}->{$_}->{bgColor} = Gtk3::Gdk::Color::parse($self->{styles}->{$_}->{bg});
             $self->{styles}->{$_}->{style} = $self->{styles}->{$_}->{style}
                                            . " foreground='".$self->{styles}->{$_}->{color}."'";
         }
@@ -914,11 +914,11 @@ use strict;
         
         if ($widget->isa('GCColorExpander'))
         {
-            my $arrowColor = Gtk3::Gdk::Color->parse($self->{styles}->{expander}->{arrow});
+            my $arrowColor = Gtk3::Gdk::Color::parse($self->{styles}->{expander}->{arrow});
             my $prelightColor;
             if (exists $self->{styles}->{expander}->{prelight})
             {
-                $prelightColor = Gtk3::Gdk::Color->parse($self->{styles}->{expander}->{prelight});
+                $prelightColor = Gtk3::Gdk::Color::parse($self->{styles}->{expander}->{prelight});
             }
             else
             {
