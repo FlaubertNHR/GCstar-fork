@@ -462,8 +462,8 @@ use GCDialogs;
         my $class = ref($proto) || $proto;
         
         my $okLabel;
-        #$okLabel = $parent->{lang}->{'Menu'.ucfirst($type)};
-        $okLabel = ($type eq 'import') ? 'gtk-convert' : 'gtk-revert-to-saved';
+        $okLabel = $parent->{lang}->{'Menu'.ucfirst($type)};
+        #$okLabel = ($type eq 'import') ? 'gtk-convert' : 'gtk-revert-to-saved';
         $okLabel =~ s/_//g;
         
         my $self  = $class->SUPER::new($parent,

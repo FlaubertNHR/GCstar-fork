@@ -1324,7 +1324,7 @@ sub loadAllPlugins
         $self->{tooltip}->signal_connect('motion-notify-event' => sub {
             my ($widget, $event) = @_;
             my ($x, $y) = ($event->x_root, $event->y_root);
-            my ($xoffset, $yoffset) = $widget->window->get_root_origin;
+            my ($xoffset, $yoffset) = $widget->get_window->get_root_origin;
             my $allocation = $widget->get_allocation();
             my $x1 = $xoffset + 2 * $allocation->{x};
             my $y1 = $yoffset + 2 * $allocation->{y};
@@ -1514,14 +1514,14 @@ sub loadAllPlugins
                     if (!$self->{tooltipDisplayed})
                     {
                         $self->{tooltip}->show_all;
-                        Gtk3->grab_add($self->{tooltip});
+                        $self->{tooltip}->grab_add;
                         Gtk3::Gdk::pointer_grab(
-                            $self->{tooltip}->window, 1,
+                            $self->{tooltip}->get_window, 1,
                             [qw/button-press-mask button-release-mask pointer-motion-mask/],
                             undef, undef, 0);
-                        Gtk3::Gdk::keyboard_grab ($self->{tooltip}->window, 0, 0);
+                        Gtk3::Gdk::keyboard_grab ($self->{tooltip}->get_window, 0, 0);
                         $self->{tooltip}->grab_focus;
-                        my ($thisx, $thisy) = $self->{tooltip}->window->get_origin;
+                        my ($thisx, $thisy) = $self->{tooltip}->get_window->get_origin;
                         # The window to be a bit away from the mouse pointer.
                         $self->{tooltip}->move($thisx, $thisy-20);
                         $self->{tooltipDisplayed} = 1;
@@ -1537,7 +1537,7 @@ sub loadAllPlugins
         my $self = shift;
         if ($self->{tooltipDisplayed})
         {
-            Gtk3->grab_remove($self->{tooltip});
+            $self->{tooltip}->grab_remove;
             $self->{tooltip}->hide;
             $self->{tooltipDisplayed} = 0;
         }

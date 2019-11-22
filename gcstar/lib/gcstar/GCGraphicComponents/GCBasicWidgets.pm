@@ -602,6 +602,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub lock
     {
         my ($self, $locked) = @_;
+        return if (! $self->get_children);
         ($self->get_children)[0]->set_can_focus(!$locked);
         ($self->get_children)[1]->set_sensitive(!$locked);
     }
@@ -667,6 +668,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub popup
     {
         my $self = shift;
+        return if (! $self->get_children);
         ($self->get_children)[1]->grab_focus;
         ($self->get_children)[1]->signal_emit('activate');
     }
@@ -1179,7 +1181,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         
         # Add the 'select file' button only if the field is not a url field
         $self->pack_start($self->{button}, 0, 0, 0)
-            if ($fieldType && $fieldType ne 'url');
+            if ((! $fieldType) || $fieldType ne 'url');
 
         return $self;
     }
@@ -2074,7 +2076,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 }
 
 
-
 {
     package GCMenuList;
 
@@ -2114,7 +2115,8 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my ($self, $formatted) = @_;
         my $iter = $self->get_active_iter;
         my $value = '';
-        $value = ($self->{listModel}->get($iter))[0] if ($iter);
+        eval { $value = ($self->{listModel}->get($iter))[0] if ($iter); };
+        #GTK bug in ComboBox if ($@) { print "\nDBG !!!! GTK3 migration for ComboBox ".(ref $self); }
         $value = $self->valueToDisplayed($value) if $formatted;
         return $value;
     }
@@ -2123,8 +2125,10 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my $self = shift;
         my $iter = $self->get_active_iter;
-        return ($self->{listModel}->get($iter))[1] if ($iter && %{$self->{listModel}});
-        return '';
+        my $value = '';
+        eval { $value = ($self->{listModel}->get($iter))[1] if ($iter); };
+        #GTK bug in ComboBox if ($@) { print "\nDBG !!!! GTK3 migration for ComboBox ".(ref $self); }
+        return $value;
     }
 
     sub setValue
@@ -2181,8 +2185,9 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{values} = $values;
         $self->{separatorPosition} = $separatorPosition || 9999;
 
-        $model->clear
-        ;
+        #GTK TODO : sometime, clear trigger an exception
+        #GTK my $modelCount = $model->iter_n_children(undef);
+        $model->clear;
         my $i = 0;
         foreach (@$values)
         {

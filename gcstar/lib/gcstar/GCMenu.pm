@@ -684,7 +684,7 @@ use strict;
         $self->{menuFile}->append(Gtk3::SeparatorMenuItem->new);
         ############################
                 
-        my $importItem = Gtk3::ImageMenuItem->new_from_stock('gtk-convert');
+        my $importItem = Gtk3::MenuItem->new_with_mnemonic($parent->{lang}->{MenuImport});
         $importItem->set_accel_path('<main>/File/gtk-convert');
         $self->{menuImport} = Gtk3::Menu->new;
         $self->{menuImport}->set_accel_path('<main>/Import');
@@ -708,7 +708,7 @@ use strict;
         $importItem->set_submenu($self->{menuImport});
         $self->{menuFile}->append($importItem);        
 
-        my $exportItem = Gtk3::ImageMenuItem->new_from_stock('gtk-revert-to-saved');
+        my $exportItem = Gtk3::MenuItem->new_with_mnemonic($parent->{lang}->{MenuExport});
         $self->{menuExport} = Gtk3::Menu->new;
         $self->{menuExport}->set_accel_path('<main>/Export');
         $self->{menuExport}->set_accel_group($self->{accel});

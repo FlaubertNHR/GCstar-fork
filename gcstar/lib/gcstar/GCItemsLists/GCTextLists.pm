@@ -687,7 +687,7 @@ use locale;
     
     use File::Basename;
     use base 'GCBaseTextList';
-    use GCUtils;
+    use GCUtils 'localName';
 
     sub new
     {

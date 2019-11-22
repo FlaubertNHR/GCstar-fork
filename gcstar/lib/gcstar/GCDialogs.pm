@@ -58,10 +58,17 @@ $hasAboutDialog = 0 if $@;
     sub setOkLabel
     {
         my ($self, $label) = @_;
-        my @buttons = $self->get_action_area->get_children;
-        my $tmpWidget = $buttons[0];
-        $tmpWidget = ($tmpWidget->get_children)[0] while (! $tmpWidget->isa('Gtk3::Box'));
-        ($tmpWidget->get_children)[1]->set_label($label);        
+        #GTK my @buttons = $self->get_action_area->get_children;
+        #GTK my $tmpWidget = $buttons[0];
+        foreach my $tmpWidget ($self->get_action_area->get_children)
+        {
+            if ($tmpWidget->get_label eq 'gtk-ok')
+            {
+                $tmpWidget = ($tmpWidget->get_children)[0] while (! $tmpWidget->isa('Gtk3::Box'));
+                ($tmpWidget->get_children)[1]->set_label($label); 
+            }
+        }
+       
     }
     
     sub setCancelLabel
