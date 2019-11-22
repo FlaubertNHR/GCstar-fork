@@ -29,6 +29,7 @@ use strict;
     package GCRatingWidget;
     use Gtk3;
     use POSIX;
+    use Cairo::GObject;
 
 
     use Glib::Object::Subclass
@@ -93,10 +94,11 @@ use strict;
         $self->{pixbufDark} = Gtk3::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/stardark.png');
         $self->{pixbufHover} = Gtk3::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/star_hover.png');
         $self->{pixbufDarkHover} = Gtk3::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/stardark_hover.png');
-
+        $self->{pixbufSurface} = Cairo::ImageSurface->create_from_png($ENV{GCS_SHARE_DIR}.'/icons/star.png');
         # Grab width and height of pixbuf
-        $self->{pixbufWidth} = $self->{pixbuf}->get_width;
-        $self->{pixbufHeight} = $self->{pixbuf}->get_height; 
+        $self->{pixbufWidth} = $self->{pixbufSurface}->get_width;
+        $self->{pixbufHeight} = $self->{pixbufSurface}->get_height; 
+        print "\nDBG width ".$self->{pixbufWidth}." height ".$self->{pixbufHeight};
 
         # Allow focus
         $self->set_can_focus(1);
@@ -151,8 +153,11 @@ use strict;
     sub draw_stars
     {
         # Draw the stars on the control 
-        my ($self, $coloredStars, $glowingStars) = @_;
+        my ($self, $context, $coloredStars, $glowingStars) = @_;
 
+        return if (! $context);
+        $context->set_source_surface($self->{pixbufSurface}, 0, 0);
+        $context->paint;
         # Make sure we don't try to draw the control before the background has been saved
         if ( $self->{blankPixbuf} )
         {
@@ -200,13 +205,16 @@ use strict;
 
             # Fill the drawable with our generated pixbuf of the stars
             $self->realize;
-            my $windowgc = Gtk3::Gdk::GC->new($self->window); 
-            $targetPixbuf->render_to_drawable($self->window,
-                                              $windowgc,
-                                              0, 0, 0, 0,
-                                              $self->get_allocation->{width},
-                                              $self->get_allocation->{height},
-                                              'normal', 0,0);
+            #GTK deprecated my $windowgc = Gtk3::Gdk::GC->new($self->get_window);
+            my $windowgc = undef;
+            #$context->set_source_pixbuf($targetPixbuf, 0, 0);
+            #Gtk3::Gdk::get_default_root_window;
+            #$targetPixbuf->toto($self->get_window,
+            #                                  $windowgc,
+            #                                  0, 0, 0, 0,
+            #                                  $self->get_allocation->{width},
+            #                                  $self->get_allocation->{height},
+            #                                 'normal', 0,0);
         }
     }
 
@@ -236,7 +244,15 @@ use strict;
     sub on_expose
     {   
         # Called when control is first drawn
-        my ($self, $event) = @_; 
+        my ($self, $context) = @_; 
+        #$context->set_source_rgb(0.9, 0.9, 0.7);
+        #$context->paint;
+
+        # Solid box
+        #$context->set_source_rgb(0.6, 0.0, 0.0);
+        #$context->set_line_width(10);
+        #$context->rectangle( 5, 5, 160, 130);
+        #$context->stroke;
 
         # Make a small (1x1) pixbuf of the empty control
         $self->{blankPixbuf} = Gtk3::Gdk::Pixbuf->new('rgb', 1, 8,
@@ -245,10 +261,11 @@ use strict;
 
         # Now, grab the first tiny section of the empty region. We can't grab the whole
         # thing, because it might not be visible, and it would get filled with random data
-        $self->{blankPixbuf}->get_from_drawable($self->window, $self->get_colormap(),
-                                                0, 0, 0, 0,
-                                                1,
-                                                1);
+        #GTK $self->{blankPixbuf}->get_from_drawable($self->get_window, $self->get_colormap(),
+        #GTK                                         0, 0, 0, 0,
+        #GTK                                         1,
+        #GTK                                         1);
+        #$self->{blankPixbuf} = $self->get_parent->get_window->get_from_window(0, 0, 1, 1);
                                                 
         # Now, resize this pixbuf to the full size of the control
         $self->{blankPixbuf} = $self->{blankPixbuf}->scale_simple($self->get_allocation->{width},
@@ -262,11 +279,11 @@ use strict;
             my $starsSelected;
             $starsSelected = ($self->{rating} eq 0) ? 1
                            :                          $self->{rating};
-            $self->draw_stars($self->{rating}, $starsSelected);
+            $self->draw_stars($context, $self->{rating}, $starsSelected);
         }
         else
         {
-            $self->draw_stars($self->{rating}, 0);
+            $self->draw_stars($context, $self->{rating}, 0);
         }
 
         return 0;
@@ -283,13 +300,13 @@ use strict;
             my $starsSelected;
             $starsSelected = ($self->{rating} eq 0) ? 1
                            :                          $self->{rating};
-            $self->draw_stars($self->{rating}, $starsSelected );
+            $self->draw_stars(undef, $self->{rating}, $starsSelected );
         }
         elsif ($event->mode() eq "normal")
         {
             # React to mouse leaving the control when control not focused, clear all highlights
             $self->{starsGlowing} = 0;
-            $self->draw_stars($self->{rating}, 0);
+            $self->draw_stars(undef, $self->{rating}, 0);
         }
     }
 
@@ -306,7 +323,7 @@ use strict;
         {
             $self->{rating} = $starsSelected;
             $self->{starsGlowing} = $starsSelected;
-            $self->draw_stars($self->{rating}, $self->{starsGlowing});
+            $self->draw_stars(undef, $self->{rating}, $self->{starsGlowing});
             $self->signal_emit ("changed");
         }
     }
@@ -321,7 +338,7 @@ use strict;
         if ($starsSelected ne $self->{starsGlowing})
         {
             $self->{starsGlowing} = $starsSelected;
-            $self->draw_stars($self->{rating}, $self->{starsGlowing});
+            $self->draw_stars(undef, $self->{rating}, $self->{starsGlowing});
             $self->createTooltip($self->{starsGlowing});
         }
     }
@@ -345,15 +362,15 @@ use strict;
     {
         # Called when control focused, change star highlighting
         my ($self, $event) = @_;
-
+print "\nDBG on focus event ".$event;
         if ($self->{rating} > 0)             
         {
-            $self->draw_stars($self->{rating}, $self->{rating});
+            $self->draw_stars(undef, $self->{rating}, $self->{rating});
         }
         else
         {
             # If no stars are filled in, we'll just highlight the first star to show control is focused 
-            $self->draw_stars($self->{rating}, 1);              
+            $self->draw_stars(undef, $self->{rating}, 1);              
         }
 
     }
@@ -362,13 +379,14 @@ use strict;
     {
         # Called when key pressed
         my ($self, $event) = @_;
+print "\nDBG on focus keypress ".$event;
 
         if ( ($event->keyval eq $Gtk3::Gdk::KEY_Right) && ($self->{direction} eq 'LTR') ||
              ($event->keyval eq $Gtk3::Gdk::KEY_Left) && ($self->{direction} ne 'LTR') )
         {
             # Increase rating
             $self->{rating}++ if $self->{rating} < $self->{maxStars}; 
-            $self->draw_stars($self->{rating}, $self->{rating});
+            $self->draw_stars(undef, $self->{rating}, $self->{rating});
             $self->signal_emit ("changed");
            
             # Cancel key propagation
@@ -382,11 +400,11 @@ use strict;
             if ($self->{rating} > 0)             
             {
                 # If no stars are filled in, we'll just highlight the first star to show control is focused
-                $self->draw_stars($self->{rating}, $self->{rating});
+                $self->draw_stars(undef, $self->{rating}, $self->{rating});
             }
             else
             {                 
-                $self->draw_stars($self->{rating}, 1); 
+                $self->draw_stars(undef, $self->{rating}, 1); 
             }
             $self->signal_emit ("changed");
 
@@ -401,7 +419,7 @@ use strict;
         my ($self, $rating) = @_;
 
         $self->{rating} = $rating;
-        $self->draw_stars($self->{rating}, 0);
+        $self->draw_stars(undef, $self->{rating}, 0);
         $self->signal_emit ('changed');
     }
 }
