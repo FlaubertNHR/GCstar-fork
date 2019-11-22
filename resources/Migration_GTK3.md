@@ -24,7 +24,7 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - get_allocation changes
 - window => get_window
 - get_child => get_children[0]
-- problem with get_active_iter returning defined value for empty list
+- problem with get_active_iter returning defined value for empty list (ComboBox bug?)
 - statistics display using a temporary file for image
 - use TargetEntry for drag and drop
 - changes for iter_next for TreeModel
@@ -32,6 +32,7 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - image list displayed
 - popup menu displayed
 - restore acceleration map ok (with substitute to Gtk::Stock)
+- workaround in AllMovie to Gtk3::SimpleList being more strict with columns
 
 ## To check and solve
 
@@ -44,7 +45,9 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - HTML export
 - replace deprecated Gtk3::RcStyle
 - replace deprecated Gtk::Stock
-- critical dialog when pb with files
+- CriticalDialog doesn't open when pb with files
+- warnings from Gtk3.pm and Glib/Object/Introspection.pm
+
 
 
 

@@ -1271,6 +1271,7 @@ use Gtk3;
                 }
                 else
                 {
+                    #GTK3 : SimpleList not protected against additional columns
                     $self->{panel}->$field($info->{$field});
                 }
             }

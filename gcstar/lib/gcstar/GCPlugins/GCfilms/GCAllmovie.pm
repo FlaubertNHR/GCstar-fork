@@ -54,41 +54,37 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq "div" && ($attr->{class} eq "title"))
             {
-                $self->{isMovie} = 1;
+                $self->{insideMovie} = 1;
             }
-            elsif ($tagname eq "a" && $self->{isMovie} eq 1)
+            elsif ($tagname eq "a" && $self->{insideMovie} eq 1)
             {
-                $self->{isMovie} = 2;
-                $self->{isYear} = 1;
+                $self->{insideMovie} = 2;
+                $self->{insideYear} = 1;
                 
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
             }
             elsif ($tagname eq "div" && ($attr->{class} eq "artist"))
             {
-                $self->{isDirector} = 1;
+                $self->{insideDirector} = 1;
             }
             elsif (0 eq 1 && $tagname eq "div" && ($attr->{class} eq "title"))
             {
-                $self->{isYear} = 1;
+                $self->{insideYear} = 1;
             }
-            elsif ($tagname eq "a" && $self->{isDirector} eq 1)
+            elsif ($tagname eq "a" && $self->{insideDirector} eq 1)
             {
-                $self->{isDirector} = 2;
+                $self->{insideDirector} = 2;
             }
             elsif ($tagname eq "div" && $attr->{ratingValue})
             {
-                $self->{isRatingPress} = 1;
+                $self->{insideRatingPress} = 1;
             }
-            elsif ($tagname eq "div" && $self->{isMovie} eq 1)
+            elsif ($tagname eq "div" && $self->{insideMovie} eq 1)
             {
-                $self->{isMovie} = 2;
+                $self->{insideMovie} = 2;
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
-            }
-            elsif ($tagname eq "tr")
-            {
-                $self->{isFound} = 1;
             }
             elsif ($tagname eq "title")
             {
@@ -153,7 +149,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideActors} = 2;
             }
-            elsif (($tagname eq "div") && ($attr->{itemprop} eq "description"))
+            elsif (($tagname eq "div") && $attr->{itemprop} && ($attr->{itemprop} eq "description"))
             {
                 $self->{insideSynopsis} = 1;
             }
@@ -166,7 +162,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{firstPass} = 0;
                 }
             }
-            elsif (    ($tagname eq "div")
+            elsif (    ($tagname eq "div") && $attr->{id}
                     && (     ($attr->{id} eq "left-sidebar-title")
                          || ($attr->{id} eq "left-sidebar-title-small"))
                   )
@@ -185,7 +181,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{nextIsSeries} = 0;
                 }
             }
-            elsif (($tagname eq "img") && ($attr->{itemprop} eq "image"))
+            elsif (($tagname eq "img") && $attr->{class} && ($attr->{class} eq "poster-launch"))
             {
                 $self->{curInfo}->{image} = ($attr->{src});
             }
@@ -198,9 +194,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         $self->{inside}->{$tagname}--;
 
-        if ($tagname eq "div" && $self->{isYear})
+        if ($tagname eq "div" && $self->{insideYear})
         {
-            $self->{isYear} = 0;
+            $self->{insideYear} = 0;
         }
         elsif ($tagname eq "div" && $self->{insideSynopsis})
         {
@@ -224,23 +220,23 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingList})
         {
-            if ($self->{isMovie} eq 2)
+            if ($self->{insideMovie} eq 2)
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext;
-                $self->{isMovie} = 0;               
+                $self->{insideMovie} = 0;               
             }
-            elsif ($self->{isYear})
+            elsif ($self->{insideYear})
             {
                 $origtext =~ s/^\s*\(*//;
                 $origtext =~ s/\)*\s*$//g;
                 
                 $self->{itemsList}[ $self->{itemIdx} ]->{date} = $origtext
-                #$self->{isYear} = 0;
+                #$self->{insideYear} = 0;
             }
-            elsif ($self->{isDirector} eq 2)
+            elsif ($self->{insideDirector} eq 2)
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{director} = $origtext;
-                $self->{isDirector} = 0;
+                $self->{insideDirector} = 0;
             }
         }
         else
@@ -294,8 +290,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{insideActors} eq 2)
             {
                 $self->{role} = $origtext;
-                push @{$self->{curInfo}->{actors}}, [$self->{actor}];
-                push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}]}, $self->{role};
+                # GTK3 problem with actors with multiple roles (additional column inn Gtk3::SimpleList)
+                # checking that the actor was not already seen
+                my $actorNew = 1;
+                foreach my $anActor (@{$self->{curInfo}->{actors}})
+                {
+                    $actorNew = 0 if ($anActor->[0] eq $self->{actor});
+                }
+                push @{$self->{curInfo}->{actors}}, [$self->{actor}] if ($actorNew);
+                push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}]}, $self->{role} if ($actorNew);
                 $self->{actorsCounter}++;
                 $self->{actor} = 0;
                 $self->{role} = 0;
@@ -330,7 +333,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                   if ($origtext eq 'NC17') || ($origtext eq 'X');
                 $self->{insideRating} = 0;
             }
-            elsif ($self->{isRatingPress})
+            elsif ($self->{insideRatingPress})
             {
                 $origtext =~ s/\s//g;
                 $self->{curinfo}->{ratingPress} = $origtext * 2;
@@ -397,8 +400,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             actors   => 0,
         };
 
-        $self->{isInfo}  = 0;
-        $self->{isMovie} = 0;
         $self->{curName} = undef;
         $self->{curUrl}  = undef;
 
@@ -412,6 +413,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $html =~ s/"&#34;/'"/g;
         $html =~ s/&#34;"/"'/g;
         $html =~ s|</a></b><br>|</a><br>|;
+        
+        $self->{actorsCounter} = 0;
+        my @tagsName = ('Actors', 'Country', 'Director', 'GenreList', 'HTMLtitle', 'Movie', 
+                        'Rating', 'RatingPress', 'Series', 'Synopsis', 'Time', 'YearRuntime', 'Year');
+        foreach my $tagName (@tagsName)
+        {
+            $self->{'inside'.$tagName} = 0;
+        }
 
         return $html;
     }
