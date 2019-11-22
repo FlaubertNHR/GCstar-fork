@@ -131,6 +131,46 @@ $hasAboutDialog = 0 if $@;
     }
 }
 
+
+{
+    package GCWarningDialog;
+    use base "Gtk3::Dialog";
+
+    sub show
+    {
+        my $self = shift;
+        $self->SUPER::show();
+ 
+        $self->show_all;
+        my $response = $self->run;
+        $self->hide;
+        return ($response eq 'ok');
+    }
+
+    sub new
+    {
+        my ($proto, $parent, $title) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($title || $parent->{lang}->{Warning},
+                                           $parent,
+                                           [qw/modal destroy-with-parent/],
+                                           'gtk-ok' => 'ok'
+                                          );
+
+        my $message = new Gtk3::Label;
+        $message->set_markup('<b><span foreground="red">  Experimental Gtk3 version : save your collections and config files before using it!  </span></b>');
+        $self->get_content_area->pack_start($message, 1, 0, 20);
+        $self->get_content_area->show_all;
+        
+        $self->set_default_size(1,1);
+
+        bless ($self, $class);
+        
+        return $self;
+    }
+}
+
+
 {
     package GCAboutDialog;
     

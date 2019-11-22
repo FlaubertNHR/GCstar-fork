@@ -3481,6 +3481,16 @@ use Gtk3;
             $self->setSensitive(1);
         }
 
+        #GTK3 warning before the migration is tested
+        if (0)
+        {
+            Glib::Timeout->add(1000 , sub {
+                my $warningDialog = new GCWarningDialog($self, "!!!!!!!!!!  Important Warning  !!!!!!!!!!");
+                $warningDialog->show;
+                return 0;
+            });
+        }
+
         return $self;
     }
 
