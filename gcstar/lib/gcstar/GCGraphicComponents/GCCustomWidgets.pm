@@ -45,7 +45,7 @@ use strict;
             button_release_event => \&on_release,
             motion_notify_event => \&on_move,
             leave_notify_event => \&on_leave,
-            # size_request => \&do_size_request,
+            #size_request => \&do_size_request,
             draw => \&on_expose,
             focus_in_event => \&on_focus,
             key_press_event => \&on_keypress
@@ -89,16 +89,14 @@ use strict;
         $self->{rating} = 0;
         $self->{direction} = 'LTR';
 
-        # Load into some pixbufs the graphics for the stars
-        $self->{pixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/star.png');
-        $self->{pixbufDark} = Gtk3::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/stardark.png');
-        $self->{pixbufHover} = Gtk3::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/star_hover.png');
-        $self->{pixbufDarkHover} = Gtk3::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/stardark_hover.png');
-        $self->{pixbufSurface} = Cairo::ImageSurface->create_from_png($ENV{GCS_SHARE_DIR}.'/icons/star.png');
-        # Grab width and height of pixbuf
-        $self->{pixbufWidth} = $self->{pixbufSurface}->get_width;
-        $self->{pixbufHeight} = $self->{pixbufSurface}->get_height; 
-        print "\nDBG width ".$self->{pixbufWidth}." height ".$self->{pixbufHeight};
+        # Load into some surfaces the graphics for the stars
+        $self->{surface} = Cairo::ImageSurface->create_from_png($ENV{GCS_SHARE_DIR}.'/icons/star.png');
+        $self->{surfaceDark} = Cairo::ImageSurface->create_from_png($ENV{GCS_SHARE_DIR}.'/icons/stardark.png');
+        $self->{surfaceHover} = Cairo::ImageSurface->create_from_png($ENV{GCS_SHARE_DIR}.'/icons/star_hover.png');
+        $self->{surfaceDarkHover} = Cairo::ImageSurface->create_from_png($ENV{GCS_SHARE_DIR}.'/icons/stardark_hover.png');
+        # Grab width and height of surface
+        $self->{surfaceWidth} = $self->{surface}->get_width;
+        $self->{surfaceHeight} = $self->{surface}->get_height; 
 
         # Allow focus
         $self->set_can_focus(1);
@@ -110,8 +108,8 @@ use strict;
                            'button-release-mask',
                            'pointer-motion-mask',
                            'leave-notify-mask',
-                           'key-press-mask',
-                           'enter-notify-mask']);
+                           'enter-notify-mask',
+                           'key-press-mask'        ]);
     }
 
     sub GET_PROPERTY
@@ -126,11 +124,12 @@ use strict;
 
     sub do_size_request
     {
+        #GTK3 size request to check 
         # Let gtk know how large we want the control to be
         my ($self, $requisition) = @_;
 
-        $requisition->set_width(($self->{pixbufWidth} * $self->{maxStars}) + (BORDER_WIDTH * 2));
-        $requisition->set_height($self->{pixbufHeight});
+        $requisition->set_width(($self->{surfaceWidth} * $self->{maxStars}) + (BORDER_WIDTH * 2));
+        $requisition->set_height($self->{surfaceHeight});
 
         # chain up to the parent class.
         shift->signal_chain_from_overridden(@_);
@@ -153,69 +152,40 @@ use strict;
     sub draw_stars
     {
         # Draw the stars on the control 
-        my ($self, $context, $coloredStars, $glowingStars) = @_;
+        my ($self) = @_;
 
-        return if (! $context);
-        $context->set_source_surface($self->{pixbufSurface}, 0, 0);
-        $context->paint;
+        return if (! $self->{context});
+        $self->{rating} = 0 if (! $self->{rating});
         # Make sure we don't try to draw the control before the background has been saved
-        if ( $self->{blankPixbuf} )
+        my $starSurface;
+        # For each star, determine which surface to use
+        for(my $count = 0; $count < $self->{maxStars}; $count++)
         {
-
-            my $targetPixbuf = $self->{blankPixbuf}->copy;
-            my $starPixbuf;
-
-            # For each star, determine which pixbuf to use
-
-            for(my $count = 0; $count < $self->{maxStars}; $count++)
+            if ($count < $self->{glowingStars})
             {
-                if ($count < $glowingStars)
-                {
-                    $starPixbuf = ($count < $coloredStars) ? $self->{pixbufHover}
-                                :                            $self->{pixbufDarkHover};
-                }
-                else
-                {
-                    $starPixbuf = ($count < $coloredStars) ? $self->{pixbuf}
-                                :                            $self->{pixbufDark};
-                }
-
-                # Put the star in the proper place
-                if ($self->{direction} eq 'LTR')
-                {
-                    # Left to Right
-                    $starPixbuf->composite($targetPixbuf,
-                                                  (($count * $self->{pixbufWidth}) + BORDER_WIDTH), 0,
-                                                  $self->{pixbufWidth} , $self->{pixbufHeight},
-                                                  (($count * $self->{pixbufWidth}) + BORDER_WIDTH), 0, 
-                                                  1, 1, 
-                                                  'nearest', 255);
-                }
-                else
-                {
-                   # Right to Left
-                   $starPixbuf->composite($targetPixbuf,
-                                                  $self->get_allocation->{width} - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0,
-                                                  $self->{pixbufWidth} , $self->{pixbufHeight},
-                                                  $self->get_allocation->{width} - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0, 
-                                                  1, 1, 
-                                                  'nearest', 255);
-                }
+                $starSurface = ($count < $self->{rating}) ? $self->{surfaceHover}
+                            :                            $self->{surfaceDarkHover};
+            }
+            else
+            {
+                $starSurface = ($count < $self->{rating}) ? $self->{surface}
+                            :                            $self->{surfaceDark};
             }
 
-            # Fill the drawable with our generated pixbuf of the stars
-            $self->realize;
-            #GTK deprecated my $windowgc = Gtk3::Gdk::GC->new($self->get_window);
-            my $windowgc = undef;
-            #$context->set_source_pixbuf($targetPixbuf, 0, 0);
-            #Gtk3::Gdk::get_default_root_window;
-            #$targetPixbuf->toto($self->get_window,
-            #                                  $windowgc,
-            #                                  0, 0, 0, 0,
-            #                                  $self->get_allocation->{width},
-            #                                  $self->get_allocation->{height},
-            #                                 'normal', 0,0);
+            # Put the star in the proper place
+            if ($self->{direction} eq 'LTR')
+            {
+                # Left to Right
+                $self->{context}->set_source_surface($starSurface, ($count * $self->{surfaceWidth}) + BORDER_WIDTH, 0);
+            }
+            else
+            {
+                # Right to Left
+                $self->{context}->set_source_surface($starSurface, $self->get_allocation->{width} - (($count + 1) * $self->{surfaceWidth}) - BORDER_WIDTH,0);
+            }
+            $self->{context}->paint;
         }
+        $self->queue_draw_area(0,0,240,24);
     }
 
     sub coordToNumberStars
@@ -229,14 +199,14 @@ use strict;
             $x = $self->get_allocation->{width} - $x;
         }
 
-        if ($x < ($self->{pixbufWidth} / 3))
+        if ($x < ($self->{surfaceWidth} / 3))
         {
             # We reserve the first 1/3 of a star to mean "no stars selected"
             return 0;
         }
         else
         {
-            my $value = ceil($x / $self->{pixbufWidth});
+            my $value = ceil($x / $self->{surfaceWidth});
             return ($value <= $self->{maxStars}) ? $value : $self->{maxStars};
         }
     }
@@ -245,47 +215,9 @@ use strict;
     {   
         # Called when control is first drawn
         my ($self, $context) = @_; 
-        #$context->set_source_rgb(0.9, 0.9, 0.7);
-        #$context->paint;
-
-        # Solid box
-        #$context->set_source_rgb(0.6, 0.0, 0.0);
-        #$context->set_line_width(10);
-        #$context->rectangle( 5, 5, 160, 130);
-        #$context->stroke;
-
-        # Make a small (1x1) pixbuf of the empty control
-        $self->{blankPixbuf} = Gtk3::Gdk::Pixbuf->new('rgb', 1, 8,
-                                                      1,
-                                                      1);
-
-        # Now, grab the first tiny section of the empty region. We can't grab the whole
-        # thing, because it might not be visible, and it would get filled with random data
-        #GTK $self->{blankPixbuf}->get_from_drawable($self->get_window, $self->get_colormap(),
-        #GTK                                         0, 0, 0, 0,
-        #GTK                                         1,
-        #GTK                                         1);
-        #$self->{blankPixbuf} = $self->get_parent->get_window->get_from_window(0, 0, 1, 1);
-                                                
-        # Now, resize this pixbuf to the full size of the control
-        $self->{blankPixbuf} = $self->{blankPixbuf}->scale_simple($self->get_allocation->{width},
-                                                                  $self->get_allocation->{height},
-                                                                  'nearest');                                         
-        
-        # Draw the initial control
-        if ($self->has_focus)
-        {
-            # If control is initially focused, make sure we highlight selected stars
-            my $starsSelected;
-            $starsSelected = ($self->{rating} eq 0) ? 1
-                           :                          $self->{rating};
-            $self->draw_stars($context, $self->{rating}, $starsSelected);
-        }
-        else
-        {
-            $self->draw_stars($context, $self->{rating}, 0);
-        }
-
+        $self->{context} = $context;
+        # Make a small (1x1) surface of the empty control
+        $self->draw_stars;
         return 0;
     }
 
@@ -293,20 +225,16 @@ use strict;
     {
         # Called when mouse leaves the control, remove all highlighting
         my ($self, $event) = @_;
-
         if ($self->has_focus)
         {
             # If control is still focused, leave highlight on selected stars
-            my $starsSelected;
-            $starsSelected = ($self->{rating} eq 0) ? 1
+            $self->{glowingStars} = ($self->{rating} eq 0) ? 1
                            :                          $self->{rating};
-            $self->draw_stars(undef, $self->{rating}, $starsSelected );
         }
         elsif ($event->mode() eq "normal")
         {
             # React to mouse leaving the control when control not focused, clear all highlights
-            $self->{starsGlowing} = 0;
-            $self->draw_stars(undef, $self->{rating}, 0);
+            $self->{glowingStars} = 0;
         }
     }
 
@@ -316,31 +244,19 @@ use strict;
         my ($self, $event) = @_;
 
         my $starsSelected = $self->coordToNumberStars($event->x);
-
         # alternate the 1st star between on and off
         $starsSelected = 0 if ($starsSelected eq 1 && $self->{rating} eq 1);
-        if ($starsSelected ne $self->{rating})
-        {
-            $self->{rating} = $starsSelected;
-            $self->{starsGlowing} = $starsSelected;
-            $self->draw_stars(undef, $self->{rating}, $self->{starsGlowing});
-            $self->signal_emit ("changed");
-        }
+        $self->{rating} = $starsSelected;
+        $self->{glowingStars} = $starsSelected;
     }
 
     sub on_move
     {
         # Called when mouse moves on control, change star highlighting if needed
         my ($self, $event) = @_;
-
-        my $starsSelected = $self->coordToNumberStars($event->x);
-
-        if ($starsSelected ne $self->{starsGlowing})
-        {
-            $self->{starsGlowing} = $starsSelected;
-            $self->draw_stars(undef, $self->{rating}, $self->{starsGlowing});
-            $self->createTooltip($self->{starsGlowing});
-        }
+       
+        $self->{glowingStars} =$self->coordToNumberStars($event->x);
+        $self->createTooltip($self->{glowingStars});
     }
 
     sub createTooltip
@@ -362,37 +278,30 @@ use strict;
     {
         # Called when control focused, change star highlighting
         my ($self, $event) = @_;
-print "\nDBG on focus event ".$event;
-        if ($self->{rating} > 0)             
-        {
-            $self->draw_stars(undef, $self->{rating}, $self->{rating});
-        }
-        else
-        {
-            # If no stars are filled in, we'll just highlight the first star to show control is focused 
-            $self->draw_stars(undef, $self->{rating}, 1);              
-        }
-
+        
+        #GTK3 : doesn't seem to get focus 
+       
     }
 
     sub on_keypress
     {
         # Called when key pressed
         my ($self, $event) = @_;
-print "\nDBG on focus keypress ".$event;
-
+        
+        #GTK3 not working
         if ( ($event->keyval eq $Gtk3::Gdk::KEY_Right) && ($self->{direction} eq 'LTR') ||
-             ($event->keyval eq $Gtk3::Gdk::KEY_Left) && ($self->{direction} ne 'LTR') )
+             ($event->keyval eq $Gtk3::Gdk::KEY_Left)  && ($self->{direction} ne 'LTR') )
         {
             # Increase rating
             $self->{rating}++ if $self->{rating} < $self->{maxStars}; 
-            $self->draw_stars(undef, $self->{rating}, $self->{rating});
-            $self->signal_emit ("changed");
+            $self->{glowingStars} = $self->{rating};
+            #$self->draw_stars;
+            #$self->signal_emit ("changed");
            
             # Cancel key propagation
             return 1;
         }
-        elsif ( ($event->keyval eq $Gtk3::Gdk::KEY_Left) && ($self->{direction} eq 'LTR') ||
+        elsif ( ($event->keyval eq $Gtk3::Gdk::KEY_Left)  && ($self->{direction} eq 'LTR') ||
                 ($event->keyval eq $Gtk3::Gdk::KEY_Right) && ($self->{direction} ne 'LTR') )
         {
             # Decrease rating
@@ -400,13 +309,14 @@ print "\nDBG on focus keypress ".$event;
             if ($self->{rating} > 0)             
             {
                 # If no stars are filled in, we'll just highlight the first star to show control is focused
-                $self->draw_stars(undef, $self->{rating}, $self->{rating});
+                $self->{glowingStars} = $self->{rating};
             }
             else
             {                 
-                $self->draw_stars(undef, $self->{rating}, 1); 
+                $self->{glowingStars} = 1;                
             }
-            $self->signal_emit ("changed");
+            #$self->draw_stars(); 
+            #$self->signal_emit ("changed");
 
             # Cancel propagation
             return 1;
@@ -419,8 +329,9 @@ print "\nDBG on focus keypress ".$event;
         my ($self, $rating) = @_;
 
         $self->{rating} = $rating;
-        $self->draw_stars(undef, $self->{rating}, 0);
-        $self->signal_emit ('changed');
+        $self->{glowingStars} = $self->{rating};
+        #$self->draw_stars;
+        #$self->signal_emit ('changed');
     }
 }
 

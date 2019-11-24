@@ -35,19 +35,15 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - workaround in AllMovie to Gtk3::SimpleList being more strict with columns
 - compact and read only mode (deprecated hide_all)
 - color selection (changes from colorsel to get_color_selection)
-
+- stars for ratings (using Cairo)
 
 ## To check and solve
 
 - append_page_menu, append_page
 - ->window->set_cursor
-- bug after saving preferences 
 - importation dialog not closing
-- accel_path in GCMenu (Gitlab issue)
-- detailed list configuration
-- HTML export
 - replace deprecated Gtk3::RcStyle
-- replace deprecated Gtk::Stock
+- replace deprecated Gtk3::Stock
 - CriticalDialog doesn't open when pb with files
 - warnings from Gtk3.pm and Glib/Object/Introspection.pm
 - Table deprecated, to be replaced by Grid
