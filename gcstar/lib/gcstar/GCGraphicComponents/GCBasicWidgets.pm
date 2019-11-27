@@ -853,10 +853,12 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $self = $class->SUPER::new;
         bless ($self, $class);
         my $forbidden = qr/[^$format]/;
-        $self->signal_connect('insert-text' => sub {
-                # Remove forbidden characters
-                $_[1] =~ s/$forbidden//g;
-                () # this callback must return either 2 or 0 items.
+        $self->get_buffer->signal_connect('inserted-text' => sub {
+                # Remove forbidden characters according to regexp
+                my $text = $self->getValue;
+                $text =~ s/$forbidden//g;
+                $self->setValue($text);
+                return 1;
         });
 
         return $self;
