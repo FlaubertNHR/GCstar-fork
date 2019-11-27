@@ -167,15 +167,25 @@ BEGIN {
             if ($self->{data}->[0]->[0])
             {
                 @refDate = split m|/|, $self->{data}->[0]->[0];
+                @refDate = GCPreProcess::completePartialDate(@refDate);
             }
-            else
+            elsif ($self->{data}->[0]->[1])
             {
                 @refDate = split m|/|, $self->{data}->[0]->[1];
+                @refDate = GCPreProcess::completePartialDate(@refDate);
                 # We consider items without value as being the day before
                 @refDate = Date::Calc::Add_Delta_Days(@refDate, -1);
-                $self->{data}->[0]->[0] = sprintf('%d/%02d/%02d', @refDate);
+                # put refDate according to grouping (days, months, years)
+                $self->{data}->[0]->[0] = GCPreProcess::cutReversedDate(
+                                    sprintf('%d/%02d/%02d', @refDate),
+                                    $options{groupDatesBy});
+                @refDate = split m|/|, $self->{data}->[0]->[0];
+                @refDate = GCPreProcess::completePartialDate(@refDate);
             }
-            @refDate = GCPreProcess::completePartialDate(@refDate);
+            else 
+            {
+                return;
+            }
             my $prev = -1;
             my @newDates;
             my $dateFormat = $self->{parent}->{options}->dateFormat;
@@ -204,7 +214,7 @@ BEGIN {
                 $prev = $diff;
             }
             $self->{data}->[0] = \@newDates;
-            if (!$options{showAllDates})
+            if ($options{showAllDates})
             {
                 for my $idx(0..$#newDates)
                 {
@@ -226,7 +236,6 @@ BEGIN {
                 }
             }
             $graph->set(
-                #x_label_skip => 5,
                 x_labels_vertical => 1,
                 show_values => 1,
             );
@@ -326,10 +335,10 @@ BEGIN {
 
         my $widthLabel = new GCLabel($parent->{lang}->{StatsWidth});
         $self->{widthOption} = new GCCheckedText('0-9');
-        $self->{widthOption}->setValue(600);
+        $self->{widthOption}->setValue(1000);
         my $heightLabel = new GCLabel($parent->{lang}->{StatsHeight});
         $self->{heightOption} = new GCCheckedText('0-9');
-        $self->{heightOption}->setValue(600);
+        $self->{heightOption}->setValue(550);
         my $fontLabel = new GCLabel($parent->{lang}->{StatsFontSize});
         $self->{fontOption} = new GCNumeric(12, 1, 100, 1);
 
@@ -444,11 +453,13 @@ BEGIN {
 
         my $type = $self->{parent}->{model}->{fieldsInfo}->{$sortField}->{type};
         my @valuesList;
+        $sortByNumber = 0 if ($graphType eq 'history');
         if ($type eq 'date')
         {
+            
             @valuesList = map {GCPreProcess::cutReversedDate(
                                     GCPreProcess::reverseDate($_->{$sortField}),
-                                    $self->{groupDatesByOption}->getValue)}
+                                    $groupDatesBy)}
                               @{$self->{data}};
         }
         else
@@ -464,7 +475,8 @@ BEGIN {
                                                width        => $width,
                                                height       => $height,
                                                fontSize     => $fontSize,
-                                               showAllDates => 0);
+                                               showAllDates => 0,
+                                               groupDatesBy => $groupDatesBy);
 
         #GTK my $loader = Gtk3::Gdk::PixbufLoader->new_with_type('png');
         #GTK $loader->write($png);

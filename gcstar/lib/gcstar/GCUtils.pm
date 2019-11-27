@@ -348,6 +348,11 @@ sub Stock_lookup
     sub cutReversedDate
     {
         my ($date, $group) = @_;
+
+        my @refDate = split m|/|, $date;
+        return '' if ! $date || $date eq '';
+        @refDate = GCPreProcess::completePartialDate(@refDate);
+        $date = $refDate[0]."/".$refDate[1]."/".$refDate[2];
         return $date if $group eq 'days';
         $date =~ m|([0-9]{4})/([0-9]{2})/([0-9]{2})|;
         my $result = $1;

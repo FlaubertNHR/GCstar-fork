@@ -37,6 +37,7 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - color selection (changes from colorsel to get_color_selection)
 - stars for ratings (using Cairo)
 - checked text (change signal insert-text to inserted-text)
+- history stats fixed
 
 ## To check and solve
 
