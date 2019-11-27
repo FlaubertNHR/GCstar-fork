@@ -1441,6 +1441,7 @@ use Gtk3;
         my ($self, $filename) = @_;
         $filename = localName($filename);
 
+        return if ! -r localName($filename);
         return if !$self->checkAndSave;
         my ($success, $error) = (1, undef);
         $self->initProgress($self->{lang}->{StatusLoad});
@@ -3867,7 +3868,7 @@ use Gtk3;
         my $self = shift;
 
         #Remove previous if exists
-        if ($self->{toolbar})
+        if ($self->{toolbar} && $self->{mainHbox} && $self->{mainVbox})
         {
             $self->{mainHbox}->remove($self->{toolbar})
                 if ($self->{toolbar}->get_parent eq $self->{mainHbox});
@@ -4026,6 +4027,7 @@ use Gtk3;
         my $splash = shift;
         $self->{items}->setOptions($self->{options});
         return if !$self->{options}->file;
+        return if (! -r localName($self->{options}->file));
         
         #my $newFilename = localName($self->{options}->file);
         #$self->{options}->{file} = $newFilename;
