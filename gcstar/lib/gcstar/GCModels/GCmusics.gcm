@@ -71,7 +71,7 @@ name="GCmusics">
         <field value="running" group="main" init="0" label="Running" type="short text" imported="true" />
 		<field value="release" group="main" init="" label="Release" type="date" imported="true" />
 		<field value="label" group="main" init="" label="Label" type="history text" imported="true"/>
-                <field value="ean" group="main" history="true" init="" label="EAN" type="short text" imported="true" />
+        <field value="ean" group="main" history="true" init="" label="EAN" type="checked text" format="0-9\- " imported="true" />
 		<field value="genre" group="main" history="true" init="" label="Genre" type="single list" imported="true" />
 		<field value="tracks" group="main" history="false" init="" label="Tracks" type="triple list" imported="true" label1="Number" label2="Track" label3="Time"/>
 		<field value="rating" group="details" init="0" label="PanelRating" max="10" type="number" displayas="graphical" />

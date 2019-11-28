@@ -37,7 +37,8 @@ name="GCgadgets">
             group="Main"
             init=""
             label="EAN"
-            type="short text"
+            type="checked text"
+            format="0-9\- "
             imported="true" />
         <field value="characteristics"
             displayed="Characteristics"
@@ -252,7 +253,7 @@ name="GCgadgets">
 	            <item col="0" for="location" row="5" type="label" />
 	            <item col="1" colspan="1" expand="true" flat="false" for="location" row="5" type="value" />
 	            <item col="0" for="genre" row="6" type="label" />
-	            <item col="1" colspan="1" expand="true" flat="false" for="genres" row="6" type="value" />
+	            <item col="1" colspan="1" expand="true" flat="false" for="genre" row="6" type="value" />
 	        </item>
 	        <item title="PanelLending" type="expander">
 	            <item cols="2" rows="4" type="table">
