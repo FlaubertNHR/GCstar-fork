@@ -1473,7 +1473,7 @@ $hasAboutDialog = 0 if $@;
         $scrollPanelItem->set_shadow_type('none');
         $scrollPanelItem->add_with_viewport($self->{panel});
 
-        $self->get_content_area->add($scrollPanelItem);
+        $self->get_content_area->pack_start($scrollPanelItem,1,1,0);
 
         $self->get_content_area->show_all;
         $self->{panel}->setShowOption($parent->getDialog('DisplayOptions')->{show}, 1);
