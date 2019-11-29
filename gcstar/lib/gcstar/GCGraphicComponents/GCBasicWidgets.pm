@@ -372,7 +372,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setValue
     {
         my ($self, $value) = @_;
-        return if (! defined $value); #GTK
+        $value = '' if (! defined $value); #GTK
         $self->set_text($value);
     }
     
@@ -534,15 +534,19 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my ($proto) = @_;
         my $class = ref($proto) || $proto;
     
-        my $self = $class->SUPER::new;
+        # Settings for auto-completion
+        my $completionModel = Gtk3::ListStore->new('Glib::String');
+        my $completion = Gtk3::EntryCompletion->new;
+        $completion->set_model($completionModel);
+        $completion->set_text_column(0);
+
+        my $self = Gtk3::ComboBoxText->new_with_model_and_entry($completionModel);
         $self->{history} = {'' => 1};
         
-        # Settings for auto-completion
-        $self->{completionModel} = Gtk3::ListStore->new('Glib::String');
-        $self->{completion} = Gtk3::EntryCompletion->new;
-        $self->{completion}->set_model($self->{completionModel});
-        $self->{completion}->set_text_column(0);
-        #GTK $self->entry->set_completion($self->{completion});
+        $self->{completionModel} = $completionModel;
+        $self->{completion} = $completion;
+        $self->get_child->set_completion($self->{completion});
+        $self->set_entry_text_column(0);
 
         bless ($self, $class);
         return $self;
@@ -551,9 +555,9 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub activateStateTracking
     {
         my $self = shift;
-        #GTK $self->entry->signal_connect('changed' => sub {;
-        #GTK     $self->setChanged;
-        #GTK });
+        $self->get_child->signal_connect('changed' => sub {;
+           $self->setChanged;
+        });
     }
 
     sub isEmpty
@@ -566,8 +570,8 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub selectAll
     {
         my $self = shift;
-        #GTK $self->entry->select_region(0, -1);
-        #GTK $self->entry->grab_focus;
+        $self->get_child->select_region(0, -1);
+        $self->get_child->grab_focus;
     }
 
     sub getValue
@@ -582,8 +586,12 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $text) = @_;
         my @children = $self->get_children;
-        return if (! @children); #GTK
-        $children[0]->set_text($text);
+        if (! @children)                                                 #GTK
+        {                                                                #GTK
+            print "\nDBG HistoryText setValue : no children for ".$text; #GTK
+        }                                                                #GTK
+        $text = '' if (! $text);
+        $children[0]->set_text($text) if $text; #GTK à vérifier
     }
 
     sub clear
@@ -602,9 +610,15 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub lock
     {
         my ($self, $locked) = @_;
-        return if (! $self->get_children);
+
+        my @children = $self->get_children;
+        return if (! @children);
+        
+
+        print "\nDBG HistoryText lock children ".(scalar @children);
+        print "\nDBG HistoryText lock value ".$self->getValue;
         ($self->get_children)[0]->set_can_focus(!$locked);
-        ($self->get_children)[1]->set_sensitive(!$locked);
+        ($self->get_children)[1]->set_sensitive(!$locked) if ((scalar @children) > 1);
     }
     
     sub addHistory
@@ -630,7 +644,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $previousValue = $self->getValue;
         
         # Update history list
-        #GTK $self->set_popdown_strings(@values);
+        #GTK $self->set_popdown_strings(@values); #GTK
         
         # Restore value as it is lost when updating list
         $self->setValue($previousValue);
@@ -787,6 +801,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $text) = @_;
 
+        $text = '' if (! $text);
         if ($self->{format} eq 'text')
         {
             $text = $self->{default} if $text eq '';
@@ -1290,7 +1305,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setValue
     {
         my ($self, $text) = @_;
-        return if (! $text); #GTK
+        $text = '' if (! $text); #GTK
         $self->{entry}->set_text($text);
     }
     
@@ -1956,6 +1971,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         }
         else
         {
+            $value = '' if (! $value);
             # The separator used was ; instead of ,
             $value =~ s/;/,/g if $value !~ /,/;
             @{$self->{list}->{data}} = ();
@@ -2118,7 +2134,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $iter = $self->get_active_iter;
         my $value = '';
         eval { $value = ($self->{listModel}->get($iter))[0] if ($iter); };
-        #GTK bug in ComboBox if ($@) { print "\nDBG !!!! GTK3 migration for ComboBox ".(ref $self); }
+        #GTK bug in ComboBox if ($@) { print "\n !!!! GTK3 migration for ComboBox ".(ref $self); }
         $value = $self->valueToDisplayed($value) if $formatted;
         return $value;
     }

@@ -38,6 +38,7 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - stars for ratings (using Cairo)
 - checked text (change signal insert-text to inserted-text)
 - history stats fixed
+- history text fields working
 
 ## To check and solve
 
@@ -49,7 +50,7 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - CriticalDialog doesn't open when pb with files
 - warnings from Gtk3.pm and Glib/Object/Introspection.pm
 - Table deprecated, to be replaced by Grid
-- some fields are not updated in the panel when going down a list (date, EAN)
+
 
 
 
