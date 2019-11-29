@@ -25,7 +25,7 @@
 
 use strict;
 use File::Basename;
-use GCUtils qw(glob localName);    
+use GCUtils qw(glob);
 use GCDialogs;
 
 use base 'Exporter';
@@ -215,7 +215,7 @@ sub loadAllPlugins
                                            'gtk-jump-to'
                                           );
     
-                bless ($self, $class);
+            bless ($self, $class);
     
             $self->{parent} = $parent;
 
@@ -258,7 +258,7 @@ sub loadAllPlugins
                 my ($widget, $x, $y, $keyboard_mode, $tooltip) = @_;
 
                 # Place the tooltip in the right position
-                my $path = $self->{pluginsList}->get_path_at_pos ($x, $y);
+                my ($path, $column, $cell_x, $cell_y) = $self->{pluginsList}->get_path_at_pos ($x, $y);
                 return 0 unless $path;
                 $self->{pluginsList}->set_tooltip_row($tooltip, $path);
 
@@ -1613,7 +1613,7 @@ sub loadAllPlugins
                 next if ($fieldsInfo->{$field}->{type} eq 'url');
                 if (! $self->{$field.'Cb'}->get_active)
                 {
-                    unlink localName($self->{info}->{$field})
+                    unlink GCUtils::localName($self->{info}->{$field})
                         if ($fieldsInfo->{$field}->{type} eq 'image')
                         && ($self->{info}->{$field} !~ m,^(http|https)://,);
                     $self->{info}->{$field} = $ignore;

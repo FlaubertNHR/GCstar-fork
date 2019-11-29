@@ -50,6 +50,8 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - CriticalDialog doesn't open when pb with files
 - warnings from Gtk3.pm and Glib/Object/Introspection.pm
 - Table deprecated, to be replaced by Grid
+- images list : column not recalculated when reducing the width
+- images list : undue scrolling when selecting an item
 
 
 
