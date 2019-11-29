@@ -660,7 +660,7 @@ use strict;
         $self->{copyImagesWhenChangingDir} = $withCopy;
         # We stored the previous one as a hash so it will be easier for tests
         $prev =~ s|/$||;
-        $self->{oldImagesDirectory}->{$prev} = 1;
+        $self->{oldImagesDirectory}->{Cwd::realpath(localName($prev))} = 1;
     }
 
     sub setPreviousFile
