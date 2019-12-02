@@ -5,7 +5,8 @@
  -M filetest ^
  -M threads -M threads::shared ^
  -M JSON ^
- -M Glib::Object::Subclass -M Gtk3::SimpleList -M Gtk3::Gdk::Keysyms ^
+ -M Glib::Object::Subclass -M Gtk3 -M Gtk3::SimpleList ^
+ -M XSLoader ^
  -M Locale::Country ^
  -M MIME::Base64 -M Unicode::Normalize ^
  -M LWP -M LWP::Simple -M LWP::UserAgent -M Net::SMTP -M URI::Escape ^
@@ -18,14 +19,9 @@
  -M GD -M GD::Text -M GD::Graph::bars -M GD::Graph::area -M GD::Graph::pie ^
  -a "..\lib\gcstar;lib" ^
  -a "..\share\gcstar;share" ^
- --link="%PERL%\site\lib\auto\Glib\Glib.dll" ^
- --link="%PERL%\site\lib\auto\Gtk3\Gtk3.dll" ^
- --link="%PERL%\site\lib\auto\Cairo\Cairo.dll" ^
  -vvv
 
-"%PERL%\bin\perl" change_gcstar_icon.pl
-
-dir
+rem "%PERL%\bin\perl" change_gcstar_icon.pl
 
 rem -M Net::FreeDB ^
 rem -M Ogg::Vorbis::Header::PurePerl -M Getopt::Long ^
