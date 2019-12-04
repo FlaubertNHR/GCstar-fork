@@ -106,9 +106,6 @@ use GCExportImport;
         $self->{dataTable}->attach($self->{labelFile}, 0, 1, 3, 4, 'fill', 'fill', 0, 0);
         $self->{dataTable}->attach($self->{file}, 1, 2, 3, 4, ['fill', 'expand'], 'fill', 0, 0);
 
-#        $self->get_content_area->pack_start(new Gtk3::HSeparator, 0, 0, 5);
-#        $self->get_content_area->pack_start($self->{filter},0,0,0);
-
         return $self;
     }
     

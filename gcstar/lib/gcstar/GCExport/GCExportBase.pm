@@ -293,7 +293,7 @@ use GCExportImport;
             copy(localName($self->{options}->{defaultImage}),localName($self->{dirName}));
             $self->{defaultImage} = basename($self->{dirName}).'/'
                                     .basename($self->{options}->{defaultImage});
-       }
+        }
 
         if (! $self->preProcess)
         {

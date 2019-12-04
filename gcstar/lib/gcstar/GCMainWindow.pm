@@ -1728,7 +1728,6 @@ use Gtk3;
                 $dialog->destroy ;
                 return 0;
             }
-#            $self->{items}->save($self);
         }
         else
         {

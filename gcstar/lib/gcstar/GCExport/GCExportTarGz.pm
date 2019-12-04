@@ -76,7 +76,7 @@ use GCExport::GCExportBase;
         $self->{options} = $options;
         $self->{options}->{withPictures} = 1;
         $self->{fileName} = $options->{file};
-        
+
         my $listFile = 'collection.gcs';
         my $baseDir = 'tmp_items_tar_gz';
         my $tarfile = '_tmp_collection_tar_gz.tar';
@@ -108,9 +108,13 @@ use GCExport::GCExportBase;
                 die $result->{error}->[1];
             }
 
+            my $gz = Compress::Zlib::gzopen(localName($self->{fileName}), "wb");
+            $gz or die 'Cannot write';
+
             chdir localName($self->{currentDir});
 
             my $tar = Archive::Tar->new();
+
             chdir localName($baseDir);
     
             $tar->add_files(localName($listFile), localName($imagesSubDir));
@@ -118,8 +122,6 @@ use GCExport::GCExportBase;
             $tar->add_files(localName($_)) foreach (@images);
             $tar->write(localName($tarfile));
 
-            my $gz = Compress::Zlib::gzopen(localName($self->{fileName}), "wb");
-            $gz or die 'Cannot write';
             open(TAR, localName($tarfile)) or die "Cannot open $tarfile";
             binmode(TAR);
             my $buff;
@@ -140,14 +142,13 @@ use GCExport::GCExportBase;
                 ['SaveError', $@]
             );
         }
-        
         eval {
             unlink localName($listFile);
             rmdir localName($imagesSubDir);
-            chdir '..';
-            rmdir localName($baseDir);
             $tarfile =~ s/\\/\//g if ($^O =~ /win32/i);
             unlink localName($tarfile);
+            chdir '..';
+            rmdir localName($baseDir);
         };
         return $self->getEndInfo;
     }

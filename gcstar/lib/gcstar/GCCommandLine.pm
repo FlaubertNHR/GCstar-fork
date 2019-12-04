@@ -367,10 +367,10 @@ use strict;
         $self->{data}->{model} = $self->{model}
             if $self->{data};
 
-        my $result = $self->{exporter}->process($self->{exportOptions});
+        my ($result, $type) = $self->{exporter}->process($self->{exportOptions});
+
+        return if ($result ne '' && $type ne 'info');
         
-        return if ($result ne '');
-       
         CORE::open IN, $self->{exportOptions}->{file};
         if ($self->{useStdOut})
         {
