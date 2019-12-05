@@ -277,7 +277,7 @@ use Gtk3;
         });
         $self->{buttonFg}->set_tooltip_text($self->{lang}->{ImagesOptionsFgTooltip});
         $self->{groupItems} = new GCLabel($self->{lang}->{DetailedOptionsGroupItems});
-        $self->{groupByOption} = new GCFieldSelector(0, undef, 1);
+        $self->{groupByOption} = new GCFieldSelector(0, undef, 1, 0, 0);
         $self->{groupByOption}->setModel($parent->{model});
         
         $self->{secondarySort} = new GCLabel($self->{lang}->{DetailedOptionsSecondarySort});

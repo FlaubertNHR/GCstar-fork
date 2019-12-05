@@ -543,6 +543,10 @@ sub getDisplayedImage
             $displayedImage = $dir.'/'.$displayedImage;
         }
     }
+    if (!$displayedImage)
+    {
+        print "\nDBG not displayedImage ";
+    }
     $displayedImage = $default if (! -f localName($displayedImage));
 
     return GCUtils::pathToUnix($displayedImage);

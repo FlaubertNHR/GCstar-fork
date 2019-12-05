@@ -626,6 +626,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $self = shift;
         my $value = (scalar @_) ? shift : $self->getValue;
         my $noUpdate = shift;
+        return if (!$value);
         $value =~ s/^\s*//;
         if (!exists $self->{history}->{$value})
         {
@@ -708,7 +709,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         my $self;
 
-        if (($format eq 'text') || (!$format))
+        if (!$format || ($format eq 'text'))
         {
             # Standard numeric field
             $step = 1 if !$step;
@@ -2018,6 +2019,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $value = (scalar @_) ? shift : $self->getValue;
         my $noUpdate = shift;
 
+        return if (!$value);
         return if $self->{readonly};
         my $i;
         my $item;

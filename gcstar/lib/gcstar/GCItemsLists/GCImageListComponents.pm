@@ -690,7 +690,7 @@ use strict;
             my ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(localName($fileName));
             # Then open the original file
             my $origFileName = localName($info->{picture});
-            if ((! -f $origFileName) || (! -r $origFileName))
+            if (! $origFileName || (! -f $origFileName) || (! -r $origFileName))
             { 
                 $origFileName = $self->{defaultImage};
             }

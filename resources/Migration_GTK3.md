@@ -52,6 +52,7 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - Table deprecated, to be replaced by Grid
 - images list : column not recalculated when reducing the width
 - images list : undue scrolling when selecting an item
+- size of popup for images
 
 
 

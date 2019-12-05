@@ -1509,7 +1509,7 @@ $hasAboutDialog = 0 if $@;
         $self->{panel}->deactivate;
 
         ($self->get_action_area->get_children)[1]->set_tooltip_text($parent->{lang}->{RandomOkTip});
-        ($self->get_action_area->get_children)[0]->set_tooltip_text($parent->{lang}->{RandomNextTip});
+        ($self->get_action_area->get_children)[2]->set_tooltip_text($parent->{lang}->{RandomNextTip});
 
         $self->set_default_response('no');
         return $self;

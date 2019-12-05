@@ -3374,7 +3374,7 @@ use Gtk3;
         return $title if ! $self->{options}->{options}->{transform};
         
         return $title if $title !~ $self->{articlesRegexp};
-        #'
+        print "\nDBG Frame title ".$title;
         #return $title if $title !~ /^($self->{articlesRegexp})(\s+|('))(.*)/i;
         return ucfirst($4)." ($1$3)";
     }

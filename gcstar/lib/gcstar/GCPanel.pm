@@ -1296,7 +1296,8 @@ use strict;
     {
         my ($self, $show, $hasToShow) = @_;
 
-        if (! $show->{$self->{model}->{commonFields}->{borrower}->{name}})
+        if (   ! $self->{model}->{commonFields}->{borrower}->{name}
+            && ! $show->{$self->{model}->{commonFields}->{borrower}->{name}})
         {
             $self->{mailButton}->hide;
             $self->{itemBackButton}->hide;
@@ -1376,7 +1377,8 @@ use strict;
         elsif ($info->{type} eq 'options')
         {
             $info->{values} = $info->{value} if !$info->{values};
-            if ($info->{value} eq $self->{model}->{commonFields}->{borrower}->{name})
+            if (   $self->{model}->{commonFields}->{borrower}->{name}
+                && $info->{value} eq $self->{model}->{commonFields}->{borrower}->{name})
             {
                 $widget = new GCMenuList;
                 #When borrower not found, we use the last choice: unknown
