@@ -3,7 +3,7 @@
               GCstar build file
         </description>
         
-        <property name="version" value="1.7.2"/>
+        <property name="version" value="1.7.3"/>
         <property name="gcstar_description" value="GCstar - An application for managing your personal collections"/>
 
         <property name="build.root" value=".." />
@@ -15,13 +15,14 @@
 
         <property name="src" location="${build.root}/gcstar"/>
         <property name="mailer" value="${build.root}/tools/generateMail.pl"/>
-          <property name="versionfile" location="${src}/bin/gcstar"/>
+        <property name="versionfile" location="${src}/bin/gcstar"/>
         <property name="header.inc"  location="${build.site}/header.inc.php"/>
-          <property name="rpmtmp"  location="${build.root}/rpm_tmp"/>
-          <property name="rpminst" value="/usr"/>
-          <property name="rpmsources" location="${build.rpm}/SOURCES"/>
+        <property name="rpmtmp"  location="${build.root}/rpm_tmp"/>
+        <property name="rpminst" value="/usr"/>
+        <property name="rpmsources" location="${build.rpm}/SOURCES"/>
         <property name="rpmurl" value="http://download.gna.org/gcstar/Rpm/"/>
         <property name="win32" location="${build.dist}/win32"/>
+        <property name="fc.releasever" value="31"/>
         <property name="fedora" location="${build.dist}/fedora/${fc.releasever}"/>
         <property name="extras" location="${build.dist}/extras/gcstar/FC-${fc.releasever}"/>
         <property name="createrepo" value="/usr/bin/createrepo"/>
@@ -32,12 +33,9 @@
         <property name="extrasScript" value="${user.home}/bin/generateNewGCstarFedoraExtrasVersion"/>
         
         <target name="clean">
+                <delete dir="${build.dist}" />
+                <delete dir="${build.rpm}" />
                 <delete>
-                        <fileset dir="${build.dist}">
-                                <include name="*.tar.gz"/>
-                                <include name="*.rpm"/>
-                                <include name="*.exe"/>
-                        </fileset>
                         <fileset dir="${src}/bin">
                                 <include name="*.out"/>
                                 <include name="*.prof"/>
@@ -91,6 +89,8 @@
 
         <target name="fedora" depends="version, targz">
                 <copy todir="${build.rpm}/SPECS" file="${src}/packages/fedora/gcstar.spec"/>
+		<copy todir="${build.rpm}/SOURCES" file="${src}/packages/fedora/patch-install"/>
+		<copy todir="${build.rpm}/SOURCES" file="${src}/packages/fedora/patch-gcstar"/>
                 <delete dir="/var/tmp/gcstar-${version}-*-root-${user.name}/" />
                 <copy file="${build.dist}/gcstar-${version}.tar.gz" todir="${rpmsources}"/>
                 <rpm specfile="gcstar.spec" topdir="${build.rpm}" cleanbuilddir="true" command="-ba"/>
@@ -152,7 +152,7 @@
                             <include name="bin/*"/>
                             <include name="share/gcstar/**"/>
                     </fileset>
-                  </copy>
+                </copy>
                 <copy file="${src}/packages/win32/gcstar.nsi" todir="${win32}"/>
                 <copy todir="${win32}">
                         <fileset dir="${src}/packages/win32">
@@ -171,6 +171,7 @@
         </target>
         
         <target name="generate" depends="version, clean, targz, makeself, rpm" />
+        <target name="all" depends="generate, fedora" />
         <target name="deliver" depends="version, generate, upload, mail"/> <!--, extras, mail" />-->
         
 </project>
