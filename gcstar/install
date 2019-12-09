@@ -26,7 +26,7 @@ use strict;
 use FindBin qw($RealBin);
 use File::Copy;
 use File::Find;
-use File::Path;
+use File::Path qw(mkpath make_path);
 use File::Basename;
 
 use lib "$RealBin/lib/gcstar";
@@ -35,13 +35,13 @@ use GCLang;
 sub usage
 {
     print "Usage: install [options]\n";
-    print "	--text			Force text installation\n";       
-    print "	--prefix=PREFIX		Installs GCstar in PREFIX [/usr/local]\n";
-    print "	--nomenu		Don't install menu entry\n";
-    print "	--noclean		Don't remove previous installation files\n";
-    print "	--verbose		Display more information during installation\n";
-    print "	--remove		Remove GCstar from system\n";
-    print "	--help			Show this message\n";
+    print "    --text            Force text installation\n";
+    print "    --prefix=PREFIX   Installs GCstar in PREFIX [/usr/local]\n";
+    print "    --nomenu          Don't install menu entry\n";
+    print "    --noclean         Don't remove previous installation files\n";
+    print "    --verbose         Display more information during installation\n";
+    print "    --remove          Remove GCstar from system\n";
+    print "    --help            Show this message\n";
 }
 
 use Getopt::Long;
@@ -53,7 +53,7 @@ my ($withHelp, $withText, $withPrefix, $withoutMenu, $withoutClean, $verbose, $r
                                "noclean" => \$withoutClean,
                                "verbose" => \$verbose,
                                "remove" => \$remove);
-           
+
 (usage, exit 1) if ($ARGV[0]);
 
 sub verbosePrint
@@ -95,7 +95,7 @@ sub clean
             unlink foreach (glob "$_");
         }
     }
-    
+
     foreach (glob $baseDir.'share/gcstar/*')
     {
         unlink if -f $_;
@@ -104,7 +104,7 @@ sub clean
             unlink foreach (glob "$_");
         }
     }
-    
+
     unlink $baseDir.'bin/'.$binName;
     unlink $baseDir.'man/man1/'.$binName.'.1.gz';
 
@@ -114,41 +114,24 @@ sub clean
         if (-w $baseDir.'share/applications');
 
     unlink $baseDir.'share/pixmaps/gcstar.png'
-	    if (-w $baseDir.'share/pixmaps');
-	
-	# Remove icons
-	unlink $baseDir.'share/icons/hicolor/16x16/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/16x16/apps');
-	unlink $baseDir.'share/icons/hicolor/22x22/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/16x16/apps');
-	unlink $baseDir.'share/icons/hicolor/24x24/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/24x24/apps');
-	unlink $baseDir.'share/icons/hicolor/32x32/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/32x32/apps');
-	unlink $baseDir.'share/icons/hicolor/36x36/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/36x36/apps');
-	unlink $baseDir.'share/icons/hicolor/48x48/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/48x48/apps');
-	unlink $baseDir.'share/icons/hicolor/64x64/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/64x64/apps');
-	unlink $baseDir.'share/icons/hicolor/72x72/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/72x72/apps');
-	unlink $baseDir.'share/icons/hicolor/96x96/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/96x96/apps');
-	unlink $baseDir.'share/icons/hicolor/128x128/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/128x128/apps');
-	unlink $baseDir.'share/icons/hicolor/192x192/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/192x192/apps');
-	unlink $baseDir.'share/icons/hicolor/256x256/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/256x256/apps');
-	unlink $baseDir.'share/icons/hicolor/scalable/apps/gcstar.svg'
-		if (-w $baseDir.'share/icons/hicolor/scalable/apps');
+        if (-w $baseDir.'share/pixmaps');
+
+    # Remove icons
+    foreach ('16x16', '22x22', '24x24', '32x32', '36x36', '48x48', '64x64', '72x72', '96x96',
+         '128x128', '256x256', 'scalable')
+    {
+	unlink $baseDir."share/icons/hicolor/$_/apps/gcstar.png"
+	    if (-w $baseDir."share/icons/hicolor/$_/apps");
+	unlink $baseDir."share/icons/hicolor/$_/mimetypes/application-x-gcstar.png"
+	    if (-w $baseDir."share/icons/hicolor/$_/mimetypes");
+    }
+
     system 'gtk-update-icon-cache '.$baseDir.'share/icons/hicolor'
         if (-e $baseDir.'share/icons/hicolor/index.theme');
-    
+
     # Remove mime type
     unlink $baseDir.'share/mime/packages/gcstar.xml'
-		if (-w $baseDir.'share/mime/packages');
+        if (-w $baseDir.'share/mime/packages');
 
     system 'update-desktop-database '.$baseDir.'share/applications';
     system 'update-mime-database '.$baseDir.'share/mime';
@@ -179,43 +162,31 @@ sub installMenu
     $baseDir .= '/' if $baseDir !~ /\/$/;
 
     verbosePrint $lang{InstallCopyDesktop}, $baseDir.'share/applications';
+    make_path($baseDir.'share/applications');
     copy 'share/applications/gcstar.desktop', $baseDir.'share/applications'
         if (-w $baseDir.'share/applications');
 
-	copy 'share/gcstar/icons/gcstar_48x48.png', $baseDir.'share/pixmaps/gcstar.png'
-		if (-w $baseDir.'share/pixmaps');
+    make_path($baseDir.'share/pixmaps');
+    copy 'share/gcstar/icons/gcstar_48x48.png', $baseDir.'share/pixmaps/gcstar.png'
+	if (-w $baseDir.'share/pixmaps');
 
-	copy 'share/gcstar/icons/gcstar_16x16.png', $baseDir.'share/icons/hicolor/16x16/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/16x16/apps');
-	copy 'share/gcstar/icons/gcstar_22x22.png', $baseDir.'share/icons/hicolor/22x22/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/16x16/apps');
-	copy 'share/gcstar/icons/gcstar_24x24.png', $baseDir.'share/icons/hicolor/24x24/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/24x24/apps');
-	copy 'share/gcstar/icons/gcstar_32x32.png', $baseDir.'share/icons/hicolor/32x32/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/32x32/apps');
-	copy 'share/gcstar/icons/gcstar_36x36.png', $baseDir.'share/icons/hicolor/36x36/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/36x36/apps');
-	copy 'share/gcstar/icons/gcstar_48x48.png', $baseDir.'share/icons/hicolor/48x48/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/48x48/apps');
-	copy 'share/gcstar/icons/gcstar_64x64.png', $baseDir.'share/icons/hicolor/64x64/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/64x64/apps');
-	copy 'share/gcstar/icons/gcstar_72x72.png', $baseDir.'share/icons/hicolor/72x72/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/72x72/apps');
-	copy 'share/gcstar/icons/gcstar_96x96.png', $baseDir.'share/icons/hicolor/96x96/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/96x96/apps');
-	copy 'share/gcstar/icons/gcstar_128x128.png', $baseDir.'share/icons/hicolor/128x128/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/128x128/apps');
-	copy 'share/gcstar/icons/gcstar_192x192.png', $baseDir.'share/icons/hicolor/192x192/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/192x192/apps');
-	copy 'share/gcstar/icons/gcstar_256x256.png', $baseDir.'share/icons/hicolor/256x256/apps/gcstar.png'
-		if (-w $baseDir.'share/icons/hicolor/256x256/apps');
-	copy 'share/gcstar/icons/gcstar_scalable.svg', $baseDir.'share/icons/hicolor/scalable/apps/gcstar.svg'
-		if (-w $baseDir.'share/icons/hicolor/scalable/apps');
+    foreach ('16x16', '22x22', '24x24', '32x32', '36x36', '48x48', '64x64', '72x72', '96x96',
+         '128x128', '256x256', 'scalable')
+    {
+	make_path($baseDir."share/icons/hicolor/$_/apps");
+	copy "share/gcstar/icons/gcstar_$_.png", $baseDir."share/icons/hicolor/$_/apps/gcstar.png"
+	    if (-w $baseDir."share/icons/hicolor/$_/apps");
+	make_path($baseDir."share/icons/hicolor/$_/mimetypes");
+	copy "share/gcstar/icons/gcstar_$_.png", $baseDir."share/icons/hicolor/$_/mimetypes/application-x-gcstar.png"
+	    if (-w $baseDir."share/icons/hicolor/$_/mimetypes");
+    }
+
     system 'gtk-update-icon-cache '.$baseDir.'share/icons/hicolor'
         if (-e $baseDir.'share/icons/hicolor/index.theme');
-    
+
+    make_path($baseDir.'share/mime/packages');
     copy 'share/applications/gcstar.xml', $baseDir.'share/mime/packages'
-		if (-w $baseDir.'share/mime/packages');
+        if (-w $baseDir.'share/mime/packages');
 
     system 'update-desktop-database '.$baseDir.'share/applications';
     system 'update-mime-database '.$baseDir.'share/mime';
@@ -230,13 +201,13 @@ sub doInstall
     verbosePrint $lang{InstallCopyDirectory}, $baseDir.'bin';
     mkpath $baseDir.'bin';
     copy 'bin/gcstar', $baseDir.'bin/'.$binName;
-    
+
     verbosePrint $lang{InstallCopyDirectory}, $baseDir.'share/man/man1';
     mkpath $baseDir.'share/man/man1';
     my $manPage = $baseDir."share/man/man1/$binName.1";
     copy 'man/gcstar.1', $manPage;
     `gzip -f $manPage 2>&1 >/dev/null`;
-    
+
     chmod 0755, $baseDir.'bin/'.$binName;
 
     #Copying lib
@@ -255,7 +226,7 @@ if ($type eq 'text')
     if ($withHelp)
     {
         usage;
-    	exit 0;
+        exit 0;
     }
     elsif ($remove)
     {
@@ -275,7 +246,7 @@ if ($type eq 'text')
         }
         clean $dir;
         print "\nRemoved\n";
-	
+
         exit 0;
      }
 
@@ -330,17 +301,17 @@ if ($type eq 'text')
         clean $dir unless ($withoutClean);
         installMenu $dir unless ($withoutMenu);
         doInstall $dir;
-    	$dir .= '/' if $dir !~ /\/$/;
+        $dir .= '/' if $dir !~ /\/$/;
         print "\n",$lang{InstallEnd},"\n",$lang{InstallNoError},"\n",$lang{InstallLaunch},$dir,"bin/",$binName,"\n";
-	
+
         exit 0;
      }
-     else 
+     else
      {
-     	print $lang{InstallNoPermission}."\n";
-     	exit 0;
+         print $lang{InstallNoPermission}."\n";
+         exit 0;
      }
-	
+
 }
 
 sub checkDependencies
@@ -366,7 +337,7 @@ sub checkDependencies
             }
         }
     }
-  
+
     foreach my $file(@files)
     {
         open FILE, $file;
@@ -427,7 +398,7 @@ our $installDialog = Gtk3::Window->new('toplevel');
 sub graphicInstall
 {
     my $widget = shift;
-    
+
     my $dir = $installDialog->{path}->get_text;
     my $dirError = 0;
     if (! -e $dir)
@@ -439,14 +410,14 @@ sub graphicInstall
     {
         clean($installDialog->{path}->get_text)
             if $installDialog->{clean}->get_active;
-	
+
         installMenu($installDialog->{path}->get_text)
             if $installDialog->{menu}->get_active;
-	
+
         doInstall($installDialog->{path}->get_text);
-	
-	    $dir .= '/' if $dir !~ /\/$/;
-	    
+
+        $dir .= '/' if $dir !~ /\/$/;
+
         my $dialog = Gtk3::MessageDialog->new($installDialog,
                         [qw/modal destroy-with-parent/],
                         'info',
@@ -454,16 +425,16 @@ sub graphicInstall
                         $lang{InstallEnd}."\n\n".$lang{InstallNoError}."\n\n".$lang{InstallLaunch}.$dir."bin/".$binName);
         $dialog->run();
         $dialog->destroy ;
-	
+
         Gtk3->main_quit;
     }
     else
     {
-     	my $dialog = Gtk3::MessageDialog->new($installDialog,
-						[qw/modal destroy-with-parent/],
-						'error',
-						'ok',
-						$lang{InstallNoPermission}."\n\n");
+         my $dialog = Gtk3::MessageDialog->new($installDialog,
+                        [qw/modal destroy-with-parent/],
+                        'error',
+                        'ok',
+                        $lang{InstallNoPermission}."\n\n");
         $dialog->run();
         $dialog->destroy ;
     }
@@ -486,7 +457,7 @@ sub browse
 sub updateLabel
 {
     my ($tabs, $tabLabel) = @_;
-    
+
     my $current = $tabs->get_current_page;
     $current = 0 if ($current <= 0);
     my $label = $tabs->get_tab_label_text($tabs->get_nth_page($current));
@@ -499,7 +470,7 @@ my @pixarr = [Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'16x16.png'),
               Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'32x32.png'),
               Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'48x48.png'),
               Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'64x64.png')];
-              
+
 $installDialog->set_icon_list(@pixarr);
 
 my $vbox = new Gtk3::VBox(0,0);
@@ -523,7 +494,7 @@ foreach (sort keys %mand)
 {
     my $label1 = new Gtk3::Label($_);
     my $label2 = new Gtk3::Label;
-    
+
     if ($mand{$_} eq $lang{InstallMissing})
     {
         $label2->set_markup("<span color='red' weight='bold'>".$lang{InstallMissing}."</span>");
@@ -535,7 +506,7 @@ foreach (sort keys %mand)
         $label2->set_markup("<span color='green' weight='bold'>".$lang{InstallOK}."</span>");
         push @oks, [$label1, $label2];
     }
-    
+
 }
 my $i = 1;
 foreach (@missings)
@@ -642,16 +613,16 @@ if ($mandMissing)
 }
 else
 {
-	if  ($optMissing)
-	{
-    	$errorLabel->set_markup('<b>'.$lang{InstallMissingOptional}.'</b>');
-    	$hasErrors = 1;
-	}
-	else
-	{
-    	$errorLabel->set_markup('<b>'.$lang{InstallMissingNone}.'</b>');
-	}
-    
+    if  ($optMissing)
+    {
+        $errorLabel->set_markup('<b>'.$lang{InstallMissingOptional}.'</b>');
+        $hasErrors = 1;
+    }
+    else
+    {
+        $errorLabel->set_markup('<b>'.$lang{InstallMissingNone}.'</b>');
+    }
+
     $installDialog->{menu} = new Gtk3::CheckButton($lang{InstallWithMenu});
     $installDialog->{menu}->set_active(1);
     $vboxOptions->pack_start($installDialog->{menu},0,0,10);
@@ -762,11 +733,11 @@ if ($hasErrors > 1)
 {
     $ok->set_sensitive(0);
     $next->set_sensitive(0);
-	$cancel->grab_default;
+    $cancel->grab_default;
 }
 else
 {
-	$next->grab_default;
+    $next->grab_default;
 }
 
 Gtk3->main;
