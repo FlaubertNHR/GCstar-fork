@@ -1,4 +1,5 @@
 # Initial spec file created by autospec ver. 0.8 with rpm 3 compatibility
+
 Summary: GCstar, Collection manager
 Name: gcstar
 Version: 1.7.3
@@ -20,9 +21,6 @@ from the internet. New type of collections can be added. Lending to other people
 GCstar - Application permettant de gérer des collections personnelles (films, livres, jeux...).
 Des recherches internet permettent de compléter les descriptions des éléments. Le prêt d'éléments est géré.
 De nouveaux types de collections peuvent être ajoutés par les utilisateurs.
-
-%description -l fr
-GCstar - Application permettant de gérer des collections (films, livres, jeux...).
 
 %prep
 %setup -q -n %{name}
