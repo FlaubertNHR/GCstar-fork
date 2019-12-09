@@ -8,7 +8,7 @@ Summary:	Personal collections manager
 Group:          Applications/Databases
 License:        GPLv2
 URL:            http://www.gcstar.org/
-Source0:        https://gitlab.com/Kerenoc/GCstar/-/archive/v%{version}/GCstar-v%{version}.tar
+# Source0:        https://gitlab.com/Kerenoc/GCstar/-/archive/v%{version}/GCstar-v%{version}.tar
 Source:         gcstar-%{version}.tar.gz 
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildArch:      noarch
@@ -436,6 +436,7 @@ install -d %{buildroot}%{_prefix}/share/mime/packages
 %{_datadir}/man/man1/gcstar.1.gz
 %attr(0755,root,root) %{_bindir}/gcstar
 %{_datadir}/applications/%{desktop_vendor}-%{name}.desktop
+
 %{_datadir}/mime/packages/%{name}.xml
 %{_datadir}/mime/*
 
@@ -453,12 +454,11 @@ update-mime-database %{_datadir}/mime
 
 %changelog
 * Mon Dec 9 2019 Kerenoc
-- Adaptation for version 1.7.3 Gtk3
+  - Adaptation for version 1.7.3 Gtk3
 * Thu Nov 8 2018 Nuno Dias <Nuno.Dias@gmail.com> - 1.7.2-1.ndias
-- Release Version 1.7.2 from gitlab
-
+  - Release Version 1.7.2 from gitlab
 * Wed Jul 18 2018 Nuno Dias <Nuno.Dias@gmail.com> - 1.7.2-gitlab20180718.1.ndias
-- Version 1.7.2 from git
+  - Version 1.7.2 from git
 * Sat Oct 28 2006 Tian <tian@c-sait.net> - 0.5.0-4
   - Re-creation of the module because of a problem with previous import
 * Sun Oct 22 2006 Tian <tian@c-sait.net> - 0.5.0-3
