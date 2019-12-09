@@ -120,10 +120,10 @@ sub clean
     foreach ('16x16', '22x22', '24x24', '32x32', '36x36', '48x48', '64x64', '72x72', '96x96',
          '128x128', '256x256', 'scalable')
     {
-	unlink $baseDir."share/icons/hicolor/$_/apps/gcstar.png"
-	    if (-w $baseDir."share/icons/hicolor/$_/apps");
-	unlink $baseDir."share/icons/hicolor/$_/mimetypes/application-x-gcstar.png"
-	    if (-w $baseDir."share/icons/hicolor/$_/mimetypes");
+	    unlink $baseDir."share/icons/hicolor/$_/apps/gcstar.png"
+	        if (-w $baseDir."share/icons/hicolor/$_/apps");
+	    unlink $baseDir."share/icons/hicolor/$_/mimetypes/application-x-gcstar.png"
+	        if (-w $baseDir."share/icons/hicolor/$_/mimetypes");
     }
 
     system 'gtk-update-icon-cache '.$baseDir.'share/icons/hicolor'
@@ -168,18 +168,17 @@ sub installMenu
 
     make_path($baseDir.'share/pixmaps');
     copy 'share/gcstar/icons/gcstar_48x48.png', $baseDir.'share/pixmaps/gcstar.png'
-	if (-w $baseDir.'share/pixmaps');
-
+	    if (-w $baseDir.'share/pixmaps');
 
     foreach ('16x16', '22x22', '24x24', '32x32', '36x36', '48x48', '64x64', '72x72', '96x96',
          '128x128', '256x256', 'scalable')
     {
-	make_path($baseDir."share/icons/hicolor/$_/apps");
-	copy "share/gcstar/icons/gcstar_$_.png", $baseDir."share/icons/hicolor/$_/apps/gcstar.png"
-	    if (-w $baseDir."share/icons/hicolor/$_/apps");
-	make_path($baseDir."share/icons/hicolor/$_/mimetypes");
-	copy "share/gcstar/icons/gcstar_$_.png", $baseDir."share/icons/hicolor/$_/mimetypes/application-x-gcstar.png"
-	    if (-w $baseDir."share/icons/hicolor/$_/mimetypes");
+	    make_path($baseDir."share/icons/hicolor/$_/apps");
+	    copy "share/gcstar/icons/gcstar_$_.png", $baseDir."share/icons/hicolor/$_/apps/gcstar.png"
+	        if (-w $baseDir."share/icons/hicolor/$_/apps");
+	    make_path($baseDir."share/icons/hicolor/$_/mimetypes");
+	    copy "share/gcstar/icons/gcstar_$_.png", $baseDir."share/icons/hicolor/$_/mimetypes/application-x-gcstar.png"
+	        if (-w $baseDir."share/icons/hicolor/$_/mimetypes");
     }
 
     system 'gtk-update-icon-cache '.$baseDir.'share/icons/hicolor'

@@ -57,6 +57,7 @@ may also search and filter your collection by criteria.
 %build
 
 %install
+<<<<<<< HEAD
 rm -rf %{buildroot}
 %{__mkdir_p} %{buildroot}%{_prefix}
 %{__install} -d %{buildroot}%{_bindir}
@@ -436,6 +437,7 @@ install -d %{buildroot}%{_prefix}/share/mime/packages
 %{_datadir}/man/man1/gcstar.1.gz
 %attr(0755,root,root) %{_bindir}/gcstar
 %{_datadir}/applications/%{desktop_vendor}-%{name}.desktop
+
 %{_datadir}/mime/packages/%{name}.xml
 %{_datadir}/mime/*
 
@@ -456,9 +458,9 @@ update-mime-database %{_datadir}/mime
 - Adaptation for version 1.7.3 Gtk3
 * Thu Nov 8 2018 Nuno Dias <Nuno.Dias@gmail.com> - 1.7.2-1.ndias
 - Release Version 1.7.2 from gitlab
-
 * Wed Jul 18 2018 Nuno Dias <Nuno.Dias@gmail.com> - 1.7.2-gitlab20180718.1.ndias
 - Version 1.7.2 from git
+<<<<<<< HEAD
 * Sat Oct 28 2006 Tian <tian@c-sait.net> - 0.5.0-4
   - Re-creation of the module because of a problem with previous import
 * Sun Oct 22 2006 Tian <tian@c-sait.net> - 0.5.0-3
