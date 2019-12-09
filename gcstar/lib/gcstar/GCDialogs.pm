@@ -343,7 +343,7 @@ $hasAboutDialog = 0 if $@;
             return if $allocation->{height} < 10;
             $self->{image}->get_parent->set_size_request(-1, -1);
             $self->set_position('center');
-            my $pixbuf = GCUtils::scaleMaxPixbuf($self->{originalPixbuf}, $allocation->width, $allocation->height);
+            my $pixbuf = GCUtils::scaleMaxPixbuf($self->{originalPixbuf}, $allocation->{width}, $allocation->{height});
             $self->{image}->set_from_pixbuf($pixbuf);
             ($self->{width}, $self->{height}) = ($width, $height);
         }) if $self->{scrollArea};
@@ -425,6 +425,8 @@ $hasAboutDialog = 0 if $@;
             $label->set_markup('<b>'.$parent->{lang}->{PanelImageNoImage}.'</b>');
             $self->get_content_area->pack_start($label,1,1,4 * $GCUtils::margin);
         }
+        
+        $self->set_default_size(500,500);
 
         return $self;
     }
@@ -624,6 +626,8 @@ $hasAboutDialog = 0 if $@;
         $self->get_content_area->pack_start($self->{scrollDepend},1,1,10);
 
         $self->checkDependencies;
+
+        $self->set_default_size(550,400);
 
         return $self;
     }

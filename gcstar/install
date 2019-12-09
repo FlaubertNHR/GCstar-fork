@@ -170,6 +170,7 @@ sub installMenu
     copy 'share/gcstar/icons/gcstar_48x48.png', $baseDir.'share/pixmaps/gcstar.png'
 	if (-w $baseDir.'share/pixmaps');
 
+
     foreach ('16x16', '22x22', '24x24', '32x32', '36x36', '48x48', '64x64', '72x72', '96x96',
          '128x128', '256x256', 'scalable')
     {

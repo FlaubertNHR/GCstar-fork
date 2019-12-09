@@ -23,6 +23,7 @@
         <property name="rpmurl" value="http://download.gna.org/gcstar/Rpm/"/>
         <property name="win32" location="${build.dist}/win32"/>
         <property name="fc.releasever" value="31"/>
+
         <property name="fedora" location="${build.dist}/fedora/${fc.releasever}"/>
         <property name="extras" location="${build.dist}/extras/gcstar/FC-${fc.releasever}"/>
         <property name="createrepo" value="/usr/bin/createrepo"/>

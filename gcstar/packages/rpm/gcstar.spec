@@ -21,6 +21,9 @@ GCstar - Application permettant de gérer des collections personnelles (films, l
 Des recherches internet permettent de compléter les descriptions des éléments. Le prêt d'éléments est géré.
 De nouveaux types de collections peuvent être ajoutés par les utilisateurs.
 
+%description -l fr
+GCstar - Application permettant de gérer des collections (films, livres, jeux...).
+
 %prep
 %setup -q -n %{name}
 
@@ -46,7 +49,7 @@ rm ${RPM_BUILD_ROOT}/usr/share/applications/mimeinfo.cache
 %attr(0755,root,root) /usr/bin/gcstar
 
 %changelog
-* Wed Dec 04 2019 Kerenoc
+* Wed Dec 09 2019 Kerenoc
   - Fix build process
 * Tue Feb 08 2005 Tian <tian@c-sait.net>
   - Initial spec file created by autospec ver. 0.8 with rpm 3 compatibility
