@@ -2693,7 +2693,7 @@ use Gtk3;
             {
                 $command = ($^O =~ /win32/i) ? ''
                          : ($^O =~ /macos/i) ? '/usr/bin/open'
-                         :                     $ENV{GCS_SHARE_DIR}.'/helpers/xdg-open';
+                         :                     'xdg-open';
             }
 
             if ($file && ($format ne 'url'))

@@ -698,7 +698,7 @@ BEGIN {
             my $command;
             $command = ($^O =~ /win32/i) ? ''
                      : ($^O =~ /macos/i) ? '/usr/bin/open'
-                     :                     $ENV{GCS_SHARE_DIR}.'/helpers/xdg-open';
+                     :                     'xdg-open';
 
             # Not sure if this is correct, haven't tested with Windows:
             if ($^O =~ /win32/i)
