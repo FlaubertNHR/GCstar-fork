@@ -303,7 +303,7 @@ $hasAboutDialog = 0 if $@;
     	
     	    my $teamButton = Gtk3::Button->new($parent->{lang}->{AboutTeam});
     	    $teamButton->signal_connect('clicked' => sub {
-    	       my $dialog = Gtk3::MessageDialog->new($self,
+                            my $dialog = Gtk3::MessageDialog->new($self,
 							   [qw/modal destroy-with-parent/],
 							   'info',
 							   'ok',
@@ -313,8 +313,7 @@ $hasAboutDialog = 0 if $@;
     	    });
     	    $self->get_action_area->pack_start($teamButton,0,0,0);
     	    $self->get_action_area->reorder_child($teamButton,0);
-    	
-    	
+
     	    #$self->get_content_area->set_size_request(400,-1);
     	    $self->set_resizable(0);
     		$self->set_position('center-always');
@@ -1205,6 +1204,7 @@ $hasAboutDialog = 0 if $@;
                 }
             }
             $self->{dialog}->set_default_response ('ok');
+            $self->{dialog}->set_modal(Glib::TRUE);
         }
         bless ($self, $class);
         return $self;
@@ -1296,6 +1296,16 @@ $hasAboutDialog = 0 if $@;
         }
     }
 
+    sub case_insensitive_pattern
+    {
+        my $pattern = shift;
+        my $result = '';
+        foreach my $c (split('', lc($pattern))) {
+            $result .= ($c eq uc($c)) ? $c : "[$c".uc($c)."]";
+        }
+        return $result;
+    }
+
     sub set_pattern_filter
     {
         my ($self, @filters) = @_;
@@ -1313,26 +1323,14 @@ $hasAboutDialog = 0 if $@;
                 $filter->set_name($filterPattern->[0]);
                 if (ref($filterPattern->[1]))
                 {
-                    # Filter pattern is an array. Use a custom filter so file extensions are not case sensitive
-                    $filter->add_custom('filename', sub {
-                        my ($filename, undef, $extension) = fileparse(shift->{filename},qr{\..*});
-                        $extension =~ s/[^\.\w]//g;
-                        $extension = lc($extension);
-                        return (grep {$_ eq $extension} @{$filterPattern->[1]});
-                    });
-
+                    foreach my $pattern (@{$filterPattern->[1]})
+                    {
+                        $filter->add_pattern(case_insensitive_pattern('*'.$pattern));
+                    }
                 }
                 else
                 {
-                    # Filter pattern is single valid. Use a custom filter so file extensions are not case sensitive
-                    $filter->add_custom('filename', sub {
-                        my ($filename, undef, $extension) = fileparse(shift->{filename},qr{\..*});
-                        $extension =~ s/[^\.\w]//g;
-                        $extension = lc($extension);
-                        my $filterExt = $filterPattern->[1];
-                        $filterExt =~ s/^[^\.]*//;
-                        return ($extension eq $filterExt);
-                    });
+                    $filter->add_pattern(case_insensitive_pattern('*'.$filterPattern->[1]));
                 }
                 push @{$self->{filters}}, $filter;
                 $self->{dialog}->add_filter($filter);
@@ -1548,7 +1546,7 @@ $hasAboutDialog = 0 if $@;
     {
         my ($proto, $parent, $message) = @_;
         my $class = ref($proto) || $proto;
-	    print "\nDBG Dialog CriticalErrorDialog ".$parent." ".$message." ".$class;
+	print "\nDBG Dialog CriticalErrorDialog ".$parent." ".$message." ".$class;
         #GTK bug in customized error dialog
         my $self  = $class->SUPER::new($parent,
                                        [qw/modal destroy-with-parent/],
