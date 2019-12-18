@@ -2649,7 +2649,7 @@ use Gtk3;
             $dialog->show;
             $dialog->destroy;
 
-            if ((exists $self->{itemWindow}->{item}) && ($self->{itemWindow}->{item}->visible))
+            if ((exists $self->{itemWindow}->{item}) && ($self->{itemWindow}->{item}->get_visible))
             {
                 $self->{itemWindow}->{item}->showMe;
             } 

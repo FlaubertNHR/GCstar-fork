@@ -1283,8 +1283,8 @@ my $timeOutBetweenEnhancements = 50;
         return if !$self->{style}->{vboxWidth};
         my $width = ($self->{scroll}->get_children)[0]->get_allocation->{width} - 15;
         return if $width < 0;
-        #GTK if (($self->{scroll}->get_hscrollbar->visible) ||
-        if ($width > (($self->{columns} + 1) * $self->{style}->{vboxWidth}))
+        if ( ($self->{scroll}->get_hscrollbar->get_visible) ||
+             ($width > (($self->{columns} + 1) * $self->{style}->{vboxWidth})))
         {
             my $columns = int ($width / $self->{style}->{vboxWidth});
             if ($columns)
