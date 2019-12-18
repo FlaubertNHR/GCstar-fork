@@ -35,7 +35,6 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
     my $DEFAULT_LANG='EN';
     #my $DEFAULT_IMG_DIR=$ENV{GCS_DATA_HOME}.'/images/';
 
-    use XML::Simple;
     use IO::File;
     use POSIX (':errno_h');
     use GCLang;

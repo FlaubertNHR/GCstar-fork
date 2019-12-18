@@ -809,10 +809,7 @@ my $timeOutBetweenEnhancements = 50;
         my ($self, $idx, $init, $keepPrevious) = @_;
         $self->{container}->setCurrentList($self);
         return if (! (defined $idx));
-        print "\nDBG IDX ".$idx;
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
-        print "\nDBG displayerToIdx length ".(length $self->{displayedToIdx});
-        print "\nDBG IDX ".$idx;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         if (! $self->{columns})
         {

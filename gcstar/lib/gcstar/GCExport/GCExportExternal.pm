@@ -31,7 +31,6 @@ use GCExport::GCExportBase;
 
     use File::Basename;
     use Cwd;
-    use XML::Simple;
     use GCUtils qw(glob localName);
     use GCBackend::GCBackendXmlParser;
     use base qw(GCExport::GCExportBaseClass);
