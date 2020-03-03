@@ -44,6 +44,7 @@ s = socket.socket(
 
 s.connect(('127.0.0.1', int(sys.argv[1])))
 print "Connected"
+i = raw_input().strip()
 
 # 9782330024307 : Silo
 # 9782266206907 : Secrets (Robert Jordan) => NooSFere
@@ -62,8 +63,8 @@ def sendEAN(code):
     print "Sending ", nbCodes, " : ", data
     s.send(data)
     time.sleep(6)
-    #i = raw_input().strip()
-    i = 'continue'
+    i = raw_input().strip()
+    #i = 'continue'
     if i == 'end': sys.exit()
 
 loop = True

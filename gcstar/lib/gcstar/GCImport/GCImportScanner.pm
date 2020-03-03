@@ -27,12 +27,13 @@ use strict;
 use threads;
 use threads::shared;
 
-
 use GCImport::GCImportBase;
 
 {
     package GCScannerDialog;
+    
     use base 'GCModalDialog';
+    
     use XML::Simple;
     use IO::Socket::INET;
 
@@ -43,7 +44,8 @@ use GCImport::GCImportBase;
         my ($proto, $parent, $lang, $model, $serverSocket, $port) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new($parent,
-                                       $lang->{Waiting});
+                                       $lang->{Waiting},
+                                       'gtk-cancel' => 'cancel');
         bless($self, $class);
 
         $scanned = '';
@@ -54,7 +56,7 @@ use GCImport::GCImportBase;
         $self->{lang} = $lang;
         $self->{model} = $model;
         $self->{accepted} = 0;
-        print "\nDBG ScannedDialog";
+        print "\nDBG ScannerDialog new";
         my $table = new Gtk3::Table(2, 2, 1);
         $table->set_row_spacings($GCUtils::halfMargin);
         $table->set_col_spacings($GCUtils::margin);
@@ -73,22 +75,24 @@ use GCImport::GCImportBase;
                 PeerPort    => '53', # DNS
             );
             my $local_ip_address = $tmpSocket->sockhost;
-            my $waitingMsg = $local_ip_address." / ".$port;
+            my $waitingMsg = '_ '.$local_ip_address." / ".$port.' _';
             $self->{ean}->setValue($waitingMsg);
-            print "\nDBG Importerscanner ".$waitingMsg;
+            print "\nDBG ScannerDialog new msg ".$waitingMsg;
             $self->{network} = 1;
             $self->{serverSocket} = $serverSocket;
         }
         else
         {
-            $self->{ean}->signal_connect('activate' => sub {$self->response('ok')} );
+            $self->{ean}->signal_connect('activate' => sub {$self->response('apply')} );
         }
         $table->attach($eanLabel, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
         $table->attach($self->{ean}, 1, 2, 2, 3, ['fill', 'expand'], 'fill', 0, 0);
         $self->get_content_area->pack_start($table, 1, 1, 0);
         $table->show_all;
         $self->setCancelLabel($lang->{Terminate});
+        # $self->setOkLabel($lang->{Terminate});
         $self->get_action_area->remove(($self->get_action_area->get_children)[$self->{okPosition}]);
+        
         return $self;
     }
     
@@ -117,12 +121,12 @@ use GCImport::GCImportBase;
     sub readSocket
     {
         my ($self) = @_;
-        print "\nDBG readSocket";
+        print "\nDBG readSocket ".$self->{socket}->fileno;
         Glib::Source->remove($self->{socketWatch}) if $self->{socketWatch};
         my $socket = $self->{socket};
         my $line = <$socket>;
         print "\nDBG readSocket empty" if !$line;
-        if (0 && $^O =~ /win32/i && !$line)
+        if (0 && $^O =~ /win32/i && !$line) 
         {
             $self->{socket}->close;
             $self->{socket} = undef;
@@ -141,17 +145,17 @@ use GCImport::GCImportBase;
         $self->{ean}->setValue($code);
         $self->{previousCode} = $code;
         print "\nDBG readSocket code ".$code;
-        $scanned = $code if ($^O =~ /win32/i && $scanned ne '_STOP_');
-        $self->response('ok') if ($^O !~ /win32/i);
+        $scanned = $code if ($^O =~ /win32/i && $scanned ne '_STOP_'); #GTK3
+        $self->response('apply') if ($^O !~ /win32/i); #GTK3
     }
     
     sub waitForCode
     {
         my $self = shift;
         print "\nDBG waitForCode ";
-        if ($^O !~ /win32/i)
+        if ($^O !~ /win32/i) #GTK3
         {
-            print "\nDBG waitForCode wait for read";
+            print "\nDBG waitForCode watch socket ".$self->{socket}->fileno;
             $self->{socketWatch} = Glib::IO->add_watch($self->{socket}->fileno,
             'in',
             sub {
@@ -173,12 +177,13 @@ use GCImport::GCImportBase;
             $self->{socket} = $self->{serverSocket}->accept
                 if (! $self->{socket});
             print "\nDBG waitForCode socket connect accepted";
-            my $loop = 1;
+            my $loop = 10;
             while ($loop && $scanned ne '_STOP_')
             {
                 $self->readSocket;
                 #$loop = 0 if ($scanned eq '');
                 print "\nDBG waitForCode loop ".$loop." ".$scanned;
+                $loop--;
             }
         }
     }
@@ -191,7 +196,7 @@ use GCImport::GCImportBase;
             print "\nDBG clock ean ".$scanned;
             $self->{ean}->setValue($scanned);
             $scanned = '';
-            $self->response('ok');
+            $self->response('apply');
             return 0;
         }
         return 1;
@@ -219,6 +224,7 @@ use GCImport::GCImportBase;
         my $self = shift;
         my $thr = shift;
         
+        print "\nDBG show";
         $self->SUPER::show();
         $self->show_all;
         $self->showMe;
@@ -227,7 +233,7 @@ use GCImport::GCImportBase;
             print "\nDBG show accepted ".$self->{accepted};
             if (!$self->{accepted})
             {
-                if ($^O =~ /win32/i)
+                if ($^O =~ /win32/i) #GTK3
                 {
                     Glib::Object->set_threadsafe (1);
                     $self->{thr} = threads::async(\&waitForCode, $self)
@@ -239,9 +245,12 @@ use GCImport::GCImportBase;
                 }
                 else
                 {
+                    print "\nDBG show watch server socket ".$self->{serverSocket}->fileno;
                     $self->{serverWatch} = Glib::IO->add_watch($self->{serverSocket}->fileno,
                         'in',
                         sub {
+                            print "\nDBG show accepting connexion ".$self->{serverSocket}->fileno;
+                            return if $self->{socket}; # connexion may trigger twice
                             $self->{socket} = $self->{serverSocket}->accept;
                             $self->{accepted} = 1;
                             $self->waitForCode;
@@ -251,6 +260,7 @@ use GCImport::GCImportBase;
             }
             else
             {
+                print "\nDBG show waiting for code";
                 $self->waitForCode if ($^O !~ /win32/i);
             }
         }
@@ -260,11 +270,11 @@ use GCImport::GCImportBase;
             $self->{ean}->setValue('');
             $self->{ean}->grab_focus;
         }
-        print "\nDBG dialog run";
+        print "\nDBG show dialog run";
         my $code = $self->run;
-        print "\nDBG dialog end run ".$code;
+        print "\nDBG show dialog end run ".$code;
         $self->hide;
-        return $self->{ean}->getValue if $code eq 'ok';
+        return $self->{ean}->getValue if $code eq 'apply';
         Glib::Source->remove($self->{timer}) if ($self->{timer});
         $self->{socket}->close if ($self->{socket});
         $self->{socket} = undef;
@@ -432,7 +442,7 @@ use GCImport::GCImportBase;
         my $socket;
         if ($self->{options}->{type} eq 'Network')
         {
-            print "\nDBG new socket ".$self->{options}->{port};
+            print "\nDBG getItemsArray new socket ".$self->{options}->{port};
             $socket = new IO::Socket::INET(
                 LocalPort => $self->{options}->{port},
                 Proto => 'tcp',
