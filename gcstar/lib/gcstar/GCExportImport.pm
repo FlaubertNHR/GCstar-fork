@@ -131,7 +131,7 @@ use GCDialogs;
             $self->{labelFile}->hide;
         }
         
-        $self->resize(1,1);
+        $self->resize(1000,500);
         my $ok = 0;
         while (!$ok)
         {
@@ -515,6 +515,7 @@ use GCDialogs;
         $self->get_content_area->pack_start($self->{optionsFrame},1,1,0);
         $self->get_content_area->pack_start($self->{dataFrame},0,0,0);
         #$self->get_content_area->pack_start($self->{fileVbox}, 0, 0, 0);
+        $self->set_default_size(400, 300);
 
         bless ($self, $class);
         return $self;

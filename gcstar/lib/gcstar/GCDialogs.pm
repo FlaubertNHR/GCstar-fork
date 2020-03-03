@@ -694,9 +694,12 @@ $hasAboutDialog = 0 if $@;
 {
     package GCPropertiesDialog;
 
-    use Glib::Object::Subclass
-                Gtk3::Dialog::
-    ;
+    #use Glib::Object::Subclass
+    #            Gtk3::Dialog::
+    #;
+    
+    use base 'Gtk3::Dialog';
+
     use GCUtils 'localName';
     
     @GCPropertiesDialog::ISA = ('GCModalDialog');

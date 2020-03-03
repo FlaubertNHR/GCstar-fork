@@ -527,7 +527,7 @@ use GCDialogs;
             flags => ['same-app'],
             info => 14,
         };
-        $self->{bookmarksList}->enable_model_drag_source('button1-mask','move', $targetEntryMove);
+        #GTK3  $self->{bookmarksList}->enable_model_drag_source('button1-mask','move', $targetEntryMove);
         $self->{bookmarksList}->signal_connect('key-press-event' => sub {
                 my ($widget, $event) = @_;
                 my $key = Gtk3::Gdk::keyval_name($event->keyval);

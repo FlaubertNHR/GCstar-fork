@@ -26,4 +26,4 @@ rem "%PERL%\bin\perl" change_gcstar_icon.pl
 rem -M Net::FreeDB ^
 rem -M Ogg::Vorbis::Header::PurePerl -M Getopt::Long ^
 rem --icon=..\share\gcstar\icons\GCstar.ico ^
-rem --info="ProductName=GCstar;ProductVersion=1.7.2;FileVersion=1.7.2;FileDescription=GCstar, Personal Collections Manager;Comments=http://www.gcstar.org;LegalCopyright=GNU GPL" ^
+rem --info="ProductName=GCstar;ProductVersion=1.7.3;FileVersion=1.7.3;FileDescription=GCstar, Personal Collections Manager;Comments=http://www.gcstar.org;LegalCopyright=GNU GPL" ^
