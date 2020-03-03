@@ -672,6 +672,8 @@ use strict;
             {
                 # GTK3 seems to be more strict on the existence of rows and cols
                 print "\nDBG GCPanel Table : check rows and cols in model ".$_->{rows}." ".$_->{cols};
+                $_->{cols} = 1 if ! $_->{cols};
+                $_->{rows} = 1 if ! $_->{rows};
                 $widget = new Gtk3::Table($_->{rows},$_->{cols}, 1);
                 $widget->set_border_width($self->{margin});
                 $widget->set_col_spacings($self->{colSpacing});
@@ -685,6 +687,8 @@ use strict;
                 $widget->set_border_width(0);
                 $widget->setPadding(0);
                 print "\nDBG GCPanel Frame : check rows and cols in model ".$_->{rows}." ".$_->{cols};
+                $_->{cols} = 1 if ! $_->{cols};
+                $_->{rows} = 1 if ! $_->{rows};
                 $box = new Gtk3::Table($_->{rows},$_->{cols}, 1);
                 $box->set_border_width($self->{halfMargin});
                 $box->set_col_spacings($self->{margin});
