@@ -688,7 +688,7 @@ sub gccmp
     my $nb2 = ($test2 =~ s/(\d+)/\|$+\|/g);
     
     # If there are no numbers in the test strings, just directly compare
-    return $test1 cmp $test2
+    return $string1 cmp $string2
         if ($nb1 == 0) || ($nb2 == 0);
     
     my @test = split(/\|/,$test1);
