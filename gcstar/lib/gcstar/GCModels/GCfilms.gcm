@@ -328,10 +328,10 @@ name="GCfilms">
 	<panels>
 		<panel name="form" label="PanelForm" editable="true">
 			<item type="line">
-				<item type="value" for="id" width="5" nomargin="true" />
-				<item type="value" for="title" expand="true" nomargin="true" />
-				<item type="special" for="searchButton" nomargin="true" />
-				<item type="special" for="refreshButton" nomargin="true" />
+				<item type="value" for="id" width="5" nomargin="true"/>
+				<item type="value" for="title" expand="true" nomargin="true"/>
+				<item type="special" for="searchButton" nomargin="true"/>
+				<item type="special" for="refreshButton" nomargin="true"/>
 			</item>
 			<item type="notebook" expand="true">
 				<item type="tab" value="info" title="General">
@@ -339,14 +339,19 @@ name="GCfilms">
 						<item type="label" for="original"/>
 						<item type="value" for="original" expand="true"/>
 					</item>
+                    <item type="line">
+                    <item type="table" rows="1" cols="2" expand="true">
+                        <item type="label" for="synopsis" row="0" col="0"/>
+                        <item type="value" for="synopsis" row="0" col="1" colspan="40" expand="true"/>
+                    </item>
+                    </item>
 					<item type="line">
 						<item type="value" for="image" width="130" height="170"/>
-						<item type="box" width="6"/>
-						<item type="table" rows="4" cols="2">
+						<item type="table" rows="4" cols="2" expand="true">
 							<item type="label" for="date" row="0" col="0"/>
 							<item type="value" for="date" row="0" col="1"/>
 							<item type="label" for="director" row="1" col="0"/>
-							<item type="value" for="director" row="1" col="1"/>
+							<item type="value" for="director" row="1" col="1" expand="true"/>
 							<item type="label" for="time" row="2" col="0"/>
 							<item type="value" for="time" row="2" col="1"/>
 							<item type="label" for="age" row="3" col="0"/>
@@ -363,9 +368,6 @@ name="GCfilms">
 					</item>
 					<item type="expander" title="Actors" collapsed="%actors%">
 						<item type="value" for="actors"/>
-					</item>
-					<item type="table" rows="1" cols="1" expand="true">
-						<item type="value" for="synopsis" row="0" col="0" expand="true"/>
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
@@ -429,9 +431,9 @@ name="GCfilms">
 				</item>
 				<item type="tab" value="tagpanel" title="PanelTags">
 					<item type="line">
-						<item type="value" for="favourite" />
+						<item type="value" for="favourite"/>
 					</item>
-					<item expand="true" for="tags" type="value" />
+					<item expand="true" for="tags" type="value"/>
 				</item>
 			</item>
 			<item type="line" homogeneous="true">
@@ -514,7 +516,7 @@ name="GCfilms">
 				</item>
 			</item>
 			<item type="table" rows="2" cols="10" expand="true">
-				<item type="label" for="synopsis" row="0" col="0" />
+				<item type="label" for="synopsis" row="0" col="0"/>
 				<item type="value" for="synopsis" row="0" col="1" colspan="9" expand="true"/>
 				<item type="label" for="comment" row="1" col="0"/>
 				<item type="value" for="comment" row="1" col="1" colspan="9" expand="true"/>
@@ -614,7 +616,7 @@ name="GCfilms">
 					</item>
 				</item>
 				<item type="expander" title="PanelTags">
-					<item expand="true" for="tags" type="value" />
+					<item expand="true" for="tags" type="value"/>
 					<item type="value" for="favourite" values="favouriteYesno" collapse="true"/>
 				</item>
 			</item>

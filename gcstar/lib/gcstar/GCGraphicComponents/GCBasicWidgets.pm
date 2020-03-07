@@ -2510,21 +2510,21 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     package GCColorTable;
     
     use Glib::Object::Subclass
-                Gtk3::Table::
+                Gtk3::Grid::
     ;
     
-    @GCColorTable::ISA = ('Gtk3::Table', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
+    @GCColorTable::ISA = ('Gtk3::Grid', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
 
     sub new
     {
         my ($proto, $columns, $labels, $headerStyle, $contentStyle, $topHeader) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new(1, $columns, 0);
+        my $self  = $class->SUPER::new();
 
         bless ($self, $class);
 
-        $self->set_col_spacings(3);
-        $self->set_row_spacings(3);
+        $self->set_column_spacing(3);
+        $self->set_row_spacing(3);
         $self->{number} = $columns;
         $self->{style} = $contentStyle;
         $self->{firstRow} = 0;
@@ -2534,7 +2534,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             my $top = new GCColorLabel($headerStyle->{bgColor});
             $top->set_padding($GCUtils::halfMargin,$GCUtils::halfMargin);
             $top->setMarkup('<span '.$headerStyle->{style}.'>'.$topHeader.'</span>');
-            $self->attach($top, 0, $columns, 0, 1, ['expand', 'fill'], 'fill', 0, 0);            
+            $self->attach($top, 0, 0, $columns, 1);            
         }
         my $i;
         if ($columns > 1)
@@ -2544,7 +2544,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
                 my $header = new GCColorLabel($headerStyle->{bgColor});
                 $header->set_padding($GCUtils::halfMargin,$GCUtils::halfMargin);
                 $header->setMarkup('<span '.$headerStyle->{style}.'>'.$labels->[$i].'</span>');
-                $self->attach($header, $i, $i + 1, $self->{firstRow}, $self->{firstRow} + 1, ['expand', 'fill'], 'fill', 0, 0);
+                $self->attach($header, $i, $self->{firstRow}, 1, 1);
             }
             $self->{firstRow}++;
         }
@@ -2580,7 +2580,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             return;
         }
         my $i = $self->{firstRow};
-        $self->resize($#lines + 1 + $self->{firstRow}, $self->{number});
+        #GTK3 $self->resize($#lines + 1 + $self->{firstRow}, $self->{number});
         foreach (@lines)
         {
             my @cols;
@@ -2601,7 +2601,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
                 $label->set_padding($GCUtils::halfMargin,$GCUtils::halfMargin);
                 #my $label = new GCColorLongLabel($self->{style}->{bgColor}, '2em');
                 $label->setMarkup('<span '.$self->{style}->{style}.'>'.$self->cleanMarkup($col, 1).'</span>');
-                $self->attach($label, $j, $j + 1, $i, $i + 1, ['expand', 'fill'], 'fill', 0, 0);
+                $self->attach($label, $j, $i, 1, 1);
                 push @{$self->{labels}}, $label;
                 $j++;
             }

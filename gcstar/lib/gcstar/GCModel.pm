@@ -2668,9 +2668,9 @@ use Gtk3;
         $vboxMove->pack_start($self->{toUp}, 0, 0, $GCUtils::margin);
         $vboxMove->pack_start($self->{toDown}, 0, 0, $GCUtils::margin);
         
-        $self->{fieldsOptionsTable} = new Gtk3::Table(18, 4, 1);
-        $self->{fieldsOptionsTable}->set_row_spacings($GCUtils::halfMargin);
-        $self->{fieldsOptionsTable}->set_col_spacings($GCUtils::margin);
+        $self->{fieldsOptionsTable} = new Gtk3::Grid();
+        $self->{fieldsOptionsTable}->set_row_spacing($GCUtils::halfMargin);
+        $self->{fieldsOptionsTable}->set_column_spacing($GCUtils::margin);
         $self->{fieldsOptionsTable}->set_border_width($GCUtils::margin);
 
         # Information
@@ -2703,13 +2703,13 @@ use Gtk3;
         $self->{params}->{group} = new GCHistoryText;
         $self->{params}->{group}->set_tooltip_text($parent->{lang}->{ModelTooltipGroup});
         my $informationLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldInformation});
-        $self->{fieldsOptionsTable}->attach($informationLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($nameLabel, 2, 3, 1, 2, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{label}, 3, 4, 1, 2, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($typeLabel, 2, 3, 2, 3, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{type}, 3, 4, 2, 3, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($groupLabel, 2, 3, 3, 4, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{group}, 3, 4, 3, 4, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($informationLabel, 0, 0, 4, 1);  
+        $self->{fieldsOptionsTable}->attach($nameLabel, 2, 1, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{label}, 3, 1, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($typeLabel, 2, 2, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{type}, 3, 2, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($groupLabel, 2, 3, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{group}, 3, 3, 4, 1, 1);  
         
         # Parameters
         #############
@@ -2729,11 +2729,11 @@ use Gtk3;
                                     {value => 'ebook', displayed => $parent->{lang}->{ModelFieldFileEbook}}
                                  ]);
         my $parametersLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldParameters});
-        $self->{fieldsOptionsTable}->attach($parametersLabel, 0, 4, 5, 6, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{history}, 2, 4, 6, 7, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{flat}, 2, 4, 7, 8, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{formatLabel}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{format}, 3, 4, 8, 9, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($parametersLabel, 0, 5, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{history}, 2, 6, 2, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{flat}, 2, 7, 2, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{formatLabel}, 2, 8, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{format}, 3, 8, 1, 1);  
 
         # Values
         #############
@@ -2755,20 +2755,20 @@ use Gtk3;
                                     {value => 'graphical', displayed => $parent->{lang}->{ModelFieldDisplayAsGraphical}}
                                  ]);
         my $valuesLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldValues});
-        $self->{fieldsOptionsTable}->attach($valuesLabel, 0, 4, 10, 11, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($initLabel, 2, 3, 11, 12, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{init}, 3, 4, 11, 12, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{minLabel}, 2, 3, 12, 13, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{min}, 3, 4, 12, 13, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{maxLabel}, 2, 3, 13, 14, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{max}, 3, 4, 13, 14, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{stepLabel}, 2, 3, 14, 15, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{step}, 3, 4, 14, 15, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{displayasLabel}, 2, 3, 15, 16, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{displayas}, 3, 4, 15, 16, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{valuesListLabel}, 2, 3, 16, 17, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{values}, 3, 4, 16, 17, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{valuesListLegend}, 3, 4, 17, 18, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($valuesLabel, 0, 10, 4, 1);  
+        $self->{fieldsOptionsTable}->attach($initLabel, 2, 11, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{init}, 3, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{minLabel}, 2, 12, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{min}, 3, 12, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{maxLabel}, 2, 13, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{max}, 3, 13, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{stepLabel}, 2, 14, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{step}, 3, 14, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{displayasLabel}, 2, 15, 11, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{displayas}, 3, 15, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{valuesListLabel}, 2, 16, 17, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{values}, 3, 16, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{valuesListLegend}, 3, 17, 1, 1);  
         
         $self->{scrollFieldsPane} = new Gtk3::ScrolledWindow;
         $self->{scrollFieldsPane}->set_policy ('never', 'automatic');
@@ -2788,9 +2788,9 @@ use Gtk3;
         $self->{fieldsPane}->pack2($self->{scrollFieldsPane},1,0);
         $vboxFields->pack_start($self->{fieldsPane}, 1, 1, 0);
 
-        my $optionsTable = new Gtk3::Table(9, 4, 1);
-        $optionsTable->set_row_spacings($GCUtils::halfMargin);
-        $optionsTable->set_col_spacings($GCUtils::margin);
+        my $optionsTable = new Gtk3::Grid();
+        $optionsTable->set_row_spacing($GCUtils::halfMargin);
+        $optionsTable->set_column_spacing($GCUtils::margin);
         $optionsTable->set_border_width($GCUtils::margin);
 
         my $titleFieldLabel = GCLabel->new($parent->{lang}->{ModelOptionsFieldsTitle});
@@ -2806,19 +2806,19 @@ use Gtk3;
         $self->{hasTags} = new GCCheckBox($parent->{lang}->{ModelCollectionSettingsTagging});
         $self->{hasTags}->set_tooltip_text($parent->{lang}->{ModelTooltipTagging});
         my $commonFieldsLabel = new GCHeaderLabel($parent->{lang}->{ModelOptionsFields});
-        $optionsTable->attach($commonFieldsLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
-        $optionsTable->attach($titleFieldLabel, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
-        $optionsTable->attach($self->{common}->{title}, 3, 4, 1, 2, ['expand', 'fill'], 'fill', 0, 0);
-        $optionsTable->attach($coverFieldLabel, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
-        $optionsTable->attach($self->{common}->{cover}, 3, 4, 2, 3, ['expand', 'fill'], 'fill', 0, 0);
-        $optionsTable->attach($idFieldLabel, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
-        $optionsTable->attach($self->{common}->{id}, 3, 4, 3, 4, ['expand', 'fill'], 'fill', 0, 0);
-        $optionsTable->attach($playFieldLabel, 2, 3, 4, 5, 'fill', 'fill', 0, 0);
-        $optionsTable->attach($self->{common}->{play}, 3, 4, 4, 5, ['expand', 'fill'], 'fill', 0, 0);
+        $optionsTable->attach($commonFieldsLabel, 0, 0, 1, 1);
+        $optionsTable->attach($titleFieldLabel, 2, 1, 1, 1);
+        $optionsTable->attach($self->{common}->{title}, 3, 1, 1, 1);
+        $optionsTable->attach($coverFieldLabel, 2, 2, 3, 1, 1);
+        $optionsTable->attach($self->{common}->{cover}, 3, 2, 1, 1);
+        $optionsTable->attach($idFieldLabel, 2, 3, 1, 1);
+        $optionsTable->attach($self->{common}->{id}, 3, 3, 1, 1);
+        $optionsTable->attach($playFieldLabel, 2, 4, 1, 1);
+        $optionsTable->attach($self->{common}->{play}, 3, 4, 1, 1);
         my $collectionSettingsLabel = new GCHeaderLabel($parent->{lang}->{ModelCollectionSettings});
-        $optionsTable->attach($collectionSettingsLabel, 0, 4, 6, 7, 'fill', 'fill', 0, 0);
-        $optionsTable->attach($self->{hasLending}, 2, 4, 7, 8, ['expand', 'fill'], 'fill', 0, 0);
-        $optionsTable->attach($self->{hasTags}, 2, 4, 8, 9, ['expand', 'fill'], 'fill', 0, 0);
+        $optionsTable->attach($collectionSettingsLabel, 0, 6, 4, 1);
+        $optionsTable->attach($self->{hasLending}, 2, 7, 2, 1);
+        $optionsTable->attach($self->{hasTags}, 2, 8, 2, 1);
 
         $vboxOptions->pack_start($optionsTable, 1, 1, 0);
 
@@ -2855,16 +2855,16 @@ use Gtk3;
         $self->{filter}->{numeric}->set_tooltip_text($parent->{lang}->{ModelTooltipNumeric});
         $self->{filter}->{quick} = GCCheckBox->new($parent->{lang}->{ModelFilterQuick});
         $self->{filter}->{quick}->set_tooltip_text($parent->{lang}->{ModelTooltipQuick});
-        $self->{filtersOptionsTable} = new Gtk3::Table(4, 4, 1);
-        $self->{filtersOptionsTable}->set_row_spacings($GCUtils::halfMargin);
-        $self->{filtersOptionsTable}->set_col_spacings($GCUtils::margin);
+        $self->{filtersOptionsTable} = new Gtk3::Grid();
+        $self->{filtersOptionsTable}->set_row_spacing($GCUtils::halfMargin);
+        $self->{filtersOptionsTable}->set_column_spacing($GCUtils::margin);
         $self->{filtersOptionsTable}->set_border_width($GCUtils::margin);
  
-        $self->{filtersOptionsTable}->attach($self->{filter}->{activated}, 0, 4, 0, 1, 'fill', 'fill', 0, 0);  
-        $self->{filtersOptionsTable}->attach($self->{comparisonLabel}, 2, 3, 1, 2, 'fill', 'fill', 0, 0);  
-        $self->{filtersOptionsTable}->attach($self->{filter}->{comparison}, 3, 4, 1, 2, 'fill', 'fill', 0, 0);  
-        $self->{filtersOptionsTable}->attach($self->{filter}->{numeric}, 2, 4, 2, 3, 'fill', 'fill', 0, 0);  
-        $self->{filtersOptionsTable}->attach($self->{filter}->{quick}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);  
+        $self->{filtersOptionsTable}->attach($self->{filter}->{activated}, 0, 0, 4, 1);  
+        $self->{filtersOptionsTable}->attach($self->{comparisonLabel}, 2, 1, 1, 1);  
+        $self->{filtersOptionsTable}->attach($self->{filter}->{comparison}, 3, 1, 1,1);  
+        $self->{filtersOptionsTable}->attach($self->{filter}->{numeric}, 2, 2, 2, 1);  
+        $self->{filtersOptionsTable}->attach($self->{filter}->{quick}, 2, 3, 2, 1);  
 
         my $hboxFilters = new Gtk3::HBox(0,0);
         $hboxFilters->set_border_width($GCUtils::margin);

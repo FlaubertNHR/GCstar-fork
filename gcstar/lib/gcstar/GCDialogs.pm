@@ -546,7 +546,7 @@ $hasAboutDialog = 0 if $@;
         @saw{@optionals} = ();
         @optionals = sort keys %saw;
     
-        $self->{tableDepend}->resize(1 +  scalar(@optionals),2);
+        #GTK3 $self->{tableDepend}->resize(1 +  scalar(@optionals),2);
     
         my @missings = ();
         my @oks = ();
@@ -582,20 +582,20 @@ $hasAboutDialog = 0 if $@;
         my $i = 0;
         my $labelOpt = new Gtk3::Label;
         $labelOpt->set_markup('<b>'.$self->{parent}->{lang}->{InstallOptional}.'</b>');
-        $self->{tableDepend}->attach($labelOpt, 0, 2, $i, $i+1, 'expand', 'fill', 0, $GCUtils::margin);
+        $self->{tableDepend}->attach($labelOpt, 0, 2, $i, $i+1);
         $i++;
         
         foreach (@missings)
         {
-            $self->{tableDepend}->attach($_->[0], 0, 1, $i, $i+1, 'fill', 'fill', 0, 0);
-            $self->{tableDepend}->attach($_->[1], 1, 2, $i, $i+1, 'fill', 'fill', 0, 0);
+            $self->{tableDepend}->attach($_->[0], 0, $i, 1, 1);
+            $self->{tableDepend}->attach($_->[1], 1, $i, 1, 1);
         
             $i++;
         }
         foreach (@oks)
         {
-            $self->{tableDepend}->attach($_->[0], 0, 1, $i, $i+1, 'fill', 'fill', 0, 0);
-            $self->{tableDepend}->attach($_->[1], 1, 2, $i, $i+1, 'fill', 'fill', 0, 0);
+            $self->{tableDepend}->attach($_->[0], 0, $i, 1, 1);
+            $self->{tableDepend}->attach($_->[1], 1, $i, 1, 1);
         
             $i++;
         }
@@ -614,9 +614,9 @@ $hasAboutDialog = 0 if $@;
 
         $self->{parent} = $parent;
 
-        $self->{tableDepend} = new Gtk3::Table(1, 2, 0);
-        $self->{tableDepend}->set_row_spacings(10);
-        $self->{tableDepend}->set_col_spacings(20);
+        $self->{tableDepend} = new Gtk3::Grid();
+        $self->{tableDepend}->set_row_spacing(10);
+        $self->{tableDepend}->set_column_spacing(20);
         $self->{tableDepend}->set_border_width(10);
         $self->{scrollDepend} = new Gtk3::ScrolledWindow;
         $self->{scrollDepend}->set_policy ('automatic', 'automatic');
@@ -776,47 +776,47 @@ $hasAboutDialog = 0 if $@;
 
         $self->{parent} = $parent;
                               
-        my $table = new Gtk3::Table(14,4,0);
-        $table->set_row_spacings($GCUtils::halfMargin);
-        $table->set_col_spacings($GCUtils::halfMargin);
+        my $table = new Gtk3::Grid();
+        $table->set_row_spacing($GCUtils::halfMargin);
+        $table->set_column_spacing($GCUtils::halfMargin);
         $table->set_border_width($GCUtils::margin);
 
         my $line = 0;
 
         my $fileGroupLabel = new GCHeaderLabel($parent->{lang}->{PropertiesFile});
-        $table->attach($fileGroupLabel, 0, 4, $line, $line + 1, 'fill', 'fill', 0, 0);
+        $table->attach($fileGroupLabel, 0, $line, 4, 1);
         $line++;
 
         my $fileLabel = new GCLabel($parent->{lang}->{PropertiesFilePath});
         $self->{info}->{file} = new GCShortText;
         $self->{info}->{file}->lock(1);
-        $table->attach($fileLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{info}->{file}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($fileLabel, 2, $line, 1, 1);
+        $table->attach($self->{info}->{file}, 3, $line, 1, 1);
         $line++;
         
         $self->{info}->{itemsLabel} = new GCLabel($parent->{lang}->{PropertiesItemsNumber});
         $self->{info}->{items} = new GCShortText;
         $self->{info}->{items}->lock(1);
-        $table->attach($self->{info}->{itemsLabel}, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{info}->{items}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($self->{info}->{itemsLabel}, 2, $line, 1, 1);
+        $table->attach($self->{info}->{items}, 3, $line, 1, 1);
         $line++;
         
         my $sizeLabel = new GCLabel($parent->{lang}->{PropertiesFileSize});
         $self->{info}->{size} = new GCShortText;
         $self->{info}->{size}->lock(1);
-        $table->attach($sizeLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{info}->{size}, 3, 4, 3, 4, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($sizeLabel, 2, $line, 1, 1);
+        $table->attach($self->{info}->{size}, 3,$line, 1, 1);
                 
         $line += 3;
 
         my $collectionGroupLabel = new GCHeaderLabel($parent->{lang}->{PropertiesCollection});
-        $table->attach($collectionGroupLabel, 0, 4, $line, $line + 1, 'fill', 'fill', 0, 0);
+        $table->attach($collectionGroupLabel, 0, $line, 4, 1);
         $line++;
 
         my $nameLabel = new GCLabel($parent->{lang}->{PropertiesName});
         $self->{properties}->{name} = new GCShortText;
-        $table->attach($nameLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{name}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($nameLabel, 2, $line, 1, 1);
+        $table->attach($self->{properties}->{name}, 3, $line, 1, 1);
         $line++;
 
         my $langLabel = new GCLabel($parent->{lang}->{PropertiesLang});
@@ -826,38 +826,38 @@ $hasAboutDialog = 0 if $@;
             foreach (keys %GCLang::langs);
         @langValues = sort @langValues;
         $self->{properties}->{lang}->setValues(\@langValues);
-        $table->attach($langLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{lang}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($langLabel, 2, $line, 1, 1);
+        $table->attach($self->{properties}->{lang}, 3, $line, 1, 1);
         $line++;
 
         my $ownerLabel = new GCLabel($parent->{lang}->{PropertiesOwner});
         $self->{properties}->{owner} = new GCShortText;
-        $table->attach($ownerLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{owner}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($ownerLabel, 2, $line, 1, 1);
+        $table->attach($self->{properties}->{owner}, 3, $line, 1, 1);
         $line++;
 
         my $emailLabel = new GCLabel($parent->{lang}->{PropertiesEmail});
         $self->{properties}->{email} = new GCShortText;
-        $table->attach($emailLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{email}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($emailLabel, 2, $line, 1, 1);
+        $table->attach($self->{properties}->{email}, 3, $line, 1, 1);
         $line++;
 
         my $descriptionLabel = new GCLabel($parent->{lang}->{PropertiesDescription});
         $self->{properties}->{description} = new GCLongText;
-        $table->attach($descriptionLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{description}, 3, 4, $line, $line + 1, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
+        $table->attach($descriptionLabel, 2, $line, 1, 1);
+        $table->attach($self->{properties}->{description}, 3, $line, 1, 1);
         $line++;
 
         my $picturesDirLabel = new GCLabel($parent->{lang}->{OptionsImages});
         $self->{properties}->{images} = new GCFile($self, $parent->{lang}->{FileChooserOpenDirectory}, 'select-folder');
-        $table->attach($picturesDirLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{images}, 3, 4, $line, $line + 1, ['expand', 'fill'], ['fill'], 0, 0);
+        $table->attach($picturesDirLabel, 2, $line, 1, 1);
+        $table->attach($self->{properties}->{images}, 3, $line, 1, 1);
         $line++;
 
         my $defaultImageLabel = new GCLabel($parent->{lang}->{PropertiesDefaultPicture});
         $self->{properties}->{defaultImage} = new GCFile($self, $parent->{lang}->{FileChooserOpenFile}, 'open');
-        $table->attach($defaultImageLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{defaultImage}, 3, 4, $line, $line + 1, ['expand', 'fill'], ['fill'], 0, 0);
+        $table->attach($defaultImageLabel, 2, $line, 1, 1);
+        $table->attach($self->{properties}->{defaultImage}, 3, $line, 1, 1);
 
         $self->get_content_area->pack_start($table, 1, 1, 5);
         $self->get_content_area->show_all;
@@ -888,9 +888,9 @@ $hasAboutDialog = 0 if $@;
         $self->{lang} = $parent->{lang};
         $self->{options} = $parent->{options};
                               
-        $self->{layoutTable} = new Gtk3::Table(4,2,0);
-        $self->{layoutTable}->set_row_spacings($GCUtils::halfMargin);
-        $self->{layoutTable}->set_col_spacings($GCUtils::margin);
+        $self->{layoutTable} = new Gtk3::Grid();
+        $self->{layoutTable}->set_row_spacing($GCUtils::halfMargin);
+        $self->{layoutTable}->set_column_spacing($GCUtils::margin);
         $self->{layoutTable}->set_border_width($GCUtils::margin);
 
         my $fieldLabel = new Gtk3::Label($parent->{lang}->{QueryReplaceField});
@@ -899,24 +899,24 @@ $hasAboutDialog = 0 if $@;
         $self->{fieldsOption}->signal_connect('changed' => sub {
             $self->updateFields;
         });
-        $self->{layoutTable}->attach($fieldLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
-        $self->{layoutTable}->attach($self->{fieldsOption}, 1, 2, 0, 1, 'fill', 'expand', 0, 0);
+        $self->{layoutTable}->attach($fieldLabel, 0, 0, 1, 1);
+        $self->{layoutTable}->attach($self->{fieldsOption}, 1, 0, 1, 1);
 
         my $oldLabel = new Gtk3::Label($parent->{lang}->{QueryReplaceOld});
         $oldLabel->set_alignment(0,0.5);
 
         $self->{old} = new GCShortText;
-        $self->{layoutTable}->attach($oldLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-        $self->{layoutTable}->attach($self->{old}, 1, 2, 1, 2, 'fill', 'expand', 0, 0);
+        $self->{layoutTable}->attach($oldLabel, 0, 1, 1, 1);
+        $self->{layoutTable}->attach($self->{old}, 1, 1, 1, 1);
                               
         my $newLabel = new Gtk3::Label($parent->{lang}->{QueryReplaceNew});
         $newLabel->set_alignment(0,0.5);
         $self->{new} = new GCShortText;
-        $self->{layoutTable}->attach($newLabel, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
-        $self->{layoutTable}->attach($self->{new}, 1, 2, 2, 3, 'fill', 'expand', 0, 0);
+        $self->{layoutTable}->attach($newLabel, 0, 2, 1, 1);
+        $self->{layoutTable}->attach($self->{new}, 1, 2, 1, 1);
 
         $self->{useCase} = new GCCheckBox($parent->{lang}->{AdvancedSearchUseCase});
-        $self->{layoutTable}->attach($self->{useCase}, 0, 2, 3, 4, 'fill', 'fill', 0, 0);
+        $self->{layoutTable}->attach($self->{useCase}, 0, 3, 2, 1);
 
         $self->get_content_area->pack_start($self->{layoutTable}, 1, 1, 5);
         $self->get_content_area->show_all;
@@ -956,14 +956,14 @@ $hasAboutDialog = 0 if $@;
         ($self->{old}, undef) = $self->{fieldsOption}->createEntryWidget($self, 'eq', $self->{old});
         $self->{old}->signal_connect('activate' => sub {$self->response('ok')} )
             if $self->{old}->isa('GCShortText');
-        $self->{layoutTable}->attach($self->{old}, 1, 2, 1, 2, 'fill', 'expand', 0, 0);
+        $self->{layoutTable}->attach($self->{old}, 1, 1, 1, 1);
         $self->{old}->show_all;
 
         $self->{layoutTable}->remove($self->{new});
         ($self->{new}, undef) = $self->{fieldsOption}->createEntryWidget($self, 'eq', $self->{new});
         $self->{new}->signal_connect('activate' => sub {$self->response('ok')} )
             if $self->{new}->isa('GCShortText');
-        $self->{layoutTable}->attach($self->{new}, 1, 2, 2, 3, 'fill', 'expand', 0, 0);
+        $self->{layoutTable}->attach($self->{new}, 1, 2, 1, 1);
         $self->{new}->show_all;
     }
 

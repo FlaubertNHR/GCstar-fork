@@ -171,9 +171,9 @@ sub getMailers
         $self->{options} = $parent->{options};
         my $items = $self->{parent}->{items};
 
-        my $table = new Gtk3::Table(2,2,0);
-        $table->set_row_spacings($GCUtils::margin);
-        $table->set_col_spacings(0);
+        my $table = new Gtk3::Grid();
+        $table->set_row_spacing($GCUtils::margin);
+        $table->set_column_spacing(0);
         $table->set_border_width($GCUtils::margin);
         
         my $labelFrom = new Gtk3::Label($parent->{lang}->{MailFrom});
@@ -189,12 +189,12 @@ sub getMailers
         $self->{subject} = new Gtk3::Entry;
         $self->{subject}->set_text($subject);
                 
-        $table->attach($labelFrom, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{from}, 1, 2, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($labelTo, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{to}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($labelSubject, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
-        $table->attach($self->{subject}, 1, 2, 2, 3, 'fill', 'fill', 0, 0);
+        $table->attach($labelFrom, 0, 0, 1, 1);
+        $table->attach($self->{from}, 1, 0, 1, 1);
+        $table->attach($labelTo, 0, 1, 1, 1);
+        $table->attach($self->{to}, 1, 1, 1, 1);
+        $table->attach($labelSubject, 0, 2, 1, 1);
+        $table->attach($self->{subject}, 1, 2, 1, 1);
        
         $self->{mailContent} = new Gtk3::TextView;
         $self->{mailContent}->set_editable(1);
@@ -372,17 +372,17 @@ sub getMailers
                                                         @GCDialogs::okCancelButtons
                                                     );
         
-        my $table = new Gtk3::Table(2,2,0);
+        my $table = new Gtk3::Grid();
                                                     
         my $labelName = new GCLabel($self->{parent}->{lang}->{MailProgramsName});
-        $table->attach($labelName, 0, 1, 0, 1, 'fill', 'fill', 5, 5);
+        $table->attach($labelName, 0, 0, 1, 1);
         my $name = new Gtk3::Entry;
-        $table->attach($name, 1, 2, 0, 1, 'expand', 'fill', 5, 5);
+        $table->attach($name, 1, 0, 1, 1);
  
         my $labelEmail = new GCLabel($self->{parent}->{lang}->{MailProgramsCommand});
-        $table->attach($labelEmail, 0, 1, 1, 2, 'fill', 'fill', 5, 5);
+        $table->attach($labelEmail, 0, 1, 1, 1);
         my $email = new Gtk3::Entry;
-        $table->attach($email, 1, 2, 1, 2, 'expand', 'fill', 5, 5);
+        $table->attach($email, 1, 1, 1, 1);
        
         $dialog->get_content_area->pack_start($table,1,1,0);
         $dialog->get_content_area->show_all;

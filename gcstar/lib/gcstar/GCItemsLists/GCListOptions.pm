@@ -138,7 +138,7 @@ use Gtk3;
 {
     # Class used to let user select images options
     package GCImagesOptionsPanel;
-    use base "Gtk3::Table";
+    use base "Gtk3::Grid";
     #use base "Gtk3::VBox";
     use GCStyle;
     
@@ -212,14 +212,14 @@ use Gtk3;
         my ($proto, $optionsManager, $parent) = @_;
         my $class = ref($proto) || $proto;
         
-        my $self  = $class->SUPER::new(14,4,1);
+        my $self  = $class->SUPER::new();
         
         $self->{optionsManager} = $optionsManager;
         $self->{parent} = $parent;
         $self->{lang} = $parent->{lang};
 
-        # $self->set_row_spacings($GCUtils::halfMargin);
-        $self->set_col_spacings($GCUtils::margin);
+        # $self->set_row_spacing($GCUtils::halfMargin);
+        $self->set_column_spacing($GCUtils::margin);
         $self->set_border_width($GCUtils::margin);
 
         $self->{labelColumns} = new GCLabel($self->{lang}->{OptionsColumns});
@@ -285,28 +285,28 @@ use Gtk3;
         $self->{secondarySortOption}->setModel($parent->{model});
 
         my $imagesDisplayExpander = new GCExpander($self->{lang}->{OptionsImagesDisplayGroup}, 1);
-        $self->attach($imagesDisplayExpander, 0, 4, 0, 1, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{resizeImgList}, 2, 4, 1, 2, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{animateImgList}, 2, 4, 2, 3, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{labelColumns}, 2, 3, 3, 4, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{columns}, 3, 4, 3, 4, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{imgSizeLabel}, 2, 3, 4, 5, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{imgSizeOption}, 3, 4, 4, 5, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{groupItems}, 2, 3, 5, 6, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{groupByOption}, 3, 4, 5, 6, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{secondarySort}, 2, 3, 6, 7, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{secondarySortOption}, 3, 4, 6, 7, 'fill', 'fill', 0, $GCUtils::quarterMargin);        
+        $self->attach($imagesDisplayExpander, 0, 0, 4, 1);
+        $self->attach($self->{resizeImgList}, 2, 1, 2, 1);
+        $self->attach($self->{animateImgList}, 2, 2, 2, 1);
+        $self->attach($self->{labelColumns}, 2, 3, 1, 1);
+        $self->attach($self->{columns}, 3, 3, 1, 1);
+        $self->attach($self->{imgSizeLabel}, 2, 4, 1, 1);
+        $self->attach($self->{imgSizeOption}, 3, 4, 1, 1);
+        $self->attach($self->{groupItems}, 2, 5, 1, 1);
+        $self->attach($self->{groupByOption}, 3, 5, 1, 1);
+        $self->attach($self->{secondarySort}, 2, 6, 1, 1);
+        $self->attach($self->{secondarySortOption}, 3, 6, 1, 1);        
 
         my $imagesStyleExpander = new GCExpander($self->{lang}->{OptionsImagesStyleGroup}, 1);
-        $self->attach($imagesStyleExpander, 0, 4, 8, 9, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{useOverlays}, 2, 4, 9, 10, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{listBgPicture}, 2, 4, 10, 11, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{labelStyle}, 2, 3, 11, 12, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{optionStyle}, 3, 4, 11, 12, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{labelBg}, 2, 3, 12, 13, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{buttonBg}, 3, 4, 12, 13, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{labelFg}, 2, 3, 13, 14, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{buttonFg}, 3, 4, 13, 14, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($imagesStyleExpander, 0, 8, 4, 1);
+        $self->attach($self->{useOverlays}, 2, 9, 2, 1);
+        $self->attach($self->{listBgPicture}, 2, 10, 2, 1);
+        $self->attach($self->{labelStyle}, 2, 11, 1, 1);
+        $self->attach($self->{optionStyle}, 3, 11, 1, 1);
+        $self->attach($self->{labelBg}, 2, 12, 1, 1);
+        $self->attach($self->{buttonBg}, 3, 12, 1, 1);
+        $self->attach($self->{labelFg}, 2, 13, 1, 1);
+        $self->attach($self->{buttonFg}, 3, 13, 1, 1);
         
         $imagesDisplayExpander->signal_connect('activate' => sub {
             if (!$imagesDisplayExpander->get_expanded)
@@ -462,19 +462,19 @@ use Gtk3;
         my $preferencesExpander = new GCExpander($self->{lang}->{OptionsDetailedPreferencesGroup}, 1);
         $self->pack_start($preferencesExpander, 0, 0, $GCUtils::quarterMargin);
 
-        my $tablePreferences = new Gtk3::Table(4, 5, 1);
-        $tablePreferences->set_col_spacings($GCUtils::margin);
+        my $tablePreferences = new Gtk3::Grid();
+        $tablePreferences->set_column_spacing($GCUtils::margin);
 
-        $tablePreferences->attach($self->{imgSizeLabel}, 2, 3, 1, 2, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $tablePreferences->attach($self->{imgSizeOption}, 3, 4, 1, 2, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $tablePreferences->attach($self->{imgSizeLabel}, 2, 1, 1, 1);
+        $tablePreferences->attach($self->{imgSizeOption}, 3, 1, 1, 1);
 
-        $tablePreferences->attach($self->{groupItems}, 2, 3, 2, 3, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $tablePreferences->attach($self->{groupByOption}, 3, 4, 2, 3, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $tablePreferences->attach($self->{secondarySort}, 2, 3, 3, 4, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $tablePreferences->attach($self->{secondarySortOption}, 3, 4, 3, 4, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $tablePreferences->attach($self->{groupItems}, 2, 2, 1, 1);
+        $tablePreferences->attach($self->{groupByOption}, 3, 2, 1, 1);
+        $tablePreferences->attach($self->{secondarySort}, 2, 3, 1, 1);
+        $tablePreferences->attach($self->{secondarySortOption}, 3, 3, 1, 1);
 
-        $tablePreferences->attach($self->{groupedFirst}, 2, 4, 4, 5, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $tablePreferences->attach($self->{addCount}, 2, 4, 5, 6, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $tablePreferences->attach($self->{groupedFirst}, 2, 4, 2, 1);
+        $tablePreferences->attach($self->{addCount}, 2, 5, 2, 1);
 
         $preferencesExpander->add($tablePreferences);
 

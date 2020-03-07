@@ -158,9 +158,9 @@ use GCUtils;
         $self->{parent} = $parent;
         $self->{lang} = $parent->{lang};
 
-        my $table = new Gtk3::Table(2,2,0);
-        $table->set_row_spacings($GCUtils::halfMargin);
-        $table->set_col_spacings($GCUtils::halfMargin);
+        my $table = new Gtk3::Grid();
+        $table->set_row_spacing($GCUtils::halfMargin);
+        $table->set_column_spacing($GCUtils::halfMargin);
         $table->set_border_width($GCUtils::margin);
 
         my $typeLabel = new GCLabel($parent->{lang}->{BorrowersImportType});
@@ -173,10 +173,10 @@ use GCUtils;
         my $fileLabel = new GCLabel($parent->{lang}->{BorrowersImportFile});
         $self->{file} = new GCFile($self);
 
-        $table->attach($typeLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{type}, 1, 2, 0, 1, ['expand', 'fill'], 'fill', 0, 0);
-        $table->attach($fileLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{file}, 1, 2, 1, 2, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($typeLabel, 0, 0, 1, 1);
+        $table->attach($self->{type}, 1, 0, 1, 1);
+        $table->attach($fileLabel, 0, 1, 1, 1);
+        $table->attach($self->{file}, 1, 1, 1, 1);
 
         $self->get_content_area->pack_start($table, 1, 1, 0);
 
@@ -320,19 +320,19 @@ use GCUtils;
                                                         @GCDialogs::okCancelButtons
                                                     );
         
-        my $table = new Gtk3::Table(2,2,0);
+        my $table = new Gtk3::Grid();
                                                     
         my $labelName = new Gtk3::Label($self->{parent}->{lang}->{BorrowersName});
-        $table->attach($labelName, 0, 1, 0, 1, 'expand', 'fill', 5, 5);
+        $table->attach($labelName, 0, 0, 1, 1);
         my $name = new Gtk3::Entry;
         $name->signal_connect('activate' => sub {$dialog->response('ok')});
-        $table->attach($name, 1, 2, 0, 1, 'expand', 'fill', 5, 5);
+        $table->attach($name, 1, 0, 1, 1);
  
         my $labelEmail = new Gtk3::Label($self->{parent}->{lang}->{BorrowersEmail});
-        $table->attach($labelEmail, 0, 1, 1, 2, 'expand', 'fill', 5, 5);
+        $table->attach($labelEmail, 0, 1, 1, 1);
         my $email = new Gtk3::Entry;
         $email->signal_connect('activate' => sub {$dialog->response('ok')});
-        $table->attach($email, 1, 2, 1, 2, 'expand', 'fill', 5, 5);
+        $table->attach($email, 1, 1, 1, 1);
        
         $dialog->get_content_area->pack_start($table,1,1,0);
         $dialog->get_content_area->show_all;

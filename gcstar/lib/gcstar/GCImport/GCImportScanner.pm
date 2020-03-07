@@ -57,14 +57,14 @@ use GCImport::GCImportBase;
         $self->{model} = $model;
         $self->{accepted} = 0;
         print "\nDBG ScannerDialog new";
-        my $table = new Gtk3::Table(2, 2, 1);
-        $table->set_row_spacings($GCUtils::halfMargin);
-        $table->set_col_spacings($GCUtils::margin);
+        my $table = new Gtk3::Grid();
+        $table->set_row_spacing($GCUtils::halfMargin);
+        $table->set_column_spacing($GCUtils::margin);
         $table->set_border_width($GCUtils::margin);
         $self->{previousLabel} = new GCLabel('');
         $self->{promptLabel} = new GCLabel($lang->{ScanPrompt});
-        $table->attach($self->{previousLabel}, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{promptLabel}, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
+        $table->attach($self->{previousLabel}, 0, 0, 1, 1);
+        $table->attach($self->{promptLabel}, 0, 1, 1, 1);
         my $eanLabel = new GCLabel($lang->{EAN});
         $self->{ean} = new GCShortText;
         if ($serverSocket)
@@ -85,8 +85,8 @@ use GCImport::GCImportBase;
         {
             $self->{ean}->signal_connect('activate' => sub {$self->response('apply')} );
         }
-        $table->attach($eanLabel, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
-        $table->attach($self->{ean}, 1, 2, 2, 3, ['fill', 'expand'], 'fill', 0, 0);
+        $table->attach($eanLabel, 0, 2, 1, 1);
+        $table->attach($self->{ean}, 1, 2, 1, 1);
         $self->get_content_area->pack_start($table, 1, 1, 0);
         $table->show_all;
         $self->setCancelLabel($lang->{Terminate});

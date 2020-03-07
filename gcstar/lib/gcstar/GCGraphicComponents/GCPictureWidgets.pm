@@ -891,7 +891,7 @@ BEGIN {
             }
         });
 
-        $self->{list} = Gtk3::Table->new(1,2,1);
+        $self->{list} = Gtk3::Grid->new();
         my $scroll = new Gtk3::ScrolledWindow;
         $scroll->set_policy ('automatic', 'automatic');
         $scroll->set_shadow_type('etched-in');
@@ -958,8 +958,7 @@ BEGIN {
         my $nbChildren = scalar @children;
         $lineWhereToAdd = int($nbChildren / $self->{itemsPerRow});
         $colWhereToAdd = $nbChildren % $self->{itemsPerRow};
-        $self->{list}->attach($widget, $colWhereToAdd, $colWhereToAdd + 1, $lineWhereToAdd, $lineWhereToAdd + 1,
-                              ['fill', 'expand'], ['fill'], 0, 0);
+        $self->{list}->attach($widget, $colWhereToAdd, $lineWhereToAdd, 1, 1);
         $widget->addCallbackWithStock('gtk-remove' => sub {
             $self->removeImage($widget);
         });
@@ -995,8 +994,7 @@ BEGIN {
             {
                 $self->{list}->remove($imgs[$imgIdx]);
                 my ($newLine, $newCol) = $self->idxToCoord($imgIdx - 1);
-                $self->{list}->attach($imgs[$imgIdx], $newCol, $newCol + 1, $newLine, $newLine + 1,
-                                      ['fill', 'expand'], ['fill'], 0, 0);
+                $self->{list}->attach($imgs[$imgIdx], $newCol, $newLine, 1, 1);
             }
             elsif ($imgs[$imgIdx] == $imgToRemove)
             {

@@ -346,28 +346,28 @@ BEGIN {
             $self->checkVisible;
         });
 
-        my $table = new Gtk3::Table(3, 11, 0);
-        $table->set_row_spacings($GCUtils::margin);
-        $table->set_col_spacings($GCUtils::margin);
+        my $table = new Gtk3::Grid();
+        $table->set_row_spacing($GCUtils::margin);
+        $table->set_column_spacing($GCUtils::margin);
         $table->set_border_width($GCUtils::halfMargin);
 
-        $table->attach($typeLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{typeOption}, 1, 2, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($widthLabel, 3, 4, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{widthOption}, 4, 5, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($heightLabel, 6, 7, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{heightOption}, 7, 8, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($fontLabel, 9, 10, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{fontOption}, 10, 11, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{fieldLabel}, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{fieldOption}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{dateLabel}, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{dateOption}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{sortByNumberOption}, 3, 5, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{accumulateOption}, 3, 5, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{useNumberOption}, 6, 8, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($groupDatesByLabel, 9, 10, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{groupDatesByOption}, 10, 11, 1, 2, 'fill', 'fill', 0, 0);
+        $table->attach($typeLabel, 0, 0, 1, 1);
+        $table->attach($self->{typeOption}, 1, 0, 1, 1);
+        $table->attach($widthLabel, 3, 0, 1, 1);
+        $table->attach($self->{widthOption}, 4, 0, 1, 1);
+        $table->attach($heightLabel, 6, 0, 1, 1);
+        $table->attach($self->{heightOption}, 7, 0, 1, 1);
+        $table->attach($fontLabel, 9, 0, 1, 1);
+        $table->attach($self->{fontOption}, 10, 0, 1, 1);
+        $table->attach($self->{fieldLabel}, 0, 1, 1, 1);
+        $table->attach($self->{fieldOption}, 1, 1, 1, 1);
+        $table->attach($self->{dateLabel}, 0, 1, 1, 1);
+        $table->attach($self->{dateOption}, 1, 1, 1, 1);
+        $table->attach($self->{sortByNumberOption}, 3, 1, 2, 1);
+        $table->attach($self->{accumulateOption}, 3, 1, 2, 1);
+        $table->attach($self->{useNumberOption}, 6, 1, 2, 1);
+        $table->attach($groupDatesByLabel, 9, 1, 1, 1);
+        $table->attach($self->{groupDatesByOption}, 10, 1, 1, 1);
  
         $self->{image} = Gtk3::Image->new;
 

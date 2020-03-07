@@ -519,9 +519,9 @@ use Gtk3;
         $self->{window} = $self;
 
         $self->{comparisonConvertor} = new GCComparisonSelector($parent);
-        $self->{layoutTable} = new Gtk3::Table(1,3,0);
-        $self->{layoutTable}->set_row_spacings($GCUtils::halfMargin);
-        $self->{layoutTable}->set_col_spacings($GCUtils::margin);
+        $self->{layoutTable} = new Gtk3::Grid();
+        $self->{layoutTable}->set_row_spacing($GCUtils::halfMargin);
+        $self->{layoutTable}->set_column_spacing($GCUtils::margin);
         $self->{layoutTable}->set_border_width($GCUtils::margin);
         
         $self->get_content_area->pack_start($self->{layoutTable}, 1, 1, 0);
@@ -548,13 +548,13 @@ use Gtk3;
         if ($nbLines <= 0)
         {
             $self->{notEmpty} = 0;
-            $self->{layoutTable}->resize(1, 1);
+            #GTK3 $self->{layoutTable}->resize(1, 1);
             my $label = new GCLabel($self->{parent}->{lang}->{SearchNoField});
-            $self->{layoutTable}->attach($label, 0, 1, 0, 1, 'expand', 'expand', $GCUtils::margin, $GCUtils::margin);
+            $self->{layoutTable}->attach($label, 0, 0, 1, 1);
             return;
         }
         $self->{notEmpty} = 1;
-        $self->{layoutTable}->resize($nbLines, 3);
+        #GTK3 $self->{layoutTable}->resize($nbLines, 3);
 
         $self->{fields} = [];
         foreach my $group(@filtersGroup)
@@ -562,7 +562,7 @@ use Gtk3;
             $row++;
             my @filters = @{$group->{filter}};
             my $label = new GCHeaderLabel($model->getDisplayedText($group->{label}));
-            $self->{layoutTable}->attach($label, 0, 3, $row, $row + 1, 'fill', 'expand', 0, 0);
+            $self->{layoutTable}->attach($label, 0, $row, 3, 1);
             $row++;
             my $withComparisonLabel;
             foreach my $filter(@filters)
@@ -574,7 +574,7 @@ use Gtk3;
                     my $labelText = $fieldsInfo->{$field}->{displayed};
                     $labelText = $model->getDisplayedText($filter->{label}) if $filter->{label};            
                     my $label = new GCLabel($labelText);
-                    $self->{layoutTable}->attach($label, 0, 1, $row, $row + 1, 'fill', 'fill', 2 * $GCUtils::margin, 0);
+                    $self->{layoutTable}->attach($label, 0, $row, 1, 1);
 
                     ($self->{$field}, $withComparisonLabel) = 
                         GCWidgets::createWidget($self, $fieldsInfo->{$field},
@@ -588,14 +588,14 @@ use Gtk3;
                            $self->{comparisonConvertor}->valueToDisplayed($filter->{comparison}),
                            1
                         );
-                        $self->{layoutTable}->attach($labelComparison, 1, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
+                        $self->{layoutTable}->attach($labelComparison, 1, $row, 1, 1);
                     }
-                    $self->{layoutTable}->attach($self->{$field}, 2, 3, $row, $row + 1, ['fill', 'expand'], 'expand', 0, 0);
+                    $self->{layoutTable}->attach($self->{$field}, 2, $row, 1, 1);
                     $self->{$field}->grab_focus if $row == 2;
                 }
                 else
                 {
-                    $self->{layoutTable}->attach(Gtk3::HSeparator->new, 0, 3, $row, $row + 1, 'fill', 'fill', 0, 0);
+                    $self->{layoutTable}->attach(Gtk3::HSeparator->new, 0, $row, 3, 1);
                 }
                 $row++;
             }
@@ -614,12 +614,11 @@ use Gtk3;
     sub addItem
     {
         my $self = shift;
-        $self->{layoutTable}->resize($self->{nbFields} + 1, 3);
+        #GTK3 $self->{layoutTable}->resize($self->{nbFields} + 1, 3);
         my $field = new GCFieldSelector(0, $self->{model}, 0, 1);
         $field->{number} = $self->{nbFields};
         push @{$self->{fields}}, $field;
-        $self->{layoutTable}->attach($field, 0, 1, $self->{nbFields}, $self->{nbFields}+1,
-                                     ['expand', 'fill'], 'fill', 0, 0);
+        $self->{layoutTable}->attach($field, 0, $self->{nbFields}, 1, 1);
         $field->show_all;
 
         my $comp = new GCComparisonSelector($self->{parent});
@@ -632,14 +631,12 @@ use Gtk3;
             $self->updateField($fs, $cs->getValue);
         }, $field);
         push @{$self->{comps}}, $comp;
-        $self->{layoutTable}->attach($comp, 1, 2, $self->{nbFields}, $self->{nbFields}+1,
-                                     ['expand', 'fill'], 'fill', 0, 0);
+        $self->{layoutTable}->attach($comp, 1, $self->{nbFields}, 1, 1);
         $comp->show_all;
 
         my $value = new GCShortText;
         push @{$self->{values}}, $value;
-        $self->{layoutTable}->attach($value, 2, 3, $self->{nbFields}, $self->{nbFields}+1,
-                                     ['expand', 'fill'], 'fill', 0, 0);
+        $self->{layoutTable}->attach($value, 2, $self->{nbFields}, 1, 1);
         $value->show_all;
         $self->{remove}->set_sensitive(1);
         $self->{nbFields}++;
@@ -652,7 +649,7 @@ use Gtk3;
         $self->{layoutTable}->remove(pop @{$self->{comps}});
         $self->{layoutTable}->remove(pop @{$self->{values}});
         delete $self->{isNumeric}->[$self->{nbFields}];
-        $self->{layoutTable}->resize(--$self->{nbFields}, 3);
+        #GTK3 $self->{layoutTable}->resize(--$self->{nbFields}, 3);
         $self->{remove}->set_sensitive(0) if $self->{nbFields} < 2;
     }
 
@@ -857,9 +854,9 @@ use Gtk3;
         $self->{userFilter} = $userFilter;
         $self->get_content_area->remove($self->{layoutTable});
 
-        my $allTable = new Gtk3::Table(11,3,0);
-        $allTable->set_row_spacings($GCUtils::halfMargin);
-        $allTable->set_col_spacings($GCUtils::margin);
+        my $allTable = new Gtk3::Grid();
+        $allTable->set_row_spacing($GCUtils::halfMargin);
+        $allTable->set_column_spacing($GCUtils::margin);
         $allTable->set_border_width($GCUtils::margin);
         
         my $labelType = new GCHeaderLabel($parent->{lang}->{AdvancedSearchType});
@@ -874,12 +871,12 @@ use Gtk3;
 
         my $offset1 = 0;
         $offset1 = 4;
-        $allTable->attach($labelType, 0, 3, $offset1 + 0, $offset1 + 1, 'fill', 'fill', 0, 0);
-        $allTable->attach($self->{testAnd}, 2, 3, $offset1 + 1, $offset1 + 2, 'fill', 'fill', 0, 0);
-        $allTable->attach($self->{testOr}, 2, 3, $offset1 + 2, $offset1 + 3, 'fill', 'fill', 0, 0);
-        $allTable->attach($labelPreferences, 0, 3, $offset1 + 4, $offset1 + 5, 'fill', 'fill', 0, 0);
-        $allTable->attach($self->{useCase}, 2, 3, $offset1 + 5, $offset1 + 6, 'fill', 'fill', 0, 0);
-        $allTable->attach($self->{ignoreDiacritics}, 2, 3, $offset1 + 6, $offset1 + 7, 'fill', 'fill', 0, 0);
+        $allTable->attach($labelType, 0, $offset1, 3, 0);
+        $allTable->attach($self->{testAnd}, 2, $offset1 + 1, 1, 1);
+        $allTable->attach($self->{testOr}, 2, $offset1 + 2, 1, 1);
+        $allTable->attach($labelPreferences, 0, $offset1 + 4, 3, 1);
+        $allTable->attach($self->{useCase}, 2, $offset1 + 5, 1, 1);
+        $allTable->attach($self->{ignoreDiacritics}, 2, $offset1 + 6, 1, 1);
 
         my $labelCriteria = new GCHeaderLabel($parent->{lang}->{AdvancedSearchCriteria});
         my $scrolled = new Gtk3::ScrolledWindow;
@@ -890,8 +887,8 @@ use Gtk3;
 
         my $offset2 = 8;
         $offset2 = 0;
-        $allTable->attach($labelCriteria, 0, 3, $offset2 + 0, $offset2 + 1, 'fill', 'fill', 0, 0);
-        $allTable->attach($scrolled, 2, 3, $offset2 + 1, $offset2 + 2, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
+        $allTable->attach($labelCriteria, 0, $offset2 + 0, 3, 1);
+        $allTable->attach($scrolled, 2, $offset2 + 1, 1, 1);
 
         my $hboxAction = new Gtk3::HBox(0,0);
         $self->{add} = Gtk3::Button->new_from_stock('gtk-add');
@@ -912,7 +909,7 @@ use Gtk3;
 #            });
 #            $hboxAction->pack_end($self->{save}, 0, 0, 0);
 #        }
-        $allTable->attach($hboxAction, 2, 3, $offset2 + 2, $offset2 + 3, 'fill', 'fill', 0, 0);
+        $allTable->attach($hboxAction, 2, $offset2 + 2, 1, 1);
 
         $self->get_content_area->pack_start($allTable,1,1,0);
         
@@ -961,8 +958,7 @@ use Gtk3;
             if $newWidget->isa('GCShortText');
 
          $self->{values}->[$idx] = $newWidget;
-         $self->{layoutTable}->attach($newWidget, 2, 3, $idx, $idx+1,
-                                      ['expand', 'fill'], 'fill', 0, 0);
+         $self->{layoutTable}->attach($newWidget, 2, $idx, 1, 1);
          $newWidget->show_all;
     }
 }

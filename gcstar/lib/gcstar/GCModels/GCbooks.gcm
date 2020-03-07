@@ -140,17 +140,16 @@ name="GCbooks">
                             <item col="0" for="original" row="4" type="label" />
                             <item col="1" colspan="3" expand="true" for="original" row="4" type="value" />
                         </item>
-                        <item type="line" width="0"/>
                     </item>
                     <item type="expander" title="Authors" collapsed="%authors%" row="0" col="0" colspan="4">
-                        <item type="value" for="authors"/>
+                            <item type="value" for="authors" />
                     </item>
                     <item type="expander" title="Genre" collapsed="%genre%" row="1" col="0" colspan="4">
-                        <item type="value" for="genre"/>
+                        <item type="value" for="genre" />
                     </item>
-                    <item cols="4" rows="3" type="table" expand="true">
-                        <item col="0" for="description" row="0" type="label" />
-                        <item col="1" colspan="3" expand="true" for="description" row="0" type="value" />
+                    <item type="line">
+                        <item for="description" type="label" />
+                        <item for="description" type="value" expand="true" />
                     </item>
                 </item>
                 <item expand="true" title="Details" type="tab" value="bla">

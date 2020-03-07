@@ -139,28 +139,28 @@ use Gtk3;
                                                         @GCDialogs::okCancelButtons
                                                     );
         
-        my $table = new Gtk3::Table(3,2,0);
+        my $table = new Gtk3::Grid();
          
         my $labelCategory = new Gtk3::Label($self->{parent}->{lang}->{GenresCategoryName});
-        $table->attach($labelCategory, 0, 1, 0, 1, 'fill', 'fill', 5, 5);
+        $table->attach($labelCategory, 0, 1, 1, 1);
         my $category = new Gtk3::Entry;
         $category->set_text($line->[0]);
         my $hbox1 = new Gtk3::HBox(0,0);
         $hbox1->pack_start($category,1,1,0);
-        $table->attach($hbox1, 1, 2, 0, 1, 'fill', 'fill', 5, 5);
+        $table->attach($hbox1, 1, 0, 1, 1);
  
         my $labelMembers = new Gtk3::Label($self->{parent}->{lang}->{GenresCategoryMembers});
-        $table->attach($labelMembers, 0, 1, 1, 2, 'fill', 'fill', 5, 5);
+        $table->attach($labelMembers, 0, 1, 1, 1);
         my $members = new Gtk3::Entry;
         $members->set_text($line->[1]);
         my $hbox2 = new Gtk3::HBox(0,0);
         $hbox2->pack_start($members,1,1,0);
-        $table->attach($hbox2, 1, 2, 1, 2, 'fill', 'fill', 5, 5);
+        $table->attach($hbox2, 1, 1, 1, 1);
        
         my $labelFoo = new Gtk3::Label('');
         my $labelBar = new Gtk3::Label('');
-        $table->attach($labelFoo, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
-        $table->attach($labelBar, 1, 2, 2, 3, 'expand', 'expand', 0, 0);
+        $table->attach($labelFoo, 0, 2, 1, 1);
+        $table->attach($labelBar, 1, 2, 1, 1);
        
         $dialog->set_default_size(500,1);
         

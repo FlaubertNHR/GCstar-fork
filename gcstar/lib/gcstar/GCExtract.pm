@@ -90,9 +90,9 @@ use Gtk3;
         $self->{extractedArray} = $infoExtractor->getFields;
         #['length', 'size', 'type', 'audioEncoding'];
 
-        my $table = new Gtk3::Table(4,2,1);
-        $table->set_col_spacings(10);
-        $table->set_row_spacings(10);
+        my $table = new Gtk3::Grid();
+        $table->set_column_spacing(10);
+        $table->set_row_spacing(10);
         $table->set_border_width(10);
         
         my $i = 0;
@@ -102,8 +102,8 @@ use Gtk3;
             $self->{$_.'Cb'} = new Gtk3::CheckButton($model->getDisplayedLabel($_).$parent->{lang}->{Separator});
             $self->{$_.'Cb'}->set_active(1);
             $self->{$_} = new Gtk3::Label;
-            $table->attach($self->{$_.'Cb'}, 0, 1, $i, $i+1, 'fill', 'fill', 0, 0);
-            $table->attach($self->{$_}, 1, 2, $i, $i+1, 'fill', 'fill', 0, 0);
+            $table->attach($self->{$_.'Cb'}, 0, $i, 1, 1);
+            $table->attach($self->{$_}, 1, $i, 1, 1);
             $i++;
         }
 

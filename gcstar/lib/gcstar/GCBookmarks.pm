@@ -362,9 +362,9 @@ use GCDialogs;
                                       );
         bless($self, $class);
 
-        my $table = new Gtk3::Table(2, 2, 1);
-        $table->set_row_spacings($GCUtils::halfMargin);
-        $table->set_col_spacings($GCUtils::margin);
+        my $table = new Gtk3::Grid();
+        $table->set_row_spacing($GCUtils::halfMargin);
+        $table->set_column_spacing($GCUtils::margin);
         $table->set_border_width($GCUtils::margin);
         my $labelLabel = new GCLabel($parent->{lang}->{BookmarksLabel});
         $self->{label} = new GCShortText;
@@ -372,10 +372,10 @@ use GCDialogs;
         my $pathLabel = new GCLabel($parent->{lang}->{BookmarksPath});
         $self->{path} = new GCShortText;
         $self->{path}->signal_connect('activate' => sub {$self->response('ok')} );
-        $table->attach($labelLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{label}, 1, 2, 0, 1, ['fill', 'expand'], 'fill', 0, 0);
-        $table->attach($pathLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{path}, 1, 2, 1, 2, ['fill', 'expand'], 'fill', 0, 0);
+        $table->attach($labelLabel, 0, 0, 1, 1);
+        $table->attach($self->{label}, 1, 0, 1, 1);
+        $table->attach($pathLabel, 0, 1, 1, 1);
+        $table->attach($self->{path}, 1, 1, 1, 1);
         $self->get_content_area->pack_start($table, 1, 1, 0);
         $table->show_all;
         return $self;
@@ -412,25 +412,25 @@ use GCDialogs;
                                       
         $self->{lang} = $parent->{lang};
 
-        my $table = new Gtk3::Table(2, 2, 1);
-        $table->set_row_spacings($GCUtils::halfMargin);
-        $table->set_col_spacings($GCUtils::margin);
+        my $table = new Gtk3::Grid();
+        $table->set_row_spacing($GCUtils::halfMargin);
+        $table->set_column_spacing($GCUtils::margin);
         $table->set_border_width($GCUtils::margin);
         my $labelLabel = new GCLabel($parent->{lang}->{BookmarksLabel});
         $self->{label} = new GCShortText;
         my $pathLabel = new GCLabel($parent->{lang}->{BookmarksPath});
         $self->{path} = new GCShortText;
         
-        $table->attach($labelLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{label}, 1, 2, 0, 1, ['fill', 'expand'], 'fill', 0, 0);
-        $table->attach($pathLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{path}, 1, 2, 1, 2, ['fill', 'expand'], 'fill', 0, 0);
+        $table->attach($labelLabel, 0, 0, 1, 1);
+        $table->attach($self->{label}, 1, 0, 1, 1);
+        $table->attach($pathLabel, 0, 1, 1, 1);
+        $table->attach($self->{path}, 1, 1, 1, 1);
         
         $self->{folders} = new GCBookmarksFolders($self);        
         my $scroller = new Gtk3::ScrolledWindow;
         $scroller->set_policy ('automatic', 'automatic');
         $scroller->add($self->{folders});
-        $table->attach($scroller, 0, 2, 2, 3, ['fill', 'expand'], ['fill', 'expand'], 0, 0);
+        $table->attach($scroller, 0, 2, 2, 1);
 
         $self->get_content_area->pack_start($table, 1, 1, 0);
         $self->set_default_size(400, 300);

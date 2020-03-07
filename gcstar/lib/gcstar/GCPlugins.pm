@@ -727,7 +727,7 @@ sub loadAllPlugins
                 $self->{fields}->{$field}->{'Cb'}->setValue(1);
                 $self->{fields}->{$field}->{'Cb'}->{mandatory} = 1;
             }
-            $self->{table}->attach($self->{fields}->{$field}->{'Cb'}, 0, 1, $row, $row + 1, 'fill', ['fill', 'expand'], 0, 0);
+            $self->{table}->attach($self->{fields}->{$field}->{'Cb'}, 0, $row, 1, 1);
             
             my $curNbSite=0;
             $self->{fields}->{$field}->{'SiteListMenus'}=[];
@@ -741,14 +741,14 @@ sub loadAllPlugins
             $self->{fields}->{$field}->{'SiteListAddFirst'}->signal_connect('clicked' => sub {
                     $self->addSiteListToField($field,0);
             });
-            $self->{table}->attach($self->{fields}->{$field}->{'SiteListAddFirst'}, $startColMenus, 1+$startColMenus, $row, $row + 1, 'fill', 'fill', 0, 0);
+            $self->{table}->attach($self->{fields}->{$field}->{'SiteListAddFirst'}, $startColMenus, $row, 1, 1);
             
             my $Align = new Gtk3::Alignment(0.0, 0.5, 0.0, 0.0);
             my $Hbox = new Gtk3::HBox();
             $self->{fields}->{$field}->{'Hbox'}=$Hbox;
             $Hbox->pack_start($self->{fields}->{$field}->{'SiteListAddLast'},1,0,0);
             $Align->add($Hbox);
-            $self->{table}->attach($Align, 1+$startColMenus, 2+$startColMenus, $row, $row + 1, ['expand','fill'], 'fill', 0, 0);
+            $self->{table}->attach($Align, 1+$startColMenus, $row, 1, 1);
         }
 
         sub addSiteListToField
@@ -838,9 +838,9 @@ sub loadAllPlugins
             $self->get_content_area->pack_start($layoutHbox, 1,1,0);
             $layoutHbox->pack_start($self->{layoutVBox},0,0,$GCUtils::margin);
     
-            $self->{table} = new Gtk3::Table(1, 3, 0);
-            $self->{table}->set_row_spacings($GCUtils::halfMargin);
-            $self->{table}->set_col_spacings($GCUtils::margin);
+            $self->{table} = new Gtk3::Grid();
+            $self->{table}->set_row_spacing($GCUtils::halfMargin);
+            $self->{table}->set_column_spacing($GCUtils::margin);
             $self->{table}->set_border_width($GCUtils::margin);
     
             $self->{scrollPanelList} = new Gtk3::ScrolledWindow;
@@ -1684,8 +1684,8 @@ sub loadAllPlugins
         }
         $self->{$field} = new Gtk3::Entry;
         $self->{$field}->set_editable(0);
-        $self->{table}->attach($self->{$field.'Cb'}, 0, 1, $row, $row + 1, 'fill', ['fill', 'expand'], 0, 0);
-        $self->{table}->attach($self->{$field}, 1, 2, $row, $row + 1, ['fill', 'expand'], 'fill', 0, 0);
+        $self->{table}->attach($self->{$field.'Cb'}, 0, $row, 1, 1);
+        $self->{table}->attach($self->{$field}, 1, $row, 1, 1);
     }
 
     sub new
@@ -1704,9 +1704,9 @@ sub loadAllPlugins
         $self->set_position('center');
         $self->set_default_size(1,500);
 
-        $self->{table} = new Gtk3::Table(1, 2, 0);
-        $self->{table}->set_row_spacings($GCUtils::halfMargin);
-        $self->{table}->set_col_spacings($GCUtils::margin);
+        $self->{table} = new Gtk3::Grid();
+        $self->{table}->set_row_spacing($GCUtils::halfMargin);
+        $self->{table}->set_column_spacing($GCUtils::margin);
         $self->{table}->set_border_width($GCUtils::margin);
 
         $self->{scrollPanelList} = new Gtk3::ScrolledWindow;
@@ -1761,7 +1761,7 @@ sub loadAllPlugins
             $self->{imagesButton}->{$field}->signal_connect('clicked' => sub {
                 $self->showImage($field);
             });
-            $self->{table}->attach($self->{imagesButton}->{$field}, 1, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
+            $self->{table}->attach($self->{imagesButton}->{$field}, 1, $row, 1, 1);
             $row++;
         }
 
@@ -1781,7 +1781,7 @@ sub loadAllPlugins
                     $_->set_active(1) if $_->get_name eq 'GtkCheckButton';
                 }
         });
-        $self->{table}->attach($self->{selectAll}, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
+        $self->{table}->attach($self->{selectAll}, 0, $row, 1, 1);
         $row++;
         $self->{selectNone} = new Gtk3::Button($parent->{lang}->{ImportSelectNone});
         $self->{selectNone}->signal_connect('clicked' => sub {
@@ -1793,7 +1793,7 @@ sub loadAllPlugins
                     $_->set_active(0) if $_->get_name eq 'GtkCheckButton';
                 }
         });
-        $self->{table}->attach($self->{selectNone}, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
+        $self->{table}->attach($self->{selectNone}, 0, $row, 1, 1);
 
 
     }

@@ -121,11 +121,11 @@ use GCExportImport;
 #       $self->get_content_area->pack_start(new Gtk3::HSeparator, 1, 1, 5);
 #       $self->get_content_area->pack_start($vboxInsert,0,0,0);
 
-        $self->{dataTable}->resize(4, 2);
-        $self->{dataTable}->attach($self->{newList}, 0, 2, 0, 1, 'fill', 'fill', 0, 0);
-        $self->{dataTable}->attach($self->{currentList}, 0, 2, 1, 2, 'fill', 'fill', 0, 0);
-        $self->{dataTable}->attach($self->{labelFile}, 0, 1, 3, 4, 'fill', 'fill', 0, 0);
-        $self->{dataTable}->attach($self->{file}, 1, 2, 3, 4, ['fill', 'expand'], 'fill', 0, 0);
+        # $self->{dataTable}->resize(4, 2);
+        $self->{dataTable}->attach($self->{newList}, 0, 0, 2, 1);
+        $self->{dataTable}->attach($self->{currentList}, 0, 1, 2, 1);
+        $self->{dataTable}->attach($self->{labelFile}, 0, 3, 1, 1);
+        $self->{dataTable}->attach($self->{file}, 1, 3, 1, 1);
 
         $self->{fieldsButtonLabel} = $parent->{lang}->{ImportFieldsTitle};
         $self->{fieldsTip} = $parent->{lang}->{ImportFieldsTip};

@@ -242,8 +242,8 @@ use GCDialogs;
             $_->destroy;
         }
         my @optionsList = @{$module->getOptions};
-        $self->{optionsTable}->resize($#optionsList + 1, 3)
-            if $#optionsList >= 0;
+        #GTK3 $self->{optionsTable}->resize($#optionsList + 1, 3)
+        #GTK3     if $#optionsList >= 0;
         
         $self->{module} = $module;
         my %options;
@@ -271,7 +271,7 @@ use GCDialogs;
             if ($type eq 'yesno')
             {
                 $widget = new GCCheckBox($label);
-                $self->{optionsTable}->attach($widget, 0, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
+                $self->{optionsTable}->attach($widget, 0, $row, 2, 1);
                 if ($option->{changedCallback})
                 {
                     $widget->signal_connect('toggled' => $option->{changedCallback}, [$self,$widget]);
@@ -286,7 +286,7 @@ use GCDialogs;
                       ($type eq 'history text'))
             {
                 my $labelWidget = GCLabel->new($label);
-                $self->{optionsTable}->attach($labelWidget, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
+                $self->{optionsTable}->attach($labelWidget, 0, $row, 1, 1);
 
                 if ($type eq 'short text')
                 {
@@ -362,9 +362,9 @@ use GCDialogs;
                 {
                     my $button = Gtk3::Button->new($module->getLang->{$option->{buttonLabel}});
                     $button->signal_connect('clicked' => $option->{buttonCallback}, [$self,$widget]);
-                    $self->{optionsTable}->attach($button, 2, 3, $row, $row + 1, 'fill', 'fill', 0, 0);
+                    $self->{optionsTable}->attach($button, 2, $row, 1, 1);
                 }
-                $self->{optionsTable}->attach($widget, 1, 2, $row, $row + 1, ['expand', 'fill'], \@vExpand, 0, 0);
+                $self->{optionsTable}->attach($widget, 1, $row, 1, 1);
             }
 #            elsif ($type eq 'colorSelection')
 #            {
@@ -404,10 +404,10 @@ use GCDialogs;
         $options{withPictures} = new GCCheckBox($self->{parent}->{lang}->{ExportWithPictures});
         if ($module->wantsImagesSelection)
         {
-            $self->{optionsTable}->resize($row, 3);
+            #GTK3 $self->{optionsTable}->resize($row, 3);
             my $value = ((exists $module->{options}) ? $module->{options}->{withPictures} : 1);
             $options{withPictures}->set_active($value);
-            $self->{optionsTable}->attach($options{withPictures}, 0, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
+            $self->{optionsTable}->attach($options{withPictures}, 0, $row, 2, 1);
             $row++;
             $options{withPictures}->show;
         }
@@ -418,11 +418,10 @@ use GCDialogs;
         
         if ($module->wantsFieldsSelection)
         {
-            $self->{optionsTable}->resize($row, 3);
+            #GTK3 $self->{optionsTable}->resize($row, 3);
             $self->{fieldsSelection} = new Gtk3::Button($self->{fieldsButtonLabel});
             $self->{fieldsSelection}->set_tooltip_text($self->{fieldsTip});
-            $self->{optionsTable}->attach($self->{fieldsSelection},
-                                          0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
+            $self->{optionsTable}->attach($self->{fieldsSelection}, 0, $row, 1, 1);
             $self->{fields} = $self->{fieldsDialog}->getSelectedIds;
             $self->{fieldsSelection}->signal_connect('clicked' => sub {
                 $self->{fields} = $self->{fieldsDialog}->getSelectedIds
@@ -478,10 +477,10 @@ use GCDialogs;
         $self->{type} = $type;
         
         $self->{optionsFrame} = new GCGroup($parent->{lang}->{OptionsTitle});
-        $self->{optionsTable} = new Gtk3::Table(0,3, 1);
+        $self->{optionsTable} = new Gtk3::Grid();
         $self->{optionsTable}->set_border_width($GCUtils::halfMargin);
-        $self->{optionsTable}->set_col_spacings($GCUtils::margin);
-        $self->{optionsTable}->set_row_spacings($GCUtils::halfMargin);
+        $self->{optionsTable}->set_column_spacing($GCUtils::margin);
+        $self->{optionsTable}->set_row_spacing($GCUtils::halfMargin);
         $self->{optionsFrame}->addWidget($self->{optionsTable});
 
         #$self->{fileVbox} = new Gtk3::VBox(0,0);
@@ -490,10 +489,10 @@ use GCDialogs;
         #my $hbox = new Gtk3::HBox(0,0);
         
         $self->{dataFrame} = new GCGroup($parent->{lang}->{ImportExportData});
-        $self->{dataTable} = new Gtk3::Table(1,2, 1);
+        $self->{dataTable} = new Gtk3::Grid();
         $self->{dataTable}->set_border_width($GCUtils::halfMargin);
-        $self->{dataTable}->set_col_spacings($GCUtils::margin);
-        $self->{dataTable}->set_row_spacings($GCUtils::halfMargin);
+        $self->{dataTable}->set_column_spacing($GCUtils::margin);
+        $self->{dataTable}->set_row_spacing($GCUtils::halfMargin);
         $self->{dataFrame}->addWidget($self->{dataTable});
         
         $self->{labelFile} = new GCLabel($parent->{lang}->{ImportExportFile});

@@ -178,11 +178,15 @@ name="GCgadgets">
                             <item row="3" col="3" colspan="1" expand="true" for="price" type="value" />
                         </item>
                     </item>
-                    <item cols="2" rows="3" type="table">
+                    <item type="line">
                         <item col="0" for="characteristics" row="0" type="label" />
                         <item col="1" colspan="3" expand="true" for="characteristics" row="0" type="value" />
+                    </item>
+                    <item type="line">
                         <item col="0" for="description" row="1" type="label" />
                         <item col="1" colspan="3" expand="true" for="description" row="1" type="value" />
+                    </item>
+                    <item type="line">
                         <item col="0" for="notes" row="2" type="label" />
                         <item col="1" colspan="3" expand="true" for="notes" row="2" type="value" />
                     </item>

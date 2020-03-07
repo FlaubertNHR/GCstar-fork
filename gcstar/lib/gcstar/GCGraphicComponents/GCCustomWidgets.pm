@@ -27,6 +27,7 @@ use strict;
 
 {
     package GCRatingWidget;
+    
     use Gtk3;
     use POSIX;
     use Cairo::GObject;
@@ -122,11 +123,46 @@ use strict;
         }
     }
 
-    sub do_size_request
+    sub get_preferred_width_for_height()
     {
-        #GTK3 size request to check 
+        print "\nDBG RatingWidget get_preferred_width_for_height";
+    }
+    
+    sub get_preferred_width()
+    {
+        print "\nDBG RatingWidget get_preferred_width";
+    }
+    
+    sub get_preferred_height()
+    {
+        print "\nDBG RatingWidget get_preferred_height";
+    }
+
+    sub get_preferred_height_for_width()
+    {
+        print "\nDBG RatingWidget get_preferred_height_for_width";
+    }
+    
+    sub get_size_request
+    {
         # Let gtk know how large we want the control to be
         my ($self, $requisition) = @_;
+        #GTK3 size request to check
+        print "\nDBG RatingWidget get_size_request height ".$self->{surfaceHeight};
+
+        $requisition->set_width(($self->{surfaceWidth} * $self->{maxStars}) + (BORDER_WIDTH * 2));
+        $requisition->set_height($self->{surfaceHeight});
+
+        # chain up to the parent class.
+        shift->signal_chain_from_overridden(@_);
+    }
+
+    sub do_size_request
+    {
+        # Let gtk know how large we want the control to be
+        my ($self, $requisition) = @_;
+        #GTK3 size request to check
+        print "\nDBG RatingWidget do_size_request height ".$self->{surfaceHeight};
 
         $requisition->set_width(($self->{surfaceWidth} * $self->{maxStars}) + (BORDER_WIDTH * 2));
         $requisition->set_height($self->{surfaceHeight});

@@ -850,9 +850,9 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         ################
         # Main options
         ################
-        my $tableMain = new Gtk3::Table(3,2,0);
-        $tableMain->set_row_spacings($GCUtils::halfMargin);
-        $tableMain->set_col_spacings($GCUtils::margin);
+        my $tableMain = new Gtk3::Grid();
+        $tableMain->set_row_spacing($GCUtils::halfMargin);
+        $tableMain->set_column_spacing($GCUtils::margin);
         $tableMain->set_border_width($GCUtils::margin);
         
         my $labelLang = new GCLabel($parent->{lang}->{OptionsLang});
@@ -863,21 +863,21 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         @langValues = sort {$a->{displayed} cmp $b->{displayed}} @langValues;
         $self->{langOption}->setValues(\@langValues);
 
-        $tableMain->attach($labelLang, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-        $tableMain->attach($self->{langOption}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
+        $tableMain->attach($labelLang, 0, 1, 1, 1);
+        $tableMain->attach($self->{langOption}, 1, 1, 1, 1);
 
         my $labelStyle = new GCLabel($parent->{lang}->{OptionsStyle});
         $self->{styleOption} = new GCMenuList;
         my @styleValues;
         push @styleValues, {value => $_, displayed => $_} foreach (sort keys %GCStyle::styles);
         $self->{styleOption}->setValues(\@styleValues);
-        $tableMain->attach($labelStyle, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
-        $tableMain->attach($self->{styleOption}, 1, 2, 2, 3, 'fill', 'fill', 0, 0);
+        $tableMain->attach($labelStyle, 0, 2, 1, 1);
+        $tableMain->attach($self->{styleOption}, 1, 2, 1, 1);
 	
         $self->{tearoffMenus} = new Gtk3::CheckButton($parent->{lang}->{OptionsTearoffMenus});
         $self->{tearoffMenus}->set_active($options->tearoffMenus);
         $self->{tearoffMenus}->set_active(1) if (! $options->exists('tearoffMenus'));
-        $tableMain->attach($self->{tearoffMenus}, 0, 2, 3, 4, 'fill', 'fill', 0, 0);
+        $tableMain->attach($self->{tearoffMenus}, 0, 3, 1, 1);
 
         my $labelWarning = new Gtk3::Label;
         $labelWarning->set_markup('<b>'.$parent->{lang}->{OptionsWarning}.'</b>');
@@ -894,13 +894,13 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         ##################
         # Display options
         ##################
-        my $tableDisplay = new Gtk3::Table(10, 6, 0);
-        $tableDisplay->set_row_spacings($GCUtils::halfMargin);
-        $tableDisplay->set_col_spacings($GCUtils::margin);
+        my $tableDisplay = new Gtk3::Grid();
+        $tableDisplay->set_row_spacing($GCUtils::halfMargin);
+        $tableDisplay->set_column_spacing($GCUtils::margin);
         $tableDisplay->set_border_width($GCUtils::margin);
         
         my $labelDisplayInformationGroup = new GCHeaderLabel($parent->{lang}->{OptionsDisplayInformationGroup});
-        $tableDisplay->attach($labelDisplayInformationGroup, 0, 6, 0, 1, 'fill', 'fill', 0, 0);
+        $tableDisplay->attach($labelDisplayInformationGroup, 0, 0, 6, 1);
 
         my $labelView = new GCLabel($parent->{lang}->{OptionsView});
         my %views = %{$parent->{lang}->{OptionsViews}};
@@ -911,8 +911,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
 
 
-        $tableDisplay->attach($labelView, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
-        $tableDisplay->attach($self->{viewOption}, 3, 4, 1, 2, 'fill', 'fill', 0, 0);
+        $tableDisplay->attach($labelView, 2, 1, 1, 1);
+        $tableDisplay->attach($self->{viewOption}, 3, 1, 1, 1);
 
         $self->{hboxImages} = new Gtk3::HBox(0,0);
         $self->{imagesButton} = new Gtk3::Button($parent->{lang}->{ImagesOptionsButton});
@@ -940,8 +940,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                     $self->{hboxDetails}->show_all if ($i == 2);
                 }
         });
-        $tableDisplay->attach($self->{hboxImages}, 4, 6, 1, 2, 'fill', 'fill', 0, 0);
-        $tableDisplay->attach($self->{hboxDetails}, 4, 6, 1, 2, 'fill', 'fill', 0, 0);
+        $tableDisplay->attach($self->{hboxImages}, 4, 1, 1, 1);
+        $tableDisplay->attach($self->{hboxDetails}, 5, 1, 1, 1);
 
         my $labelLayout = new GCLabel($parent->{lang}->{OptionsLayout});
         $self->{layoutOption} = new GCMenuList;
@@ -959,8 +959,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                     $self->{panelStyleOption}->hide;
                 }
         });
-        $tableDisplay->attach($labelLayout, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
-        $tableDisplay->attach($self->{layoutOption}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
+        $tableDisplay->attach($labelLayout, 2, 2, 1, 1);
+        $tableDisplay->attach($self->{layoutOption}, 3, 2, 1, 1);
 
         $self->{labelPanelStyle} = new GCLabel($parent->{lang}->{OptionsStyle});
         $self->{panelStyleOption} = new GCMenuList;
@@ -968,8 +968,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                               (sort @GCStyle::readOnlyStyles);
         $self->{panelStyleOption}->setValues(\@panelStyles);
 
-        $tableDisplay->attach($self->{labelPanelStyle}, 4, 5, 2, 3, 'fill', 'fill', 0, 0);
-        $tableDisplay->attach($self->{panelStyleOption}, 5, 6, 2, 3, ['fill', 'expand'], 'fill', 0, 0);
+        $tableDisplay->attach($self->{labelPanelStyle}, 4, 2, 1, 1);
+        $tableDisplay->attach($self->{panelStyleOption}, 5, 2, 1, 1);
 
         $self->{labelToolbar} = new GCLabel($parent->{lang}->{OptionsToolbar});
         $self->{toolbarOption} = new GCMenuList;
@@ -978,8 +978,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                                 (sort keys %toolbars);
         $self->{toolbarOption}->setValues(\@toolbarValues);
 
-        $tableDisplay->attach($self->{labelToolbar}, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
-        $tableDisplay->attach($self->{toolbarOption}, 3, 4, 3, 4, 'fill', 'fill', 0, 0);
+        $tableDisplay->attach($self->{labelToolbar}, 2, 3, 1, 1);
+        $tableDisplay->attach($self->{toolbarOption}, 3, 3, 1, 1);
 
         $self->{labelToolbarPosition} = new GCLabel($parent->{lang}->{OptionsToolbarPosition});
         $self->{toolbarPositionOption} = new GCMenuList;
@@ -988,8 +988,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                                  (sort keys %toolbarPositions);
         $self->{toolbarPositionOption}->setValues(\@positionValues);
 
-        $tableDisplay->attach($self->{labelToolbarPosition}, 4, 5, 3, 4, 'fill', 'fill', 0, 0);
-        $tableDisplay->attach($self->{toolbarPositionOption}, 5, 6, 3, 4, ['fill', 'expand'], 'fill', 0, 0);
+        $tableDisplay->attach($self->{labelToolbarPosition}, 4, 3, 1, 1);
+        $tableDisplay->attach($self->{toolbarPositionOption}, 5, 3, 1, 1);
 
         $self->{labelExpandersMode} = new GCLabel($parent->{lang}->{OptionsExpandersMode});
         $self->{expandersMode} = new GCMenuList;
@@ -998,11 +998,11 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                                 (sort keys %expandersModes);
         $self->{expandersMode}->setValues(\@ExpandersModeValues);
 
-        $tableDisplay->attach($self->{labelExpandersMode}, 2, 3, 4, 5, 'fill', 'fill', 0, 0);
-        $tableDisplay->attach($self->{expandersMode}, 3, 4, 4, 5, 'fill', 'fill', 0, 0);
+        $tableDisplay->attach($self->{labelExpandersMode}, 2, 4, 1, 1);
+        $tableDisplay->attach($self->{expandersMode}, 3, 4, 1, 1);
 
         $self->{useStars} = new Gtk3::CheckButton($parent->{lang}->{OptionsUseStars});
-        $tableDisplay->attach($self->{useStars}, 4, 6, 4, 5, ['expand', 'fill'], 'fill', 0, 0);
+        $tableDisplay->attach($self->{useStars}, 4, 4, 2, 1);
 
         if ($GCUtils::hasTimeConversion)
         {
@@ -1010,20 +1010,20 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             $self->{dateFormat} = new GCShortText;
             $self->{dateFormat}->set_width_chars(10);
             $self->{dateFormat}->set_tooltip_text($parent->{lang}->{OptionsDateFormatTooltip});
-            $tableDisplay->attach($self->{labelDateFormat}, 2, 3, 5, 6, 'fill', 'fill', 0, 0);
-            $tableDisplay->attach($self->{dateFormat}, 3, 6, 5, 6, 'fill', 'fill', 0, 0);
+            $tableDisplay->attach($self->{labelDateFormat}, 2, 5, 1, 1);
+            $tableDisplay->attach($self->{dateFormat}, 3, 5, 1, 1);
         }
 
         my $labelDisplayArticlesGroup = new GCHeaderLabel($parent->{lang}->{OptionsDisplayArticlesGroup});
-        $tableDisplay->attach($labelDisplayArticlesGroup, 0, 6, 7, 8, 'fill', 'fill', 0, 0);
+        $tableDisplay->attach($labelDisplayArticlesGroup, 0, 7, 6, 1);
 
         $self->{transform} = new Gtk3::CheckButton($parent->{lang}->{OptionsTransform});
-        $tableDisplay->attach($self->{transform}, 2, 6, 8, 9, 'fill', 'fill', 0, 0);
+        $tableDisplay->attach($self->{transform}, 2, 8, 4, 1);
         my $labelArticles = new GCLabel($parent->{lang}->{OptionsArticles});
-        $tableDisplay->attach($labelArticles, 2, 4, 9, 10, 'fill', 'fill', 0, 0); 
+        $tableDisplay->attach($labelArticles, 2, 9, 2, 1); 
 		$self->{articles} = new Gtk3::Entry;
 		$self->{articles}->set_width_chars(10);
-        $tableDisplay->attach($self->{articles}, 4, 6, 9, 10, ['expand', 'fill'], 'fill', 0, 0);
+        $tableDisplay->attach($self->{articles}, 4, 9, 2, 1);
         $options->articles('le,la,les,l,un,une,des,a,the') if (! $options->exists('articles'));
 
         my $vboxDisplay = new Gtk3::VBox(0,0);
@@ -1035,19 +1035,19 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         #################
         my $vboxPath = new Gtk3::VBox(0,0);
 
-        my $tablePath = new Gtk3::Table(14, 4, 0);
+        my $tablePath = new Gtk3::Grid();
         my $pathRow = -1;
-        $tablePath->set_row_spacings($GCUtils::halfMargin);
-        $tablePath->set_col_spacings($GCUtils::margin);
+        $tablePath->set_row_spacing($GCUtils::halfMargin);
+        $tablePath->set_column_spacing($GCUtils::margin);
         $tablePath->set_border_width($GCUtils::margin);
 
         my $labelProgramsGroup = new GCHeaderLabel($parent->{lang}->{OptionsPathProgramsGroup});
         $pathRow++;
-        $tablePath->attach($labelProgramsGroup, 0, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
+        $tablePath->attach($labelProgramsGroup, 0, $pathRow, 4, 1);
         
         $self->{systemPrograms} = Gtk3::RadioButton->new_with_label_from_widget(undef, $parent->{lang}->{OptionsProgramsSystem});
         $pathRow++;
-        $tablePath->attach($self->{systemPrograms}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{systemPrograms}, 2, $pathRow, 2, 1);
         $self->{userPrograms} = Gtk3::RadioButton->new_with_label_from_widget($self->{systemPrograms}, $parent->{lang}->{OptionsProgramsUser});
         $self->{defineProgramsButton} = new GCButton($parent->{lang}->{OptionsProgramsSet});
         $self->{defineProgramsButton}->signal_connect('clicked' => sub {
@@ -1059,7 +1059,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $hboxDefinePrograms->pack_start($self->{userPrograms}, 0, 0, 0);
         $hboxDefinePrograms->pack_start($self->{defineProgramsButton}, 0, 0, 2*$GCUtils::margin);
         $pathRow++;
-        $tablePath->attach($hboxDefinePrograms, 2, 4, $pathRow, $pathRow + 1, 'fill', [], 0, 0);
+        $tablePath->attach($hboxDefinePrograms, 2, $pathRow, 2, 1);
         $self->{userPrograms}->signal_connect('toggled' => sub {
             $self->{defineProgramsButton}->lock(! $self->{userPrograms}->get_active);
         });
@@ -1069,58 +1069,58 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                                        $self->{parent}->{lang}->{FileChooserOpenDirectory},
                                        'select-folder');
         $pathRow++;
-        $tablePath->attach($self->{cdDeviceLabel}, 2, 3, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
-        $tablePath->attach($self->{cdDevice}, 3, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{cdDeviceLabel}, 2, $pathRow, 1, 1);
+        $tablePath->attach($self->{cdDevice}, 3, $pathRow, 1, 1);
 
         $self->{labelImagesGroup} = new GCHeaderLabel($parent->{lang}->{OptionsPathImagesGroup});
         $pathRow += 2;
-        $tablePath->attach($self->{labelImagesGroup}, 0, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{labelImagesGroup}, 0, $pathRow, 4, 1);
         $self->{labelImages} = new GCLabel($parent->{lang}->{OptionsImages});
         $pathRow++;
-        $tablePath->attach($self->{labelImages}, 2, 3, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{labelImages}, 2, $pathRow, 1, 1);
         $self->{images} = new GCFile($self,
                                      $self->{parent}->{lang}->{FileChooserOpenDirectory},
                                      'select-folder',
                                      0,
                                      $GCOptions::DEFAULT_IMG_DIR);
         $self->{images}->setWidth(40);
-        $tablePath->attach($self->{images}, 3, 4, $pathRow, $pathRow + 1, ['expand', 'fill'], 'fill', 0, 0);
+        $tablePath->attach($self->{images}, 3, $pathRow, 1, 1);
 	
         $self->{labelPicturesWorkingDir} = new GCLabel($parent->{lang}->{OptionsPicturesWorkingDir});
         $pathRow++;
-        $tablePath->attach($self->{labelPicturesWorkingDir}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $tablePath->attach($self->{labelPicturesWorkingDir}, 2, $pathRow, 2, 1);
         $self->{labelPicturesFileBase} = new GCLabel($parent->{lang}->{OptionsPicturesFileBase});
         $pathRow++;
-        $tablePath->attach($self->{labelPicturesFileBase}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $tablePath->attach($self->{labelPicturesFileBase}, 2, $pathRow, 2, 1);
 
         $self->{picturesNameFormat} = new GCLabel($parent->{lang}->{OptionsPicturesFormat});
         $pathRow += 2;
-        $tablePath->attach($self->{picturesNameFormat}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{picturesNameFormat}, 2, $pathRow, 2, 1);
         $self->{picturesNameAuto} = Gtk3::RadioButton->new_with_label_from_widget(undef, $parent->{lang}->{OptionsPicturesFormatInternal});
         $pathRow++;
-        $tablePath->attach($self->{picturesNameAuto}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $tablePath->attach($self->{picturesNameAuto}, 2, $pathRow, 2, 1);
         $self->{picturesNameTitle} = Gtk3::RadioButton->new_with_label_from_widget($self->{picturesNameAuto}, $parent->{lang}->{OptionsPicturesFormatTitle});
         $pathRow++;
-        $tablePath->attach($self->{picturesNameTitle}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $tablePath->attach($self->{picturesNameTitle}, 2, $pathRow, 2, 1);
 
         $self->{useRelativePaths} = new Gtk3::CheckButton($parent->{lang}->{OptionsUseRelativePaths});
         $self->{useRelativePaths}->set_active($options->useRelativePaths);
         $self->{useRelativePaths}->set_active(0) if (! $options->exists('useRelativePaths'));
         $pathRow++;
-        $tablePath->attach($self->{useRelativePaths}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{useRelativePaths}, 2, $pathRow, 2, 1);
 
         $vboxPath->pack_start($tablePath, 0, 0, 0);
 
         ###################
         # Internet options
         ###################
-        my $tableInternet = new Gtk3::Table(12, 5, 0);
-        $tableInternet->set_row_spacings($GCUtils::halfMargin);
-        $tableInternet->set_col_spacings($GCUtils::margin);
+        my $tableInternet = new Gtk3::Grid();
+        $tableInternet->set_row_spacing($GCUtils::halfMargin);
+        $tableInternet->set_column_spacing($GCUtils::margin);
         $tableInternet->set_border_width($GCUtils::margin);
 	
         $self->{dataGroupLabel} = new GCHeaderLabel($parent->{lang}->{OptionsInternetDataGroup});
-        $tableInternet->attach($self->{dataGroupLabel}, 0, 5, 0, 1, 'fill', 'fill', 0, 0); 
+        $tableInternet->attach($self->{dataGroupLabel}, 0, 0, 5, 1); 
 	    
         $self->{pluginLabel} = new GCLabel($parent->{lang}->{OptionsPlugins});
         $self->{pluginOption} = new GCMenuList;
@@ -1143,17 +1143,17 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             }
         });		
         $self->{askImport} = new Gtk3::CheckButton($parent->{lang}->{OptionsAskImport});
-        $tableInternet->attach($self->{pluginLabel}, 2, 3, 1, 2, 'fill', 'fill', 0, 0); 
-        $tableInternet->attach($self->{pluginOption}, 3, 4, 1, 2, 'fill', 'fill', 0, 0); 
-        $tableInternet->attach($self->{pluginList}, 4, 5, 1, 2, 'fill', 'fill', 20, 0);
-        $tableInternet->attach($self->{askImport}, 2, 5, 2, 3, 'fill', 'fill', 0, 0); 
+        $tableInternet->attach($self->{pluginLabel}, 2, 1, 1, 1); 
+        $tableInternet->attach($self->{pluginOption}, 3, 1, 1, 1); 
+        $tableInternet->attach($self->{pluginList}, 4, 1, 1, 1);
+        $tableInternet->attach($self->{askImport}, 2, 2, 3, 1); 
         $self->{bigPics} = new Gtk3::CheckButton($parent->{lang}->{OptionsBigPics});
-        $tableInternet->attach($self->{bigPics}, 2, 5, 3, 4, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{bigPics}, 2, 3, 3, 1);
         $self->{searchStop} = new Gtk3::CheckButton($parent->{lang}->{OptionsSearchStop});
-        $tableInternet->attach($self->{searchStop}, 2, 5, 4, 5, 'fill', 'fill', 0, 0) if ($^O !~ /win32/i);
+        $tableInternet->attach($self->{searchStop}, 2, 4, 3, 1) if ($^O !~ /win32/i);
 
         my $settingsGroupLabel = new GCHeaderLabel($parent->{lang}->{OptionsInternetSettingsGroup});
-        $tableInternet->attach($settingsGroupLabel, 0, 5, 6, 7, 'fill', 'fill', 0, 0); 
+        $tableInternet->attach($settingsGroupLabel, 0, 6, 5, 1); 
 	
         $self->{proxycb} = new Gtk3::CheckButton($parent->{lang}->{OptionsProxy});
         $self->{proxycb}->set_active($options->proxy);
@@ -1172,8 +1172,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 $self->{proxyurl}->set_text('#'.$options->proxy);
             }
         });
-        $tableInternet->attach($self->{proxycb}, 2, 3, 7, 8, 'fill', 'fill', 0, 0);
-        $tableInternet->attach($self->{proxyurl}, 3, 4, 7, 8, 'fill', 'shrink', 0, 0);
+        $tableInternet->attach($self->{proxycb}, 2, 7, 1, 1);
+        $tableInternet->attach($self->{proxyurl}, 3, 7, 1, 1);
         
         $self->{cookieJarcb} = new Gtk3::CheckButton($parent->{lang}->{OptionsCookieJar});
         $self->{cookieJarcb}->set_active($options->cookieJar);
@@ -1187,23 +1187,23 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 $self->{cookieJarPath}->lock(1);
             }
         });
-        $tableInternet->attach($self->{cookieJarcb}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{cookieJarcb}, 2, 8, 1, 1);
         $self->{cookieJarPath} = new GCFile($self,
                                      $self->{parent}->{lang}->{OptionsCookieJar},
                                      'open',
                                      0 );
-        $tableInternet->attach($self->{cookieJarPath}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{cookieJarPath}, 3, 8, 1, 1);
 
         my $labelFrom = new GCLabel($self->{parent}->{lang}->{OptionsFrom});
         $self->{from} = new Gtk3::Entry;
-        $tableInternet->attach($labelFrom, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
-        $tableInternet->attach($self->{from}, 3, 4, 9, 10, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($labelFrom, 2, 9, 1, 1);
+        $tableInternet->attach($self->{from}, 3, 9, 1, 1);
 
         $self->{mailerLabel} = new GCLabel($parent->{lang}->{OptionsMailer});
         $self->{mailerOption} = new GCMenuList;
         $self->initMailerOption;
-        $tableInternet->attach($self->{mailerLabel}, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
-        $tableInternet->attach($self->{mailerOption}, 3, 4, 10, 11, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{mailerLabel}, 2, 10, 1, 1);
+        $tableInternet->attach($self->{mailerOption}, 3, 10, 1, 1);
         
         $self->{hboxSMTP} = new Gtk3::HBox(0,0);
         my $SMTPLabel = new GCLabel($parent->{lang}->{OptionsSMTP});
@@ -1212,7 +1212,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{smtp}->set_width_chars(20);
         $self->{hboxSMTP}->pack_start($SMTPLabel,0,0,0);
         $self->{hboxSMTP}->pack_start($self->{smtp},0,0,5);
-        $tableInternet->attach($self->{hboxSMTP}, 4, 5, 10, 11, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{hboxSMTP}, 4, 10, 1, 1);
 
         $self->{mailerOption}->signal_connect('changed' => sub {
             if ('SMTP' eq $self->{mailerOption}->getValue)
@@ -1228,7 +1228,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         my $mailersButton = new GCButton($parent->{lang}->{OptionsConfigureMailers});
         $self->{hboxMua} = new Gtk3::HBox(0,0);
         $self->{hboxMua}->pack_start($mailersButton,0,0,0);
-        $tableInternet->attach($self->{hboxMua}, 2, 4, 11, 12, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{hboxMua}, 2, 11, 2, 1);
         $mailersButton->signal_connect('clicked' => sub {
             my $dialog = $self->{parent}->getDialog('MailPrograms');
             $self->initMailerOption if $dialog->show;
@@ -1242,9 +1242,9 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         # Features options
         ###################
         my $vboxConvenience = new Gtk3::VBox(0,0);
-        my $tableFeature = new Gtk3::Table(11, 5, 0);
-        $tableFeature->set_row_spacings($GCUtils::halfMargin);
-        $tableFeature->set_col_spacings($GCUtils::margin);
+        my $tableFeature = new Gtk3::Grid();
+        $tableFeature->set_row_spacing($GCUtils::halfMargin);
+        $tableFeature->set_column_spacing($GCUtils::margin);
         $tableFeature->set_border_width($GCUtils::margin);
 
         $self->{confirm} = new Gtk3::CheckButton($parent->{lang}->{OptionsRemoveConfirm});
@@ -1273,22 +1273,20 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
 
         my $conveniencesLabel = new GCHeaderLabel($parent->{lang}->{OptionsFeaturesConveniencesGroup});
-        $tableFeature->attach($conveniencesLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{splash}, 2, 4, 1, 2, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{confirm}, 2, 4, 2, 3, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{autosave}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{autoload}, 2, 4, 4, 5, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{backup}, 2, 4, 5, 6, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{spellCheck}, 2, 4, 6, 7, 'fill', 'fill', 0, 0)
+        $tableFeature->attach($conveniencesLabel, 0, 0, 4, 1);
+        $tableFeature->attach($self->{splash}, 2, 1, 2, 1);
+        $tableFeature->attach($self->{confirm}, 2, 2, 2, 1);
+        $tableFeature->attach($self->{autosave}, 2, 3, 2, 1);
+        $tableFeature->attach($self->{autoload}, 2, 4, 2, 1);
+        $tableFeature->attach($self->{backup}, 2, 5, 2, 1);
+        $tableFeature->attach($self->{spellCheck}, 2, 6, 1, 1)
             if $self->{spellCheck};
-        $tableFeature->attach($self->{OptionsRestoreAccelerators}, 2, 3,
-                              6 + $restoreAccelOffset, 7 + $restoreAccelOffset,
-                             'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{OptionsRestoreAccelerators}, 2, 6 + $restoreAccelOffset, 1, 1);
 
         my $fileHistoryLabelText = $parent->{lang}->{MenuHistory};
         $fileHistoryLabelText =~ s/_//g;
         $self->{fileHistoryLabel} = new GCHeaderLabel($fileHistoryLabelText);
-        $tableFeature->attach($self->{fileHistoryLabel}, 0, 4, 9, 10, 'fill', 'fill', 0, 0);        
+        $tableFeature->attach($self->{fileHistoryLabel}, 0, 9, 4, 1);        
 
         $self->{labelHistorysize} = new GCLabel($parent->{lang}->{OptionsHistory});
         my $adjHistory = Gtk3::Adjustment->new(0, 1, 20, 1, 1, 0) ;
@@ -1297,9 +1295,9 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{buttonClearHistory}->signal_connect('clicked' => sub {
             $self->{options}->history('');
         });
-        $tableFeature->attach($self->{labelHistorysize}, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{historysize}, 3, 4, 10, 11, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{buttonClearHistory}, 2, 3, 11, 12, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{labelHistorysize}, 2, 10, 1, 1);
+        $tableFeature->attach($self->{historysize}, 3, 10, 1, 1);
+        $tableFeature->attach($self->{buttonClearHistory}, 2, 11, 1, 1);
 
         $vboxConvenience->pack_start($tableFeature,0,0,0);
 
@@ -1481,22 +1479,22 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         $self->{programs} = ['browser', 'player', 'audio', 'imageEditor'];
 
-        my $tablePath = new Gtk3::Table(scalar @{$self->{programs}} + 1, 4, 1);
-        $tablePath->set_row_spacings($GCUtils::halfMargin);
-        $tablePath->set_col_spacings($GCUtils::margin);
+        my $tablePath = new Gtk3::Grid();
+        $tablePath->set_row_spacing($GCUtils::halfMargin);
+        $tablePath->set_column_spacing($GCUtils::margin);
         $tablePath->set_border_width($GCUtils::margin);
 
         $self->{labelPrograms} = new GCHeaderLabel($parent->{lang}->{OptionsPrograms});
-        $tablePath->attach($self->{labelPrograms}, 0, 4, 0, 1, 'fill', 'fill', 0, $GCUtils::halfMargin);
+        $tablePath->attach($self->{labelPrograms}, 0, 0, 4, 1);
 
         my $line = 1;
         foreach my $program(@{$self->{programs}})
         {
             my $label = new GCLabel($parent->{lang}->{'Options'.ucfirst($program)});
-            $tablePath->attach($label, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
+            $tablePath->attach($label, 2, $line, 1, 1);
             $self->{paths}->{$program} = new GCFile($parent, $parent->{lang}->{OptionsProgramTitle});
             $self->{paths}->{$program}->setWidth(40);
-            $tablePath->attach($self->{paths}->{$program}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
+            $tablePath->attach($self->{paths}->{$program}, 3, $line, 1, 1);
             $line++;
         }
 

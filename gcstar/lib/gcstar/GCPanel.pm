@@ -430,7 +430,7 @@ use strict;
         {
             $container->append_page($widget, Gtk3::Label->new($self->{model}->getDisplayedText($info->{title})));
         }
-        elsif ($container->isa('Gtk3::Table'))
+        elsif ($container->isa('Gtk3::Grid'))
         {
             my $left = ($info->{col} ? $info->{col} : 0);
             my $right = $left + ($info->{colspan} ? $info->{colspan} : 1);
@@ -448,17 +448,11 @@ use strict;
             }
             if ($info->{expand} eq 'horizontal')
             {
-                $container->attach($widget,
-                                   $left, $right, $top, $bottom,
-                                   ['expand', 'fill'], [],
-                                   0, 0);
+                $container->attach($widget, $left, $top, $right-$left, $bottom-$top);
             }
             else
             {
-                $container->attach($widget,
-                                   $left, $right, $top, $bottom,
-                                   $fill, $fill,
-                                   0, 0);
+                $container->attach($widget, $left, $top, $right-$left, $bottom-$top);
             }
         }
         else
@@ -513,6 +507,14 @@ use strict;
             my $box;
             my $isContainer = 0;
 
+            if ($_->{for} eq 'synopsis')
+            {
+                print "\nDBG Panel createLayout synopsis"
+            }
+            if ($_->{for} eq 'comment')
+            {
+                print "\nDBG Panel createLayout comment"
+            }
             # TODO We should return an error here
             $_->{type} = 'default' if ! exists $_->{type};
             if ($_->{type} eq 'formatted')
@@ -674,10 +676,10 @@ use strict;
                 print "\nDBG GCPanel Table : check rows and cols in model ".$_->{rows}." ".$_->{cols};
                 $_->{cols} = 1 if ! $_->{cols};
                 $_->{rows} = 1 if ! $_->{rows};
-                $widget = new Gtk3::Table($_->{rows},$_->{cols}, 1);
+                $widget = new Gtk3::Grid();
                 $widget->set_border_width($self->{margin});
-                $widget->set_col_spacings($self->{colSpacing});
-                $widget->set_row_spacings($self->{rowSpacing});
+                $widget->set_column_spacing($self->{colSpacing});
+                $widget->set_row_spacing($self->{rowSpacing});
                 $box = $widget;
                 $isContainer = 1;
             }
@@ -689,10 +691,10 @@ use strict;
                 print "\nDBG GCPanel Frame : check rows and cols in model ".$_->{rows}." ".$_->{cols};
                 $_->{cols} = 1 if ! $_->{cols};
                 $_->{rows} = 1 if ! $_->{rows};
-                $box = new Gtk3::Table($_->{rows},$_->{cols}, 1);
+                $box = new Gtk3::Grid();
                 $box->set_border_width($self->{halfMargin});
-                $box->set_col_spacings($self->{margin});
-                $box->set_row_spacings($self->{halfMargin});
+                $box->set_column_spacing($self->{margin});
+                $box->set_row_spacing($self->{halfMargin});
                 $widget->addWidget($box);
                 $isContainer = 1;
             }
@@ -733,6 +735,7 @@ use strict;
             push @{$self->{toDestroy}}, $widget;
             $widget->{realParent} = $parent if $parent;
             $self->setWidgetStyle($widget, $_->{for}, $_->{style}) if $_->{style};
+            print "\nDBG Panel addToContainer ".$_->{for};
             $self->addToContainer($container, $widget, $_) if $widget;
         }
     }
