@@ -16,10 +16,10 @@ name="GCfilms">
 			<cover>image</cover>
 			<url>webPage</url>
 			<play>trailer</play>
-                        <search>
-                                <field>ean</field>
-                                <field>title</field>
-                        </search>
+            <search>
+                <field>ean</field>
+                <field>title</field>
+            </search>
 			<results>
 				<field>title</field>
 				<field>date</field>
@@ -340,10 +340,6 @@ name="GCfilms">
 						<item type="value" for="original" expand="true"/>
 					</item>
                     <item type="line">
-                    <item type="table" rows="1" cols="2" expand="true">
-                        <item type="label" for="synopsis" row="0" col="0"/>
-                        <item type="value" for="synopsis" row="0" col="1" colspan="40" expand="true"/>
-                    </item>
                     </item>
 					<item type="line">
 						<item type="value" for="image" width="130" height="170"/>
@@ -369,6 +365,15 @@ name="GCfilms">
 					<item type="expander" title="Actors" collapsed="%actors%">
 						<item type="value" for="actors"/>
 					</item>
+                    <item type="table" rows="1" cols="5" expand="true">
+                        <item type="label" for="video" row="3" col="0"/>
+                        <item type="value" for="video" row="3" col="1"/>
+
+                        <item type="label" for="synopsis" row="0" col="0"/>
+                        <item type="value" for="synopsis" row="0" col="1" colspan="4" expand="true"/>
+                        <item type="label" for="comment" row="1" col="0"/>
+                        <item type="value" for="comment" row="1" col="1" colspan="4" expand="true"/>
+                    </item>
 				</item>
 				<item type="tab" value="details" title="Details">
 					<item type="table" rows="7" cols="3">
@@ -395,12 +400,14 @@ name="GCfilms">
 						<item type="value" for="added" row="5" col="1"/>
 						<item type="label" for="place" row="5" col="2"/>
 						<item type="value" for="place" row="5" col="3"/>
-						<item type="label" for="trailer" row="6" col="0"/>
-						<item type="line" row="6" col="1" colspan="3">
-						    <item type="value" for="trailer" expand="true" nomargin="true"/>
-						    <item type="launcher" for="trailer" nomargin="true"/>
-						    <item type="extractor" for="trailer" nomargin="true"/>
-					    </item>
+                        <item type="label" row="7" col="0" for="comment"/>
+                        <item type="value" row="7" col="1" colspan="3" for="comment" expand="true"/>
+                        <item type="label" for="trailer" row="8" col="0"/>
+                        <item type="line" row="8" col="1" colspan="3">
+                            <item type="value" for="trailer" expand="true" nomargin="true"/>
+                            <item type="launcher" for="trailer" nomargin="true"/>
+                            <item type="extractor" for="trailer" nomargin="true"/>
+                        </item>
 					</item>
 					<item type="expander" title="Languages" collapsed="=audio[@Audio@@Separator@%audio%]=^ - ^=subt[@Subtitles@@Separator@%subt%]=">
 						<item type="line" expand="true">
@@ -409,8 +416,6 @@ name="GCfilms">
 						</item>
 					</item>
 					<item type="line" expand="true">
-						<item type="label" for="comment"/>
-						<item type="value" for="comment" expand="true"/>
 					</item>
 				</item>
 				<item type="tab" value="lending" title="PanelLending">

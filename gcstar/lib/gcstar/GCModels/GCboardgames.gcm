@@ -349,10 +349,10 @@ name="GCboardgames">
 						<item type="value" for="condition" row="2" col="1"/>
 						<item type="value" for="completecontents" row="2" col="2" colspan="2"/>
 					</item>
-					<item type="table" rows="2" cols="2" expand="true">
+
 						<item type="label" for="comments" row="0" col="0" colspan="2"/>
 						<item type="value" for="comments" row="1" col="0" colspan="2" expand="true"/>
-					</item>
+
 				</item>
 				<item type="tab" value="lending" title="PanelLending">
 					<item type="table" rows="3" cols="3">

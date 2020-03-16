@@ -537,13 +537,23 @@ name="GCcoins">
                     </item>   
                 </item>
                 <item expand="true" title="Description" type="tab" value="description">
-                    <item cols="6" rows="5" type="table" expand="true" >
-                        <item row="2" col="0" for="head" type="label" />
-                        <item row="2" col="1" for="head" type="value" expand="true" colspan="3" />
+                    <item type="line">
+                        <item for="head" type="label" />
+                        <item for="head" type="value" expand="true" colspan="3" />
+                    </item>
+                    <item type="line">
+                        <item for="tail" type="label" />
+                        <item for="tail" type="value" expand="true" colspan="3" />
+                    </item>  
+                    <item type="line">
                         <item row="3" col="0" for="tail" type="label" />
-                        <item row="3" col="1" for="tail" type="value" expand="true" colspan="3" />
+                        <item row="3" col="0" for="tail" type="value" />
+                    </item>  
+                    <item type="line">
                         <item row="4" col="0" for="edge" type="label" />
                         <item row="4" col="1" for="edge" type="value" expand="true" colspan="3" />
+                    </item>
+                    <item type="line">
                         <item row="5" col="0" for="comments" type="label" />
                         <item row="5" col="1" for="comments" type="value" expand="true" colspan="3" />
                     </item>

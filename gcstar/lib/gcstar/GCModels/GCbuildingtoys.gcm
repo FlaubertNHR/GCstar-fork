@@ -297,7 +297,7 @@ name="GCbuildingtoys">
     					    <item type="launcher" for="instructions" nomargin="true"/>
 					    </item>
 					</item>
-					<item type="table" rows="2" cols="2" expand="true">
+					<item type="line">
 						<item type="label" for="comments" row="1" col="0" colspan="2"/>
 						<item type="value" for="comments" row="2" col="0" colspan="2" expand="true"/>
 					</item>

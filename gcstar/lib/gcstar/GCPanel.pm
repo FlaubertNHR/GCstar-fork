@@ -454,6 +454,7 @@ use strict;
             {
                 $container->attach($widget, $left, $top, $right-$left, $bottom-$top);
             }
+            $container->queue_resize();
         }
         else
         {
@@ -736,6 +737,7 @@ use strict;
             $widget->{realParent} = $parent if $parent;
             $self->setWidgetStyle($widget, $_->{for}, $_->{style}) if $_->{style};
             print "\nDBG Panel addToContainer ".$_->{for};
+            $widget->queue_resize;
             $self->addToContainer($container, $widget, $_) if $widget;
         }
     }
