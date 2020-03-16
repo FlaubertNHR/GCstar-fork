@@ -45,7 +45,22 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            if (($tagname eq 'td') && ($attr->{class} eq 'onglet_bleu'))
+            if (($tagname eq 'span') && ($attr->{class} eq 'TitreNiourf'))
+            {
+                $self->{parsingList} = 0;
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};                
+            }
+            elsif ($tagname eq 'meta' && $attr->{'http-equiv'} eq 'refresh')
+            {
+                $self->{parsingList} = 0;
+                $self->{itemIdx}++;
+                my $content = $attr->{content};
+                $content =~ s/.*URL=//;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.noosfere.org".$content;
+            	
+            }
+            elsif (($tagname eq 'td') && ($attr->{class} eq 'onglet_bleu'))
             {
                 $self->{isFound} = 1 ;
             }
@@ -63,6 +78,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isTitle} = 1 ;
                 $self->{isAuthors} = 0 ;
+                $self->{loadUrl} = "https://www.noosfere.org" . $attr->{href};
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m|/livres/auteur.asp\?NumAuteur=|i) && ($self->{isAuthors} eq 0))
             {
@@ -143,7 +159,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isAnalyse} = 1 ;
             }
-            elsif ($tagname eq 'img' && $attr->{name} eq "couverture")
+            elsif ($tagname eq 'img' && $attr->{name} eq "couverture" && (! $self->{curInfo}->{cover}))
             {
                 $self->{curInfo}->{cover} = $attr->{src} ;
             }
@@ -181,7 +197,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{curInfo}->{description} .= "\n" if ($self->{isDescription} && $tagname eq 'div');
         if ($self->{parsingList})
         {
-            if ($tagname eq 'table' && $self->{saveUrl})
+            if (($tagname eq 'table' || $tagname eq 'tr') && $self->{saveUrl})
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
@@ -547,7 +563,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-           return "https://www.noosfere.org/livres/cyborg_livre.asp?mini=1000&maxi=3000&mode=Tous&EtOuParution=NS&titre=". $word;
+           #return "https://www.noosfere.org/livres/cyborg_livre.asp?mini=1000&maxi=3000&mode=Tous&EtOuParution=NS&titre=". $word;
+           return "https://www.noosfere.org/noosearch_simple.asp?Mots=". $word;
         }
     }
 
