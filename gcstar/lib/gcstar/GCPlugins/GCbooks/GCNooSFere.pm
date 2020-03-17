@@ -53,6 +53,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($tagname eq 'meta' && $attr->{'http-equiv'} eq 'refresh')
             {
+                # single book response from website : redirection to the item's page
                 $self->{parsingList} = 0;
                 $self->{itemIdx}++;
                 my $content = $attr->{content};
@@ -74,7 +75,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{savePublisher} = '';
                 $self->{saveEdition} = '';
             }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m/editionslivre.asp\?numitem=/i) && !($attr->{href} =~ m/numediteur=/i) && !($attr->{href} =~ m/tri=/i))
+            elsif (($tagname eq 'a') && ($attr->{href} =~ m/editionslivre.asp\?.*item.*=/i) && !($attr->{href} =~ m/numediteur=/i) && !($attr->{href} =~ m/tri=/i))
             {
                 $self->{isTitle} = 1 ;
                 $self->{isAuthors} = 0 ;
@@ -96,7 +97,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isSerie} = 1 ;
             }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m/editionslivre.asp\?numitem=/i) && ($attr->{href} =~ m/numediteur=/i))
+            elsif (($tagname eq 'a') && ($attr->{href} =~ m/editionslivre.asp\?.*item.*=/i) && ($attr->{href} =~ m/numediteur=/i))
             {
                 $self->{loadUrl} = "https://www.noosfere.org/livres/" . $attr->{href};
             }
@@ -134,7 +135,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isAuthors} = 2 ;
             }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m|actu_mois.asp\?|i))
+            elsif (($tagname eq 'a') && ($attr->{href} =~ m|actu_annee.asp\?|i))
             {
                 $self->{isPublication} = 1 ;
             }
@@ -188,6 +189,16 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
     }
 
+    sub wasUrlDetected()
+    {
+        my ($self, $url) = @_;
+        
+        foreach (@{$self->{itemsList}})
+        {
+            return 1 if ($_->{url} eq $url);
+        }
+        return 0;
+    }
     sub end
     {
         my ($self, $tagname) = @_;
@@ -199,6 +210,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if (($tagname eq 'table' || $tagname eq 'tr') && $self->{saveUrl})
             {
+                if ($self->wasUrlDetected($self->{saveUrl}))
+                {
+                    $self->{saveUrl} = '';
+                    $self->{saveAuthors} = '';
+                    $self->{saveSerie} = '';
+                }
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
                 $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthors};
@@ -206,10 +223,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{publisher} = $self->{savePublisher};
                 $self->{itemsList}[$self->{itemIdx}]->{edition} = $self->{saveEdition};
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{saveUrl};
+                $self->{saveAuthors} = '';
+                $self->{saveSerie} = '';
                 $self->{saveUrl} = '';
             }
             elsif ($tagname eq 'td' && $self->{loadUrl})
             {
+                # test if page already processed
+                foreach (@{$self->{loadedUrls}})
+                { 
+                    return if $_ eq $self->{loadUrl};
+                }
+                push @{$self->{loadedUrls}}, $self->{loadUrl};
+                
                 my $html = $self->loadPage($self->{loadUrl} , 0, 0 );
                 my $found = index($html,"Fiche livre&nbsp;: les &eacute;ditions");
                 if ( $found >= 0 )
@@ -223,26 +249,32 @@ use GCPlugins::GCbooks::GCbooksCommon;
                          my $index1 = index($html, "\"",$index0);
                          my $index2 = index($html, "\'",$index0);
                          $index1 = $index2 if ($index1 <1 || $index2 < $index1);
-                         $index2 = index($html, "numediteur", $index0);
-                         $index2 = index($html, ">", $index2);
-                         my $index3 = index($html, "<", $index2);
-                         $self->{itemIdx}++;
-                         $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
-                         $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthors};
-                         $self->{itemsList}[$self->{itemIdx}]->{serie} = $self->{saveSerie};
-                         $self->{itemsList}[$self->{itemIdx}]->{publisher} = $self->{savePublisher};
-                         $self->{itemsList}[$self->{itemIdx}]->{edition} = $self->{saveEdition};
-                         my $index4 = index($html, "numcollection=", $index3);
-                         my $index5 = index($html, "numediteur=", $index3);
-                         if ($index4 > 0 && ($index4 < $index5 || $index5 < 0) )
+                         
+                         my $url = "https://www.noosfere.org/livres/niourf.asp?numlivre=" . substr($html,$index0,$index1-$index0);
+                         if (! $self->wasUrlDetected($url))
                          {
-                             # get collection
-                             $index4 = index($html, '>', $index4);
-                             $index5 = index($html, "</", $index4);
-                             $self->{itemsList}[$self->{itemIdx}]->{edition} = substr($html, $index4+1, $index5-$index4-1);
+                             $index2 = index($html, "numediteur", $index0);
+                             $index2 = index($html, ">", $index2);
+                             my $index3 = index($html, "<", $index2);
+                             $self->{itemIdx}++;
+                             $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
+                             $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthors};
+                             $self->{itemsList}[$self->{itemIdx}]->{serie} = $self->{saveSerie};
+                             $self->{itemsList}[$self->{itemIdx}]->{publisher} = $self->{savePublisher};
+                             $self->{itemsList}[$self->{itemIdx}]->{edition} = $self->{saveEdition};
+                             $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
+                             
+                             my $index4 = index($html, "numcollection=", $index3);
+                             my $index5 = index($html, "numediteur=", $index3);
+                             if ($index4 > 0 && ($index4 < $index5 || $index5 < 0) )
+                             {
+                                 # get collection
+                                 $index4 = index($html, '>', $index4);
+                                 $index5 = index($html, "</", $index4);
+                                 $self->{itemsList}[$self->{itemIdx}]->{edition} = substr($html, $index4+1, $index5-$index4-1);
+                             }
                          }
                          $html = substr($html, $index0, length($html)-$index0);
-                         $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.noosfere.org/livres/niourf.asp?numlivre=" . substr($html,0,$index1-$index0);
                       }
                       else
                       {
@@ -252,14 +284,20 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 else
                 {
+                   if ($self->wasUrlDetected($self->{loadUrl}))
+                   {
+                       $self->{loadUrl} = '';
+                       return;
+                   }
                    $self->{itemIdx}++;
                    $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
                    $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthors};
                    $self->{itemsList}[$self->{itemIdx}]->{serie} = $self->{saveSerie};
                    $self->{itemsList}[$self->{itemIdx}]->{edition} = $self->{saveEdition};
-                   $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadUrl}
-                       if (! $self->{itemsList}[$self->{itemIdx}]->{url});
+                   $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadUrl};
                 }
+                $self->{saveAuthors} = '';
+                $self->{saveSerie} = '';
                 $self->{loadUrl} = '';
             }
         }
@@ -533,6 +571,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isAnalyse} = 0;
         $self->{isArtist} = 0;
         $self->{isVolume} = 0;
+        $self->{loadedUrls} = ();
 
         if ($self->{parsingList})
         {
