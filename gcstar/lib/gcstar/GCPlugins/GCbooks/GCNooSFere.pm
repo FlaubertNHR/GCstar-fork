@@ -596,15 +596,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $word) = @_;
 
-        if ($self->{searchField} eq 'isbn')
-        {
-           return "https://www.noosfere.org/livres/cyborg_livre.asp?mini=1000&maxi=3000&mode=Idem&EtOuParution=NS&isbn=". $word;
-        }
-        else
-        {
-           #return "https://www.noosfere.org/livres/cyborg_livre.asp?mini=1000&maxi=3000&mode=Tous&EtOuParution=NS&titre=". $word;
-           return "https://www.noosfere.org/noosearch_simple.asp?Mots=". $word;
-        }
+	    #return "https://www.noosfere.org/livres/cyborg_livre.asp?mini=1000&maxi=3000&mode=Idem&EtOuParution=NS&isbn=". $word;
+        #return "https://www.noosfere.org/livres/cyborg_livre.asp?mini=1000&maxi=3000&mode=Tous&EtOuParution=NS&titre=". $word;
+        return "https://www.noosfere.org/noosearch_simple.asp?Mots=". $word;
     }
 
     sub getItemUrl
