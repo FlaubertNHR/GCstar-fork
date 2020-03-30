@@ -67,6 +67,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif (($tagname eq 'td' && $attr->{class} eq 'item_puce')
                     || $tagname eq 'h1'
+                    || ($tagname eq 'span' && $attr->{class} eq 'resultat_search')
                     || $attr->{class} eq 'TitreNiourf')  # fiche edition ou fiche livre
             {
                 $self->{isTitle} = 1;
