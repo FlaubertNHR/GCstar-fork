@@ -2,7 +2,7 @@
 
 ###################################################
 #
-#  Copyright 2005-2019 Tian
+#  Copyright 2005-2020 Tian - TPF
 #
 #  This file is part of GCstar.
 #
@@ -90,7 +90,8 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my ($self, $url) = @_;
         my $page = $self->loadPage($url);
-        $page =~ /class="gameCharacteristicsMain__infoLabel">Date\s+de\s+sortie\s+:\s+<\/span>(.*?)<\/div>/s;
+        # C est la date de la premiere sortie quelque soit la plateforme
+        $page =~ /class="gameCharacteristicsMain__infoLabel">Sortie\s+:\s+<\/span>(.*?)<\/div>/s;
         my $released = $1;
         # Enleve les blancs en debut de chaine
         $released =~ s/^\s+//;
@@ -249,7 +250,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                         $self->{curInfo}->{screenshot1} = $attr->{'data-srcset-background'};
                         if ($self->{bigPics})
                         {
-                           $self->{curInfo}->{screenshot1} =~ s|/images-sm/|/images/|gi;
+                           $self->{curInfo}->{screenshot1} =~ s|/medias-sm/|/medias/|gi;
                         }
                     }
                     elsif ($self->{curInfo}->{screenshot2} eq '')
@@ -257,7 +258,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                         $self->{curInfo}->{screenshot2} = $attr->{'data-srcset-background'};
                         if ($self->{bigPics})
                         {
-                           $self->{curInfo}->{screenshot2} =~ s|/images-sm/|/images/|gi;
+                           $self->{curInfo}->{screenshot2} =~ s|/medias-sm/|/medias/|gi;
                         }
                     }
                 } 
@@ -438,6 +439,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{is} = 'developer' if ! $self->{curInfo}->{developer};
                 }
                 elsif ($origtext eq 'Date de sortie :')
+                {
+                    $self->{is} = 'released';
+                }
+                elsif ($origtext eq 'Sortie France')
                 {
                     $self->{is} = 'released';
                 }
