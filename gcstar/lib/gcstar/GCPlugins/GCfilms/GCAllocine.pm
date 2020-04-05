@@ -34,6 +34,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
 
+    use MIME::Base64;
+
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
@@ -43,45 +45,22 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($self->{insideResults} eq 1)
             {
-                if (   ($tagname eq 'a')
-                    && ($attr->{href} =~ /^\/(film|series)\/fiche(film|serie)_gen_c/)
-                    && ($self->{isMovie} eq 0))
+                $self->{isInfo} = 2 if ($tagname eq 'span' && $attr->{class} =~ m/blue-link/);
+                $self->{isInfo} = 3 if ($tagname eq 'div' && $attr->{class} =~ m/meta-body-actor/);
+                if ($tagname eq 'span' && $attr->{class} =~ m/meta-title-link/)
                 {
-                    my $url = $attr->{href};
-                    $self->{isMovie} = 1;
-                    $self->{isInfo}  = 0;
-                    $self->{itemIdx}++;
-                    $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
-                }
-                elsif (($tagname eq 'td') && ($self->{isMovie} eq 1))
-                {
-                    $self->{isMovie} = 2;
-                }
-                elsif (($tagname eq 'a') && ($self->{isMovie} eq 2))
-                {
-                    $self->{isMovie} = 3;
-                }
-                elsif (($tagname eq 'br') && ($self->{isMovie} eq 3))
-                {
-                    $self->{itemsList}[ $self->{itemIdx} ]->{title} =~ s/^\s*//;
-                    $self->{itemsList}[ $self->{itemIdx} ]->{title} =~ s/\s*$//;
-                    $self->{itemsList}[ $self->{itemIdx} ]->{title} =~ s/\s+/ /g;
-                    $self->{isMovie} = 4;
-                }
-                elsif (($tagname eq 'span')
-                    && ($attr->{class}   eq 'fs11')
-                    && ($self->{isMovie} eq 4))
-                {
-                    $self->{isInfo}  = 1;
-                    $self->{isMovie} = 0;
-                }
-                elsif (($tagname eq 'br') && ($self->{isInfo} eq 1))
-                {
-                    $self->{isInfo} = 2;
-                }
-                elsif (($tagname eq 'br') && ($self->{isInfo} eq 2))
-                {
-                    $self->{isInfo} = 3;
+                    (my $urlEncoded = $attr->{class}) =~ s/ .*//;                  
+                    my $url = decode_base64("AA".$urlEncoded);
+                    $url =~ s/.*fiche/fiche/;
+                    $url = "/film/".$url if ($url =~ m/film/);
+                    $url = "/series/".$url if ($url =~ m/serie/);
+                    if ($url =~ /^\/(film|series)\/fiche(film|serie)_gen_c/)
+                    {
+                        $self->{isMovie} = 1;
+                        $self->{isInfo}  = 0;
+                        $self->{itemIdx}++;
+                        $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
+                    }
                 }
             }
         }
@@ -169,6 +148,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($tagname eq 'div') 
         {
+            $self->{isInfo} = 0;
             $self->{insideCountry} = 0;
             $self->{insideSynopsis} = 0 if ($self->{insideSynopsis} eq 2);
             $self->{insideDirector} = 0;
@@ -204,17 +184,24 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $origtext) = @_;
 
+        $origtext =~ s/[\r\n]//g;
+        $origtext =~ s/^\s*//;
+        $origtext =~ s/\s*$//;
+
+        return if ($origtext eq '');
+
         if ($self->{parsingList})
         {
             if (($origtext =~ m/(\d+) r..?sultats? trouv..?s? dans les (titres|vid)/) && ($1 > 0))
             {
                 $self->{insideResults} = 1;
             }
-            if ($self->{isMovie} eq 3)
+            elsif ($self->{isMovie} eq 1)
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{title} .= $origtext;
+                $self->{isMovie} = 0;
             }
-            if ($self->{isInfo} eq 1)
+            elsif ($self->{isInfo} eq 1)
             {
                 if ($origtext =~ /\s*([0-9]{4})/)
                 {
@@ -223,30 +210,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isInfo} eq 2)
             {
-                if ($origtext =~ /^\s*de (.*)/)
-                {
-                    $self->{itemsList}[ $self->{itemIdx} ]->{director} = $1;
-                }
+                $self->{itemsList}[ $self->{itemIdx} ]->{director} .= $origtext
+                     if (! ($origtext =~ /^De$/i));
             }
             elsif ($self->{isInfo} eq 3)
             {
-                if (   ($origtext =~ m/^\s*avec (.*)/)
-                    && (!$self->{itemsList}[ $self->{itemIdx} ]->{actors}))
-                {
-                    $self->{itemsList}[ $self->{itemIdx} ]->{actors} = $1;
-                }
-                $self->{isInfo} = 0;
+                $self->{itemsList}[ $self->{itemIdx} ]->{actors} .= $origtext
+                    if (! ($origtext =~ /^Avec/i));
             }
         }
         else
         {
-            my ($self, $origtext) = @_;
-            $origtext =~ s/[\r\n]//g;
-            $origtext =~ s/^\s*//;
-            $origtext =~ s/\s*$//;
-            
-            return if ($origtext eq '');
-
             if ($self->{insideTitle} eq 1)        
             {
                 $self->{curInfo}->{title} = $origtext;
@@ -443,10 +417,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
-        # f=3 ?
-        # return "http://www.allocine.fr/recherche/?q=$word&f=3&rub=1";
-       return "http://www.allocine.fr/recherche/?q=$word";
-       return "http://www.allocine.fr/recherche/1/?q=$word";
+        return "http://www.allocine.fr/recherche/?q=$word";
     }
 
     sub getSearchCharset
