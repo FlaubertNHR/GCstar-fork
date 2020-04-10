@@ -3,7 +3,7 @@ package GCPlugins::GCgames::GCGameSpot;
 ###################################################
 #
 #  Copyright 2005-2016 Christian Jodar
-#  Copyright 2019 TPF
+#  Copyright 2020 TPF
 #
 #  This file is part of GCstar.
 #
@@ -59,7 +59,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             elsif (($tagname eq 'a') && ($self->{isName} eq 1))
             {
                 $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://www.gamespot.com'.$attr->{href};
+                $self->{itemsList}[$self->{itemIdx}]->{url} = 'https://www.gamespot.com'.$attr->{href};
 
                 # no platform information anymore on GameSpot search page => go to game's page details
                 my $html = $self->loadPage($self->{itemsList}[$self->{itemIdx}]->{url});
@@ -173,7 +173,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{curInfo}->{exclusive} = 0;
                 }
             }
-            elsif (($tagname eq 'h1') && ($self->{isGame}))
+            elsif (($attr->{class} eq 'gameObject__title') && ($self->{isGame}))
             {
                 $self->{isName} = 1 if ! $self->{curInfo}->{name};
             }
@@ -184,7 +184,6 @@ use GCPlugins::GCgames::GCgamesCommon;
             elsif (($tagname eq 'li') && ($attr->{class} =~ m/system /i) && ($self->{isGame}))
             {
                 $self->{curInfo}->{exclusive} = $self->{curInfo}->{exclusive} + 1;
-                $self->{isPlatform} = 1 if ($attr->{class} =~ m/$self->{curInfo}->{platform}/i);
             }
             elsif (($tagname eq 'div') && ($attr->{class} eq 'img imgflare--boxart') && ($self->{isGame}))
             {
@@ -196,7 +195,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{isDeveloper} = 0;
                 $self->{isGenre} = 0;
             }
-            elsif ($attr->{itemprop} eq 'description')
+            elsif ($attr->{name} eq 'description')
             {
                 $self->{curInfo}->{description} = $attr->{content};
             }
@@ -282,6 +281,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                        }
                     }
                 }
+                else
+                {
+                    $self->{isDate} = 0;
+                }
             }
         }
         elsif ($self->{parsingTips})
@@ -343,7 +346,8 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 return if !$origtext;
                 # Un peu de mise en page
-                $self->{curInfo}->{secrets} .= "\n\n" if (($self->{curInfo}->{secrets}) && ($self->{inside}->{h2}));
+                $self->{curInfo}->{secrets} .= "\n\n" if (($self->{curInfo}->{secrets}) && ($self->{inside}->{h4}));
+                $self->{curInfo}->{secrets} .= "\n\n" if (($self->{curInfo}->{secrets}) && ($self->{inside}->{h3}));
                 $self->{curInfo}->{secrets} .= "\n" if (($self->{curInfo}->{secrets}) && (! $self->{inside}->{td}) && (! $self->{inside}->{h2}) && ($origtext ne 'Effect'));
                 $self->{curInfo}->{secrets} .= "\t\t\t" if (($self->{curInfo}->{secrets}) && ($self->{inside}->{td}));
                 $self->{curInfo}->{secrets} .= "\t\t\t" if (($self->{curInfo}->{secrets}) && ($origtext eq 'Effect'));
@@ -363,11 +367,6 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{curInfo}->{released} = $self->{url_release};
                     $self->{isName} = 0;
                 }
-            }
-            elsif ($self->{isPlatform})
-            {
-                $self->{curInfo}->{platform} = $origtext;
-                $self->{isPlatform} = 0;
             }
             elsif (($origtext eq 'Published by:') && ($self->{isGame}))
             {
@@ -460,7 +459,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getTipsUrl
     {
         my $self = shift;
-        return 'http://www.gamespot.com' .$self->{urlTips};
+        return 'https://www.gamespot.com' .$self->{urlTips};
     }
 
     sub new
@@ -562,7 +561,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         $html = substr($html, 0, index($html, " rel=\"next\">"));
 
         $html =~ s|<a class="next" href="/gameguides.html"||ge;
-        $html =~ s|<a class="next" href="(.+)"|$self->RecupSolution('http://www.gamespot.com'.$1)|ge;
+        $html =~ s|<a class="next" href="(.+)"|$self->RecupSolution('https://www.gamespot.com'.$1)|ge;
 
         return $html;
     }
@@ -571,11 +570,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my ($self, $word) = @_;
          
-        #return 'http://www.gamespot.com/search.html?qs='.$word.'&sub=g&stype=11&type=11';
-        #return 'http://www.gamespot.com/pages/search/solr_search_ajax.php?q='.$word.'&type=game&offset=0&tags_only=false&sort=false';
-        #return 'http://www.gamespot.com/search/?qs='.$word.'&filter=summary';
-        #return 'http://www.gamespot.com/search.html?qs=' .$word. '&tag=masthead%3Bsearch';
-        return 'http://www.gamespot.com/search/?indices[0]=game&page=1&q='.$word;
+        return 'https://www.gamespot.com/search/?indices[0]=game&page=1&q='.$word;
     }
     
     sub getItemUrl
@@ -595,10 +590,10 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
         }
 
-        return 'http://www.gamespot.com' . $url
+        return 'https://www.gamespot.com' . $url
             if $url !~ /gamespot\.com/;
         return $url if $url;
-        return 'http://www.gamespot.com';
+        return 'https://www.gamespot.com';
     }
 
     sub getName
