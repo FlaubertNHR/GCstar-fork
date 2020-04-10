@@ -1631,7 +1631,8 @@ my $timeOutBetweenEnhancements = 50;
         if ($immediate && $self->{groupItems})
         {
             my $place = $self->sortAndFind($refGroup);
-            $self->{mainList}->reorder_child($listBox, $place);
+            $self->{mainList}->reorder_child($listBox, $place)
+                if ($place);
         }
             
         $listBox->show_all;
