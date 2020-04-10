@@ -2,7 +2,7 @@ package GCPlugins::GCgames::GCMobyGames;
 
 ###################################################
 #
-#  Copyright 2005-2015 Christian Jodar
+#  Copyright 2005-2020 Christian Jodar - TPF
 #
 #  This file is part of GCstar.
 #
@@ -143,13 +143,17 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         elsif ($self->{parsingTips})
         {
-            if (($tagname eq 'tr') && ($attr->{class} eq 'mb2'))
+            if (($tagname eq 'table') && ($attr->{summary} =~ m|tip|i))
             {
                 $self->{isSectionTips} = 1;
             }
             elsif ( ($tagname eq 'a') && ($self->{isSectionTips}) )
             {
                 $self->{tip_wait} = $self->extractTips($self->normUrl($attr->{href}));
+            }
+            elsif ( ($tagname eq 'b') && ($self->{isSectionTips}) )
+            {
+                $self->{isType_wait} = 1;
             }
             elsif ($tagname eq 'br')
             {
@@ -242,10 +246,22 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{curInfo}->{boxpic} = $self->normUrl($attr->{src});
                     # From here we try to get back cover
                     my $covers = $self->loadPage($self->{rootUrl}.'/cover-art', 0, 1);
-                    $covers =~ m|<img alt=".*?Back Cover".*?src="([^"]*)"|;
-                    $self->{curInfo}->{backpic} = $self->normUrl($1);
-                    $self->{curInfo}->{backpic} =~ s|/s/|/l/|
-                        if $self->{bigPics};                   
+                    my $found = index($covers,"<p>Back Cover</p>");
+                    if ( $found >= 0 )
+                    {
+                        $covers = substr($covers, 0, $found);
+                        $covers = reverse($covers);
+                        $found = index($covers,"(lru:egami-dnuorgkcab");
+                        if ( $found >= 0 )
+                        {
+                            $covers = substr($covers, 0, $found);
+                            $covers = reverse($covers);
+                            $covers = substr($covers, 0, index($covers,")"));
+                            $self->{curInfo}->{backpic} = $self->normUrl($covers);
+                            $self->{curInfo}->{backpic} =~ s|/s/|/l/|
+                                if $self->{bigPics};                   
+                        }
+                    }
                 }
             }
             elsif ($tagname eq 'html')
@@ -351,52 +367,61 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         elsif ($self->{parsingTips})
         {
+            if ($self->{isType_wait})
+            {
+                $self->{type_wait} = $origtext;
+                $self->{isType_wait} = 0;
+            }
             if ($self->{tip_wait} ne '')
             {
                 $self->{isUnlock} = 1 if $origtext =~ /Unlockables/i;
                 $self->{isUnlock} = 1 if $origtext =~ /Achievement/i;
                 $self->{isCode} = 1 if $origtext =~ /Cheat/i;
-            }
-            if (($self->{isCode}) || ($self->{isUnlock}))
-            {
-                $Text::Wrap::columns = 80;
-                $self->{tip_wait} = Text::Wrap::wrap('', '', $self->{tip_wait});
-
-                my @array = split(/\n/,$self->{tip_wait});
-                my $element;
-
-                foreach $element (@array)
+                $self->{isCode} = 1 if $self->{type_wait} =~ /Cheat/i;
+                if (($self->{isCode}) || ($self->{isUnlock}))
                 {
-                    if (($element =~ m/:/i) && !($element =~ m/type one of the following code/i))
+                    # Code trop long si les manip sont decrites completement
+                    $self->{tip_wait} =~ s/ the game//;
+
+                    $Text::Wrap::columns = 80;
+                    $self->{tip_wait} = Text::Wrap::wrap('', '', $self->{tip_wait});
+
+                    my @array = split(/\n/,$self->{tip_wait});
+                    my $element;
+
+                    foreach $element (@array)
                     {
-                        $self->{tmpCheatLine} = [];
-                        $self->{tmpCheatLine}[0] = substr($element, 0, index($element,":") );
-                        $self->{tmpCheatLine}[1] = substr($element, index($element,":") + length(":"),length($element)- index($element,":") -length(":") );
+                        if ($element ne '')
+                        {
+                            $self->{tmpCheatLine} = [];
+                            $self->{tmpCheatLine}[0] = $element;
+                            $self->{tmpCheatLine}[1] = $origtext;
 
-                        # Enleve les blancs en debut de chaine
-                        $self->{tmpCheatLine}[0] =~ s/^\s+//;
-                        $self->{tmpCheatLine}[1] =~ s/^\s+//;
-                        # Enleve les blancs en fin de chaine
-                        $self->{tmpCheatLine}[0] =~ s/\s+$//;
-                        $self->{tmpCheatLine}[1] =~ s/\s+$//;
+                            # Enleve les blancs en debut de chaine
+                            $self->{tmpCheatLine}[0] =~ s/^\s+//;
+                            $self->{tmpCheatLine}[1] =~ s/^\s+//;
+                            # Enleve les blancs en fin de chaine
+                            $self->{tmpCheatLine}[0] =~ s/\s+$//;
+                            $self->{tmpCheatLine}[1] =~ s/\s+$//;
 
-                        push @{$self->{curInfo}->{code}}, $self->{tmpCheatLine} if ($self->{isCode});
-                        push @{$self->{curInfo}->{unlockable}}, $self->{tmpCheatLine} if ($self->{isUnlock});
-                        $self->{tmpCheatLine} = [];
+                            push @{$self->{curInfo}->{code}}, $self->{tmpCheatLine} if ($self->{isCode});
+                            push @{$self->{curInfo}->{unlockable}}, $self->{tmpCheatLine} if ($self->{isUnlock});
+                            $self->{tmpCheatLine} = [];
+                        }
                     }
+                    $self->{tip_wait} = '';
+                    $self->{isCode} = 0;
+                    $self->{isUnlock} = 0;
                 }
-                $self->{tip_wait} = '';
-                $self->{isCode} = 0;
-                $self->{isUnlock} = 0;
-            }
-            else
-            {
-                if ($self->{curInfo}->{secrets})
+                else
                 {
-                    $self->{curInfo}->{secrets} .= "\n\n";
+                    if ($self->{curInfo}->{secrets})
+                    {
+                        $self->{curInfo}->{secrets} .= "\n\n";
+                    }
+                    $self->{curInfo}->{secrets} .= $origtext . "\n\n" . $self->{tip_wait};
+                    $self->{tip_wait} = '';
                 }
-                $self->{curInfo}->{secrets} .= $self->{tip_wait};
-                $self->{tip_wait} = '';
             }
         }
         else
@@ -514,6 +539,8 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{url_plateforme} = '';
         $self->{isExclusive} = 0;
         $self->{tip_wait} = '';
+        $self->{type_wait} = '';
+        $self->{isType_wait} = 0;
 
         return $self;
     }
