@@ -17,6 +17,7 @@ Execute the following commands (or similar commands according to the Linux distr
 ````
 sudo apt-get install perl
 sudo apt-get install libgtk3-perl
+sudo apt-get install libgtk3-simplelist-perl
 cpan install XML::Simple
 cpan install DateTime::Format::Strptime
 cpan install JSON
@@ -27,7 +28,7 @@ cpan install JSON
 In the target directory for GCstar, execute the following commands to get a minimal version of GCstar
 
 ````
-wget -O - https://gitlab.com/Kerenoc/GCstar/repository/Test/archive.tar.gz | tar xzf -
+wget -O - https://gitlab.com/Kerenoc/GCstar/repository/Gtk3/archive.tar.gz | tar xzf -
 mv GCstar-Test-* GCstar
 cd GCstar/gcstar/bin
 perl gcstar
