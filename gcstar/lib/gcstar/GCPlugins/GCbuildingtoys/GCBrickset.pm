@@ -38,7 +38,7 @@ use GCPlugins::GCPluginsBase;
         brickseturl => 'web',
         number => 'reference',
         name => 'name',
-        year => 'released',
+	usdateaddedtosah => 'released',
         theme => 'theme',
         pieces => 'nbpieces',
         imageurl => 'mainpic',
@@ -78,7 +78,6 @@ use GCPlugins::GCPluginsBase;
 
         if ($self->{parsingList})
         {
-            #return if $self->{currentAttr} eq 'web';
             $self->{itemsList}[$self->{itemIdx}]->{$self->{currentAttr}} = $origtext
                 if $self->{currentAttr};
             if ($self->{currentAttr} eq 'internalId')
@@ -95,6 +94,10 @@ use GCPlugins::GCPluginsBase;
                 #Store the lego ID in a fake parameter to retrieve it later to display the webpage
                 $self->{curInfo}->{web} = $origtext.'?internalID='.$self->{curInfo}->{internalId};
             }
+	    elsif ($self->{currentAttr} eq 'released')
+	    {
+		$self->{curInfo}->{$self->{currentAttr}} = GCUtils::strToTime($origtext, "%Y-%m-%d");
+	    }
         }
     } 
 
@@ -108,9 +111,16 @@ use GCPlugins::GCPluginsBase;
         my $addImages = $xs->XMLin($xml,
                                    SuppressEmpty => '',
                                    ForceArray => 1);
+	my $currentBox = $self->{curInfo}->{mainpic};
+	delete $self->{curInfo}->{mainpic};
         for my $img(@{$addImages->{additionalImages}})
         {
-            push @{$self->{curInfo}->{images}}, $img->{imageURL};
+	    if (! exists $self->{curInfo}->{mainpic})
+	    {
+		$self->{curInfo}->{mainpic} = $img->{imageURL}->[0];
+		$img->{imageURL}->[0] = $currentBox;
+	    }
+	    push @{$self->{curInfo}->{images}}, $img->{imageURL};
         }
     }
 
@@ -158,6 +168,8 @@ use GCPlugins::GCPluginsBase;
             $html =~ s|&#39;|'|gm;
             $html =~ s|&rsquo;|'|gm;
             $html =~ s|&amp;|&|gm;
+            $html =~ s|&lt;i&gt;||gm;
+            $html =~ s|&lt;/i&gt;||gm;
             $self->{curInfo}->{brand} = 'LEGO';
         }
         return $html;
