@@ -1132,7 +1132,7 @@ use strict;
         });
         push @{$self->{toDestroy}}, $self->{mailButton};
 
-        $self->{searchButton} = GCButton->newFromStock('gtk-jump-to');
+        $self->{searchButton} = new GCButton($self->{parent}->{lang}->{PanelSearchButton});
         $self->{searchButton}->signal_connect('clicked' => sub {
             $self->searchItem;
         });
