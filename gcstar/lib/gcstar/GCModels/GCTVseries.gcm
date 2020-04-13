@@ -345,8 +345,8 @@ name="GCTVseries">
 					<item type="expander" title="Actors" collapsed="%actors%">
 						<item type="value" for="actors"/>
 					</item>
-					<item type="table" rows="1" cols="2" expand="true">
-						<item type="value" for="synopsis" row="0" col="0" expand="true"/>
+					<item type="line" expand="true">
+						<item type="value" for="synopsis" expand="true"/>
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">

@@ -307,45 +307,43 @@ name="GCcomics">
                                                         <item type="value" for="collection" row="4" col="3" colspan="1"/>
  						</item>
 					</item>
-					<item type="table" rows="1" cols="2" expand="true">
-						<item type="value" for="synopsis" row="0" col="0" expand="true"/>
+					<item type="line" expand="true">
+						<item type="value" for="synopsis" expand="true"/>
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
-					<item type="table" rows="6" cols="4" expand="true">
-                                               <item type="label" for="rating" row="0" col="0"/>
-                                                <item type="value" for="rating" row="0" col="1" colspan="2"/>						<item type="label" for="type" row="1" col="0"/>
-                                                <item type="value" for="signing" row="0" col="3" colspan="1"/>
-						<item type="value" for="type" row="1" col="1"/>
-						<item type="label" for="category" row="1" col="2"/>
-						<item type="value" for="category" row="1" col="3"/>
-						<item type="label" for="publishdate" row="2" col="0"/>
-						<item type="value" for="publishdate" row="2" col="1"/>
-						<item type="label" for="printdate" row="2" col="2"/>
-						<item type="value" for="printdate" row="2" col="3"/>
-						<item type="label" for="added" row="3" col="0"/>
-						<item type="value" for="added" row="3" col="1"/>
-						<item type="label" for="cost" row="3" col="2"/>
-						<item type="value" for="cost" row="3" col="3"/>
-						<item type="label" for="isbn" row="4" col="0"/>
-						<item type="value" for="isbn" row="4" col="1"/>
-						<item type="label" for="format" row="4" col="2"/>
-						<item type="value" for="format" row="4" col="3"/>
-						<item type="label" for="numberboards" row="5" col="0"/>
-						<item type="value" for="numberboards" row="5" col="1"/>
-
-					</item>
-                                        <item type="line">
-						<item type="label" for="file"/>
-						<item type="value" for="file" expand="true"/>
-						<item type="launcher" for="file"/>
-					</item>
-
+				    <item type="line">
+    					<item type="table" rows="6" cols="4" expand="true">
+                            <item row="0" col="0" type="label" for="rating"/>
+                            <item row="0" col="1" type="value" for="rating" colspan="2"/>
+                            <item row="1" col="0" type="label" for="type" />
+                            <item row="0" col="3" type="value" for="signing" colspan="1"/>
+    						<item row="1" col="1" type="value" for="type"/>
+    						<item row="1" col="2" type="label" for="category"/>
+    						<item row="1" col="3" type="value" for="category"/>
+    						<item row="2" col="0" type="label" for="publishdate"/>
+    						<item row="2" col="1" type="value" for="publishdate"/>
+    						<item row="2" col="2" type="label" for="printdate"/>
+    						<item row="2" col="3" type="value" for="printdate"/>
+    						<item row="3" col="0" type="label" for="added"/>
+    						<item row="3" col="1" type="value" for="added"/>
+    						<item row="3" col="2" type="label" for="cost"/>
+    						<item row="3" col="3" type="value" for="cost"/>
+    						<item row="4" col="0" type="label" for="isbn"/>
+    						<item row="4" col="1" type="value" for="isbn"/>
+    						<item row="4" col="2" type="label" for="format"/>
+    						<item row="4" col="3" type="value" for="format"/>
+    						<item row="5" col="0" type="label" for="numberboards"/>
+    						<item row="5" col="1" type="value" for="numberboards"/>
+                            <item row="6" col="0" type="label" for="file"/>
+                            <item row="6" col="1" type="line" colspan="3">
+        						<item type="value" for="file" expand="true"/>
+    					       	<item type="launcher" for="file"/>
+    					    </item>
+                        </item>
+                    </item>
 					<item type="line" expand="true">
 						<item type="label" for="comment"/>
-                                        </item>
-
-                                        <item type="line" expand="true">
 						<item type="value" for="comment" expand="true"/>
 					</item>
 				</item>

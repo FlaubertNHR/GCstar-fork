@@ -373,13 +373,15 @@ name="GCgames">
 							<item type="value" for="resolutions"/>
 						</item>
 					</item>
-					<item type="table" rows="4" cols="2" expand="true">
+                    <item type="line" expand="true">
+                        <item type="label" for="comments"/>
+                        <item type="value" for="comments" expand="true"/>
+                    </item>
+					<item type="table" rows="2" cols="2" expand="true">
 						<item type="label" label="Screenshots" row="0" col="0" colspan="2"/>
 						<item type="value" for="screenshot1" row="1" col="0" width="200" height="150"/>
 						<item type="value" for="screenshot2" row="1" col="1" width="200" height="150"/>
-						<item type="label" for="comments" row="2" col="0" colspan="2"/>
-						<item type="value" for="comments" row="3" col="0" colspan="2" expand="true"/>
-					</item>
+                    </item>
 				</item>
 				<item type="tab" value="tips" title="Tips">
 					<item type="expander" title="Codes">

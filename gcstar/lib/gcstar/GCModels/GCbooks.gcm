@@ -147,37 +147,41 @@ name="GCbooks">
                     <item type="expander" title="Genre" collapsed="%genre%" row="1" col="0" colspan="4">
                         <item type="value" for="genre" />
                     </item>
-                    <item type="line">
+                    <item type="line" expand="true">
                         <item for="description" type="label" />
                         <item for="description" type="value" expand="true" />
                     </item>
                 </item>
-                <item expand="true" title="Details" type="tab" value="bla">
-                    <item cols="6" expand="true" rows="8" type="table">
-                        <item col="0" row="0" colspan="1" for="read" type="value" />
+                <item type="tab" expand="true" title="Details" value="bla">
+                    <item type="line">
+                        <item type="table" rows="8" cols="6" expand="true" >
+                            <item col="0" row="0" for="read" type="value" colspan="1" />
                             <item col="2" row="0" for="location" type="label" />
-                            <item col="3" row="0" for="location" width="13" type="value" />    
+                            <item col="3" row="0" for="location" type="value" width="13" />    
                             <item col="0" row="1" for="rating" type="label" />
-                            <item col="1" row="1" colspan="3" for="rating" type="value" />
-                            <item col="0" row="2" for="added" type="label" />
-                            <item col="1" row="2" for="added" type="value" />
-                            <item col="2" row="2" for="acquisition" type="label" />
-                            <item col="3" row="2" for="acquisition" type="value" />
-                        <item col="0" row="3" for="translator" type="label" />
-                        <item col="1" row="3" for="translator" type="value" />
-                            <item col="2" row="3" for="language" type="label" />
-                            <item col="3" row="3" colspan="1" for="language" type="value" />
-                            <item col="0" row="4" for="artist" type="label" />
-                            <item col="1" row="4" for="artist" type="value" />
-                        <item col="2" row="4" for="format" type="label" />
-                        <item col="3" row="4" for="format" width="13" type="value" />
-                        <item col="0" row="6" type="label" for="digitalfile" nomargin="true"/>
-                        <item col="1" row="6" type="line" colspan="3">
-                            <item type="value" for="digitalfile" expand="true" nomargin="true"/>
-                            <item type="launcher" for="digitalfile" nomargin="true"/>
+                            <item col="1" row="1" for="rating" type="value" colspan="3" />
+                            <item col="0" row="3" for="added" type="label" />
+                            <item col="1" row="3" for="added" type="value" />
+                            <item col="2" row="3" for="acquisition" type="label" />
+                            <item col="3" row="3" for="acquisition" type="value" />
+                            <item col="0" row="4" for="translator" type="label" />
+                            <item col="1" row="4" for="translator" type="value" />
+                            <item col="2" row="4" for="language" type="label" />
+                            <item col="3" row="4" for="language" type="value" />
+                            <item col="0" row="5" for="artist" type="label" />
+                            <item col="1" row="5" for="artist" type="value" />
+                            <item col="2" row="5" for="format" type="label" />
+                            <item col="3" row="5" for="format" width="13" type="value" />
+                            <item col="0" row="6" for="digitalfile" type="label" nomargin="true"/>
+                            <item col="1" row="6" type="line" colspan="3">
+                                <item for="digitalfile" type="value" expand="true" nomargin="true"/>
+                                <item for="digitalfile" type="launcher" nomargin="true"/>
+                            </item>
                         </item>
-                        <item col="0" row="7" for="comments" type="label" />
-                        <item col="1" row="7" colspan="3" expand="true" for="comments" type="value" />
+                    </item>
+                    <item type="line" expand="true">
+                        <item for="comments" type="label" />
+                        <item for="comments" type="value" expand="true" />
                     </item>
                 </item>
                 <item type="tab" value="lending" title="PanelLending">

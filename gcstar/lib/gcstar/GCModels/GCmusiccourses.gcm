@@ -320,9 +320,9 @@
 							<item type="label" for="webSource" row="5" col="0"/>
 							<item type="value" for="webSource" row="5" col="1" colspan="3"/>
 						</item>
-						<item type="table" rows="2" cols="2" expand="true">
-							<item type="label" for="synopsis" row="0" col="0"/>
-							<item type="value" for="synopsis" row="1" col="0" colspan="2" expand="true"/>
+						<item type="line" expand="true">
+							<item type="label" for="synopsis"/>
+							<item type="value" for="synopsis" expand="true"/>
 						</item>
 					</item>
 					<!-- end tab -->
@@ -873,12 +873,14 @@
 					</item>
 				</item>
 			</item>
-			<item type="table" rows="2" cols="2" expand="true">
-				<item type="label" for="synopsis" row="0" col="0"/>
-				<item type="value" for="synopsis" row="0" col="1" expand="true"/>
-				<item type="label" for="comment" row="1" col="0"/>
-				<item type="value" for="comment" row="1" col="1" expand="true"/>
+
+			<item type="line" expand="true">
+				<item type="label" for="synopsis"/>
+				<item type="value" for="synopsis" expand="true"/>
+				<item type="label" for="comment"/>
+				<item type="value" for="comment" expand="true"/>
 			</item>
+
 			<item type="line">
 				<item type="box">
 					<item type="value" for="webPage" place="end" width="200"/>
