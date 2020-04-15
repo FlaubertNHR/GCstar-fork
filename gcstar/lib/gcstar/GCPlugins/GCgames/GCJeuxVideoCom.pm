@@ -46,11 +46,11 @@ use GCPlugins::GCgames::GCgamesCommon;
             $l = index $n, chop $s;
             $c = index $n, chop $s;
             my $car = $l * 16 + $c;
-            $res .= chr $car;    
+            $res .= chr $car;
         }
         return $res;
     }
-    
+
     sub getPlatformName
     {
         my ($self, $platform) = @_;
@@ -100,7 +100,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         $page =~ m/Banner__title">([^<]*)</s;
         my $name = $1;
         $name =~ s/&#039;/'/g;
-        $name =~ s/&amp;/&/g;       
+        $name =~ s/&amp;/&/g;
         $page =~ s/.*Banner__platforms[^<]*</</s;
         $page =~ s/<\/ul>.*//s;
         my @lines = split /href="/, $page;
@@ -126,7 +126,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{name} = $name;
                 $self->{itemsList}[$self->{itemIdx}]->{platform} = $self->getPlatformName($1);
                 $self->{itemsList}[$self->{itemIdx}]->{released} = $released;
-            }            
+            }
         }
     }
 
@@ -137,7 +137,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         if ($self->{parsingList})
         {
             return if $self->{ending};
-            if ($tagname eq 'span') 
+            if ($tagname eq 'span')
             {
                 if (($attr->{class} =~ /JvCare\s+([0-9A-F]*)\s+lien-jv/) && ($attr->{title} ne ""))
                 {
@@ -225,7 +225,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{is} = '';
                 }
                 elsif ($attr->{class} =~ m/Banner__title/)
-                {   
+                {
                     $self->{is} = 'name';
                 }
                elsif ($attr->{class} =~ m/gameHeaderBanner__platformLink/)
@@ -261,7 +261,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                            $self->{curInfo}->{screenshot2} =~ s|/medias-sm/|/medias/|gi;
                         }
                     }
-                } 
+                }
                 elsif ($attr->{class} =~ m/CharacteristicsDetailed__tr/)
                 {
                     $self->{is} = undef;
@@ -270,7 +270,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             elsif ($tagname eq 'text' && $attr->{class} =~ m/gameCharacteristicsMain__gaugeText/)
             {
                 $self->{is} = 'ratingpress';
-            } 
+            }
             elsif ($tagname eq 'img')
             {
                 if (($attr->{class} =~ m/_coverImage/) && ! ($self->{curInfo}->{boxpic}) && ! ($attr->{src} =~ m|/no-img/|))
@@ -305,7 +305,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub end
     {
         my ($self, $tagname) = @_;
-        
+
         $self->{inside}->{$tagname}--;
         $self->{is} = '' if ($tagname eq 'li');
     }
@@ -345,14 +345,14 @@ use GCPlugins::GCgames::GCgamesCommon;
             #$origtext =~ s/\s+$//;
             # There are problems with some texts if ended blanks are removed
             return if $origtext eq '';
-            
+
             if ($self->{isTip} eq 1)
             {
                 $origtext =~ s|Gameboy|Game Boy|gi;
                 $origtext =~ s|Megadrive|Mega Drive|gi;
                 $origtext =~ s|PlayStation Portable|PSP|gi;
                 $origtext =~ s|PlayStation Vita|PS Vita|gi;
-                
+
                 if (($origtext =~ /$self->{curInfo}->{platform}/i) || ($origtext =~ /astuce/i) || ($origtext =~ /renseignement/i) || ($origtext =~ /campagne/i))
                 {
                     $self->{isTip} = 2;
@@ -382,7 +382,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             $origtext =~ s/^\s*//;
             $origtext =~ s/[\s\n]*$//;
             return if $origtext eq '';
-            
+
             if ($self->{is} && $origtext ne '|')
             {
                 if ($self->{is} eq 'genre')
@@ -407,7 +407,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{curInfo}->{$self->{is}} = $self->getPlatformName($self->{curInfo}->{$self->{is}}) if $self->{is} eq 'platform';
                 $self->{is} = ''          if $self->{is} ne 'editor';
                 $self->{is} = 'developer' if $self->{is} eq 'editor';
-                
+
             }
             else
             {
@@ -460,7 +460,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
             }
         }
-    } 
+    }
 
     sub getTipsUrl
     {
@@ -497,7 +497,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{isScreenshot} = 0;
         $self->{urls} = {};
         $self->{ending} = 0;
-        
+
         if ($self->{parsingList})
         {
             $html =~ s/<\/?b>//ge;
@@ -526,11 +526,11 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         return $html;
     }
-    
+
     sub RecupTips
     {
         my ($self, $url) = @_;
-        
+
         my $html = $self->loadPage($url);
 
         my $found = index($html,"<h2 class=\"titre-bloc\">");
@@ -545,14 +545,14 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         return "<tpfdebuttpf>" . $html . "<tpffintpf>";
     }
-    
+
     sub getSearchUrl
     {
         my ($self, $word) = @_;
         $word =~ s/\+/ /g;
         return 'http://www.jeuxvideo.com/recherche.php?q='.$word.'&m=9';
     }
-    
+
     sub getItemUrl
     {
         my ($self, $url) = @_;
@@ -565,12 +565,12 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         return 'jeuxvideo.com';
     }
-    
+
     sub getAuthor
     {
         return 'Tian & TPF';
     }
-    
+
     sub getLang
     {
         return 'FR';
