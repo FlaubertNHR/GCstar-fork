@@ -654,7 +654,7 @@ sub DateTimeFormatStrToTime
     # if optional parameter $lang is set, use it for the input format    
     $lang = $lang // $ENV{LANG};
     $lang =~ s/^DE$/de-DE/; # prevent conversion to nds-DE
-    $date =~ s/[\.\,]//;
+    $date =~ s/[\,]//;
     $date =~ s/Sept /Sep /; # bad Amazon dates
     
     eval {
