@@ -632,6 +632,10 @@ sub TimePieceStrToTime
     my ($date, $format) = @_;
     my $str;
     eval {
+        # force partial match to die instead of printing the warning
+        # "garbage at end of string in strptime"
+        local $SIG{__WARN__} = sub { die @_ };
+
         my $t = Time::Piece->strptime($date, $format);
         $str = sprintf('%02d/%02d/%4d', $t->mday, $t->mon, $t->year);
     };
