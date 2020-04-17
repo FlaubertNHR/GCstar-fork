@@ -406,6 +406,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
                 $self->{curInfo}->{$self->{is}} = $self->getPlatformName($self->{curInfo}->{$self->{is}}) if $self->{is} eq 'platform';
                 $self->{is} = ''          if $self->{is} ne 'editor';
+                # register the next element as 'developer'
                 $self->{is} = 'developer' if $self->{is} eq 'editor';
 
             }
@@ -433,10 +434,6 @@ use GCPlugins::GCgames::GCgamesCommon;
                 elsif ($origtext eq 'Editeur(s) / Développeur(s)')
                 {
                     $self->{is} = 'editor';
-                }
-                elsif ($self->{is} eq 'editor' && $origtext =~ /^\s*\|\s*$/)
-                {
-                    $self->{is} = 'developer' if ! $self->{curInfo}->{developer};
                 }
                 elsif ($origtext eq 'Date de sortie :')
                 {
