@@ -405,6 +405,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{curInfo}->{released} = '' if ($self->{curInfo}->{released} =~ /inconnu/);
                 }
                 $self->{curInfo}->{$self->{is}} = $self->getPlatformName($self->{curInfo}->{$self->{is}}) if $self->{is} eq 'platform';
+
+                # when the developer is also the editor it's only written once:
+                # copy it for now, otherwise it should be overwritten afterwards
+                $self->{curInfo}->{'developer'} = $origtext if $self->{is} eq 'editor';
                 $self->{is} = ''          if $self->{is} ne 'editor';
                 # register the next element as 'developer'
                 $self->{is} = 'developer' if $self->{is} eq 'editor';
