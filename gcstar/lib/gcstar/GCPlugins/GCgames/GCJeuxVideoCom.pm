@@ -193,7 +193,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isTip} = 3;
             }
-            elsif (   (($tagname eq 'p') || ($tagname eq 'h2') || ($tagname eq 'h3')) && (($self->{isTip} eq 3) || ($self->{isTip} eq 4)) )
+            elsif ( (($tagname eq 'p') || ($tagname eq 'h2') || ($tagname eq 'h3') || ($tagname eq 'pre')) && (($self->{isTip} eq 3) || ($self->{isTip} eq 4)) )
             {
                 $self->{curInfo}->{secrets} .= "\n" if $self->{curInfo}->{secrets};
             }
