@@ -383,11 +383,11 @@ use GCPlugins::GCgames::GCgamesCommon;
             $origtext =~ s/[\s\n]*$//;
             return if $origtext eq '';
 
-            if ($self->{is} && $origtext ne '|')
+            if ($self->{is} && $origtext ne 'Haut')
             {
                 if ($self->{is} eq 'genre')
                 {
-                     $self->{curInfo}->{$self->{is}} .= "$origtext," if (! ($origtext =~ m/\|/) );
+                     $self->{curInfo}->{$self->{is}} .= "$origtext,";
                      return;
                 }
                 else
@@ -458,6 +458,11 @@ use GCPlugins::GCgames::GCgamesCommon;
                 elsif ($origtext =~ /^Support/)
                 {
                     $self->{is} = undef;
+                }
+                elsif ($origtext eq 'Haut')
+                {
+                    # End of info box
+                    $self->{is} = '';
                 }
             }
         }
