@@ -54,35 +54,84 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getPlatformName
     {
         my ($self, $platform) = @_;
-        $platform =~ s/^360$/Xbox 360/;
         $platform =~ s/^32X$/Mega Drive 32X/;
+        $platform =~ s/^360$/Xbox 360/;
+        # 3DO
         $platform =~ s/^3DS$/Nintendo 3DS/;
+        $platform =~ s/^5200$/Atari 5200/;
+        $platform =~ s/^7800$/Atari 7800/;
+        # Amiga
+        # Android
+        $platform =~ s/^Apple 2$/Apple II/;
+        # Arcade
+        # Box Bouygues
+        # Box Free
+        # Box Orange
+        # Box SFR
         $platform =~ s/^C64$/Commodore 64/;
+        $platform =~ s/^CDI$/CD-i/;
+        $platform =~ s/^ColecoV$/ColecoVision/;
         $platform =~ s/^CPC$/Amstrad CPC/;
         $platform =~ s/^DCAST$/Dreamcast/;
         $platform =~ s/^DS$/Nintendo DS/;
+        $platform =~ s/^FDS$/Famicom Disk System/;
+        $platform =~ s/^G&W$/Game & Watch/;
         $platform =~ s/^G.GEAR$/Game Gear/;
         $platform =~ s/^GB$/Game Boy/;
         $platform =~ s/^GBA$/Game Boy Advance/;
+        $platform =~ s/^GBC$/Game Boy Color/;
         $platform =~ s/^Giz$/Gizmondo/;
+        # GP32
+        # ? GX-4000
+        $platform =~ s/^IntelliV$/Intellivision/;
+        # Intellivision Amico
+        # iOS
+        # Jaguar
+        # Linux
+        # Lynx
+        # Mac
         $platform =~ s/^MD$/Mega Drive/;
+        # Mega-CD
         $platform =~ s/^MS$/Master System/;
+        # MSX
         $platform =~ s/^N64$/Nintendo 64/;
         $platform =~ s/^NEO$/Neo Geo/;
+        # Nes
         $platform =~ s/^New 3DS$/New Nintendo 3DS/;
         $platform =~ s/^NGAGE$/N-Gage/;
         $platform =~ s/^NGC$/Gamecube/;
+        $platform =~ s/^NGPocket$/Neo Geo Pocket/;
+        # ? Odyssey
         $platform =~ s/^ONE$/Xbox One/;
+        # OUYA
+        # PC
         $platform =~ s/^PC ENG$/PC Engine/;
         $platform =~ s/^PS1$/PlayStation/;
         $platform =~ s/^PS2$/PlayStation 2/;
         $platform =~ s/^PS3$/PlayStation 3/;
         $platform =~ s/^PS4$/PlayStation 4/;
+        $platform =~ s/^PS5$/PlayStation 5/;
+        # PSP
+        # Saturn
+        # Shield TV
         $platform =~ s/^SNES$/Super Nintendo/;
         $platform =~ s/^ST$/Atari ST/;
+        # Stadia
+        # Steam Machine
+        # Switch
         $platform =~ s/^V.BOY$/Virtual Boy/;
+        # ? Vectrex
+        $platform =~ s/^VCS$/Atari 2600/;
         $platform =~ s/^Vita$/PS Vita/;
+        $platform =~ s/^VPAC$/Videopac/;
+        # Web
+        # Wii
         $platform =~ s/^WiiU$/Wii U/;
+        $platform =~ s/^WSwan$/WonderSwan/;
+        # ? WonderSwan Color
+        # Xbox
+        $platform =~ s/^Xbox Series$/Xbox Series X/;
+        $platform =~ s/^ZXS$/ZX Spectrum/;
         return $platform;
     }
 
@@ -348,6 +397,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 
             if ($self->{isTip} eq 1)
             {
+                # name must match with getPlatformName list in order to link them
                 $origtext =~ s|Gameboy|Game Boy|gi;
                 $origtext =~ s|Megadrive|Mega Drive|gi;
                 $origtext =~ s|PlayStation Portable|PSP|gi;
