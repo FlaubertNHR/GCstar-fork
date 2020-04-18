@@ -188,7 +188,7 @@ use strict;
                 {
                     # Useful for GCLinkedComponent
                     $widget->show if !$widget->isa('Gtk3::Widget');
-                    #$parentsToHide{$widget->{realParent}} = 0;
+
                     my $parent = $widget->{realParent};
                     while ($parent)
                     {
@@ -203,7 +203,13 @@ use strict;
                 else
                 {
                     $widget->hide;
-                    $parentsToHide{$widget->{realParent}} = $widget->{realParent} if ! exists $parentsToHide{$widget->{realParent}};
+                    my $parent = $widget->{realParent};
+                    while ($parent)
+                    {
+                        $parentsToHide{$parent} = $parent if ! exists $parentsToHide{$parent};
+                        $parent = $parent->{realParent};
+                        undef $parent if $parent->isa('Gtk2::Notebook');
+                    }
                     foreach my $dependency(@{$self->{dependencies}->{$_}})
                     {
                         $dependency->hide;
@@ -214,13 +220,7 @@ use strict;
 
         foreach (keys %parentsToHide)
         {
-            if ($parentsToHide{$_})
-            {
-                $parentsToHide{$_}->hide;
-                $parentsToHide{$_}->{realParent}->hide
-                    if ($parentsToHide{$_}->{realParent})
-                    && ($parentsToHide{$_}->{realParent}->isa('GCExpander'));
-            }
+            $parentsToHide{$_}->hide if ($parentsToHide{$_});
         }
         
         $self->setShowOptionForSpecials($show, $hasToShow);
@@ -508,14 +508,6 @@ use strict;
             my $box;
             my $isContainer = 0;
 
-            if ($_->{for} eq 'synopsis')
-            {
-                print "\nDBG Panel createLayout synopsis"
-            }
-            if ($_->{for} eq 'comment')
-            {
-                print "\nDBG Panel createLayout comment"
-            }
             # TODO We should return an error here
             $_->{type} = 'default' if ! exists $_->{type};
             if ($_->{type} eq 'formatted')
@@ -736,7 +728,6 @@ use strict;
             push @{$self->{toDestroy}}, $widget;
             $widget->{realParent} = $parent if $parent;
             $self->setWidgetStyle($widget, $_->{for}, $_->{style}) if $_->{style};
-            print "\nDBG Panel addToContainer ".$_->{for};
             $widget->queue_resize;
             $self->addToContainer($container, $widget, $_) if $widget;
         }
