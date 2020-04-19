@@ -61,12 +61,12 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 
 ## Comics
 
-| Plugin         | Lang | Authors                      | Status     | Comment                             |
-| ------         | ---- | -------                      | ------     | -------                             |
-| Bdphile        | FR   | Jonas/jojotux - Kerenoc      | ok         | migration from books plugin done    |
-| Bedetheque     | FR   | Mckmonster - Jpa31 - Kerenoc | to improve | writer search not working           |
-| ComicBookDb    | EN   | Zombiepig                    | no         | writer search not displaying titles, pb for EU users |
-| MangaSanctuary | FR   | Biggriffon                   | nok        | changes in web site                 |
+| Plugin          | Lang | Authors                      | Status     | Comment                             |
+| ------          | ---- | -------                      | ------     | -------                             |
+| Bdphile         | FR   | Jonas/jojotux - Kerenoc      | ok         | migration from books plugin done    |
+| Bedetheque      | FR   | Mckmonster - Jpa31 - Kerenoc | to improve | writer search not working           |
+| MangaSanctuary  | FR   | Biggriffon                   | nok        | changes in web site                 |
+| ~~ComicBookDb~~ | EN   | Zombiepig                    | no         | site closed in 2019                 |
 
 
 ## Films

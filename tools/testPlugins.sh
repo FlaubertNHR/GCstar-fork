@@ -262,11 +262,12 @@ test_Comics() {
     collection_header "COMICS                                     "
     test_site Comics GCcomics Bdphile        "Bdphile"         "Aquablue"
     test_site Comics GCcomics Bedetheque     "Bedetheque"      "Aquablue"
-    test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen"
     test_site Comics GCcomics MangaSanctuary "Manga-Sanctuary" "Mushishi"
 
     merge_files Comics GCcomics GCstar \
-                BDphile Bedetheque ComicBookDB MangaSanctuary
+                BDphile Bedetheque MangaSanctuary
+
+    #test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen" # site closed in 2019
 }
 
 test_BuildingToys() {
@@ -281,7 +282,6 @@ test_Musics() {
     test_site Music GCmusics MusicBrainz "MusicBrainz" "Eliminator"
 
     #test_site Music GCmusics DoubanMusic "Doubanmusic" "Eliminator" # requires a patch to GCDoubanmusic.pm
-
     #test_site Music GCmusics Discogs "Discogs" "Eliminator" # not working
 }
 
