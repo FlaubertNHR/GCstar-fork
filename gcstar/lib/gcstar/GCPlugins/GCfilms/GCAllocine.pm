@@ -45,6 +45,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($self->{insideResults} eq 1)
             {
+                $self->{isInfo} = 1 if ($tagname eq 'span' && $attr->{class} eq 'date');
                 $self->{isInfo} = 2 if ($tagname eq 'span' && $attr->{class} =~ m/blue-link/);
                 $self->{isInfo} = 3 if ($tagname eq 'div' && $attr->{class} =~ m/meta-body-actor/);
                 if ($tagname eq 'span' && $attr->{class} =~ m/meta-title-link/)
@@ -114,6 +115,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{insideSynopsis} eq 1 && $tagname eq 'div' && $attr->{class} =~ m/-txt/)
             {
                 $self->{insideSynopsis} = 2;                    
+            }
+            elsif (($tagname eq 'span') && ($attr->{class} =~ /date/))
+            {
+                $self->{insideDate} = 2;
             }
             elsif (($tagname eq 'span') && ($self->{insideDate} eq 1))
             {
@@ -201,12 +206,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{itemsList}[ $self->{itemIdx} ]->{title} .= $origtext;
                 $self->{isMovie} = 0;
             }
-            elsif ($self->{isInfo} eq 1)
+            elsif ($self->{isInfo} eq 1 && !($origtext =~ /inconnu/))
             {
-                if ($origtext =~ /\s*([0-9]{4})/)
-                {
-                    $self->{itemsList}[ $self->{itemIdx} ]->{date} = $1;
-                }
+                $self->{itemsList}[ $self->{itemIdx} ]->{date} = GCUtils::strToTime($origtext,'%d %B %Y',$self->getLang());
+                $self->{isInfo} = 0;
             }
             elsif ($self->{isInfo} eq 2)
             {
@@ -257,12 +260,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideDate} = 0;
                 $self->{insideTime} = 1;
             }
-            elsif ($self->{insideTime} eq 1 && $origtext =~ m/\(.*/ )
+            elsif ($self->{insideTime} eq 1 && $origtext =~ m/\d/ )
             {
                 $origtext =~ /(\d+)h\s*(\d+)m.*/;
                 my $time = ($1*60) + $2;
                 $self->{curInfo}->{time} = $time;
                 $self->{insideTime} = 0;
+                $self->{insideGenre} = 2;
             }
             elsif ($self->{insideTime} eq 2 && $origtext ne '/')
             {
@@ -275,7 +279,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{time} = $1;
                 }
                 $self->{insideTime} = 0;
-                $self->{insideGenre} = 2 if ($self->{isSerie});
+                $self->{insideGenre} = 2;
             }
             elsif ($self->{insideCountry} eq 2)
             {
