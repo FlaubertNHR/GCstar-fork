@@ -39,7 +39,7 @@ name="GCminicars">
 		<group id="Details" label="Details" />
 		<group id="Catalogs" label="Catalogs" />
 		<group id="Pictures" label="Pictures" />
-		<group id="PanelLending" label="PanelLending" />
+		<group id="lending" label="PanelLending" />
 		<group id="Realmodel" label="Realmodel" />
 	</groups>
 
@@ -176,7 +176,7 @@ name="GCminicars">
 
 <!-- Definition des Champs "PanelLending" -->
 
-		<field value="comments4" group="PanelLending" init="" label="Comments4" type="long text" />
+		<field value="comments4" group="lending" init="" label="Comments4" type="long text" />
 
 <!-- Definition des Champs "Realmodel" -->
 
@@ -476,8 +476,8 @@ name="GCminicars">
 <!-- Onglet "PanelLending" -->
 
 				<item title="PanelLending" type="tab" value="lending">
-						<item type="label" label="LendingExplanation" align="center" />
-					<item rows="2" cols="3" type="table">
+					<item type="label" label="LendingExplanation" align="center" />
+					<item rows="3" type="table">
 						<item col="0" for="borrower" row="0" type="label" />
 						<item col="1" for="borrower" row="0" type="value" />
 						<item col="2" for="mailButton" row="0" type="special" />
@@ -823,8 +823,8 @@ name="GCminicars">
 <!-- Onglet "PanelLending" -->
 
 				<item title="PanelLending" type="tab" value="lending">
-						<item type="label" label="LendingExplanation" align="center" />
-					<item rows="2" cols="3" type="table">
+					<item type="label" label="LendingExplanation" align="center" />
+					<item rows="3" type="table">
 						<item col="0" for="borrower" row="0" type="label" />
 						<item col="1" for="borrower" row="0" type="value" />
 						<item col="2" for="mailButton" row="0" type="special" />

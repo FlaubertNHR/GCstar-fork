@@ -57,7 +57,6 @@ name="GCbuildingtoys">
 	<groups>
 		<group id="info" label="SetDescription"/>
 		<group id="details" label="Details"/>
-		<group id="perso" label="Personal"/>
 		<group id="pictures" label="Pictures"/>
 		<group id="minifigs" label="Minifigures"/>
 	</groups>

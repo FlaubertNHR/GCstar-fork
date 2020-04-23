@@ -34,7 +34,7 @@ name="GCTVepisodes">
 		</fields>
 
 		<overlay>
-                        <image>film.png</image>
+            <image>film.png</image>
 			<paddingLeft>12</paddingLeft>
 			<paddingRight>12</paddingRight>
 			<paddingTop>0</paddingTop>
@@ -87,9 +87,9 @@ name="GCTVepisodes">
 				group="main"
 				imported="false"/>
 		<field value="title"
-				group="main"
+				group="details"
 				init="%series% - S%season%E%episode%"
-				label="title"
+				label="Title"
 				type="formatted" />		
 		<field value="name"
 				type="short text"
@@ -329,18 +329,19 @@ name="GCTVepisodes">
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
-					<item type="table" rows="4" cols="4">
-						<item type="value" for="seen" row="0" col="0" colspan="2"/>
-						<item type="label" for="rating" row="0" col="2"/>
-						<item type="value" for="rating" row="0" col="3"/>
-						<item type="label" for="format" row="1" col="0"/>
-						<item type="value" for="format" row="1" col="1"/>
-						<item type="label" for="added" row="1" col="2"/>
-						<item type="value" for="added" row="1" col="3"/>
-						<item type="label" for="location" row="2" col="0"/>
-						<item type="value" for="location" row="2" col="1"/>
-						<item type="label" for="videofile" row="3" col="0"/>
-						<item type="line" row="3" col="1" colspan="3" expand="horizontal">
+					<item type="table" rows="5" cols="4">
+						<item type="value" for="title" row="0" col="0" colspan="4" expand="true"/>
+						<item type="value" for="seen" row="1" col="0" colspan="2"/>
+						<item type="label" for="rating" row="1" col="2"/>
+						<item type="value" for="rating" row="1" col="3"/>
+						<item type="label" for="format" row="2" col="0"/>
+						<item type="value" for="format" row="2" col="1"/>
+						<item type="label" for="added" row="2" col="2"/>
+						<item type="value" for="added" row="2" col="3"/>
+						<item type="label" for="location" row="3" col="0"/>
+						<item type="value" for="location" row="3" col="1"/>
+						<item type="label" for="videofile" row="4" col="0"/>
+						<item type="line" row="4" col="1" colspan="3" expand="horizontal">
 						    <item type="value" for="videofile" expand="true" nomargin="true"/>
 						    <item type="launcher" for="videofile" nomargin="true"/>
 						    <item type="extractor" for="videofile" nomargin="true"/>

@@ -48,7 +48,7 @@
         NewItem => 'Nouveau timbre',
 
         General => 'Général',
-        Detail => 'Détail',
+        Detail => 'Détails',
         Value => 'Valeur',
         Notes => 'Notes',
         Views => 'Vues',
