@@ -683,10 +683,12 @@ our $linkNameSeparator = '##';
         $self->{hasLending} = 1;        
 
         # Add group
+        my %groups = map { $_->{id} => 1 } @{$self->{groups}};
         push @{$self->{groups}}, {
                                 id => 'lending',
                                 label => 'PanelLending'
-                              };
+                              }
+                if !exists $groups{'lending'};
         
         # Add lending fields
         push @{$self->{fields}}, (
