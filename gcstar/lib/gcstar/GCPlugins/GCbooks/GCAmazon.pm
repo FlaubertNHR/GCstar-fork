@@ -33,7 +33,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     
     # used for Books and Gadgets
 
-    use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
+    use base ('GCPlugins::GCbooks::GCbooksPluginsBase', 'GCPlugins::GCstar::GCPluginAmazonCommon');
     use XML::Simple;
     use LWP::Simple qw($ua);
     use Encode;
@@ -276,7 +276,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
 	        elsif ($self->{isPublication})
 	        {
-                $self->{itemsList}[$self->{itemIdx}]->{publication} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{publication} = $self->decodeDate($origtext);
                 $self->{isAuthor} = 1;
                 $self->{isPublication} = 0;
 	        }
@@ -403,18 +403,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 return if ($self->{curInfo}->{publication});
                 # le champ contenant l'éditeur et la date de parution peut contenir plusieurs parenthèses
                 # on suppose que la dernière contient la date
-                $myDate =~ s/\)//g;
-                $myDate =~ s/^\s+//;
-                $myDate =~ s/\s+$//g;
-                $myDate =~ s/\.//g;
-                $myDate =~ s/\-\s*//;
-                $myDate =~ s/ de / /g;
-                $myDate = GCUtils::strToTime($myDate,"%d %B %Y",$self->getLang());
-                $myDate = GCUtils::strToTime($myDate,"%B %d %Y",$self->getLang());
-                $myDate = GCUtils::strToTime($myDate,"%Y",$self->getLang()) if ($myDate =~ /^\d+$/);
-                $myDate = GCUtils::strToTime($myDate,"%d %b %Y",$self->getLang());
-                $myDate = GCUtils::strToTime($myDate,"%B %Y",$self->getLang());
-                $self->{curInfo}->{publication} = $myDate;
+                $self->{curInfo}->{publication} = $self->decodeDate($myDate);
             }
 
             # Capture of language

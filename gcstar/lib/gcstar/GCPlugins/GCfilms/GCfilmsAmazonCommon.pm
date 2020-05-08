@@ -59,7 +59,11 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
             return if ! $self->{beginParsing};
 
-            if ($tagname eq 'a' && $attr->{class} =~ /a-link-normal a-text-normal/)
+            if ($tagname eq 'h2')
+            {
+                $self->{isTitle} = 1;
+            }
+            elsif ($self->{isTitle} && $tagname eq 'a' && $attr->{class} =~ /a-link-normal a-text-normal/)
             {
                 if ($self->{isSponsored} eq 1)
                 {
@@ -72,7 +76,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 }
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.amazon.".$self->{suffix}.$attr->{href};
-                $self->{isTitle} = 1;
+                $self->{isTitle} = 2;
             }
             return if $self->{isSponsored};
             if ($tagname eq 'span' && $attr->{'data-component-type'} =~ m/sp-sponsored-result/)
@@ -102,25 +106,23 @@ use GCPlugins::GCstar::GCAmazonCommon;
 		        }
 		        $self->{curInfo}->{image} = $attr->{src} if (! ($attr->{src} =~ m/data:image/));
             }
-            elsif ($attr->{'data-automation-id'} eq 'synopsis') # US Prime video
+            elsif ($attr->{'data-automation-id'} =~ /synopsis/i && $self->{insideSynopsis} eq 0) # US Prime video
             {
-                    $self->{insideSynopsis} = 2;
+                $self->{insideSynopsis} = 2;
             }
-            elsif ($tagname eq 'h2')
+            elsif ($tagname eq 'div' && $attr->{id} eq 'descriptionAndDetails')
             {
-                $self->{insideSynopsis} = 1
-                    if (!$self->{curInfo}->{synopsis});
-                $self->{insideOriginal} = 1
-                    if (0 && !$self->{curInfo}->{original});
+                $self->{insideSynopsis} = 2;
+            }
+            elsif ( $self->{insideSynopsis}
+                    && ($tagname eq 'style' || $tagname eq 'script' || $attr->{class} =~ /celwidget/))
+            {
+                $self->{insideSynopsis} = 3;
             }
             elsif (($tagname eq 'h3' || $tagname eq 'br'|| $tagname eq 'p') && $self->{insideSynopsis} eq 2)
             {
                 $self->{curInfo}->{synopsis} .= "\n" if $self->{curInfo}->{synopsis};
             }
-	        elsif (0 && ($tagname eq 'br' || $tagname eq 'a') && $self->{insideSynopsis} eq 2)
-	        {
-	           $self->{insideSynopsis} = 0;
-	        }
             elsif ($tagname eq 'span' && $attr->{'data-automation-id'} =~  m/maturity-rating/ && ! $self->{curInfo}->{age})
             {
                 $attr->{title} =~ s/\s*$//;
@@ -143,16 +145,33 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{curInfo}->{image} = $attr->{src};
                 $self->{insideImage} = 0;
             }
+            elsif ($tagname eq 'table' && $attr->{id} eq 'productDetailsTable') # Products Details zone
+            {
+                $self->{insideField} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{id} eq 'bylineInfo') # Detail line after title
+            {
+                $self->{insideField} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{'data-automation-id'} =~ m/meta-info/) # US Prime video
+            {
+                $self->{insideField} = 1;
+                $self->{insideSynopsis} = 3; # stop scanning for synopsis
+            }
             elsif ($tagname eq "span")
             {
 		        $self->{insideGenre} = 1 if ($attr->{class} eq "zg_hrsr_ladder");
 		        $self->{isTitle} = 1 if ($attr->{id} eq 'productTitle');
-		        $self->{insideField} = 1 if ($attr->{class} =~ m/color-secondary/);
                 $self->{insideDate} = 1 if ($attr->{'data-automation-id'} =~ m/release-year/); # US Prime video
+                $self->{insideTime} = 1 if ($attr->{'data-automation-id'} =~ m/runtime/);      # US Prime video
+                $self->{insideAge}  = 1
+                    if ($attr->{'data-automation-id'} =~ m/^rating-badge/ && !$self->{curInfo}->{age}); # US Prime video
+                $self->{insideDate} = 1 if ($attr->{id} =~ /tmmSpinnerDiv_/);
             }
             elsif ($tagname eq "h1" && $attr->{'data-automation-id'} eq "title")
             {
-                # US Prime video
+                # US Prim video
+                $self->{fieldEnd} = '';
                 $self->{isTitle} = 1;
             }
             elsif ($tagname eq 'li' && $attr->{class} eq "swatchElement selected")
@@ -161,6 +180,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($tagname eq 'i' && $attr->{class} =~ m/a-icon-star/ && ! $self->{curInfo}->{ratingpress})
             {
+                $self->{insideField} = 0;
                 $self->{insideRatingPress} = 1;
             }
         }
@@ -175,28 +195,19 @@ use GCPlugins::GCstar::GCAmazonCommon;
         {
             $self->{insideActors} = 0;
             $self->{insideDirector} = 0;
+            $self->{insideGenre} = 0;
         }
-	    elsif ($tagname eq 'div' && $self->{insideSynopsis} eq 2)
-	    {
-	        $self->{insideSynopsis} = 0;
-	    }
-	    elsif ($tagname eq 'h2' && $self->{insideSynopsis} eq 1)
-	    {
-	        $self->{insideSynopsis} = 0;
-	    }
         elsif ($tagname eq 'h3' && $self->{insideSynopsis} eq 2)
         {
             $self->{curInfo}->{synopsis} .= "\n";
         }
-	    elsif ($tagname eq 'span')
+	    elsif ($tagname eq 'table' || $tagname eq 'script')
 	    {
-            $self->{insideGenre} = 0;
+	        $self->{insideField} = 0;
 	    }
-	    elsif ($tagname eq 'dd')   # US Prime Video
+	    elsif ($tagname eq 'dl')   # US Prime Video
 	    {
-            $self->{insideGenre} = 0;
-	        $self->{insideDirector} = 0;
-	        $self->{insideActors} = 0;
+            $self->resetFields();
 	    }
     }
 
@@ -212,7 +223,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
         {
             return if ! $self->{beginParsing};
 
-            if ($self->{isTitle})
+            if ($self->{isTitle} eq 2)
             {
             	$self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
             	$self->{isTitle} = 0;
@@ -252,6 +263,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
             $origtext =~ s/^\s*//;
             $origtext =~ s/\s*$//;
 
+            return if ! $origtext;
+
             if (($self->{insideActors}) && ($origtext !~ /^,/))
             {
                 if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS)
@@ -267,14 +280,20 @@ use GCPlugins::GCstar::GCAmazonCommon;
                     if $self->{curInfo}->{director};
                 $self->{curInfo}->{director} .= $origtext;
             }
-            elsif (($self->{insideTime} || $origtext =~ m/\d+ min/) && ! $self->{curInfo}->{time})
+            elsif ($self->{insideTime} && ! $self->{curInfo}->{time})
             {
+                $self->{curInfo}->{time} =~ s/.*:\s*//i;
                 $self->{curInfo}->{time} = $origtext;
-                $self->{curInfo}->{time} =~ s/ [a-z]+//i;
+                $self->{curInfo}->{time} =~ /(\d+)h\s*(\d+)m.*/;
+                if ($2)
+                {
+                    $self->{curInfo}->{time} = 60*$1 + $2;
+                }
                 $self->{curInfo}->{time} =~ s/\..*//i;
+                $self->{curInfo}->{time} =~ s/ [a-z]+//i;
                 $self->{insideTime} = 0;
             }
-            elsif ($self->{insideDate})
+            elsif ($self->{insideDate} && ! $self->{curInfo}->{date})
             {
                 $origtext =~ s/\-$//;
                 $self->{curInfo}->{date} = $self->decodeDate($origtext);
@@ -309,19 +328,18 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{insideSynopsis} = 2;
             }
-            elsif (($self->{insideSynopsis} eq 2) && ($origtext ne ''))
+            elsif (($self->{insideSynopsis} eq 2) && ($origtext ne '') && ! $self->{inside}->{h2})
             {
                 $self->{curInfo}->{synopsis} .= $origtext;
             }
             elsif ($self->{insideAudio})
             {
-                $origtext =~ s/^\s//;
-                $self->{curInfo}->{audio} = $origtext;
+                $self->{curInfo}->{audio} .= ', ' if $self->{curInfo}->{audio};
+                $self->{curInfo}->{audio} .= $origtext;
                 $self->{insideAudio} = 0;
             }
             elsif ($self->{insideSubTitle})
             {
-                $origtext =~ s/^\s//;
                 $self->{curInfo}->{subt} = $origtext;
                 $self->{insideSubTitle} = 0;
             }
@@ -334,10 +352,22 @@ use GCPlugins::GCstar::GCAmazonCommon;
 		            $self->{curInfo}->{genre} .= $origtext;
 		        }
 	        }
-            elsif ($self->{insideAge} eq 1 && ! $self->{curInfo}->{age})
+            elsif ($self->{insideAge} eq 1)
             {
-                $self->{curInfo}->{age} = $self->decodeAge($origtext);
+                $self->{curInfo}->{age} = $self->decodeAge($origtext) if ! $self->{curInfo}->{age};
                 $self->{insideAge} = 0;
+            }
+            elsif ($self->{insideField})
+            {
+                $self->{insideActors}   = 1 if $origtext =~ /^$self->{translations}->{actors}$self->{fieldEnd}/i;
+                $self->{insideDirector} = 1 if $origtext =~ /^$self->{translations}->{director}$self->{fieldEnd}/i;
+                $self->{insideDate}     = 1 if $origtext =~ /^$self->{translations}->{date}$self->{fieldEnd}/i;
+                $self->{insideTime}     = 1 if $origtext =~ /^$self->{translations}->{duration}$self->{fieldEnd}/i;
+                $self->{insideAudio}    = 1 if $origtext =~ /^$self->{translations}->{audio}$self->{fieldEnd}/i;
+                $self->{insideSubTitle} = 1 if $origtext =~ /^$self->{translations}->{subtitles}$self->{fieldEnd}/i;
+                $self->{insideVideo}    = 1 if $origtext =~ /^$self->{translations}->{video}$self->{fieldEnd}/i;
+                $self->{insideGenre}    = 1 if $origtext =~ /^$self->{translations}->{genre}$self->{fieldEnd}/i;
+                $self->{insideAge}      = 1 if $origtext =~ /^$self->{translations}->{age}$self->{fieldEnd}/i;
             }
 	        elsif ($self->{isTitle} eq 1)
 	        {
@@ -352,20 +382,27 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{curInfo}->{ratingpress} = $origtext * 2;
                 $self->{insideRatingPress} = 0;
 	        }
-            elsif ($self->{inside}->{b} || $self->{inside}->{dt} || $self->{insideField})
-            {
-                $self->{insideActors}   = 1 if $origtext =~ /^$self->{translations}->{actors}\s*:*/;
-                $self->{insideDirector} = 1 if $origtext =~ /^$self->{translations}->{director}\s*:*/;
-                $self->{insideDate}     = 1 if $origtext =~ /^$self->{translations}->{date}.*:/i;
-                $self->{insideTime}     = 1 if $origtext =~ /^$self->{translations}->{duration}\s*:/i;
-                $self->{insideAudio}    = 1 if $origtext =~ /^$self->{translations}->{audio}\s*:/;
-                $self->{insideSubTitle} = 1 if $origtext =~ /^$self->{translations}->{subtitles}\s*:/;
-                $self->{insideVideo}    = 1 if $origtext =~ /^$self->{translations}->{video}\s*:/;
-                $self->{insideGenre}    = 1 if $origtext =~ /^$self->{translations}->{genre}\s*/;
-                $self->{insideAge}      = 1 if $origtext =~ /^$self->{translations}->{age}\s*/;
-                $self->{insideField} = 0;
-            }	
         }
+    }
+
+    sub resetFields
+    {
+        my $self = shift;
+
+        $self->{insideActors} = 0;
+        $self->{insideDirector} = 0;
+        $self->{insideDate} = 0;
+        $self->{insideTime} = 0;
+        $self->{insideAudio} = 0;
+        $self->{insideSubTitle} = 0;
+        $self->{insideFormat} = 0;
+        $self->{insideOriginal} = 0;
+        $self->{insideGenre} = 0;
+        $self->{insideVideo} = 0;
+        $self->{insideFormat} = 0;
+        $self->{insideRatingPress} = 0;
+        $self->{insideImage} = 0;
+        $self->{insideAge} = 0;
     }
 
     sub preProcess
@@ -374,22 +411,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
         $html = $self->SUPER::preProcess($html);
 
-        $self->{insideActors} = 0;
-        $self->{insideDirector} = 0;
-        $self->{insideDate} = 0;
-        $self->{insideTime} = 0;
-        $self->{insideAudio} = 0;
-        $self->{insideSubtitle} = 0;
-        $self->{insideFormat} = 0;
-        $self->{insideOriginal} = 0;
-        $self->{insideGenre} = 0;
-        $self->{insideVideo} = 0;
-        $self->{insideFormat} = 0;
+        $self->resetFields();
         $self->{insideSynopsis} = 0;
-        $self->{insideRatingPress} = 0;
-        $self->{insideImage} = 0;
-        $self->{insideAge} = 0;
         $self->{insideField} = 0;
+        $self->{fieldEnd} = ".*:"; # ending of the field name (different for US Prime videos)
 
         if ($self->{parsingList})
         {
@@ -431,45 +456,20 @@ use GCPlugins::GCstar::GCAmazonCommon;
     {
         return 'ean';
     }
-    
+
     sub decodeAge()
     {
         my ($self, $age) = @_;
-        
+
         my $resultAge;
+        $resultAge = 1 if ($age eq 'NR'); # not rated
         $resultAge = 2 if $age =~ m/^$self->{translations}->{ratedG}/i;
         $resultAge = 5 if $age =~ m/^$self->{translations}->{ratedPG}/i;
         $resultAge = 13 if $age =~ m/^$self->{translations}->{ratedPG13}/i;
         $resultAge = 18 if $age =~ m/^$self->{translations}->{ratedR}/i;
         $resultAge = $1 if ($age =~ m/(\d+)/);
+        $resultAge = $age if ! $resultAge;
         return $resultAge;
-    }
-
-    sub decodeDate
-    {
-        my ($self, $date) = @_;
-
-        # date déjà dans le bon format
-        return $date if ($date =~ m|/.*/|);
-        # année seule
-        return "01/01/".$date if ($date =~ m/^[0-9]+$/);
-        # pas d'année
-        return '' if (! $date =~ m/[0-9][0-9][0-9][0-9]/);
-        if ($date =~ m/trimestre/)
-        {
-            $date =~ s/[^0-9]* *trimestre */ /;
-            my @dateItems = split(/\s/, $date);
-            $date = "01/01/".$dateItems[1] if ($dateItems[0] eq '1');
-            $date = "01/04/".$dateItems[1] if ($dateItems[0] eq '2');
-            $date = "01/07/".$dateItems[1] if ($dateItems[0] eq '3');
-            $date = "01/10/".$dateItems[1] if ($dateItems[0] eq '4');
-            return $date;
-        }
-        $date = GCUtils::strToTime($date,"%e %B %Y",$self->getLang());
-        $date = GCUtils::strToTime($date,"%e %b %Y",$self->getLang());
-        $date = GCUtils::strToTime($date,"%B %e %Y",$self->getLang());
-        $date = GCUtils::strToTime($date,"%b %e %Y",$self->getLang());
-        return  GCUtils::strToTime($date,"%B %Y",$self->getLang());
     }
 }
 

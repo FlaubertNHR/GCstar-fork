@@ -58,7 +58,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         my $self = shift;
         
         $self->{translations} = {
-            audio         => "Language",
+            audio         => "(Language|Dubbed)",
             description   => "Product description",
             site          => "Amazon.co.uk",
             distribution  => "Starring",

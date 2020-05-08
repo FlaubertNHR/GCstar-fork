@@ -52,7 +52,7 @@ use GCPlugins::GCPluginsBase;
                 }
             }
         }
-        
+
         return 0;
     }
 
@@ -75,7 +75,7 @@ use GCPlugins::GCPluginsBase;
     sub isEAN
     {
         my ($self, $value) = @_;
-        
+
         my $l = length($value);
         return 1
             if ($l == 8)
@@ -101,7 +101,7 @@ use GCPlugins::GCPluginsBase;
         my ($self, $word) = @_;
         return "http://www.amazon.".$self->{suffix}."/gp/search/?redirect=true&search-alias=".$self->{searchType}."&keywords=$word";
     }
-    
+
     sub getItemUrl
     {
         my ($self, $url) = @_;
@@ -127,6 +127,46 @@ use GCPlugins::GCPluginsBase;
             $html =~ s|<a\s*href="/exec/obidos/ASIN/[0-9/\${}]*">([^<]*)</a>|$1|gim;
         }
         return $html;
+    }
+
+    sub decodeDate
+    {
+        my ($self, $date) = @_;
+
+        # date déjà dans le bon format
+        return $date if ($date =~ m|/.*/|);
+        # année seule
+        return "01/01/".$date if ($date =~ m/^[0-9]+$/);
+        # pas d'année
+        return '' if (! $date =~ m/[0-9][0-9][0-9][0-9]/);
+        if ($date =~ m/trimestre/)
+        {
+            $date =~ s/[^0-9]* *trimestre */ /;
+            my @dateItems = split(/\s/, $date);
+            $date = "01/01/".$dateItems[1] if ($dateItems[0] eq '1');
+            $date = "01/04/".$dateItems[1] if ($dateItems[0] eq '2');
+            $date = "01/07/".$dateItems[1] if ($dateItems[0] eq '3');
+            $date = "01/10/".$dateItems[1] if ($dateItems[0] eq '4');
+            return $date;
+        }
+        $date =~ s/[\(\)]//g;
+        $date =~ s/^\s+//;
+        $date =~ s/\s+$//g;
+        $date =~ s/[\.`,]//g;
+        $date =~ s/\-\s*//;
+        $date =~ s/ de / /g;
+        $date = GCUtils::strToTime($date,"%e %B %Y",$self->getLang());
+        $date = GCUtils::strToTime($date,"%B %e %Y",$self->getLang());
+        $date = GCUtils::strToTime($date,"%e %b %Y",$self->getLang());
+        $date = GCUtils::strToTime($date,"%b %e %Y",$self->getLang());
+        $date = GCUtils::strToTime($date,"%B %e %Y",$self->getLang());
+        $date = GCUtils::strToTime($date,"%b %e %Y",$self->getLang());
+        $date = GCUtils::strToTime($date,"%B %Y",$self->getLang());
+        return $date if ($date =~ m|/.*/|);
+        $date =~ s/([a-z]+) /$1. /;
+        $date = GCUtils::strToTime($date,"%b %e %Y",$self->getLang());
+        return $date if ($date =~ m|/.*/|);
+        return undef;
     }
 }
 

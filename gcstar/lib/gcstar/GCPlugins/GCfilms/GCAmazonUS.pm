@@ -74,7 +74,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             stars         => "out of 5 stars",
             genre         => "Genres",
             age           => "Rated",
-            ratedG        => "G",
+            ratedG        => "(G|ALL)",
             ratedPG       => "PG",
             ratedPG13     => "PG-?13",
             ratedR        => "R",

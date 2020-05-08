@@ -71,7 +71,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             subtitles     => "Sous-titres",             
             video         => "Format",         
             sponsored     => "Sponsoris",
-            stars         => "[^ ]*toiles sur 5",
+            stars         => "[^ ]*toiles",
             genre         => "Genre",
             age           => "Class.",
             ratedG        => "(Tout public|Tous publics)",
