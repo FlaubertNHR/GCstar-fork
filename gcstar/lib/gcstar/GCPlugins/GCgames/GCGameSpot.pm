@@ -100,7 +100,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         elsif ($self->{parsingTips})
         {
-            if (($tagname eq 'h4') && ($attr->{class} eq 'cheats__title'))
+            if ( (($tagname eq 'h4') || ($tagname eq 'h3')) && ($attr->{class} eq 'cheats__title'))
             {
                 $self->{isSection} = 1;
             }
@@ -217,7 +217,14 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{inside}->{$tagname}--;
         if ($self->{parsingList})
         {
-        } 
+        }
+        if ($self->{parsingTips})
+        {
+        }
+        if ($tagname eq 'section')
+        {
+            $self->{section} = '';
+        }
         else
         {
             if ($tagname eq 'dd')
@@ -289,14 +296,15 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         elsif ($self->{parsingTips})
         {
-            if (($self->{isSection}) && $self->{inside}->{h4})
+            if (($self->{isSection}) && ($self->{inside}->{h4} || $self->{inside}->{h3}) )
             {
                 $self->{section} = 'Codes' if $origtext =~ /^Cheat Codes/i;
                 $self->{section} = 'Codes' if $origtext =~ /cheats/i;
                 $self->{section} = 'Unlockables' if $origtext =~ /^Unlockables/i;
-                $self->{section} = 'Unlockables' if $origtext =~ /^Achievements/i;
+                $self->{section} = 'Unlockables' if $origtext =~ /Achievements/i;
                 $self->{section} = 'Unlockables' if $origtext =~ /^Trophies/i;
                 $self->{section} = 'Unlockables' if $origtext =~ /^Steam Achievements/i;
+                $self->{section} = 'Unlockables' if $origtext =~ /^Titles/i;
                 $self->{section} = 'Secrets' if $origtext =~ /^Secrets/i;
                 $self->{section} = 'Secrets' if $origtext =~ /^Easter Eggs/i;
                 
@@ -521,11 +529,6 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     $html = "";
                 }
-            }
-            else
-            {
-                $html =~ m|Cheats For (.+?)</div>|si;
-                $html = $1;
             }
         }
         elsif ($self->{parsingList})
