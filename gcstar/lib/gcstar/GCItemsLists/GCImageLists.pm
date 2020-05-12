@@ -102,6 +102,13 @@ my $timeOutBetweenEnhancements = 50;
         return 0;
     }
 
+    sub checkLock
+    {
+        my ($self) = @_;
+        # checking if collection is locked?
+        $self->{parent}->{panel}->lock(0);
+    }
+
     sub getCurrentIdx
     {
         my $self = shift;
@@ -1810,6 +1817,9 @@ my $timeOutBetweenEnhancements = 50;
     sub select
     {
         my ($self, $idx, $init, $keepPrevious) = @_;
+
+        $self->checkLock();
+
         my $list;
         if ($self->{groupItems})
         {

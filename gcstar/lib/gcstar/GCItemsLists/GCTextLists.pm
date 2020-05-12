@@ -254,11 +254,25 @@ use locale;
             );
         }
         foreach (@updateList)
-	{
-	    $menu->updateItem($_->[0]->{$_->[1]}, $_->[2]);
-	}
+        {
+            $menu->updateItem($_->[0]->{$_->[1]}, $_->[2]);
+        }
     }
     
+    sub checkLock
+    {
+        my ($self, $iter) = @_;
+
+        $iter = $self->getCurrentIter if !$iter;
+        if ($self->{completeModel}->iter_n_children($iter) > 0)
+        {
+            $self->{parent}->{panel}->lock(1);
+        }
+        else
+        {
+            $self->{parent}->{panel}->lock(0);
+        }
+    }
 }
 
 {
@@ -337,6 +351,7 @@ use locale;
             $parent->display(@indexes);
             my $iter = $self->getCurrentIter;
             $self->{currentIterString} = $self->convertIterToString($iter);
+            $self->checkLock;
             
             # Update menus to reflect number of items selected
             $self->updateMenus($nbSelected);
@@ -649,7 +664,7 @@ use locale;
     sub showCurrent
     {
         my $self = shift;
-        
+
         my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
         $self->{list}->scroll_to_cell(@{$rows}[0], undef, 0, 0 ,0) if @{$rows}[0];
     }
@@ -679,7 +694,7 @@ use locale;
         $self->{currentIterString} = $self->convertIterToString($iter);
         return $newIdx;
     }
-    
+
 }
 
 {
@@ -1902,7 +1917,7 @@ use locale;
     sub select
     {
         my ($self, $idx, $init) = @_;
-        
+
         my $currentIter;
         if ($idx == -1)
         {
@@ -1945,20 +1960,6 @@ use locale;
             $self->selectIter($currentIter);
         }
         return $idx;
-    }
-
-    sub checkLock
-    {
-        my ($self, $iter) = @_;
-        $iter = $self->getCurrentIter if !$iter;
-        if ($self->{completeModel}->iter_n_children($iter) > 0)
-        {
-            $self->{parent}->{panel}->lock(1);
-        }
-        else
-        {
-            $self->{parent}->{panel}->lock(0);
-        }
     }
     
     sub showCurrent
