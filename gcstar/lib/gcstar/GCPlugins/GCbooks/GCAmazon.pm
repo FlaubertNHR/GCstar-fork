@@ -27,6 +27,7 @@ use strict;
 use utf8;
 
 use GCPlugins::GCbooks::GCbooksCommon;
+use GCPlugins::GCstar::GCAmazonCommon;
 
 {
     package GCPlugins::GCbooks::GCPluginAmazon;
