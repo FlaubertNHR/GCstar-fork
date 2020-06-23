@@ -50,8 +50,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $word = uri_unescape($word);
         $word = uri_escape_utf8($word);
         $word =~ s/%2B/+/g;
-        $self->{searchWord} = $word;
 
+        $self->{searchWord} = $word;
+        
         if ($self->{searchField} eq $self->{seriesField})
         {
             return 'https://www.bdphile.info/search/series/?q='.$word
@@ -198,10 +199,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
     	my ($self, $attr) = @_;
     	
         $self->{itemIdx}++ ;
-
         $self->{isPublication} = 0 ;
         $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href} ;
         $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = $attr->{href} ;
+        $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $self->{serie};
         #$self->{itemsList}[$self->{itemIdx}]->{cover} = "https://www.bdphile.info/static/images/media/cover/".substr($self->{itemsList}[$self->{itemIdx}]->{url},36,-1).".jpg" ;
         if ($attr->{title})
         {
@@ -243,7 +244,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{itemsList}[0]->{url} = $self->{loadedUrl};
                 return;
             }
-            elsif ($tagname eq 'a')
+            return if ($self->{stopSearch});
+
+            if ($tagname eq 'a')
             {
             	return if $self->existsUrl($attr->{href});
             	
@@ -254,11 +257,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	            	$self->addSearchItem($attr);
 	            	$self->{lastPass} = 0 if (! ($attr->{href} =~ m;info/album;)); 
 	            }
-            }	
+            }
+            elsif ($tagname eq 'h1')
+            {
+            	$self->{isSerie} = 1;
+            }
             elsif ($tagname eq 'img' && $self->{isTitle})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{alt};
                 $self->{isTitle} = 0;
+            }
+            elsif ($tagname eq 'h2' && $attr->{class} eq 'menu-series-item')
+            {
+            	$self->{stopSearch} = 1;
             }
         }
         else
@@ -269,11 +280,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isReeditions} == 0)
             {
-                if ($tagname eq 'h1' && $attr->{style})
-                {
-                    $self->{isSerie} = 1 ;
-                }
-                elsif ($tagname eq 'div' && $attr->{class} =~ m/title/)
+                if ($tagname eq 'h1')
                 {
                     $self->{isSerie} = 1 ;
                 }
@@ -312,7 +319,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 elsif ($self->{isBackpic} && ($tagname eq 'a') && ($attr->{href} =~ m/image/))
                 {
-                    $self->{curInfo}->{backpic} = "https://www.bdphile.info/static/".$attr->{href};
+                    $self->{curInfo}->{backpic} = "https://www.bdphile.info/static/".$attr->{href}
+                        if (! ($attr->{href} =~ m/http/));
                     $self->{isBackpic} = 0 ;
                 }
             }
@@ -340,7 +348,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if ($self->{isReeditions} == 0)
             {
-                if ($tagname eq 'h1')
+                if ($tagname eq 'h1' || $tagname eq 'a')
                 {
                     $self->{isSerie} = 0
                 }
@@ -417,6 +425,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 	   if $self->{itemsList}[$self->{itemIdx}]->{url} =~ m,/series/,;
                 }
                 $self->{isTitle} = 0;
+            }
+            elsif ($self->{isSerie})
+            {
+            	$self->{serie} = $origtext 
+            	   if (!($origtext =~ m/votre recherche/));
+            	$self->{isSerie} = 0;
             }
             elsif ($self->{isPublication})
             {
@@ -594,6 +608,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isReeditions} = 0;
         $self->{isPublication} = 0;
         $self->{author} = "";
+        $self->{stopSearch} = 0;
+        $self->{serie} = "";
        
         $self->{lastPass} = 1 if ($self->{parsingList});
  
