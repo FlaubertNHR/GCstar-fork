@@ -27,6 +27,8 @@ use strict;
 use Exporter;
 use Cwd 'abs_path';
 use Gtk3;
+use Encode;
+use Encode::Locale;
 
 use base 'Exporter';
 our @EXPORT_OK = qw(glob localName);
