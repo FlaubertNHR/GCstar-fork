@@ -48,10 +48,12 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         if ($self->{searchField} eq 'name')
         {
             # recherche simplifiée sur le nom de la monnaie
-            # remplacer les caractères accentués (plus besoin)
-           # $word =~ tr/ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝÆŒàáâãäåçèéêëìíîïñòóôõöùúûüýÿæœ/AAAAAACEEEEIIIINOOOOOUUUUYAOaaaaaaceeeeiiiinooooouuuuyyao/;
-
-            # todo : on remplace les espaces par des plus
+            # TODO : en cas d'espace en trop, exemple "20 francs 1848   "
+            # Enlève les blancs en début de chaine
+            $word =~ s/^\s*//;
+            # Enlève les blancs en fin de chaine
+            $word =~ s/\s*$//;
+            # on remplace les espaces internes par des plus
             $word =~ s/ /\+/gi;
             $url = "https://fr.numista.com/catalogue/index.php?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&ct=coin&q=100&r=$word";
         }
@@ -76,8 +78,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
     {
         my ($self, $url) = @_;
         my $absUrl;
-        #$absUrl = "https://fr.numista.com/catalogue/" . $url;
-        # TODO : au 04/06/2020, les liens vers les pièces ne fonctionnent plus (on voit la construction du lien avec /catalogue//catalogue)
         $absUrl = "https://fr.numista.com" . $url;
         return $absUrl;
     }
@@ -152,7 +152,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             if ($self->{insideResults} eq 1)
             {
-                if (($tagname eq "div") && ($attr->{class} eq "resultat_recherche") && ($self->{isCoin} eq 0))
+                if (($tagname eq "div") && ($attr->{class} eq "resultat_recherche") && ($attr->{class} ne "resultat_recherche_ad") && ($self->{isCoin} eq 0))
                 {
                     $self->{isCoin} = 1;
                     $self->{itemIdx}++;
@@ -175,21 +175,40 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     $self->{isCoin} = 5;
                     $self->{itemsList}[ $self->{itemIdx} ]->{country} = $attr->{title};
                 }
-                elsif (($tagname eq "img") && ($self->{isCoin} eq 4))
-                {
-                    $self->{isCoin} = 5;
-                    $self->{itemsList}[ $self->{itemIdx} ]->{country} = $attr->{title};
-                }
                 elsif (($tagname eq "a") && ($attr->{href} =~ /pieces(\d+)\.html/) && ($self->{isCoin} eq 5))
                 {
                     my $url = $attr->{href};
                     $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
+                    # nom/série
                     $self->{isCoin} = 6;
-                }
-                elsif (($tagname eq "a") && ($attr->{href} =~ /pieces(\d+)\.html/) && ($self->{isCoin} eq 6))
-                {
                     $self->{isInfo} = 1;
+                }
+                elsif ($self->{isCoin} eq 6)
+                {
+                    # TODO : au 25/07/2020, les ND (non daté) ne renvoi pas la date entre parenthèse
+                    # année
                     $self->{isCoin} = 7;
+                }
+                elsif ($self->{isCoin} eq 7)
+                {
+                    # TODO : au 25/07/2020, problème des balise BR qui empêchent le remplissage référence, valeur, atelier et métal
+                    # TODO : ne fonctionne pas si ligne supplémentaire concernant la commémorative (une balise BR en plus)
+                    # par exemple 100 shillings 2017 (Elephant) 
+                    # métal
+                    $self->{isCoin} = 8;
+                }
+                elsif ($self->{isCoin} eq 8)
+                {
+                    # TODO : au 25/07/2020, problème des balise BR qui empêchent le remplissage référence, valeur, atelier et métal
+                    # TODO : ne fonctionne pas si ligne supplémentaire concernant la commémorative (une balise BR en plus)
+                    # par exemple 100 shillings 2017 (Elephant) 
+                    # référence
+                    $self->{isCoin} = 9;
+                }
+                elsif ($self->{isCoin} eq 9)
+                {
+                    # pièce suivante
+                    $self->{isCoin} = 10;
                 }
             }
         }
@@ -222,6 +241,10 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 if ($self->{isCountry} eq 1)
                 {
                     $self->{isCountry} = 2 ;
+                }
+                elsif ($self->{isAutorit} eq 1)
+                {
+                    $self->{isAutorit} = 2 ;
                 }
                 elsif ($self->{isPeriod} eq 1)
                 {
@@ -559,29 +582,74 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         if ($self->{parsingList})
         {
             # au 04/06/2020 la liste de résultat ne s'affiche plus (modification de l'intitulé pièce en résultat)
+            # au 25/07/2020 la liste ne renvoi plus le bon nombre de pièces, détection fin de pièce cassé (class resultat_recherche_ad en trop google)
+            # TODO : la liste des résultats ne se remplie plus correctement, pb de balise BR
             if ((($origtext =~ /(\d+) résultat trouvé/) || ($origtext =~ /(\d+) résultats trouvés/) || ($origtext =~ /(\d+) r..?sultats trouv..?s/) || ($origtext =~ /(\d+) r..?sultat trouv..?/)) && ($1 > 0))
             {
                 $self->{insideResults} = 1;
             }
             elsif ($self->{isCoin} eq 6)
             {
-                $self->{itemsList}[ $self->{itemIdx} ]->{series} .= $origtext;
+                # Enlève les blancs en début de chaine
+                $origtext =~ s/^\s*//;
+
+                # nom
                 $self->{itemsList}[ $self->{itemIdx} ]->{name} .= $origtext;
-            }
-            elsif ($self->{isCoin} eq 7)
-            {
-                if ($origtext =~ /^([0-9]{1,4}-[0-9]{1,4})/)
+                
+                # valeur (marche pas)
+                if ($origtext =~ /^([0-9]{1,10})/)
                 {
-                    $self->{itemsList}[ $self->{itemIdx} ]->{year} = $1;
+                    $self->{curInfo}->{value} .= $1;
                 }
-                elsif ($origtext =~ /^([0-9]{1,4})/)
-                {
-                    $self->{itemsList}[ $self->{itemIdx} ]->{year} = $1;
-                }
-                $self->{isCoin} = 0;
+
+                # Enlève les blancs en fin de chaine
+                $origtext =~ s/\s*$//;
+                # série
+                $self->{itemsList}[ $self->{itemIdx} ]->{series} .= $origtext;
             }
-            elsif ($self->{isInfo} eq 1)
+             elsif ($self->{isCoin} eq 7)
             {
+                # année
+                if ($origtext =~ /([0-9]{1,4}-[0-9]{1,4})/)
+                {
+                    $self->{itemsList}[ $self->{itemIdx} ]->{year} .= $1;
+                }
+                elsif ($origtext =~ /([0-9]{1,4})/)
+                {
+                    $self->{itemsList}[ $self->{itemIdx} ]->{year} .= $1;
+                }
+             }
+              elsif ($self->{isCoin} eq 8)
+            {
+                # TODO : au 25/07/2020, si commémorative, décalage d'une balise BR
+                
+                # Enlève les blancs en début de chaine
+                $origtext =~ s/^\s*//;
+
+                # métal
+                # remplir la colonne métal dans le résultat de la recherche
+                # todo : trouver un autre moyen de détection du métal
+                if ($origtext =~ /Argent |Or |Cuivre|Bronze|Cupro|Bi-m|Alu|Nickel|Zinc|Laiton|Fer |Acier|Alliage|Billon|Maille/)
+                {
+                    $self->{itemsList}[ $self->{itemIdx} ]->{metal} .= $origtext;
+                }
+                
+                # rattrapage si vide : commémorative ou essai (on prend tout)
+                 if ($self->{itemsList}[ $self->{itemIdx} ]->{metal} eq "")
+                {
+                    # Enlève les blancs en début de chaine
+                    $origtext =~ s/^\s*//;
+                    # Enlève les blancs en fin de chaine
+                    $origtext =~ s/\s*$//;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{metal} .= $origtext;
+                 }
+            }
+              elsif ($self->{isCoin} eq 9)
+            {
+                # Enlève les blancs en début de chaine
+                $origtext =~ s/^\s*//;
+
+                # référence
                 # il faut récupérer la première référence Krause (KM) seulement
                 if ($origtext =~ /(KM\# \d+\D?\.?\d*\D?\d*)|(KM\# \d+\D?\.?\d*\D?\d*)|(KM\#\d+\D?\.?\d*\D?\d*)|(KM\#\d+\D?\.?\d*\D?\d*)\,/)
                 {
@@ -609,12 +677,18 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 }
                 # on vire la virgule de fin
                 $self->{itemsList}[ $self->{itemIdx} ]->{number1} =~ s/,//gi;
-                # remplir la colonne métal dans le résultat de la recherche
-                # todo : trouver un autre moyen de détection du métal
-                if ($origtext =~ /Argent |Or |Cuivre|Bronze|Cupro|Bi-m|Alu|Nickel|Zinc|Laiton|Fer |Acier|Alliage|Billon|Maille/)
+                
+                # en cas d'absence de référence kreuze (antique par exemple)
+                 if ($self->{itemsList}[ $self->{itemIdx} ]->{number1} eq "")
                 {
-                    $self->{itemsList}[ $self->{itemIdx} ]->{metal} .= $origtext;
-                }
+                     $self->{itemsList}[ $self->{itemIdx} ]->{number1} .= $origtext;
+                 }
+
+            }
+              elsif ($self->{isCoin} eq 10)
+            {
+               # on doit passer à la pièce suivante
+                $self->{isCoin} = 0;
             }
         }
         else
@@ -642,10 +716,13 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             if ($self->{isAnalyse} eq 1)
             {
                 $self->{isCountry} = 1 if ($origtext =~ m/Emetteur/i);
+                $self->{isAutorit} = 1 if ($origtext =~ m/Autorit/i);
                 $self->{isPeriod} = 1 if (($origtext =~ m/Période/i) || ($origtext =~ m/P..?riode/i));
                 $self->{isType} = 1 if ($origtext =~ m/Type/i);
-                $self->{isYear} = 1 if (($origtext =~ m/Date/i) || ($origtext =~ m/Dates/i));
-                # la ligne calendrier n'existe plus au 04/06/2020
+                # TODO : au 25/07/2020, il y a confusion avec le mot "Date" sans S dans le tableau des tirages
+                # en cas d'année unique, par exemple les commémoratives (cf rattrapage)
+                #$self->{isYear} = 1 if (($origtext =~ m/^Dates/i) || ($origtext =~ m/^Date/i));
+                $self->{isYear} = 1 if ($origtext =~ m/Dates/i);
                 $self->{isCalend} = 1 if ($origtext =~ m/Calendrier/i);
                 $self->{isValue} = 1 if ($origtext =~ m/Valeur/i);
                 $self->{isCurrency} = 1 if ($origtext =~ m/Devise/i);
@@ -655,7 +732,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{isDepth} = 1 if ($origtext =~ m/Epaisseur/i);
                 $self->{isForm} = 1 if ($origtext =~ m/Forme/i);
                 $self->{isAxis} = 1 if ($origtext =~ m/Orientation/i);
-                # la ligne démonétisé n'existe plus au 04/06/2020
                 $self->{isDemon} = 1 if ($origtext =~ m/D..?mon..?tis..?e/i);
                 $self->{isRef} = 1 if ($origtext =~ m/R..?f..?rences/i);
 
@@ -667,6 +743,12 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $origtext =~ s/[()]//g;
                 $self->{curInfo}->{country} .= $origtext;
                 $self->{isCountry} = 0 ;
+            }
+            elsif ($self->{isAutorit} eq 2)
+            {
+                # en attendant mieux, on colle en commentaire
+                $self->{curInfo}->{comments} .= $origtext."\n";
+                $self->{isAutorit} = 0 ;
             }
             elsif ($self->{isPeriod} eq 2)
             {
@@ -694,7 +776,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     $self->{curInfo}->{year} = $1;
                     # todo : prendre la date de la recherche initiale (si elle existe)
                 }
-                if ($origtext =~ /([0-9]{1,4}-[0-9]{1,4})/)
+                if ($origtext =~ /^([0-9]{1,4}-[0-9]{1,4})/)
                 {
                     $self->{curInfo}->{years_of_coinage} = $1;
                 }
@@ -884,9 +966,9 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isRef} eq 3)
             {
                 # test niveau 2
-                # avant le 04/10/2019 le contenu de la balise <abbr> (KM) + la valeur (#57)
-                # modification après le 04/10/2019 : KM dans la balise <abbr> et la valeur (#57) en dehors
-                if ($origtext =~ /(KM|Y|C|X)/)
+                # avant le 04/10/2019 le contenu de la balise <abbr> (KM) + la valeur (#757)
+                # modification après le 04/10/2019 : KM dans la balise <abbr> et la valeur (#757) en dehors
+                if ($origtext =~ /^(KM|Y|C|X)/)
                 {
                     $self->{curInfo}->{number1} .= $1;
                     $self->{curInfo}->{catalogue1} = "World Coins";
@@ -917,9 +999,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     $self->{isAvers} = 1 if ($origtext =~ m/Avers/i);
                     $self->{isRevers} = 1 if ($origtext =~ m/Revers/i);
                     $self->{isTranche} = 1 if ($origtext =~ m/Tranche/i);
-                    $self->{isAtelier} = 1 if ($origtext =~ m/Ateliers mon..?taires/i);
+                    $self->{isAtelier} = 1 if (($origtext =~ m/Ateliers mon..?taires/i) || ($origtext =~ m/Atelier mon..?taire/i));
                     $self->{isComment} = 1 if ($origtext =~ m/Commentaires/i);
-                    # todo : au 04/06/2020 le terme voir aussi n'existe plus
                     $self->{isVoir} = 1 if ($origtext =~ m/Voir aussi/i);
                     $self->{isVoir} = 1 if ($origtext =~ m/Obtenir cette/i);
                     $self->{isRevers} = 0 if ($origtext =~ m/Gestion/i); # zone Gestion de ma collection
@@ -1028,8 +1109,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 {
                     # prend la quantité fabriquée de l'année recherchée
                     #        voir tableau année/tirage
-                    # actuellement, c'est la première (ou la dernière) quantité qui est sélectionnée
-                    # l'année recherchée devrait se trouver dans $self->{curInfo}->{yearTirage}
+                    # actuellement, c'est la première quantité qui est sélectionnée
+                    # l'année recherchée devrait se trouver dans $self->{curInfo}->{year}
                     if (($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3} [0-9]{3})/) || ($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3})/) 
                          || ($origtext =~ /^([0-9]{1,3} [0-9]{3})/) || ($origtext =~ /^([0-9]{1,3})/))
                     {
@@ -1045,13 +1126,29 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # on est sur une ligne de date
                 if ($self->{inside}->{td})
                 {
-                    if ($origtext =~ /([0-9]{1,4})/)
+                    # Enlève les blancs en début de chaine
+                    $origtext =~ s/^\s*//;
+                    # Enlève les blancs en fin de chaine
+                    $origtext =~ s/\s*$//;
+
+                    if (($origtext =~ /^([0-9]{1,4})/) || ($origtext =~ /^ND \(([0-9]{1,4})/))
                     {
-                        # on est sur la ligne de l'année recherchée
-                        if ($self->{curInfo}->{year} eq $1)
+                        # TODO : rattrapage, année peut être vide si pb date sans S
+                        # attention au ND (non daté)
+                        if ($self->{curInfo}->{year} eq "")
+                           {
+                                $self->{curInfo}->{year} = $1;
+                           }
+                          # TODO : rattrapage, année de fabrication peut être vide si pb date sans S
+                          if ($self->{curInfo}->{years_of_coinage} eq "")
+                             {
+                                  $self->{curInfo}->{years_of_coinage} = $1;
+                             }
+                        # on est sur la ligne de l'année recherchée ou celle-ci est vide
+                        if (($self->{curInfo}->{year} eq $1) || ($self->{curInfo}->{year} eq ""))
                         {
                             $self->{isAnnee} = 1;
-                            if ($origtext =~ /[0-9]{1,4} (\w+)/)
+                            if (($origtext =~ /^[0-9]{1,4} (\w+)/) || ($origtext =~ /^ND ([0-9]{1,4}) (\w+)/))
                             {
                                  # todo : on récupère les lettres d'atelier qui se trouvent après l'année
                                  $self->{curInfo}->{city_letter} = $1;
@@ -1075,14 +1172,13 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         my $self  = $class->SUPER::new();
         $self->{hasField} = {
         name => 1,
-        series => 1,
         country => 1,
         number1 => 1,
         year => 1,
+        series => 1,
         value => 1,
         mint => 1,
         metal => 1,
-
         };
 
         bless ($self, $class);
@@ -1096,10 +1192,10 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         my $self = shift;
         $self->{hasField} = {
         name => 1,
-        series => 1,
         country => 1,
         number1 => 1,
         year => 1,
+        series => 1,
         value => 1,
         mint => 1,
         metal => 1,
@@ -1149,7 +1245,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isPeriod} = 0;
         $self->{isCurrency} = 0;
         $self->{isAtelier} = 0;
-
+        $self->{isAutorit} = 0;
 
         $html =~ s/&ndash;/ /gi;
         $html =~ s/&nbsp;/ /gi;
@@ -1211,6 +1307,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             $html =~ s/<li>([^<])/- $1/gim;
             $html =~ s|([^>])</li>|$1\n|gim;
             $html =~ s|<br ?/?>|\n|gi;
+            $html =~ s|<br>|\n|gi;
             $html =~ s/<em>|<\/em>//gim;
         }
         return $html;
