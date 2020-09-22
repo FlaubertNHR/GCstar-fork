@@ -284,6 +284,7 @@ use strict;
         $starsSelected = 0 if ($starsSelected eq 1 && $self->{rating} eq 1);
         $self->{rating} = $starsSelected;
         $self->{glowingStars} = $starsSelected;
+        $self->signal_emit ("changed");
     }
 
     sub on_move
