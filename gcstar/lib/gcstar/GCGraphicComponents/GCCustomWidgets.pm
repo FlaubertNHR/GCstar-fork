@@ -86,9 +86,11 @@ use strict;
 
     sub INIT_INSTANCE {
         my $self = shift;
+
         $self->{maxStars} = 10;
         $self->{rating} = 0;
         $self->{direction} = 'LTR';
+        $self->{glowingStars} = 0;
 
         # Load into some surfaces the graphics for the stars
         $self->{surface} = Cairo::ImageSurface->create_from_png($ENV{GCS_SHARE_DIR}.'/icons/star.png');
@@ -111,6 +113,7 @@ use strict;
                            'leave-notify-mask',
                            'enter-notify-mask',
                            'key-press-mask'        ]);
+         $self->set_size_request(240,24);
     }
 
     sub GET_PROPERTY
@@ -123,53 +126,6 @@ use strict;
         }
     }
 
-    sub get_preferred_width_for_height()
-    {
-        print "\nDBG RatingWidget get_preferred_width_for_height";
-    }
-    
-    sub get_preferred_width()
-    {
-        print "\nDBG RatingWidget get_preferred_width";
-    }
-    
-    sub get_preferred_height()
-    {
-        print "\nDBG RatingWidget get_preferred_height";
-    }
-
-    sub get_preferred_height_for_width()
-    {
-        print "\nDBG RatingWidget get_preferred_height_for_width";
-    }
-    
-    sub get_size_request
-    {
-        # Let gtk know how large we want the control to be
-        my ($self, $requisition) = @_;
-        #GTK3 size request to check
-        print "\nDBG RatingWidget get_size_request height ".$self->{surfaceHeight};
-
-        $requisition->set_width(($self->{surfaceWidth} * $self->{maxStars}) + (BORDER_WIDTH * 2));
-        $requisition->set_height($self->{surfaceHeight});
-
-        # chain up to the parent class.
-        shift->signal_chain_from_overridden(@_);
-    }
-
-    sub do_size_request
-    {
-        # Let gtk know how large we want the control to be
-        my ($self, $requisition) = @_;
-        #GTK3 size request to check
-        print "\nDBG RatingWidget do_size_request height ".$self->{surfaceHeight};
-
-        $requisition->set_width(($self->{surfaceWidth} * $self->{maxStars}) + (BORDER_WIDTH * 2));
-        $requisition->set_height($self->{surfaceHeight});
-
-        # chain up to the parent class.
-        shift->signal_chain_from_overridden(@_);
-    }
 
     sub convert_color_to_string
     {
@@ -194,6 +150,7 @@ use strict;
         $self->{rating} = 0 if (! $self->{rating});
         # Make sure we don't try to draw the control before the background has been saved
         my $starSurface;
+ 
         # For each star, determine which surface to use
         for(my $count = 0; $count < $self->{maxStars}; $count++)
         {
@@ -292,7 +249,7 @@ use strict;
         # Called when mouse moves on control, change star highlighting if needed
         my ($self, $event) = @_;
        
-        $self->{glowingStars} =$self->coordToNumberStars($event->x);
+        $self->{glowingStars} = $self->coordToNumberStars($event->x);
         $self->createTooltip($self->{glowingStars});
     }
 
@@ -316,8 +273,7 @@ use strict;
         # Called when control focused, change star highlighting
         my ($self, $event) = @_;
         
-        #GTK3 : doesn't seem to get focus 
-       
+        #GTK3 : doesn't seem to get focus
     }
 
     sub on_keypress
@@ -332,8 +288,6 @@ use strict;
             # Increase rating
             $self->{rating}++ if $self->{rating} < $self->{maxStars}; 
             $self->{glowingStars} = $self->{rating};
-            #$self->draw_stars;
-            #$self->signal_emit ("changed");
            
             # Cancel key propagation
             return 1;
@@ -352,8 +306,6 @@ use strict;
             {                 
                 $self->{glowingStars} = 1;                
             }
-            #$self->draw_stars(); 
-            #$self->signal_emit ("changed");
 
             # Cancel propagation
             return 1;
@@ -367,6 +319,7 @@ use strict;
 
         $self->{rating} = $rating;
         $self->{glowingStars} = $self->{rating};
+        $self->{glowingStars} = 0 if ! $self->{glowingStars};
         #$self->draw_stars;
         #$self->signal_emit ('changed');
     }
