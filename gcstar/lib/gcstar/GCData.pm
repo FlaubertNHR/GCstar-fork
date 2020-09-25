@@ -282,7 +282,7 @@ use strict;
         else
         {
             $idx = $self->{currentItem} if ! defined $idx;
-            return if (!$idx || $idx < 0);
+            return if ($idx < 0);
             $info = ($self->getItemsListFiltered)->[$idx];
         }
         $self->displayDataInPanel($panel, $info);
