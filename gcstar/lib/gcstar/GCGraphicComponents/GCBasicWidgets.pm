@@ -399,7 +399,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $locked) = @_;
         return if $self->{readOnly};
-        #$self->set_can_focus(!$locked);
+        $self->set_can_focus(!$locked);
         $self->set_editable(!$locked);
     }
 }
@@ -586,12 +586,8 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $text) = @_;
         my @children = $self->get_children;
-        if (! @children)                                                 #GTK
-        {                                                                #GTK
-            print "\nDBG HistoryText setValue : no children for ".$text; #GTK
-        }                                                                #GTK
         $text = '' if (! $text);
-        $children[0]->set_text($text) if $text; #GTK à vérifier
+        $children[0]->set_text($text);
     }
 
     sub clear
@@ -613,10 +609,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         my @children = $self->get_children;
         return if (! @children);
-        
 
-        print "\nDBG HistoryText lock children ".(scalar @children);
-        print "\nDBG HistoryText lock value ".$self->getValue;
         ($self->get_children)[0]->set_can_focus(!$locked);
         ($self->get_children)[1]->set_sensitive(!$locked) if ((scalar @children) > 1);
     }
@@ -1090,7 +1083,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setValue
     {
         my ($self, $text) = @_;
-        return if (! $text); #GTK
+        $text = '' if (! $text); #GTK
         $text = GCPreProcess::restoreDate($text) if $self->{reverseDate};
         if ($text eq 'current')
         {
