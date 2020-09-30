@@ -493,23 +493,18 @@ sub inArrayTest
     return 0;
 }
 
-#GTK deprecated my $rc_style = Gtk3::RcStyle->new;
-
 sub setWidgetPixmap
 {
     my ($widget, $imageFile) = @_;
-    #GTK deprecated $rc_style->bg_pixmap_name('normal', $imageFile);
-    #GTK deprecated $rc_style->bg_pixmap_name('insensitive', $imageFile);
-    #GTK deprecated $widget->modify_style($rc_style);
 
-#    my $style = $widget->parent->get_style->copy;
-#    $style->bg_pixmap('normal', $image);
-#    $style->bg_pixmap('insensitive', $image);
-#    $style->bg_pixmap('active', $image);
-#    $style->bg_pixmap('prelight', $image);
-#    $style->bg_pixmap('selected', $image);
-#    $widget->parent->set_style($style);
-
+    $imageFile = localName($imageFile);
+    my $cssProvider = Gtk3::CssProvider->new();
+    my $cssTheme = "#my_win_id { background-image: url(\"$imageFile\"); }";
+    $cssTheme =~ s/\\/\/\//g if ($^O =~ /win32/i);
+    $cssProvider->load_from_data ($cssTheme);
+    $widget->set_name("my_win_id");
+    my $styleContext = $widget->get_style_context();
+    $styleContext->add_provider($cssProvider, 600);
 }
 
 use File::Basename;
