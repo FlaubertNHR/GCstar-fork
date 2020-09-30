@@ -1205,7 +1205,6 @@ sub loadAllPlugins
             }
             $ended = 1 if ($code eq 'ok') || ($code eq 'cancel') || ($code eq 'delete-event') || ($code eq 'no');
         }
-        $self->hideTooltip;
         $self->hide;
         return ($code eq 'no');
     }
@@ -1300,46 +1299,8 @@ sub loadAllPlugins
         $fillBox->pack_start(Gtk3::HBox->new(0,0),1,1,0);
         $self->get_content_area->pack_start($fillBox, 0 , 0, $GCUtils::margin);
          
-        # To create a tooltip as it is not implemented directly in Gtk3
-        $self->{tooltipLabel} = Gtk3::Label->new;
-        $self->{tooltipLabel}->set_line_wrap(1);
-        $self->{tooltipLabel}->set_padding($GCUtils::margin, $GCUtils::margin);
-        $self->{tooltip} = Gtk3::Window->new('popup');
-        $self->{tooltip}->set_decorated(0);
-        $self->{tooltip}->set_sensitive(1);
-        my ($result1, $color1) = Gtk3::Gdk::Color::parse('#000000');
-        $self->{tooltip}->modify_fg('normal', $color1);
-        my ($result2, $color2) = Gtk3::Gdk::Color::parse('#ffffbf');
-        $self->{tooltip}->modify_bg('normal', $color2);
-        $self->{tooltip}->set_position('mouse');
-        $self->{tooltip}->add($self->{tooltipLabel});
-        $self->{tooltip}->signal_connect('button_press_event' => sub {
-            $self->hideTooltip;
-            if ($self->{results})
-            {
-                shift;
-                $self->{results}->signal_emit('button_press_event', @_);
-            }
-        });
-        $self->{tooltip}->signal_connect('motion-notify-event' => sub {
-            my ($widget, $event) = @_;
-            my ($x, $y) = ($event->x_root, $event->y_root);
-            my ($xoffset, $yoffset) = $widget->get_window->get_root_origin;
-            my $allocation = $widget->get_allocation();
-            my $x1 = $xoffset + 2 * $allocation->{x};
-            my $y1 = $yoffset + 2 * $allocation->{y};
-            my $x2 = $x1 + $allocation->{width};
-            my $y2 = $y1 + $allocation->{height};
-            my $isInWidget = ($x > $x1 && $x < $x2 && $y > $y1 && $y < $y2);
-            
-            return if $isInWidget;
-            if ($self->{results})
-            {
-                shift;
-                $self->{results}->signal_emit('motion-notify-event', @_);
-            }            
-        });
-        $self->{tooltipDisplayed} = 0;        
+
+        $self->{tooltips} = Gtk3::Tooltip->new();
  
         return $self;
     }
@@ -1388,24 +1349,31 @@ sub loadAllPlugins
             $self->{results}->get_column($i)->{column_number} = $i;
         }
          
-       $self->{scrollPanelList}->add($self->{results});
+        $self->{scrollPanelList}->add($self->{results});
+        $self->{results}->set_has_tooltip(1);
+        $self->{results}->signal_connect (query_tooltip => sub {
+            my ($widget, $x, $y, $keyboard_mode, $tooltip) = @_;
+            my ($path, $column, $cell_x, $cell_y) = $self->{results}->get_path_at_pos ($x, $y);
+            return 0 unless $path;
 
-       $self->{results}->signal_connect(row_activated => sub {
+            $self->{results}->set_tooltip_row($tooltip, $path);
+            my $row = $path->to_string();
+            my $col = $column->{column_number};
+            # my $height = $widget->get_cell_area($path,$column)->{height};
+            my $str = $self->{tooltipsStrings}->{$row}->{$col};
+            if ($str)
+            {
+                $tooltip->set_text($str);
+                return 1;
+            }
+            return 0;
+        });
+        $self->{results}->signal_connect(row_activated => sub {
             my ($sl, $path, $column) = @_;
             $self->response('ok');
         });
-        $self->{results}->signal_connect('motion-notify-event' => sub {
-            my ($widget, $event) = @_;
-            $self->displayTooltip($event);
-        });
-        $self->{results}->signal_connect('leave-notify-event' => sub {
-            my ($widget, $event) = @_;
-            # It corresponds to a leave of the whole widget not from a single cell
-            $self->hideTooltip if $event->detail eq 'ancestor';
-        });
-        
-        $self->{multipleSelectionLabel}->set_markup('<i>'.$self->{parent}->{lang}->{ResultsInfo}.'</i>');
 
+        $self->{multipleSelectionLabel}->set_markup('<i>'.$self->{parent}->{lang}->{ResultsInfo}.'</i>');
     }
 
     sub sort
@@ -1452,6 +1420,7 @@ sub loadAllPlugins
         $self->{items} = \@items;
 
         @{$self->{results}->{data}} = ();
+        $self->{tooltipsStrings} = {};
 
         my $idx = 0;
         my $col = 0;
@@ -1472,77 +1441,12 @@ sub loadAllPlugins
             }
             $item->{'#'} = $idx if ! exists $item->{'#'};
             push @{$self->{results}->{data}}, $infos;
-            #push @{$self->{tooltipsStrings}}, $item->{$self->{fields}->[0]};
             $idx++;
         }
         $self->{results}->select(0);
         $self->{results}->columns_autosize;
         $self->set_default_size(-1,400);
     }
- 
- 
-     sub displayTooltip 
-     {        
-        my ($self, $event) = @_;
-        my ($path, $column, $cell_x, $cell_y) = $self->{results}->get_path_at_pos ($event->x, $event->y);
-        if ($path)
-        {
-            my $model = $self->{results}->get_model;
-            my $col = $column->{column_number};
-            my $row = $path->to_string();
-            
-            # If a new cell is selected, then hide the tooltip
-            # It'll be re-shown as required by the code down under
-            if ($self->{selectedRow} ne $row or $self->{selectedCol} != $col)
-            {
-                $self->hideTooltip;
-                $self->{selectedRow} = $row;
-                $self->{selectedCol} = $col;
-            }
-            else
-            {
-                return;
-            }
-            if ($row ne '')
-            {
-                # Pick that popup string from our hash
-                #my $str = $popup_hash->{$row}->{$i};
-                my $str = $self->{tooltipsStrings}->{$row}->{$col};
-                if ($str)
-                {
-                    $self->{tooltipLabel}->set_label($str);
-                    if (!$self->{tooltipDisplayed})
-                    {
-                        $self->{tooltip}->show_all;
-                        $self->{tooltip}->grab_add;
-                        Gtk3::Gdk::pointer_grab(
-                            $self->{tooltip}->get_window, 1,
-                            [qw/button-press-mask button-release-mask pointer-motion-mask/],
-                            undef, undef, 0);
-                        Gtk3::Gdk::keyboard_grab ($self->{tooltip}->get_window, 0, 0);
-                        $self->{tooltip}->grab_focus;
-                        my ($thisx, $thisy) = $self->{tooltip}->get_window->get_origin;
-                        # The window to be a bit away from the mouse pointer.
-                        $self->{tooltip}->move($thisx, $thisy-20);
-                        $self->{tooltipDisplayed} = 1;
-                    } 
-                } 
-            }
-            return 0;
-        }
-    }
-    
-    sub hideTooltip
-    {
-        my $self = shift;
-        if ($self->{tooltipDisplayed})
-        {
-            $self->{tooltip}->grab_remove;
-            $self->{tooltip}->hide;
-            $self->{tooltipDisplayed} = 0;
-        }
-     }
-   
 }
 
 {
