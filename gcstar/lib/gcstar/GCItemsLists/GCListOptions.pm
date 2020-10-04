@@ -207,6 +207,12 @@ use Gtk3;
         $self->{buttonBg}->set_sensitive($value);
     }
     
+    sub setOptionsManager
+    {
+        my ($self,$optionsManager) = @_;
+        $self->{optionsManager} = $optionsManager;
+    }
+    
     sub new
     {
         my ($proto, $optionsManager, $parent) = @_;

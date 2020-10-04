@@ -1355,6 +1355,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
     {
         my $self = shift;
 
+        $self->{panel}->setOptionsManager($self->{parent}->{model}->{preferences});
         $self->{panel}->initValues;
         
         $self->show_all;
