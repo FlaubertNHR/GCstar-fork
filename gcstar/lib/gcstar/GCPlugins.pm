@@ -597,6 +597,12 @@ sub loadAllPlugins
             return \@array;
         }
         
+        sub init
+        {
+            my $self = shift;
+            $self->{usedArray} = $self->getData;
+        }
+        
         sub saveList
         {
             my ($self, $list) = @_;
