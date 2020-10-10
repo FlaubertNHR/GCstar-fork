@@ -537,16 +537,45 @@ use strict;
         my ($self, $idx, $info) = @_;
 
         # for tags, merge lists without duplicates instead of overwriting
-        undef $info->{tags} if ($info->{tags} eq '');
-        foreach my $tag (@{$self->{itemArray}->[$idx]->{tags}})
+
+        $info->{tags} = '' if (! defined  $info->{tags});
+        # tags are either saved as an XML tag or an attribute of the item tag
+        # they need to be "normalized"
+        if (ref $info->{tags} ne "ARRAY")
         {
-            my $tagExists = 0;
-            foreach my $infoTag (@{$info->{tags}})
-            {
-                $tagExists = 1 if ((@{$tag})[0] eq (@{$infoTag})[0]);
-            }
-            push @{$info->{tags}}, $tag if (! $tagExists);
+            my @ar0 = ( $info->{tags} );
+            my @ar1 = ( \@ar0 );
+            $info->{tags} = \@ar1;
         }
+        if (defined $self->{itemArray}->[$idx]->{tags})
+        {
+	        if (ref $self->{itemArray}->[$idx]->{tags} ne "ARRAY" )
+	        {
+	            my @ar2 = ( $self->{itemArray}->[$idx]->{tags} );
+	            my @ar3 = ( \@ar2 );
+	            $self->{itemArray}->[$idx]->{tags} = \@ar3;
+	        }
+	        foreach my $tag (@{$self->{itemArray}->[$idx]->{tags}})
+	        {
+	            if ((@{$tag})[0] ne '')
+	            {
+	                if ((@{$info->{tags}})[0]->[0] eq '')
+	                {
+	                    (@{$info->{tags}})[0]->[0] = (@{$tag})[0] if (@{$tag})[0] ne '';
+	                }
+	                else
+	                {
+	                    my $tagExists = 0;
+	                    foreach my $infoTag (@{$info->{tags}})
+	                    {
+	                        $tagExists = 1 if ((@{$tag})[0] eq (@{$infoTag})[0]);
+	                    }
+	                    push @{$info->{tags}}, $tag if (! $tagExists);
+	                }
+	            }
+	        }
+        }
+        undef $info->{tags} if ((@{$info->{tags}})[0]->[0] eq '');
         for my $field (@{$self->{model}->{fieldsNames}})
         {
             next if $field eq $self->{model}->{commonFields}->{id};
