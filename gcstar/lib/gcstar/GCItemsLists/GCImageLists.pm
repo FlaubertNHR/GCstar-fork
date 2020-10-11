@@ -1175,7 +1175,6 @@ my $timeOutBetweenEnhancements = 50;
         $self->{scroll}->set_shadow_type('none');
 
         $self->{searchEntry} = new Gtk3::Entry;
-        #$self->{list} = new GCBaseImageList($self, $columns);
         
         $self->{orderSet} = 0;
         $self->{sortButton} = Gtk3::Button->new;
@@ -1204,10 +1203,8 @@ my $timeOutBetweenEnhancements = 50;
             return 0;
         });
 
-        #$self->{scroll}->add_with_viewport($self->{list});
         $self->{mainList} = new Gtk3::VBox(0,0);
         $self->{scroll}->add_with_viewport($self->{mainList});
-        #$self->{list}->initPixmaps;
 
         $self->pack_start($self->{sortButton},0,0,0);
         $self->pack_start($self->{scroll},1,1,0);
@@ -2029,9 +2026,7 @@ my $timeOutBetweenEnhancements = 50;
         return if our $AUTOLOAD =~ /::DESTROY$/;
         (my $name = $AUTOLOAD) =~ s/.*?::(.*)/$1/;
         my $self = shift;
-        #GCUtils::printStack(6);
-        #print "CALLING $name\n";
-        return $self->{currentList}->$name(@_);
+        return $self->{currentList}->$name(@_) if $self->{currentList};
     }
 }
 
