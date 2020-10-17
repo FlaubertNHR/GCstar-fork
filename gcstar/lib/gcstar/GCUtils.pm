@@ -507,6 +507,41 @@ sub setWidgetPixmap
     $styleContext->add_provider($cssProvider, 600);
 }
 
+sub setWidgetColor
+{
+    my ($widget, $id, $color) = @_;
+    
+    my $cssProvider = Gtk3::CssProvider->new();
+    my $cssTheme = "#$id { background-color: \"$color\"); }";
+    $cssProvider->load_from_data ($cssTheme);
+    $widget->set_name($id);
+    my $styleContext = $widget->get_style_context();
+    $styleContext->add_provider($cssProvider, 600);
+}
+
+sub getColor
+{
+    my ($c, $d) = @_;
+    
+    my @colors = split m/,/, $c;
+    ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors && $d eq 'white';
+    ($colors[0], $colors[1], $colors[2]) = (0, 0, 0) if !@colors && $d eq 'black';
+    my $color = new Gtk3::Gdk::RGBA($colors[0]/65535, $colors[1]/65535, $colors[2]/65535, 1);
+    return $color;
+}
+
+sub color_to_string
+{
+    # Convert a gdk::color to an rrggbbaa hex
+    my ($color) = @_;
+    my $color_string;
+
+    $color_string = sprintf("%.2X", int($color->red  *256))
+                  . sprintf("%.2X", int($color->green*256))
+                  . sprintf("%.2X", int($color->blue *256));
+    return $color_string;
+}
+
 use File::Basename;
 use File::Path;
 use File::Copy;

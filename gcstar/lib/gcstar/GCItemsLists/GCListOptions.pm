@@ -181,20 +181,9 @@ use Gtk3;
     
     sub changeColor
     {
-        my ($self, $type) = @_;
+        my ($self, $type, $color) = @_;
         
-        my $dialog = new Gtk3::ColorSelectionDialog($self->{lang}->{ImagesOptionsSelectColor});
-        my $vboxPicture = new Gtk3::VBox(0,0);
-        my @colors = split m/,/, $self->{'ml'.$type};
-        my $previous = new Gtk3::Gdk::Color($colors[0], $colors[1], $colors[2], 0);
-        $dialog->get_color_selection->set_current_color($previous) if $previous;
-        my $response = $dialog->run;
-        if ($response eq 'ok')
-        {
-            my $color = $dialog->get_color_selection->get_current_color;
-            $self->{'ml'.$type} = join ',',$color->red, $color->green, $color->blue;
-        }
-        $dialog->destroy;
+        $self->{'ml'.$type} = join ',',$color->red, $color->green, $color->blue;
     }
     
     sub activateColors
@@ -270,18 +259,19 @@ use Gtk3;
         $self->{optionStyle}->setValues(\@styleValues);
        
         $self->{labelBg} = new GCLabel($self->{lang}->{ImagesOptionsBg});
-        $self->{buttonBg} = new Gtk3::Button($self->{lang}->{ImagesOptionsSelectColor});
+        $self->{buttonBg} = new Gtk3::ColorButton;
+        $self->{buttonBg}->set_rgba(GCUtils::getColor($optionsManager->{options}->{listBgColor},'white'));
         $self->{buttonBg}->set_tooltip_text($self->{lang}->{ImagesOptionsBgTooltip});
-        $self->{buttonBg}->signal_connect('clicked' => sub {
-            $self->changeColor('bg');
+        $self->{buttonBg}->signal_connect('color-set' => sub {
+            $self->changeColor('bg',$self->{buttonBg}->get_color());
         });
-        
         $self->{labelFg} = new GCLabel($self->{lang}->{ImagesOptionsFg});
-        $self->{buttonFg} = new Gtk3::Button($self->{lang}->{ImagesOptionsSelectColor});
-        $self->{buttonFg}->signal_connect('clicked' => sub {
-            $self->changeColor('fg');
-        });
+        $self->{buttonFg} = new Gtk3::ColorButton();
+        $self->{buttonFg}->set_rgba(GCUtils::getColor($optionsManager->{options}->{listFgColor},'white'));        
         $self->{buttonFg}->set_tooltip_text($self->{lang}->{ImagesOptionsFgTooltip});
+        $self->{buttonFg}->signal_connect('color-set' => sub {
+            $self->changeColor('fg',$self->{buttonFg}->get_color());
+        });
         $self->{groupItems} = new GCLabel($self->{lang}->{DetailedOptionsGroupItems});
         $self->{groupByOption} = new GCFieldSelector(0, undef, 1, 0, 0);
         $self->{groupByOption}->setModel($parent->{model});

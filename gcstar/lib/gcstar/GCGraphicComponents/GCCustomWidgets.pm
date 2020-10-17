@@ -126,21 +126,6 @@ use strict;
         }
     }
 
-
-    sub convert_color_to_string
-    {
-        # Convert a gdk::color to an rrggbbaa hex 
-        my ($color, $alpha) = @_;
-        my $color_string;
-
-        $color_string = sprintf("%.2X", floor($color->red  /256))
-                      . sprintf("%.2X", floor($color->green/256))
-                      . sprintf("%.2X", floor($color->blue /256))
-                      . sprintf("%.2X", $alpha);
-
-        return $color_string;
-    }
-
     sub draw_stars
     {
         # Draw the stars on the control 

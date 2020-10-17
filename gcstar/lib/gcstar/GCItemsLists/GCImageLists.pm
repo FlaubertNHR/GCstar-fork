@@ -1,4 +1,4 @@
-﻿package GCImageLists;
+package GCImageLists;
 
 ###################################################
 #
@@ -1413,6 +1413,13 @@ my $timeOutBetweenEnhancements = 50;
         # Default value for align
         $self->{style}->{groupAlign} = 'center';
 
+        my @colors = split m/,/, $self->{preferences}->listFgColor;
+        ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors;
+        my $red   = int($colors[0] / 257);
+        my $green = int($colors[1] / 257);
+        my $blue   = int($colors[2] / 257);
+        $self->{style}->{activeBgValue} = ($red << 16) + ($green << 8) + $blue;
+
         if ($self->{style}->{withImage})
         {
             $self->{style}->{bgPixmap} = $bgdir.'/list_bg.png';
@@ -1443,12 +1450,6 @@ my $timeOutBetweenEnhancements = 50;
                                                                 $self->{style}->{vboxWidth},
                                                                 $self->{style}->{vboxHeight},
                                                                 1);
-            my @colors = split m/,/, $self->{preferences}->listFgColor;
-            ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors;
-            my $red   = int($colors[0] / 257);
-            my $green = int($colors[1] / 257);
-            my $blue   = int($colors[2] / 257);
-            $self->{style}->{activeBg} = ($red << 16) + ($green << 8) + $blue;
 
             if ($self->{style}->{withReflect}) 
             {
@@ -1463,17 +1464,13 @@ my $timeOutBetweenEnhancements = 50;
         }
         else
         {
-            my @colors = split m/,/, $self->{preferences}->listBgColor;
-            ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors;
-            $self->{style}->{inactiveBg} = new Gtk3::Gdk::Color($colors[0], $colors[1], $colors[2], 0);
-            @colors = split m/,/, $self->{preferences}->listFgColor;
-            ($colors[0], $colors[1], $colors[2]) = (0, 0, 0) if !@colors;
-            $self->{style}->{activeBg} = new Gtk3::Gdk::Color($colors[0], $colors[1], $colors[2], 0);
-            $self->{mainList}->get_parent->modify_bg('normal', $self->{style}->{inactiveBg});
-            $self->{mainList}->get_parent->modify_bg('active', $self->{style}->{inactiveBg});
-            $self->{mainList}->get_parent->modify_bg('prelight', $self->{style}->{inactiveBg});
-            $self->{mainList}->get_parent->modify_bg('selected', $self->{style}->{inactiveBg});
-            $self->{mainList}->get_parent->modify_bg('insensitive', $self->{style}->{inactiveBg});
+            $self->{style}->{inactiveBg} = GCUtils::getColor($self->{preferences}->listBgColor, 'white');
+            $self->{style}->{activeBg} = GCUtils::getColor($self->{preferences}->listFgColor, 'black');
+            $self->{mainList}->get_parent->override_background_color('normal', $self->{style}->{inactiveBg});
+            $self->{mainList}->get_parent->override_background_color('active', $self->{style}->{inactiveBg});
+            $self->{mainList}->get_parent->override_background_color('prelight', $self->{style}->{inactiveBg});
+            $self->{mainList}->get_parent->override_background_color('selected', $self->{style}->{inactiveBg});
+            $self->{mainList}->get_parent->override_background_color('insensitive', $self->{style}->{inactiveBg});
         }
     }
 
@@ -1488,11 +1485,11 @@ my $timeOutBetweenEnhancements = 50;
         else
         {
             $self->set_border_width(5);
-            $list->get_parent->modify_bg('normal', $self->{style}->{inactiveBg});
-            $list->get_parent->modify_bg('active', $self->{style}->{inactiveBg});
-            $list->get_parent->modify_bg('prelight', $self->{style}->{inactiveBg});
-            $list->get_parent->modify_bg('selected', $self->{style}->{inactiveBg});
-            $list->get_parent->modify_bg('insensitive', $self->{style}->{inactiveBg});
+            $list->get_parent->override_background_color('normal', $self->{style}->{inactiveBg});
+            $list->get_parent->override_background_color('active', $self->{style}->{inactiveBg});
+            $list->get_parent->override_background_color('prelight', $self->{style}->{inactiveBg});
+            $list->get_parent->override_background_color('selected', $self->{style}->{inactiveBg});
+            $list->get_parent->override_background_color('insensitive', $self->{style}->{inactiveBg});
         }
     }
 
@@ -1587,7 +1584,7 @@ my $timeOutBetweenEnhancements = 50;
         
         if ($self->{style}->{withImage})
         {
-            my ($result, $color) = Gtk3::Gdk::Color::parse('#000000');
+            my $color = Gtk3::Gdk::RGBA::parse('#000000');
             $label = new GCColorLabel($color);
             $label->set_markup('<span '.$self->{style}->{groupStyle}.">$fixedTitle</span>");
             GCUtils::setWidgetPixmap($label, $self->{groupBgFile});
@@ -1595,7 +1592,7 @@ my $timeOutBetweenEnhancements = 50;
         else
         {
             $label = new GCColorLabel($self->{style}->{activeBg});
-            $label->set_markup('<span weight="bold" color="'.$self->{style}->{inactiveBg}->to_string."\">$fixedTitle</span>");
+            $label->set_markup('<span weight="bold" color="#'.GCUtils::color_to_string($self->{style}->{inactiveBg})."\">$fixedTitle</span>");
         }
         $label->set_justify($self->{style}->{groupAlign});
         $label->set_padding($GCUtils::halfMargin, $GCUtils::halfMargin);

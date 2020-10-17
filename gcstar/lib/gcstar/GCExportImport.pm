@@ -377,7 +377,7 @@ use GCDialogs;
 #                my $button = Gtk3::Button->new_from_stock('gtk-select-color');
 #                $button->signal_connect('clicked' => sub {
 #                    my $dialog = new Gtk3::ColorSelectionDialog($label);
-#                    my $previous = Gtk3::Gdk::Color->parse($entry->get_text);
+#                    my $previous = Gtk3::Gdk::RGBA->parse($entry->get_text);
 #                    $dialog->get_color_selection->set_current_color($previous) if $previous;
 #                    my $response = $dialog->run;
 #                    if ($response eq 'ok')

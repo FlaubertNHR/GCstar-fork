@@ -91,7 +91,7 @@ use strict;
             my $pixbuf = $self->createPixbuf($info, $cacheRefresh);
             if (! $self->{style}->{withImage})
             {
-                $self->modify_bg('normal', $self->{style}->{inactiveBg});
+                $self->override_background_color('normal', $self->{style}->{inactiveBg});
             }
             $self->{previousPixbuf} = $pixbuf->copy;
             ($self->get_children)[0]->set_from_pixbuf($pixbuf);
@@ -300,14 +300,17 @@ use strict;
         $self->{selected} = 1;
         if (! $self->{style}->{withImage})
         {
-            $self->modify_bg('normal', $self->{style}->{activeBg});
+            $self->override_background_color('normal', $self->{style}->{activeBg});
         }
         # $self->savePicture
         #     unless $keepPrevious;
         my $pixbuf = $self->createPixbuf($self->{info}, 0, 1.1);
         
         $pixbuf->saturate_and_pixelate($pixbuf, 1.5, 0);
-        $pixbuf = $pixbuf->composite_color_simple ($pixbuf->get_width, $pixbuf->get_height, 'nearest',220, 128, $self->{style}->{activeBg}, $self->{style}->{activeBg});
+        $pixbuf = $pixbuf->composite_color_simple ( $pixbuf->get_width, $pixbuf->get_height, 
+                                                    'nearest',220, 128, 
+                                                    $self->{style}->{activeBgValue}, 
+                                                    $self->{style}->{activeBgValue});
         ($self->get_children)[0]->set_from_pixbuf($pixbuf);
     }
     
@@ -315,7 +318,7 @@ use strict;
     {
         my ($self) = @_;
 
-        $self->modify_bg('normal', $self->{style}->{inactiveBg})
+        $self->override_background_color('normal', $self->{style}->{inactiveBg})
             if (! $self->{style}->{withImage});
         $self->restorePicture;
         $self->{selected} = 0;

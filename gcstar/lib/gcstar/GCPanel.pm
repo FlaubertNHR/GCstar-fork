@@ -767,7 +767,7 @@ use strict;
         my $hboxMargins = new Gtk3::HBox(0,0);
         $hboxMargins->pack_start($self->{inBox}, 1, 1, 50);
         $self->{mainBox} = new Gtk3::EventBox;
-        $self->{mainBox}->modify_bg('normal', $self->{styles}->{page}->{bgColor});
+        $self->{mainBox}->override_background_color('normal', $self->{styles}->{page}->{bgColor});
         $self->{mainBox}->add($hboxMargins);
 
         my $realMain = new Gtk3::VBox(0,0);
@@ -819,7 +819,7 @@ use strict;
         close STYLE;
         foreach (keys %{$self->{styles}})
         {
-            $self->{styles}->{$_}->{bgColor} = Gtk3::Gdk::Color::parse($self->{styles}->{$_}->{bg});
+            $self->{styles}->{$_}->{bgColor} = Gtk3::Gdk::RGBA::parse($self->{styles}->{$_}->{bg});
             $self->{styles}->{$_}->{style} = $self->{styles}->{$_}->{style}
                                            . " foreground='".$self->{styles}->{$_}->{color}."'";
         }
@@ -903,7 +903,7 @@ use strict;
         $self->{style}->{$name} = $style;
         if ($self->{styles}->{$style}->{bgColor})
         {
-            $widget->modify_bg('normal', $self->{styles}->{$style}->{bgColor});
+            $widget->override_background_color('normal', $self->{styles}->{$style}->{bgColor});
         }
 
         if ($widget->isa('GCColorLabel') || $widget->isa('GCColorText'))
@@ -914,19 +914,19 @@ use strict;
         
         if ($widget->isa('GCColorExpander'))
         {
-            my $arrowColor = Gtk3::Gdk::Color::parse($self->{styles}->{expander}->{arrow});
+            my $arrowColor = Gtk3::Gdk::RGBA::parse($self->{styles}->{expander}->{arrow});
             my $prelightColor;
             if (exists $self->{styles}->{expander}->{prelight})
             {
-                $prelightColor = Gtk3::Gdk::Color::parse($self->{styles}->{expander}->{prelight});
+                $prelightColor = Gtk3::Gdk::RGBA::parse($self->{styles}->{expander}->{prelight});
             }
             else
             {
                 $prelightColor = $self->{styles}->{expander}->{bgColor};
             }
             
-            $widget->modify_bg('prelight', $prelightColor);
-            $widget->get_label_widget->modify_bg('prelight', $prelightColor);
+            $widget->override_background_color('prelight', $prelightColor);
+            $widget->get_label_widget->override_background_color('prelight', $prelightColor);
             $widget->modify_fg('normal', $arrowColor);
             $widget->modify_fg('prelight', $arrowColor);
         }
@@ -1302,7 +1302,7 @@ use strict;
             $self->{mailButton}->hide;
             $self->{itemBackButton}->hide;
         }
-   }
+    }
 
     sub setBorrowers
     {

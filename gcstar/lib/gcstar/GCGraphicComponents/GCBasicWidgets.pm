@@ -2341,7 +2341,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         bless ($self, $class);
 
         $listType = 0 if !$listType;
-        $self->modify_bg('normal', $color);
+        $self->override_background_color('normal', $color);
         $self->{label} = Gtk3::Label->new;
         $self->{label}->show;
         $self->{hboxFill} = new Gtk3::HBox(0,0);
@@ -2377,7 +2377,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setBgColor
     {
         my ($self, $color) = @_;
-        $self->modify_bg('normal', $color);
+        $self->override_background_color('normal', $color);
     }
 
     sub set_justify
@@ -2449,7 +2449,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->set_wrap_mode('word');
         $self->{background} = $color;
         $self->modify_base('normal', $color);
-        $self->modify_bg('normal', $color);
+        $self->override_background_color('normal', $color);
         $self->set_border_width($GCUtils::halfMargin);
 
         my $layout = $self->create_pango_layout('G');
@@ -2646,7 +2646,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{text}->set_wrap_mode('word');
         $self->{background} = $color;
         $self->{text}->modify_base('normal', $color);
-        $self->{text}->modify_bg('normal', $color);
+        $self->{text}->override_background_color('normal', $color);
         $self->{text}->set_border_width($GCUtils::halfMargin);
         $self->set_border_width(0);
         $self->set_shadow_type('none');
