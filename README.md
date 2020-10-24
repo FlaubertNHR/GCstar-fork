@@ -12,9 +12,9 @@ The application is written in Perl with Gtk modules : it runs on Linux, Windows 
 
 The upstream project is [GCstar](http://www.gcstar.org/index.en.php) by Tian. The source was available under GPL licence on the [SVN repository](http://gna.org/projects/gcstar) (closed in May 2017). There is also a [discussion forum](http://forums.gcstar.org/).
 
-GCstar uses a plugin system to gather information on collection items by scrapping various web sites. The developpement of these plugins is currently very distributed : some appear in forums ( https://forum.ubuntu-fr.org/viewtopic.php?id=1919911 , http://forums.gcstar.org/ ), others in open sources repositories.
+GCstar uses a plugin system to gather information on collection items by scraping various web sites. The development of these plugins is currently very distributed : some appear in forums ( https://forum.ubuntu-fr.org/viewtopic.php?id=1919911 , http://forums.gcstar.org/ ), others in open source repositories.
 
-This repository was created directly from the SVN using **git-svn**, trying to preserve tags and authors (some emails must be wrong though). The [master](https://gitlab.com/Kerenoc/GCstar/tree/master) branch was intended to be pulled directly from upstream "trunk" (**latest synchronisation 2017/05/15**). The [Test](https://gitlab.com/Kerenoc/GCstar/tree/Test) branch merges all current changes and should be used. As the original SVN repository is now unavailable, this GIT repository seems to be the best way to get the source code of GCstar.
+This repository was created directly from the SVN repo using **git-svn**, trying to preserve tags and authors (some emails must be wrong though). The [master](https://gitlab.com/Kerenoc/GCstar/tree/master) branch was intended to be pulled directly from upstream "trunk" (**latest synchronisation 2017/05/15**). The [Test](https://gitlab.com/Kerenoc/GCstar/tree/Test) branch merges all current changes and should be used. As the original SVN repository is now unavailable, this GIT repository seems to be the best way to get the source code of GCstar.
 
 GCstar can be used with 2 Android apps:
 
