@@ -761,7 +761,7 @@ use strict;
         $self->{inBox} = new Gtk3::VBox(0, 0);
         $self->{inBox}->set_border_width($self->{margin});
        
-        $self->set_name('GCItemFrame');
+        $self->set_name('GCReadOnlyPanel');
 
         $self->{inBox} = new Gtk3::VBox(0, 0);
         my $hboxMargins = new Gtk3::HBox(0,0);
@@ -1166,6 +1166,8 @@ use strict;
 
         bless ($self, $class);
 
+        $self->set_name('GCFormPanel');
+
         $self->{withSeparator} = 1;
         $self->{locked} = 0;
         $self->{colSpacing} = $self->{margin};
@@ -1173,8 +1175,6 @@ use strict;
 
         $self->{mainBox} = new Gtk3::VBox(0, 0);
         $self->{mainBox}->set_border_width($self->{margin});
-
-        $self->set_name('GCItemFrame');
 
         my $realMain = new Gtk3::VBox(0,0);
 

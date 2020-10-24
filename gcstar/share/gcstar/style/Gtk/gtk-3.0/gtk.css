@@ -1,0 +1,10 @@
+#GCFormPanel { 
+    background-color: #ADD8E6;
+}
+
+button { 
+    background-color: skyblue; border-radius: 3; border-width: 2; border-style: outset;
+}
+button:hover { background: turquoise; border-color: #8bb; }
+#GCOptionsTabs { background-color: blue; }
+menubar { background-color: darkcyan ; border-radius: 3; border-width: 2; border-style: outset; }

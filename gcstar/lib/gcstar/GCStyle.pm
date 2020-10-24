@@ -38,13 +38,19 @@
 
     sub initStyles
     {
+        my %defaultStyle;
+        $defaultStyle{dir} = '';
+        $defaultStyle{rcFile} = 0;
+        $defaultStyle{name} = 'Default';
+        $styles{Default} = \%defaultStyle;
+        
         foreach (glob $ENV{GCS_SHARE_DIR}.'/style/*')
         {
             my $style = basename($_);
             next if $style eq 'CVS';
             my %tmpStyle;
             $tmpStyle{dir} = $_;
-            $tmpStyle{rcFile} = $tmpStyle{dir}.'/gtkrc';
+            $tmpStyle{rcFile} = $tmpStyle{dir}.'/gtk-3.0/gtk.css';
             $tmpStyle{name} = $style;
             $styles{$style} = \%tmpStyle;
         }

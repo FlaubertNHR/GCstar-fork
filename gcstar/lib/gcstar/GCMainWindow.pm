@@ -3573,8 +3573,21 @@ use Gtk3;
 
         $self->{modelsFactory} = new GCModelsCache($self);
 
-        #GTK deprecated Gtk3::Rc->parse($self->{style}->{rcFile});
-
+        # GTK3 : use CSS instead of Rc files
+        if ($self->{style}->{rcFile} && -r GCUtils::localName($self->{style}->{rcFile}))
+        {
+            my $cssProvider = Gtk3::CssProvider->new();
+            my $styleContext = $self->get_style_context();
+            eval
+            {
+                $cssProvider->load_from_file (Glib::IO::File::new_for_path($self->{style}->{rcFile}));
+                Gtk3::StyleContext::add_provider_for_screen($self->get_toplevel()->get_screen(),$cssProvider, 600);
+            };
+        }
+        else
+        {
+            print "\nDBG style ".$self->{style}->{name}." not ported to Gtk3, missing file ".$self->{style}->{rcFile};
+        }
         $self->{AccelMapFile} = $ENV{GCS_CONFIG_HOME}.'/AccelMap';
         $self->{agent} = 'Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0';
         $self->{ignoreString} = 'gcf_000_ignore';

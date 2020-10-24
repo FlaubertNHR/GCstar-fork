@@ -499,12 +499,13 @@ sub setWidgetPixmap
 
     $imageFile = localName($imageFile);
     my $cssProvider = Gtk3::CssProvider->new();
-    my $cssTheme = "#my_win_id { background-image: url(\"$imageFile\"); }";
+    my $cssTheme = "#backgroundImage { background-image: url(\"$imageFile\"); }";
     $cssTheme =~ s/\\/\/\//g if ($^O =~ /win32/i);
     $cssProvider->load_from_data ($cssTheme);
-    $widget->set_name("my_win_id");
+    $widget->set_name("backgroundImage");
     my $styleContext = $widget->get_style_context();
-    $styleContext->add_provider($cssProvider, 600);
+    # print "\nDBG styleContext ".$styleContext->get_path()->to_string();
+    $styleContext->add_provider($cssProvider, 700);
 }
 
 sub setWidgetColor
@@ -512,11 +513,11 @@ sub setWidgetColor
     my ($widget, $id, $color) = @_;
     
     my $cssProvider = Gtk3::CssProvider->new();
-    my $cssTheme = "#$id { background-color: \"$color\"); }";
+    my $cssTheme = "#$id { background-color: \"$color\"; }";
     $cssProvider->load_from_data ($cssTheme);
     $widget->set_name($id);
     my $styleContext = $widget->get_style_context();
-    $styleContext->add_provider($cssProvider, 600);
+    $styleContext->add_provider($cssProvider, 700);
 }
 
 sub getColor
