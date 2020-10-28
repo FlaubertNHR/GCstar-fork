@@ -955,6 +955,8 @@ use strict;
         elsif($info->{type} =~ /list$/o)
         {
             my $number = GCUtils::listNameToNumber($info->{type});
+            my $label = $self->{model}->getDisplayedText($info->{label});
+            undef $label if $number eq 1; # prevent duplication of label
             my @labels;
             for my $i (1..$number)
             {
@@ -963,7 +965,7 @@ use strict;
             $widget = new GCColorTable($number, \@labels,
                                        $self->{styles}->{label},
                                        $self->{styles}->{field},
-                                       $self->{model}->getDisplayedText($info->{label}));            
+                                       $label);
         }
         elsif ($info->{type} eq 'url')
         {
