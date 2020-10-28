@@ -3573,6 +3573,9 @@ use Gtk3;
 
         $self->{modelsFactory} = new GCModelsCache($self);
 
+        my $settings = Gtk3::Settings::get_default();
+        $settings->set_long_property("gtk-menu-images", 1, "GCstar:init");
+        
         # GTK3 : use CSS instead of Rc files
         if ($self->{style}->{rcFile} && -r GCUtils::localName($self->{style}->{rcFile}))
         {
