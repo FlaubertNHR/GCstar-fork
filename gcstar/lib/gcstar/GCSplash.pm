@@ -61,12 +61,11 @@ use Gtk3;
         $self->{progress} = new Gtk3::ProgressBar;
         $self->{progress}->set_size_request(240,-1);
 
-        my ($result1, $color_fg) = Gtk3::Gdk::RGBA::parse('#1c86ee');
-        my ($result2, $color_progress_bg) = Gtk3::Gdk::RGBA::parse('#ffffff');
-        my ($result3, $color_progress_fg) = Gtk3::Gdk::RGBA::parse('#1c86ee');
-        my ($result4, $color_progress_text) = Gtk3::Gdk::RGBA::parse('#cdad00');
+        my $color_fg = Gtk3::Gdk::RGBA::parse('#1c86ee');
+        my $color_progress_bg = Gtk3::Gdk::RGBA::parse('#ffffff');
+        my $color_progress_fg = Gtk3::Gdk::RGBA::parse('#1c86ee');
 
-        $self->{label}->modify_fg('normal', $color_fg);
+        $self->{label}->override_color('normal', $color_fg);
         $self->{progress}->override_background_color('normal', $color_progress_bg);
         $self->{progress}->override_background_color('active', $color_progress_fg);
         $self->{progress}->override_background_color('prelight', $color_progress_fg);
@@ -74,7 +73,6 @@ use Gtk3;
         my $eventbox = Gtk3::EventBox->new();
         my $img = Gtk3::Image->new();
         $img->set_from_file($self->{splashImage});
-
 
         my $inbox = new Gtk3::Fixed;
         $eventbox->add($inbox);

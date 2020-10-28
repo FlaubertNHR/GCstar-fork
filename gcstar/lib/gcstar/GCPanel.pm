@@ -927,8 +927,8 @@ use strict;
             
             $widget->override_background_color('prelight', $prelightColor);
             $widget->get_label_widget->override_background_color('prelight', $prelightColor);
-            $widget->modify_fg('normal', $arrowColor);
-            $widget->modify_fg('prelight', $arrowColor);
+            $widget->override_color('normal', $arrowColor);
+            $widget->override_color('prelight', $arrowColor);
         }
     }
     

@@ -2448,7 +2448,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->set_editable(0);
         $self->set_wrap_mode('word');
         $self->{background} = $color;
-        $self->modify_base('normal', $color);
         $self->override_background_color('normal', $color);
         $self->set_border_width($GCUtils::halfMargin);
 
@@ -2645,7 +2644,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{text}->set_editable(0);
         $self->{text}->set_wrap_mode('word');
         $self->{background} = $color;
-        $self->{text}->modify_base('normal', $color);
         $self->{text}->override_background_color('normal', $color);
         $self->{text}->set_border_width($GCUtils::halfMargin);
         $self->set_border_width(0);
