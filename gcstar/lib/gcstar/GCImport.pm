@@ -109,23 +109,13 @@ use GCExportImport;
         my $self  = $class->SUPER::new($parent, $parent->{lang}->{ImportListTitle}, 'import');
         bless ($self, $class);
 
-        my $vboxInsert = new Gtk3::VBox(0,0);
-        $vboxInsert->set_border_width(0);
-
         $self->{newList} = Gtk3::RadioButton->new_with_label_from_widget(undef,$parent->{lang}->{ImportNewList});
         $self->{currentList} = Gtk3::RadioButton->new_with_label_from_widget($self->{newList}, $parent->{lang}->{ImportCurrentList});
                
-#       $vboxInsert->pack_start($self->{newList},1,1,0);
-#       $vboxInsert->pack_start($self->{currentList},1,1,0);
-#        
-#       $self->get_content_area->pack_start(new Gtk3::HSeparator, 1, 1, 5);
-#       $self->get_content_area->pack_start($vboxInsert,0,0,0);
-
-        # $self->{dataTable}->resize(4, 2);
-        $self->{dataTable}->attach($self->{newList}, 0, 0, 2, 1);
+        $self->{dataTable}->attach($self->{newList},     0, 0, 2, 1);
         $self->{dataTable}->attach($self->{currentList}, 0, 1, 2, 1);
-        $self->{dataTable}->attach($self->{labelFile}, 0, 3, 1, 1);
-        $self->{dataTable}->attach($self->{file}, 1, 3, 1, 1);
+        $self->{dataTable}->attach($self->{labelFile},   0, 2, 1, 1);
+        $self->{dataTable}->attach($self->{file},        1, 2, 1, 1);
 
         $self->{fieldsButtonLabel} = $parent->{lang}->{ImportFieldsTitle};
         $self->{fieldsTip} = $parent->{lang}->{ImportFieldsTip};

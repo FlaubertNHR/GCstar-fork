@@ -97,14 +97,14 @@ use GCExportImport;
             {value => 'asc', displayed => $ascStockLabel},
             {value => 'desc', displayed => $descStockLabel},
         ]);
-        $self->{dataTable}->resize(4, 2);
-        $self->{dataTable}->attach($self->{filter}, 0, 2, 0, 1, 'fill', 'fill', 0, 0);
-        $self->{dataTable}->attach($self->{sortLabel}, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-        $self->{dataTable}->attach($self->{sorter}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
-        $self->{dataTable}->attach($self->{orderLabel}, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
-        $self->{dataTable}->attach($self->{order}, 1, 2, 2, 3, 'fill', 'fill', 0, 0);
-        $self->{dataTable}->attach($self->{labelFile}, 0, 1, 3, 4, 'fill', 'fill', 0, 0);
-        $self->{dataTable}->attach($self->{file}, 1, 2, 3, 4, ['fill', 'expand'], 'fill', 0, 0);
+
+        $self->{dataTable}->attach($self->{filter},     0, 0, 2, 1);
+        $self->{dataTable}->attach($self->{sortLabel},  0, 1, 1, 1);
+        $self->{dataTable}->attach($self->{sorter},     1, 1, 1, 1);
+        $self->{dataTable}->attach($self->{orderLabel}, 0, 2, 1, 1);
+        $self->{dataTable}->attach($self->{order},      1, 2, 1, 1);
+        $self->{dataTable}->attach($self->{labelFile},  0, 3, 1, 1);
+        $self->{dataTable}->attach($self->{file},       1, 3, 1, 1);
 
         return $self;
     }
