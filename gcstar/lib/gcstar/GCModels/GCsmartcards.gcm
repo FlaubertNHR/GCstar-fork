@@ -368,7 +368,7 @@ name="GCsmartcards">
                                 </item>
                         </item>
                         <item type="line">
-                                <item expand="true" for="deleteButton" type="special" />
+                                <!-- <item expand="true" for="deleteButton" type="special" /> -->
                         </item>
                 </panel>
 
