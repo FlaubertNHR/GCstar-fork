@@ -827,10 +827,10 @@ name="GCminicars">
 					<item rows="3" type="table">
 						<item col="0" for="borrower" row="0" type="label" />
 						<item col="1" for="borrower" row="0" type="value" />
-						<item col="2" for="mailButton" row="0" type="special" />
+						<!-- <item col="2" for="mailButton" row="0" type="special" /> -->
 						<item col="0" for="lendDate" row="1" type="label" />
 						<item col="1" for="lendDate" row="1" type="value" />
-						<item col="2" for="itemBackButton" row="1" type="special" />
+						<!-- <item col="2" for="itemBackButton" row="1" type="special" /> -->
 					</item>
 					<item align="left" for="borrowings" type="label" />
 					<item expand="true" type="line">
@@ -883,7 +883,7 @@ name="GCminicars">
 				</item>
 			</item>
 			<item type="line">
-				<item expand="true" for="deleteButton" type="special" />
+				<!-- <item expand="true" for="deleteButton" type="special" /> -->
 			</item>
 		</panel>
 
