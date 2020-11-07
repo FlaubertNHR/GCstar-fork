@@ -569,17 +569,19 @@ name="GCfilms">
 					</item>
 				</item>
 			</item>
-			<item type="line">
-				<item type="label" for="actors" row="1" col="0"/>
-				<item type="value" for="actors" row="1" col="1" expand="true" flat="true" height="100"/>
+			<item type="table" rows="3" cols="2">
+				<item type="label" for="actors" row="0" col="0"/>
+				<item type="value" for="actors" row="0" col="1" expand="true" flat="true" height="100"/>
+				<item type="label" for="synopsis" row="1" col="0"/>
+				<item type="value" for="synopsis" row="1" col="1" height="100" expand="true"/>
+				<item type="label" for="comment" row="2" col="0"/>
+				<item type="value" for="comment" row="2" col="1" height="100" expand="true"/>
             </item>
             <item type="line">
-				<item type="label" for="synopsis"/>
-				<item type="value" for="synopsis" height="100" expand="true"/>
-            </item>
-            <item type="line">
-				<item type="label" for="comment"/>
-				<item type="value" for="comment" height="100" expand="true"/>
+                <item type="expander" title="PanelTags">
+                    <item expand="true" for="tags" type="value"/>
+                    <item type="value" for="favourite" values="favouriteYesno" collapse="true"/>
+                </item>
             </item>
             <item type="line">
 				<item type="expander" title="Details">
@@ -621,12 +623,6 @@ name="GCfilms">
 					</item>
 				</item>
             </item>
-            <item type="line">
-				<item type="expander" title="PanelTags">
-					<item expand="true" for="tags" type="value"/>
-					<item type="value" for="favourite" values="favouriteYesno" collapse="true"/>
-				</item>
-			</item>
 		</panel>
 	</panels>
 
