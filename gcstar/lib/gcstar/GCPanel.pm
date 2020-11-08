@@ -436,29 +436,31 @@ use strict;
             my $right = $left + ($info->{colspan} ? $info->{colspan} : 1);
             my $top = $info->{row};
             my $bottom = $top + ($info->{rowspan} ? $info->{rowspan} : 1);
-            my $fill = [];
-            push @$fill, 'fill' if $info->{expand} ne 'false';
-            push @$fill, 'expand' if $info->{expand} eq 'true';
             if ($info->{expand} eq 'shrink')
             {
-                $fill = ['expand', 'fill'];
                 my $hbox = new Gtk3::HBox(0,0);
                 $hbox->pack_start($widget,0,0,0);
                 $widget = $hbox;
             }
+            $widget->set_hexpand(1) if $info->{expand} eq 'true';
+            $widget->set_halign('fill') if $info->{expand} ne 'false';
             if ($info->{expand} eq 'horizontal')
             {
+                $widget->set_halign('fill');
                 $container->attach($widget, $left, $top, $right-$left, $bottom-$top);
             }
             else
             {
                 $container->attach($widget, $left, $top, $right-$left, $bottom-$top);
+                #$widget->set_vexpand(1) if $info->{expand} eq 'true';
+                $widget->set_valign('fill') if $info->{expand} ne 'false';
             }
             $container->queue_resize();
         }
         else
         {
             my $expand = ($info->{expand} eq 'true') ? 1 : 0;
+            $widget->set_hexpand($expand);
             if ($container->isa('Gtk3::VBox'))
             {
                 my $margin = $self->{halfMargin};
@@ -666,7 +668,8 @@ use strict;
             elsif ($_->{type} eq 'table')
             {
                 # GTK3 seems to be more strict on the existence of rows and cols
-                print "\nDBG GCPanel Table : check rows and cols in model ".$_->{rows}." ".$_->{cols};
+                print "\nDBG GCPanel Table : check rows and cols in model ".$_->{rows}." - ".$_->{cols}
+				    if ((! $_->{cols}) || (!  $_->{rows}));
                 $_->{cols} = 1 if ! $_->{cols};
                 $_->{rows} = 1 if ! $_->{rows};
                 $widget = new Gtk3::Grid();
@@ -681,7 +684,6 @@ use strict;
                 $widget = new GCGroup($self->{model}->getDisplayedText($_->{title}));
                 $widget->set_border_width(0);
                 $widget->setPadding(0);
-                print "\nDBG GCPanel Frame : check rows and cols in model ".$_->{rows}." ".$_->{cols};
                 $_->{cols} = 1 if ! $_->{cols};
                 $_->{rows} = 1 if ! $_->{rows};
                 $box = new Gtk3::Grid();
