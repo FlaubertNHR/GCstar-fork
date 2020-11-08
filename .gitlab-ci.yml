@@ -23,9 +23,10 @@ build_packages:
         - apk add --no-cache perl perl-dev perl-lwp-protocol-https perl-xml-simple
         - apk add --no-cache cairo cairo-dev cairo-gobject pango pango-dev 
         - apk add --no-cache gobject-introspection-dev gtk+3.0 gtk+3.0-dev
-        - cpan install Cairo::GObject
-        - cpan install Glib::Object::Introspection
-        - cpan install Gtk3
+        - apk add --no-cache perl-app-cpanminus
+        - cpanm --notest install Cairo::GObject
+        - cpanm --notest install Glib::Object::Introspection
+        - cpanm install Gtk3
         - mkdir dist
         - mkdir RPM
         - mkdir bin
