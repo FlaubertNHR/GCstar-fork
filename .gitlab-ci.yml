@@ -23,12 +23,13 @@ build_packages:
         - apk add --no-cache perl perl-dev perl-lwp-protocol-https perl-xml-simple
         - apk add --no-cache cairo cairo-dev cairo-gobject pango pango-dev 
         - apk add --no-cache gobject-introspection-dev gtk+3.0 gtk+3.0-dev
+        - apk add --no-cache libgd perl-gd perl-gdgraph
         - perl -MCPAN -e "CPAN::Shell->notest('install', 'Cairo::GObject')"
         - perl -MCPAN -e "CPAN::Shell->notest('install', 'Glib::Object::Introspection')"
         - cpan install Gtk3
         - cpan install Gtk3::SimpleList
         - cpan install Archive::Zip Data::Calc DateTime::Format::Strptime
-        - cpan install GD GD::Graph GD::Text
+        - cpan install GD::Text
         - cpan install MP3::Info MP3::Tag
         - mkdir dist
         - mkdir RPM
