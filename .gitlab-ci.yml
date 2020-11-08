@@ -26,6 +26,10 @@ build_packages:
         - perl -MCPAN -e "CPAN::Shell->notest('install', 'Cairo::GObject')"
         - perl -MCPAN -e "CPAN::Shell->notest('install', 'Glib::Object::Introspection')"
         - cpan install Gtk3
+        - cpan install Gtk3::SimpleList
+        - cpan install Archive::Zip Data::Calc DateTime::Format::Strptime
+        - cpan install GD GD::Graph GD::Text
+        - cpan install MP3::Info MP3::Tag
         - mkdir dist
         - mkdir RPM
         - mkdir bin
