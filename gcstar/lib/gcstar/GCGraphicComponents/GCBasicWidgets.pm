@@ -1367,7 +1367,8 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my ($proto, $label) = @_;
         my $class = ref($proto) || $proto;
     
-        my $self = $class->SUPER::new($label);
+        $label = '' if ! $label;
+		my $self = $class->SUPER::new_with_label($label);
         
         bless ($self, $class);
         return $self;
@@ -1489,7 +1490,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my ($proto, $label, $opener) = @_;
         my $class = ref($proto) || $proto;
     
-        my $self = $class->SUPER::new($label);
+        my $self = $class->SUPER::new_with_label($label);
         $self->{opener}=$opener;
         $self->{defaultLabel} = $label;
         $self->{clicSignalHandler}=$self->signal_connect('clicked' => sub {
@@ -2913,7 +2914,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($proto, $label, $bold) = @_;
         my $class = ref($proto) || $proto;
-    
         my $self = $class->SUPER::new($label);
 
         bless ($self, $class);
