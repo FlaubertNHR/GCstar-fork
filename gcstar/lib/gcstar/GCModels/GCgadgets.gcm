@@ -85,6 +85,12 @@ name="GCgadgets">
             min=""
             step="" type="number"
             imported="true" />
+		<field value="added"
+			type="date"
+			group="Main"
+			label="PanelAdded"
+			init="current"
+			imported="false"/>
         <field value="brand"
             displayed="Brand"
             group="Main"
@@ -163,19 +169,21 @@ name="GCgadgets">
                 <item expand="true" title="Main" type="tab" value="bla">
                     <item type="line">
                         <item for="cover" height="150" type="value" width="150" />
-                        <item cols="4" rows="4" type="frame" expand="true">
-                            <item row="0" col="0" for="brand" type="label" />
-                            <item row="0" col="1" colspan="1" expand="default" for="brand" type="value" />
-                            <item row="0" col="2" for="origin" type="label" />
-                            <item row="0" col="3" colspan="1" expand="default" for="origin" type="value" />
-                            <item row="2" col="0" for="quantity" type="label" />
-                            <item row="2" col="1" colspan="1" expand="true" for="quantity" type="value" />
-                            <item row="2" col="2" for="location" type="label" />
-                            <item row="2" col="3" colspan="1" expand="default" for="location" type="value" />
+                        <item cols="4" type="frame" expand="true">
+                            <item row="0" col="0" for="brand"        type="label" />
+                            <item row="0" col="1" for="brand"        type="value" colspan="1" expand="true" />
+                            <item row="0" col="2" for="origin"       type="label" />
+                            <item row="0" col="3" for="origin"       type="value" colspan="1" expand="true" />
+                            <item row="2" col="0" for="quantity"     type="label" />
+                            <item row="2" col="1" for="quantity"     type="value" colspan="1" expand="true" />
+                            <item row="2" col="2" for="location"     type="label" />
+                            <item row="2" col="3" for="location"     type="value" colspan="1" expand="true" />
                             <item row="3" col="0" for="purchasedate" type="label" />
-                            <item row="3" col="1" colspan="1" expand="true" for="purchasedate" type="value" />
-                            <item row="3" col="2" for="price" type="label" />
-                            <item row="3" col="3" colspan="1" expand="true" for="price" type="value" />
+                            <item row="3" col="1" for="purchasedate" type="value" colspan="1" expand="true" />
+                            <item row="3" col="2" for="price"        type="label" />
+                            <item row="3" col="3" for="price"        type="value" colspan="1" expand="true" />
+                            <item row="4" col="0" for="added"        type="label" />
+                            <item row="4" col="1" for="added"        type="value" colspan="1" expand="true" />
                         </item>
                     </item>
                     <item type="line">
