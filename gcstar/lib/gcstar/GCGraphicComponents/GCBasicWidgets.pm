@@ -1346,7 +1346,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my ($proto, $opener) = @_;
         my $class = ref($proto) || $proto;
     
-        my $self = $class->SUPER::new(undef, '', 'url');
+        my $self = $class->SUPER::new($opener, '>>>', 'url');
         $self->{opener} = $opener;
         bless ($self, $class);
         return $self;
