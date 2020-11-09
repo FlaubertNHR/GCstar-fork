@@ -28,7 +28,7 @@ De nouveaux types de collections peuvent être ajoutés par les utilisateurs.
 %install
 ./install --prefix=${RPM_BUILD_ROOT}/usr/ --verbose --text --noclean
 rm ${RPM_BUILD_ROOT}/usr/share/mime/* || echo "Cleaning generic files"
-rm ${RPM_BUILD_ROOT}/usr/share/applications/mimeinfo.cache
+rm ${RPM_BUILD_ROOT}/usr/share/applications/mimeinfo.cache || echo "Cleaning mime info cache"
 
 %clean
 [ "$RPM_BUILD_ROOT" != "/" ] && rm -rf "$RPM_BUILD_ROOT"
