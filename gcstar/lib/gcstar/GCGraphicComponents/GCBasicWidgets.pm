@@ -1145,7 +1145,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         $self->{entry} = Gtk3::Entry->new;
         
-        $self->{button} = new GCButton($self->{parent}->{parent}->{lang}->{PanelSelectFileTitle});
+        $self->{button} = new GCButton($title);
 
         # For video/ebook/audio files, set file pattern filters
         if ($fieldType && (($fieldType eq 'video') || ($fieldType eq 'ebook') || ($fieldType eq 'audio')))
@@ -1368,7 +1368,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $class = ref($proto) || $proto;
     
         $label = '' if ! $label;
-		my $self = $class->SUPER::new_with_label($label);
+        my $self = $class->SUPER::new_with_label($label);
         
         bless ($self, $class);
         return $self;
@@ -2424,7 +2424,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $self->get_window->set_cursor(Gtk3::Gdk::Cursor->new('hand2'))
                 if $self->getValue;
         });
-        $self->get_window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
         return $self;
     }
 }
