@@ -537,25 +537,15 @@ name="GCcoins">
                     </item>   
                 </item>
                 <item expand="true" title="Description" type="tab" value="description">
-                    <item type="line">
-                        <item for="head" type="label" />
-                        <item for="head" type="value" expand="true" colspan="3" />
-                    </item>
-                    <item type="line">
-                        <item for="tail" type="label" />
-                        <item for="tail" type="value" expand="true" colspan="3" />
-                    </item>  
-                    <item type="line">
-                        <item row="3" col="0" for="tail" type="label" />
-                        <item row="3" col="0" for="tail" type="value" />
-                    </item>  
-                    <item type="line">
-                        <item row="4" col="0" for="edge" type="label" />
-                        <item row="4" col="1" for="edge" type="value" expand="true" colspan="3" />
-                    </item>
-                    <item type="line">
-                        <item row="5" col="0" for="comments" type="label" />
-                        <item row="5" col="1" for="comments" type="value" expand="true" colspan="3" />
+                    <item cols="2" rows="4" type="table">
+                        <item col="0" row="0" for="head"     type="label" />
+                        <item col="1" row="0" for="head"     type="value" expand="true" />
+                        <item row="1" col="0" for="tail"     type="label" />
+                        <item row="1" col="1" for="tail"     type="value" expand="true" />
+                        <item row="2" col="0" for="edge"     type="label" />
+                        <item row="2" col="1" for="edge"     type="value" expand="true" />
+                        <item row="3" col="0" for="comments" type="label" />
+                        <item row="3" col="1" for="comments" type="value" expand="true" />
                     </item>
                 </item>
                 <item expand="true" title="Other" type="tab" value="other">
