@@ -76,10 +76,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideDirector} = 2;
             }
-            elsif ($tagname eq "div" && $attr->{ratingValue})
-            {
-                $self->{insideRatingPress} = 1;
-            }
             elsif ($tagname eq "div" && $self->{insideMovie} eq 1)
             {
                 $self->{insideMovie} = 2;
@@ -109,6 +105,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideRating} = 2;
             }
+            elsif ($tagname eq "div" && $attr->{itemprop} eq "ratingValue")
+            {
+                $self->{insideRatingPress} = 1;
+            }
             elsif ($tagname eq "span" && $self->{insideTime} eq 1)
             {
                 $self->{insideTime} = 2;
@@ -125,7 +125,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideDirector} = 2;
             }
-            elsif (($tagname eq "span") && ($attr->{class} eq "header-movie-genres"))
+            elsif (($tagname eq "span") && ($attr->{class} =~ m/header-movie-.*genres/))
             {
                 $self->{insideGenre} = 1;
             }
@@ -141,13 +141,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideLeftSidebarTitle} = 1;
             }
-            elsif (($tagname eq "div") && ($attr->{class} eq "cast_name artist-name"))
+            elsif (($tagname eq "div") && ($attr->{class} =~ m/(cast|crew)_name artist-name/))
             {
                 $self->{insideActors} = 1;
             }
-            elsif ($self->{insideActors} eq 1 && $tagname eq "div" && $attr->{class} eq "cast_role")
+            elsif ($self->{insideActors} eq 1 && $tagname eq "div" && $attr->{class} =~ m/(cast|crew)_role/)
             {
                 $self->{insideActors} = 2;
+                $self->{typeCrewCast} = $attr->{class};
             }
             elsif (($tagname eq "div") && $attr->{itemprop} && ($attr->{itemprop} eq "description"))
             {
@@ -181,9 +182,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{nextIsSeries} = 0;
                 }
             }
-            elsif (($tagname eq "img") && $attr->{class} && ($attr->{class} eq "poster-launch"))
+            elsif (($tagname eq "img") && $attr->{class} && ($attr->{class} eq "gallery-launch"))
             {
-                $self->{curInfo}->{image} = ($attr->{src});
+                $self->{curInfo}->{image} ||= ($attr->{src});
             }
         }
     }
@@ -201,6 +202,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         elsif ($tagname eq "div" && $self->{insideSynopsis})
         {
             $self->{insideSynopsis} = 0;
+        }
+        elsif ($tagname eq "span" && $self->{insideGenre})
+        {
+            $self->{insideGenre} = 0;
         }
     }
 
@@ -241,6 +246,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
+            return if $origtext eq '';
             if ($self->{insideTitle})
             {
                 # plugin with multiple passes : {curInfo}->{title} is set during the first pass
@@ -264,7 +270,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{curInfo}->{genre} .= $self->capWord($origtext) . ',';
                 }
-                $self->{insideGenre} = 0;
+                $self->{insideGenre} = 1;
             }
             elsif ($self->{insideYear})
             {
@@ -297,6 +303,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $actorNew = 0 if ($anActor->[0] eq $self->{actor});
                 }
+                $actorNew = 0 if ($self->{typeCrewCast} eq "crew_role" && $self->{role} ne "Actor");
                 push @{$self->{curInfo}->{actors}}, [$self->{actor}] if ($actorNew);
                 push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}]}, $self->{role} if ($actorNew);
                 $self->{actorsCounter}++;
@@ -336,8 +343,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{insideRatingPress})
             {
                 $origtext =~ s/\s//g;
-                $self->{curinfo}->{ratingPress} = $origtext * 2;
-            }            
+                $self->{curInfo}->{ratingpress} = 0 + $origtext if ! $self->{curInfo}->{ratingpress};
+                $self->{insideRatingPress} = 0;
+            }
             elsif ($origtext =~ /Is part of the series:$/)
             {
                 $self->{nextIsSeries} = 1;
