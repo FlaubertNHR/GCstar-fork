@@ -3587,7 +3587,7 @@ use Gtk3;
                 Gtk3::StyleContext::add_provider_for_screen($self->get_toplevel()->get_screen(),$cssProvider, 600);
             };
         }
-        else
+        elsif ($self->{style}->{name} ne 'Default')
         {
             print "\nDBG style ".$self->{style}->{name}." not ported to Gtk3, missing file ".$self->{style}->{rcFile};
         }
