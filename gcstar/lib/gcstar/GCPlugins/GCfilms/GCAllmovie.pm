@@ -299,10 +299,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 # GTK3 problem with actors with multiple roles (additional column inn Gtk3::SimpleList)
                 # checking that the actor was not already seen
                 my $actorNew = 1;
-                foreach my $anActor (@{$self->{curInfo}->{actors}})
-                {
-                    $actorNew = 0 if ($anActor->[0] eq $self->{actor});
-                }
                 $actorNew = 0 if ($self->{typeCrewCast} eq "crew_role" && $self->{role} ne "Actor");
                 push @{$self->{curInfo}->{actors}}, [$self->{actor}] if ($actorNew);
                 push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}]}, $self->{role} if ($actorNew);
