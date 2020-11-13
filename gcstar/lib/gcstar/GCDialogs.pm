@@ -579,16 +579,17 @@ $hasAboutDialog = 0 if $@;
 
         }
 
-        my $i = 0;
         my $labelOpt = new Gtk3::Label;
         $labelOpt->set_markup('<b>'.$self->{parent}->{lang}->{InstallOptional}.'</b>');
-        $self->{tableDepend}->attach($labelOpt, 0, 2, $i, $i+1);
-        $i++;
+        $self->{tableDepend}->attach($labelOpt, 0, 0, 2, 1);
         
+        my $i = 1;        
         foreach (@missings)
         {
             $self->{tableDepend}->attach($_->[0], 0, $i, 1, 1);
             $self->{tableDepend}->attach($_->[1], 1, $i, 1, 1);
+            $_->[0]->set_hexpand(1);
+            $_->[1]->set_hexpand(1);
         
             $i++;
         }
@@ -596,6 +597,8 @@ $hasAboutDialog = 0 if $@;
         {
             $self->{tableDepend}->attach($_->[0], 0, $i, 1, 1);
             $self->{tableDepend}->attach($_->[1], 1, $i, 1, 1);
+            $_->[0]->set_hexpand(1);
+            $_->[1]->set_hexpand(1);
         
             $i++;
         }
@@ -618,6 +621,8 @@ $hasAboutDialog = 0 if $@;
         $self->{tableDepend}->set_row_spacing(10);
         $self->{tableDepend}->set_column_spacing(20);
         $self->{tableDepend}->set_border_width(10);
+        $self->{tableDepend}->set_halign('fill');
+        $self->{tableDepend}->set_hexpand(1);
         $self->{scrollDepend} = new Gtk3::ScrolledWindow;
         $self->{scrollDepend}->set_policy ('automatic', 'automatic');
         $self->{scrollDepend}->add_with_viewport($self->{tableDepend});
