@@ -291,7 +291,7 @@ BEGIN {
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($parent->{lang}->{MenuStatistics},
+        my $self  = $class->SUPER::new($parent->{lang}->{MenuStats},
                                        $parent,
                                        [qw/destroy-with-parent/],
                                        $parent->{lang}->{StatsGenerate} => 'apply',
