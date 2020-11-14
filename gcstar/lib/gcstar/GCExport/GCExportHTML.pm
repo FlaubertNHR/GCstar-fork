@@ -104,8 +104,10 @@ use GCExport::GCExportBase;
         $self->{isGeneric} = {};
 
         my $title = basename($self->{model}->{parent}->{options}->{options}->{file});
-        my ($filename, undef, $extension) = fileparse($title,qr{\..*});
-
+        my ($name, undef, $extension) = fileparse($title,qr{\..*});
+        $name = $self->{model}->{parent}->{items}->getInformation->{name}
+            if $self->{model}->{parent}->{items}
+               && $self->{model}->{parent}->{items}->getInformation->{name};
         foreach (glob $self->{modelsDir}.'/*')
         {
             next if ($_ =~ /\/CVS$/) || ($_ =~ /\.png$/);
@@ -155,7 +157,7 @@ use GCExport::GCExportBase;
             name => 'title',
             type => 'short text',
             label => 'Title',
-            default => $filename,
+            default => $name,
         },
 	    
     	{
