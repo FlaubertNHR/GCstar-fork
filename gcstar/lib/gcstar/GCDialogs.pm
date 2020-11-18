@@ -1285,7 +1285,8 @@ $hasAboutDialog = 0 if $@;
         # $file =~ s/\//\\/g if ($^O =~ /win32/i);
         $empty = 1 if $file eq '';
         eval {
-            $self->{dialog}->set_current_name(basename(localName($file))) if (!$empty && !(-d localName($file)));
+            $self->{dialog}->set_current_name(basename(localName($file)))
+                if (!$empty && !(-d localName($file)) && ($self->{action} eq 'save'));
             if (($self->{type} eq 'new') && 
                 (($empty) || (-d localName($file))))
             {
