@@ -176,7 +176,8 @@ use utf8;
             
             #UnclePetros 03/07/2011:
             #code to handle correctly 301 and 302 response messages
-            if($response->code == '301' || $response->code == '302'){
+            if($response->code == '301' || $response->code == '302' || $response->code == '308')
+            {
                 my $location = $response->header("location");
                 $response = $ua->get($location);
                 $self->{loadedUrl} = $location;
