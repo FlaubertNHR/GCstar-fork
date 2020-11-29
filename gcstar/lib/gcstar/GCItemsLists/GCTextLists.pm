@@ -1976,17 +1976,20 @@ use locale;
         my @data = ();
         my $col = 0;
         my $refilterNeeded = 0;
+        $self->convertIdxToIter($idx);
         my $currentIter = $self->getCurrentIterFromString;
         return $idx if !$currentIter;
         my $currentDepth = $self->{completeModel}->get_path($currentIter)->get_depth;
         my $newIdx = $idx;
+        $idx = $self->getCurrentIdx();
+        return $newIdx if ( $idx ne $newIdx );
+
         if (($currentDepth == 1)
          && $self->{completeModel}->iter_has_child($currentIter))
         {
             # We do nothing for generated masters
             return $newIdx;
         }
-        $idx = $self->convertIterToIdx($currentIter);
 
         my $previousCollection = $self->transformValue($previous->{$self->{collectionField}}, $self->{collectionField});
         my $newCollection = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField});
@@ -2133,11 +2136,11 @@ use locale;
                     if ($self->{addCount});
             }
         }
-        
-        #my $iter = $self->{list}->get_selection->get_selected;
-        my $iter = $self->getCurrentIter;
-        $self->{selectedIterString} = $self->convertIterToString($iter);
-        $self->{currentIterString} = $self->{selectedIterString};
+
+        $self->convertIdxToIter($idx);
+        my $iter = $self->getCurrentIterFromString();
+        $self->{selectedIterString} = $self->{currentIterString};
+        $self->selectIter($iter,1);
         $self->showCurrent;
         $self->{filter}->refilter if $refilterNeeded;
         return $newIdx;

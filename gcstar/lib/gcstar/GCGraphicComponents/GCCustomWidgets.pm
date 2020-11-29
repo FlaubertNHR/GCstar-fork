@@ -305,8 +305,8 @@ use strict;
         $self->{rating} = $rating;
         $self->{glowingStars} = $self->{rating};
         $self->{glowingStars} = 0 if ! $self->{glowingStars};
-        #$self->draw_stars;
-        #$self->signal_emit ('changed');
+        $self->draw_stars;
+        $self->signal_emit ('changed');
     }
 }
 

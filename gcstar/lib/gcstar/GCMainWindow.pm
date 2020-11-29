@@ -3374,8 +3374,6 @@ use Gtk3;
         return $title if ! $self->{options}->{options}->{transform};
         
         return $title if $title !~ $self->{articlesRegexp};
-        print "\nDBG Frame title ".$title;
-        #return $title if $title !~ /^($self->{articlesRegexp})(\s+|('))(.*)/i;
         return ucfirst($4)." ($1$3)";
     }
 
@@ -3596,7 +3594,6 @@ use Gtk3;
         $self->{ignoreString} = 'gcf_000_ignore';
         $self->{imagePrefix} = 'gcstar_';
         
-        #GTK unused $self->{tooltips} = Gtk3::Tooltips->new();
         if ($self->{searchJob}->{command})
         {
             $self->{searchJob}->{command}->autoflush(1);
@@ -4107,10 +4104,11 @@ use Gtk3;
             $self->leave;
         }
         
-        $self->{changedChecked} = Glib::Timeout->add(2000 , sub {
+        $self->{changedChecked} = Glib::Timeout->add(500 , sub {
             if ($GCGraphicComponent::somethingChanged)
             {
                 $self->markAsUpdated;
+                $self->{items}->updateSelectedItemInfoFromPanel(1);
                 $GCGraphicComponent::somethingChanged = 0;
             }
             return 1;

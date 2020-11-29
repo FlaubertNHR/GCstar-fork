@@ -381,7 +381,7 @@ my $timeOutBetweenEnhancements = 50;
     sub getFromCache
     {
         my ($self, $info) = @_;
-        if (! $self->{cache}->[$info->{idx}])
+        if (! $self->{cache}->[$info->{idx}] || ! $self->{cache}->[$info->{idx}]->{imageBox})
         {
             my $item = {};
             $item->{imageBox} = $self->createImageBox($info);
@@ -730,8 +730,8 @@ my $timeOutBetweenEnhancements = 50;
         $self->{idxToDisplayed}->{$v} = $k while (($k,$v) = each %{$self->{displayedToIdx}});
 		
         # Fix to remove items from "displayed" list on delete
-        my $numDisplayed = scalar(keys %{$self->{container}->{displayed}});
-        delete $self->{container}->{displayed}->{$numDisplayed-1};		
+        #my $numDisplayed = scalar(keys %{$self->{container}->{displayed}});
+        #delete $self->{container}->{displayed}->{$numDisplayed-1};
 		
         $self->{number}--;
         return $next;
@@ -1597,7 +1597,6 @@ my $timeOutBetweenEnhancements = 50;
         $label->set_justify($self->{style}->{groupAlign});
         $label->set_padding($GCUtils::halfMargin, $GCUtils::halfMargin);
         return $label;
-        return new Gtk3::Label($title);
     }
 
     sub addGroup
@@ -1761,7 +1760,7 @@ my $timeOutBetweenEnhancements = 50;
             {
                 next if !$self->{listBoxes}->{$refGroup};
                 $self->{mainList}->pack_start($self->{listBoxes}->{$refGroup}, 0, 0, 0);
-                $self->{listBoxes}->{$refGroup}->show_all;
+                $self->{listBoxes}->{$refGroup}->show_all if $self->{lists}->{$refGroup}->{boxes}[0];
             }
     
             # Save the new order
@@ -1997,6 +1996,7 @@ my $timeOutBetweenEnhancements = 50;
                 if (! exists $self->{lists}->{$refGroup})
                 {
                     my $list = $self->addGroup($ng, $refGroup, 1);
+                    $self->{displayed}->{$ng} = 1;
                 }
                 
                 # 2nd parameter means it should be added immediately
