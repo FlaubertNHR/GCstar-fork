@@ -475,7 +475,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 elsif ($self->{isFieldValue})
                 {
-                    if (($self->{fieldName} =~ m/Sc.*nario/) || $self->{fieldName} =~ /Auteur/)
+                    if (($self->{fieldName} =~ m/Sc.*nario/) || $self->{fieldName} =~ /Auteur/  || $self->{fieldName} =~ /Textes/)
                     {
                         $self->{author} .= $origtext;
                     }
