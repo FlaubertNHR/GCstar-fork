@@ -210,7 +210,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     #$self->{itemsList}[ $self->{itemIdx} ]->{url} =
                     #  "http://www.bedetheque.com/" . $attr->{href};
                 }
-                elsif (0 && ( $tagname eq "ul" ) && ( $attr->{class} eq "search-list" || $attr->{class} eq "nav-liste") ) {
+                elsif (( $tagname eq "ul" ) && ( $attr->{class} eq "search-list" || $attr->{class} eq "nav-liste") ) {
                     $self->{inTable} = 1;
                 }
                 elsif (0 && ($self->{inTable}) && ( $tagname eq "li" ) ) {
@@ -505,10 +505,15 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
         if ( $self->{parsingList} )
         {
-            if ( !defined ($self->{alternative}) || (!$self->{alternative}) ) {
+            if ( ( $self->{inTable} ) && ( $tagname eq "span" ) ) {
+                $self->{isTitle} = 0;
+                $self->{isNumber} = 0;
+                $self->{isSerie} = 0;
+            } elsif ( ( $self->{inTable} ) && ( $tagname eq "li" ) ) {
+                $self->{isVolume} = 0;
+            } elsif ( !defined ($self->{alternative}) || (!$self->{alternative}) ) {
                 if ( ( $tagname eq "i" ) && $self->{isCollection} == 1)
                 {
-
                     #end of collection, next field is title
                     $self->{isTitle}      = 1;
                     $self->{isCollection} = 0;
@@ -517,14 +522,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 {
                      $self->{isTitle} = 0;
                      $self->{isVolume} = 0;
-                }
-            } else {
-                if ( ( $self->{inTable} ) && ( $tagname eq "span" ) ) {
-                    $self->{isTitle} = 0;
-                    $self->{isNumber} = 0;
-                    $self->{isSerie} = 0;
-                } elsif ( ( $self->{inTable} ) && ( $tagname eq "li" ) ) {
-                    $self->{isVolume} = 0;
                 }
             }
         }
