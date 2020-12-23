@@ -134,7 +134,7 @@ use GCDialogs;
 
     sub addTrack
     {
-        my ($self, $title, $time, $number) = @_;
+        my ($self, $title, $time, $number, $artists) = @_;
         $self->{currentTrack}++;
         if ($time =~ m/:/)
         {
@@ -143,7 +143,7 @@ use GCDialogs;
         $self->{totalTime} += $time;
         $number = $self->{currentTrack} if !defined $number;
         push @{$self->{tracks}},
-            [$number, $title, $self->secondsToString($time)];
+            [$number, $title, $self->secondsToString($time), $artists];
     }
 
     sub getTracks
@@ -216,7 +216,7 @@ use GCDialogs;
         foreach (@tracks)
         {
             next if !$_->{Title};
-            $self->addTrack($_->{Title}, $_->{Length}, $_->{Number});
+            $self->addTrack($_->{Title}, $_->{Length}, $_->{Number},"");
         }
             
         $info->{tracks} = $self->getTracks;
@@ -273,7 +273,7 @@ use GCDialogs;
 
         foreach my $track ($cddb_file_object->tracks)
         {
-            $self ->addTrack($track->title,$track->length,$track->number);
+            $self ->addTrack($track->title,$track->length,$track->number,"");
         }
 
         $info->{tracks} = $self->getTracks;

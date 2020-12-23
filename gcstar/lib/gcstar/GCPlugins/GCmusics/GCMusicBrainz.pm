@@ -214,7 +214,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             };
             for my $track(@{$tracks})
             {
-                $self->addTrack($track->{recording}->{title}, $track->{length} / 1000);
+                $self->addTrack($track->{recording}->{title}, $track->{length} / 1000,"");
             }
             $self->{curInfo}->{tracks} = $self->getTracks;
             $self->{curInfo}->{running} = $self->getTotalTime;

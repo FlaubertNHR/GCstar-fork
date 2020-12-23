@@ -55,6 +55,7 @@
         Number => 'Number',
         Track => 'Title',
         Time => 'Time',
+        Artists => 'Artists',
 
         Composer => 'Composer',
         Producer => 'Producer',

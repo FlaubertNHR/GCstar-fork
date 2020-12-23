@@ -109,12 +109,24 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 $duree =~ /([0-9]+):([0-9]+)/;
                 my $duree2 = int($1*60 + $2);
                 my $position = "";
+                my $artists = "";
                 # Sometimes the position is missing, which causes it to be an array
                 if (!ref($track->{position}))
                 {
                     $position = $track->{position};
                 }
-                $self->addTrack($track->{title}, $duree2, $position);
+                for my $artist(@{$track->{artists}})
+                {
+                	print "\nDBG artists: ".$artist->{name};
+                    $artists .= $artist->{name}.", ";
+                }
+                for my $artist(@{$track->{extraartists}})
+                {
+                    print "\nDBG artists: ".$artist->{name};
+                    $artists .= $artist->{name}.", ";
+                }
+                $artists =~ s/, $//;
+                $self->addTrack($track->{title}, $duree2, $position, $artists);
             }
             $self->{curInfo}->{tracks} = $self->getTracks;
             $self->{curInfo}->{running} = $self->getTotalTime;

@@ -73,7 +73,7 @@ name="GCmusics">
 		<field value="label" group="main" init="" label="Label" type="history text" imported="true"/>
         <field value="ean" group="main" history="true" init="" label="EAN" type="checked text" format="0-9\- " imported="true" />
 		<field value="genre" group="main" history="true" init="" label="Genre" type="single list" imported="true" />
-		<field value="tracks" group="main" history="false" init="" label="Tracks" type="triple list" imported="true" label1="Number" label2="Track" label3="Time"/>
+		<field value="tracks" group="main" history="false" init="" label="Tracks" type="quadruple list" imported="true" label1="Number" label2="Track" label3="Time" label4="Artists"/>
 		<field value="rating" group="details" init="0" label="PanelRating" max="10" type="number" displayas="graphical" />
 		<field value="ratingpress" group="details" init="0" label="PanelPressRating" max="10" type="number" displayas="graphical" imported="true" />
 		<field value="added" group="details" init="current" label="PanelAdded" type="date" />

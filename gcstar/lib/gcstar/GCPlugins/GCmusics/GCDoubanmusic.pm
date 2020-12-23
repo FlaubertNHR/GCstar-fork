@@ -108,7 +108,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 					   {
 					       my @tracks = split(/\t[\t\s]*/, $track);
 					       print @tracks;
-					       $self->addTrack($tracks[1],$tracks[2], $tracks[0]);
+					       $self->addTrack($tracks[1],$tracks[2], $tracks[0],"");
 					   }
 					   else
 					   {
@@ -125,7 +125,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 						   $name=~s/\n//g;
 						   $num=encode("utf8",$num);
 						   $name=encode("utf8",$name);
-						   $self->addTrack($name,$duration,$num);
+						   $self->addTrack($name,$duration,$num,"");
 					   }
 					}
 					last SWITCH;}

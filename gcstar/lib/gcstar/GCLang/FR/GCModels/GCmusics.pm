@@ -62,6 +62,7 @@
         Number => 'Numéro',
         Track => 'Titre',
         Time => 'Durée',
+        Artists => 'Artistes',
 
         Composer => 'Compositeur',
         Producer => 'Producteur',
