@@ -100,12 +100,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m/editionslivre.asp\?.*item.*=/i) && ($attr->{href} =~ m/numediteur=/i))
             {
-                $self->{loadUrl} = "https://www.noosfere.org/livres/" . $attr->{href};
+				$attr->{href} += '/livres/' if ! $attr->{href} =~ /^\//;
+                $self->{loadUrl} = "https://www.noosfere.org" . $attr->{href};
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m|./niourf.asp\?numlivre=|i) && $self->{isFound} ne 2)
             {
-                $self->{saveUrl} = "https://www.noosfere.org/livres/" . $attr->{href};
-                # $self->{itemIdx}++ if ($self->{isFound} ne 2);
+				$attr->{href} += '/livres/' if ! $attr->{href} =~ /^\//;
+                $self->{saveUrl} = "https://www.noosfere.org" . $attr->{href};
             }
             elsif (($tagname eq 'td') && ($attr->{class} eq 'onglet_biblio1'))
             {
