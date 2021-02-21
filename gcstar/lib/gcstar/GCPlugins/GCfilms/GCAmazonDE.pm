@@ -67,7 +67,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             actors        => "Darsteller",
             director      => "Regisseur.e.",
             date          => "(Erscheinungstermin|Produktionsjahr)",
-            duration      => "Spieldauer",
+            duration      => "(Spieldauer|Laufzeit)",
             subtitles     => "Untertitel",
             video         => "Format",         
             sponsored     => "Gesponsert",

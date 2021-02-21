@@ -145,7 +145,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{curInfo}->{image} = $attr->{src};
                 $self->{insideImage} = 0;
             }
-            elsif ($tagname eq 'table' && $attr->{id} eq 'productDetailsTable') # Products Details zone
+            elsif ($tagname eq 'div' && $attr->{id} =~ m/detailBullets/) # Products Details zone
             {
                 $self->{insideField} = 1;
             }
@@ -209,6 +209,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
 	    {
             $self->resetFields();
 	    }
+	    elsif ($tagname eq 'h2')
+	    {
+	        $self->{isTitle} = 0;
+	    }
     }
 
     sub text
@@ -267,10 +271,13 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
             if (($self->{insideActors}) && ($origtext !~ /^,/))
             {
-                if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS)
+                foreach my $actor (split /,/,$origtext)
                 {
-                    push @{$self->{curInfo}->{actors}}, [$origtext];
-                    $self->{actorsCounter}++;
+                    if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS)
+                    {
+                        push @{$self->{curInfo}->{actors}}, [$actor];
+                        $self->{actorsCounter}++;
+                    }
                 }
             }
             elsif (($self->{insideDirector}) && ($origtext !~ /^,/))
@@ -284,7 +291,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{curInfo}->{time} =~ s/.*:\s*//i;
                 $self->{curInfo}->{time} = $origtext;
-                $self->{curInfo}->{time} =~ /(\d+)h\s*(\d+)m.*/;
+                $self->{curInfo}->{time} =~ /(\d+)[^0-9]*(\d+)\s*(m|min|minutes|Minuten).*/;
                 if ($2)
                 {
                     $self->{curInfo}->{time} = 60*$1 + $2;
@@ -403,6 +410,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
         $self->{insideRatingPress} = 0;
         $self->{insideImage} = 0;
         $self->{insideAge} = 0;
+        $self->{currentName} = 0;
     }
 
     sub preProcess

@@ -67,7 +67,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             actors        => "Actors",
             director      => "Directors?",
             date          => "Release date",
-            duration      => "Running time",
+            duration      => "(Running time|Run time)",
             subtitles     => "Subtitles",             
             video         => "Format",         
             sponsored     => "Sponsored",
