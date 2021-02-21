@@ -97,7 +97,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
         }
         else
         {
-            if (($tagname eq "img") && ($attr->{id} eq 'landingImage') && (!$self->{curInfo}->{image}))
+            if (($tagname eq "img") && ($attr->{id} eq 'landingImage' || $attr->{id} eq 'atf-full') && (!$self->{curInfo}->{image}))
             {
 		        if ($attr->{src} =~ m/data:image/)
 		        {
