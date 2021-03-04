@@ -2711,7 +2711,7 @@ use Gtk3;
         $self->{fieldsOptionsTable}->attach($typeLabel, 2, 2, 1, 1);  
         $self->{fieldsOptionsTable}->attach($self->{params}->{type}, 3, 2, 1, 1);  
         $self->{fieldsOptionsTable}->attach($groupLabel, 2, 3, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{group}, 3, 3, 4, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{group}, 3, 4, 1, 1);
         
         # Parameters
         #############
@@ -2759,7 +2759,7 @@ use Gtk3;
         my $valuesLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldValues});
         $self->{fieldsOptionsTable}->attach($valuesLabel, 0, 10, 4, 1);  
         $self->{fieldsOptionsTable}->attach($initLabel, 2, 11, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{init}, 3, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{init}, 3, 11, 1, 1);
         $self->{fieldsOptionsTable}->attach($self->{minLabel}, 2, 12, 1, 1);  
         $self->{fieldsOptionsTable}->attach($self->{params}->{min}, 3, 12, 1, 1);  
         $self->{fieldsOptionsTable}->attach($self->{maxLabel}, 2, 13, 1, 1);  
@@ -2768,7 +2768,7 @@ use Gtk3;
         $self->{fieldsOptionsTable}->attach($self->{params}->{step}, 3, 14, 1, 1);  
         $self->{fieldsOptionsTable}->attach($self->{displayasLabel}, 2, 15, 11, 1);  
         $self->{fieldsOptionsTable}->attach($self->{params}->{displayas}, 3, 15, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{valuesListLabel}, 2, 16, 17, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{valuesListLabel}, 2, 16, 1, 1);
         $self->{fieldsOptionsTable}->attach($self->{params}->{values}, 3, 16, 1, 1);  
         $self->{fieldsOptionsTable}->attach($self->{valuesListLegend}, 3, 17, 1, 1);  
         
@@ -2811,7 +2811,7 @@ use Gtk3;
         $optionsTable->attach($commonFieldsLabel, 0, 0, 1, 1);
         $optionsTable->attach($titleFieldLabel, 2, 1, 1, 1);
         $optionsTable->attach($self->{common}->{title}, 3, 1, 1, 1);
-        $optionsTable->attach($coverFieldLabel, 2, 2, 3, 1, 1);
+        $optionsTable->attach($coverFieldLabel, 2, 3, 1, 1);
         $optionsTable->attach($self->{common}->{cover}, 3, 2, 1, 1);
         $optionsTable->attach($idFieldLabel, 2, 3, 1, 1);
         $optionsTable->attach($self->{common}->{id}, 3, 3, 1, 1);
