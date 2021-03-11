@@ -1672,7 +1672,7 @@ use Gtk3;
                                               $self->{lang}->{SaveUnsavedChanges});
         my $noButton = Gtk3::Button->new($self->{lang}->{SaveDontSave});
         $dialog->add_action_widget($noButton, 'no');
-        my $cancelButton = Gtk3::Button->new_from_stock('gtk-cancel');
+        my $cancelButton = Gtk3::Button->new_from_stock('gtk-cancel'); #GTK3 : deprecated stock
         $dialog->add_action_widget($cancelButton, 'cancel');
         my $saveButton = Gtk3::Button->new_from_stock('gtk-save');
         $saveButton->set_can_default(1);
@@ -3239,7 +3239,7 @@ use Gtk3;
         #$self->{contextExpand}->{separator} = new Gtk3::SeparatorMenuItem;
         $self->{context}->append(Gtk3::SeparatorMenuItem->new);
 
-        $self->{contextDuplicateItem} = Gtk3::ImageMenuItem->new_from_stock('gtk-dnd');
+        $self->{contextDuplicateItem} = Gtk3::ImageMenuItem->new_from_stock('gtk-dnd'); #GTK3 : deprecated stock
         $self->{contextDuplicateItem}->set_accel_path('<main>/Edit/gtk-dnd');
         $self->{contextDuplicateItem}->signal_connect('activate' , sub {
             $self->duplicateItem;

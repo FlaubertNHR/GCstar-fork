@@ -573,7 +573,7 @@ use GCDialogs;
         $down->signal_connect('clicked' => sub {
             $self->moveDownUp(1);
         });
-        my $edit = new Gtk3::Button->new_from_stock('gtk-edit');
+        my $edit = new Gtk3::Button->new_from_stock('gtk-edit'); #GTK3 : deprecated stock
         $edit->signal_connect('clicked' => sub {
             $self->edit;
         });

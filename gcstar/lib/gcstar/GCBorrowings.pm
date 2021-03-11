@@ -399,7 +399,7 @@ use GCUtils;
                 $self->removeCurrent;
             });
             
-        my $importButton = Gtk3::Button->new_from_stock('gtk-convert');
+        my $importButton = Gtk3::Button->new_from_stock('gtk-convert'); #GTK3 : deprecated stock
         $importButton->signal_connect('clicked' => sub {
                 $self->importBorrowers;
             });

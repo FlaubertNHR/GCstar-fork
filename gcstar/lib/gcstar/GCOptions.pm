@@ -1314,7 +1314,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         $mainButton = GCImageBox->new_from_stock('gtk-home',
                                                   $parent->{lang}->{OptionsMain});
-        $displayButton = GCImageBox->new_from_stock('gtk-select-color',
+        $displayButton = GCImageBox->new_from_stock('gtk-select-color',  #GTK3 : deprecated stock
                                                      $parent->{lang}->{OptionsDisplay});
         $pathButton = GCImageBox->new_from_stock('gtk-directory',
                                                   $parent->{lang}->{OptionsPaths});

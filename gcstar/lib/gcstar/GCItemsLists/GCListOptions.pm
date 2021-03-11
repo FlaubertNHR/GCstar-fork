@@ -77,7 +77,7 @@ use Gtk3;
         $self->{scroll}->set_shadow_type('none');
         $self->{hboxButtons} = new Gtk3::HBox(0,0);
         $self->{cancel} = GCButton->newFromStock('gtk-clear');
-        $self->{apply} = GCButton->newFromStock('gtk-apply');
+        $self->{apply} = GCButton->newFromStock('gtk-apply'); #GTK3 : deprecated stock
         
         $self->{vbox} = new Gtk3::VBox(0,0);
 

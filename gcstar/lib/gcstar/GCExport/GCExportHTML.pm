@@ -212,7 +212,7 @@ use GCExport::GCExportBase;
         my $dialog = new Gtk3::Dialog($self->getLang->{Preview}.' - '.$list->getValue,
                                       $parent,
                                       [qw/modal destroy-with-parent/],
-                                      'gtk-ok' => 'ok',
+                                      'gtk-ok' => 'ok', #GTK3 : deprecated stock
                                      );
                                              
         my $picFile;
