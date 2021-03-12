@@ -17,12 +17,12 @@
  -M Archive::Tar -M Archive::Zip -M Compress::Zlib -M Digest::MD5 ^
  -M FindBin ^
  -M GD -M GD::Text -M GD::Graph::bars -M GD::Graph::area -M GD::Graph::pie ^
- -a "..\lib\gcstar;lib" ^
- -a "..\share\gcstar;share" ^
  -vvv
 
 rem "%PERL%\bin\perl" change_gcstar_icon.pl
 
+rem -a "..\lib\gcstar;lib" ^
+rem -a "..\share\gcstar;share" ^
 rem -M Net::FreeDB ^
 rem -M Ogg::Vorbis::Header::PurePerl -M Getopt::Long ^
 rem --icon=..\share\gcstar\icons\GCstar.ico ^
