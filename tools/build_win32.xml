@@ -46,6 +46,7 @@
         <delete dir="${win32}/config"/>
         <delete dir="${win32}/img"/>
         <delete dir="${win32}/langs"/>
+        <delete dir="${win32}/usr"/>
         <delete>
             <fileset dir="${win32}">
                 <include name="*.bat"/>
