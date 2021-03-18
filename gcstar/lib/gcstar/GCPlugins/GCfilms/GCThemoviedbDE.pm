@@ -32,18 +32,17 @@ use GCPlugins::GCfilms::GCThemoviedb;
     package GCPlugins::GCfilms::GCPluginThemoviedbDE;
 
     use base qw(GCPlugins::GCfilms::GCPluginThemoviedb);
-    use XML::Simple;
 
     sub siteLanguage
     {
         my $self = shift;
         
-        return 'de';
+        return 'de-DE';
     }
 
     sub getName
     {
-        return "ZZZ The Movie DB (DE)";
+        return "The Movie DB (DE)";
     }
 
     sub getLang
