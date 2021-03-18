@@ -31,8 +31,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     package GCPlugins::GCfilms::GCPluginDoubanfilm;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
-    use XML::Simple;
-    use Encode;
+
     use LWP::Simple qw($ua);
     use JSON qw( decode_json );
 
