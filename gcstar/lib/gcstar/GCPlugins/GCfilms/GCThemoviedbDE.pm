@@ -3,6 +3,8 @@ package GCPlugins::GCfilms::GCthemoviedbDE;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2010-2016 Zombiepig
+#  Copyright 2020-2021 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -28,7 +30,6 @@ use utf8;
 use GCPlugins::GCfilms::GCThemoviedb;
 
 {
-
     package GCPlugins::GCfilms::GCPluginThemoviedbDE;
 
     use base qw(GCPlugins::GCfilms::GCPluginThemoviedb);

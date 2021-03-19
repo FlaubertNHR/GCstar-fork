@@ -3,6 +3,8 @@ package GCPlugins::GCfilms::GCthemoviedbFR;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2010-2016 Zombiepig
+#  Copyright 2020-2021 Kerenoc
 #
 #  This file is part of GCstar.
 #

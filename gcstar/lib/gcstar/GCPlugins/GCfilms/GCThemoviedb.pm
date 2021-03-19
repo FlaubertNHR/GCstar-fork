@@ -3,6 +3,8 @@ package GCPlugins::GCfilms::GCthemoviedb;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2010-2016 Zombiepig
+#  Copyright 2020-2021 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -29,12 +31,10 @@ use utf8;
 use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
-
     package GCPlugins::GCfilms::GCPluginThemoviedb;
 
     use base 'GCPlugins::GCfilms::GCfilmsPluginsBase';
 
-    use XML::Simple;
     use JSON qw( decode_json );
 
     my $apiRoot = "https://api.themoviedb.org/3";
@@ -69,7 +69,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{title} = $json->{title};
                 my ($year, $month, $day) = split m|-|, $json->{release_date};
                 $self->{curInfo}->{date} = "$day/$month/$year";
-                $self->{curInfo}->{genres} = '';
+                $self->{curInfo}->{genre} = [];
                 $self->{curInfo}->{time} = $json->{runtime};
                 $self->{curInfo}->{ratingpress} = $json->{vote_average};
                 $self->{curInfo}->{synopsis} = $json->{overview};
