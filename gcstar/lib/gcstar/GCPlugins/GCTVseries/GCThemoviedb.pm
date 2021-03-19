@@ -3,6 +3,8 @@ package GCPlugins::GCTVseries::GCthemoviedb;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2010-2016 Zombiepig
+#  Copyright 2020-2021 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -28,203 +30,93 @@ use utf8;
 use GCPlugins::GCTVseries::GCTVseriesCommon;
 
 {
-
     package GCPlugins::GCTVseries::GCPluginThemoviedb;
 
     use base 'GCPlugins::GCTVseries::GCTVseriesPluginsBase';
+
     use XML::Simple;
+
+    use JSON qw( decode_json );
+
+    my $apiRoot = "https://api.themoviedb.org/3";
+    my $apiKey = "?api_key=5d745f48f51cc8fd8118412d52db5a9a&language=";
 
     sub parse
     {
         my ($self, $page) = @_;
-        return if $page =~ /^<!DOCTYPE html/;
-        my $xml;
-        my $xs = XML::Simple->new;
 
-        if ($self->{parsingList})
+        my $json = decode_json($page);
+
+        if ($self->{parsingList} && $self->{pass} eq 1)
         {
-            if ($page !~ m/>Nothing found.<\/movie/)
+            foreach my $item ( @{$json->{results}} )
             {
-                $xml = $xs->XMLin(
-                    $page,
-                    ForceArray => [ 'movie', 'alternative_name' ],
-                    KeyAttr    => ['id']
-                );
-                my $movie;
-                foreach $movie (keys(%{$xml->{'movies'}->{'movie'}}))
-                {
-                    # We only want movies, not series and everything else the api returns
-                    if ($xml->{'movies'}->{'movie'}->{$movie}->{'type'} eq "movie")
-                    {
-                        $self->{itemIdx}++;
-                        my $url = "http://api.themoviedb.org/2.1/Movie.getInfo/en/xml/9fc8c3894a459cac8c75e3284b712dfc/" . $movie;
-                        # If the release date is missing, it will be returned as an array, so only save the release if
-                        # it's not an array
-                        my $released = "";
-                        if (!ref($xml->{'movies'}->{'movie'}->{$movie}->{'released'}))
-                        {
-                            $released = $xml->{'movies'}->{'movie'}->{$movie}->{'released'};
-                        }
-                        $self->{itemsList}[ $self->{itemIdx} ]->{firstaired} = $released;
-                        $self->{itemsList}[ $self->{itemIdx} ]->{url}  = $url;
-                        $self->{itemsList}[ $self->{itemIdx} ]->{title} =
-                          $xml->{'movies'}->{'movie'}->{$movie}->{'name'};
-                        # Now, check if there's any alternative names, and if so, add them in as
-                        # additional search results.
-                        for my $alternateName (
-                            @{$xml->{'movies'}->{'movie'}->{$movie}->{alternative_name}})
-                        {
-                            if (!ref($alternateName))
-                            {
-                                $self->{itemIdx}++;
-                                $self->{itemsList}[ $self->{itemIdx} ]->{firstaired}  = $released;
-                                $self->{itemsList}[ $self->{itemIdx} ]->{url}   = $url;
-                                $self->{itemsList}[ $self->{itemIdx} ]->{title} = $alternateName;
-                            }
-                        }
-
-                    }
-                }
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $item->{name};
+                $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = $apiRoot."/tv/".$item->{id}.$self->{apiKey};
+                $item->{first_air_date} =~ s/-/\//g;
+                $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $item->{first_air_date};
             }
+        }
+        elsif ($self->{parsingList} && $self->{pass} eq 2)
+        {
+            foreach my $item ( @{$json->{seasons}} )
+            {
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{series} = $json->{name};
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $apiRoot."/tv/".$json->{id}."/season/".$item->{season_number}.$self->{apiKey};
+                $item->{air_date} =~ s/-/\//g;
+                $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $item->{air_date};
+                $self->{itemsList}[$self->{itemIdx}]->{season} = $item->{season_number};
+            }
+            $self->{serie_name} = $json->{name};
+            $self->{serie_time} = $json->{episode_run_time}[0];
+            foreach my $genre ( @{$json->{genres}} )
+            {
+                push @{$self->{serie_genre}}, [$genre->{name}];
+            }
+            foreach my $country (@{$json->{origin_country}} )
+            {
+            	$self->{serie_country} .= $country.", ";
+            }
+            $self->{serie_country} =~ s/, $//;
+            $self->{serie_id} = $json->{id};
         }
         else
         {
-            $xml = $xs->XMLin(
-                $page,
-                ForceArray => [ 'country', 'person', 'category', 'size', 'alternative_name' ],
-                KeyAttr    => ['']
-            );
+        	$self->{curInfo}->{time} = $self->{serie_time};
+            $self->{curInfo}->{genre} = $self->{serie_genre};
+            $self->{curInfo}->{series} = $self->{serie_name};
+            $self->{curInfo}->{title} = $self->{serie_name}." - ".$json->{name};
+            $self->{curInfo}->{country} = $self->{serie_country};
+            $self->{curInfo}->{webPage} = "https://www.themoviedb.org/tv/".$self->{serie_id}."/season/".$json->{season_number}.$self->{apiKey};
+            $self->{curInfo}->{image} = "https://image.tmdb.org/t/p/w440_and_h660_face".$json->{poster_path};
+            $self->{curInfo}->{season} = $json->{season_number};
+            my ($year, $month, $day) = split m|-|, $json->{air_date};
+            $self->{curInfo}->{firstaired} = "$day/$month/$year";
 
-            if (
-                (
-                    $xml->{movies}->{movie}->{name} ne
-                    $self->{itemsList}[ $self->{wantedIdx} ]->{title}
-                )
-                && ($self->{itemsList}[ $self->{wantedIdx} ]->{title})
-              )
+            $self->{curInfo}->{synopsis} = $json->{overview};
+            $self->{curInfo}->{audio} = '';
+            foreach my $lang ( @{$json->{spoken_languages}} )
             {
-               # Name returned by tmdb is different to the one the user selected
-               # this means they choose an translated name, so use the name they choose
-               # as the default
-                $self->{curInfo}->{title}    = $self->{itemsList}[ $self->{wantedIdx} ]->{title};
+                   $self->{curInfo}->{audio} .= $lang->{name}.', ';
             }
-            else
-            {
-                $self->{curInfo}->{title} = $xml->{movies}->{movie}->{name};
-            }
-            
-            # Try and guess the series name
-            $xml->{movies}->{movie}->{name} =~ /^(.*):/;
-            if ($1 ne '')
-            {
-                $self->{curInfo}->{series} = $1;
-            }
-            else
-            {
-                $self->{curInfo}->{series} = $xml->{movies}->{movie}->{name};
-            }
-            
-            # Set season to 0 and set special flag
-            $self->{curInfo}->{season} = 0;
-            $self->{curInfo}->{specialep} = 1;
+            # trigger loading the credit page
+            #$self->{curInfo}->{nextUrl} = $apiRoot."/tv/".$json->{id}."/credits".$self->{apiKey};
 
-            $self->{curInfo}->{webPage} = $xml->{movies}->{movie}->{url};
-
-            # The following fields could be missing from the xml, so we need to check if they're blank
-            # (in which case they'll be a array)
-            $self->{curInfo}->{synopsis} = $xml->{movies}->{movie}->{overview}
-              if (!ref($xml->{movies}->{movie}->{overview}));
-            $self->{curInfo}->{ratingpress} = $xml->{movies}->{movie}->{rating}
-              if (!ref($xml->{movies}->{movie}->{rating}));
-            $self->{curInfo}->{firstaired} = $xml->{movies}->{movie}->{released}
-              if (!ref($xml->{movies}->{movie}->{released}));
-            $self->{curInfo}->{time} = $xml->{movies}->{movie}->{runtime} . " mins"
-              if (!ref($xml->{movies}->{movie}->{runtime}));
-
-            if (!ref($xml->{movies}->{movie}->{certification}))
+            foreach my $episode ( @{$json->{episodes}} )
             {
-                my $certification;
-                $certification = $xml->{movies}->{movie}->{certification};
-                $self->{curInfo}->{age} = 1
-                  if ($certification eq 'Unrated') || ($certification eq 'Open');
-                $self->{curInfo}->{age} = 2
-                  if ($certification eq 'G') || ($certification eq 'Approved');
-                $self->{curInfo}->{age} = 5
-                  if ($certification eq 'PG')
-                  || ($certification eq 'M')
-                  || ($certification eq 'GP');
-                $self->{curInfo}->{age} = 13 if $certification eq 'PG-13';
-                $self->{curInfo}->{age} = 17 if $certification eq 'R';
-                $self->{curInfo}->{age} = 18
-                  if ($certification eq 'NC-17') || ($certification eq 'X');
+                push @{$self->{curInfo}->{episodes}}, [$episode->{episode_number}, $episode->{name}];
             }
-
-            for my $country (@{$xml->{movies}->{movie}->{countries}->{country}})
+            foreach my $crew ( @{$json->{crew}} )
             {
-                $self->{curInfo}->{country} .= $country->{name} . ', ';
-            }
-            $self->{curInfo}->{country} =~ s/, $//;
-            for my $person (@{$xml->{movies}->{movie}->{cast}->{person}})
-            {
-                my $name = $person->{name};
-                # Strip any blank spaces from start and end of name
-                $name =~ s/\s*$//;
-                $name =~ s/^\s*//;                                       
-                if ($person->{job} eq "Director")
-                {
-                    $self->{curInfo}->{director} .= $name . ', ';
-                }
-                if ($person->{job} eq "Producer")
-                {
-                    $self->{curInfo}->{producer} .= $name . ', ';
-                }
-                if ($person->{job} eq "Music")
-                {
-                    $self->{curInfo}->{music} .= $name . ', ';
-                }
-                elsif ($person->{job} eq "Actor")
-                {
-                    if ($self->{actorsCounter} < $GCPlugins::GCTVseries::GCTVseriesCommon::MAX_ACTORS)
-                    {
-
-                        push @{$self->{curInfo}->{actors}}, [$name];
-                        my $role = $person->{character};
-                        $role =~ s/\s*$//;
-                        $role =~ s/^\s*//;
-                        push @{$self->{curInfo}->{actors}->[ $self->{actorsCounter} ]}, $role;
-                        $self->{actorsCounter}++;
-                    }
-                }
+                $self->{curInfo}->{director} .=  $crew->{name}.", "
+                    if ($crew->{job} eq 'Director');
             }
             $self->{curInfo}->{director} =~ s/, $//;
-            $self->{curInfo}->{producer} =~ s/, $//;
-            $self->{curInfo}->{music} =~ s/, $//;    
-            for my $category (@{$xml->{movies}->{movie}->{categories}->{category}})
-            {
-                push @{$self->{curInfo}->{genre}}, [ $category->{name} ]
-                  if ($category->{type} eq 'genre');
-            }
-            for my $image (@{$xml->{movies}->{movie}->{images}->{image}})
-            {
-                if ($image->{type} eq "poster")
-                {
-                    # Fetch either the big original pic, or just the small thumbnail pic
-                    if (   (($self->{bigPics}) && ($image->{size} eq "original"))
-                        || (!($self->{bigPics}) && ($image->{size} eq "thumb")))
-                    {
-                        if (!$self->{curInfo}->{image})
-                        {
-                            $self->{curInfo}->{image} = $image->{url};
-                        }
-                    }
-                }
-            }
-            
-            # We have to return something as the name, even though this field will get automatically
-            # calculated for tv series collections.
-            $self->{curInfo}->{name} = "temp";
-        }
+       }
     }
+
 
     sub new
     {
@@ -238,6 +130,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
             firstaired     => 1
         };
 
+        $self->{apiKey} = $apiKey.$self->siteLanguage();
         return $self;
     }
 
@@ -255,12 +148,12 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
         {
             # Url isn't for the movie db api, so we need to find the movie id
             # and return a url corresponding to the api page for this movie
+            print "\nDBG Plugin Series TheMovieDB suspicious url :".$url;
             my $found = index(reverse($url), "/");
             if ($found >= 0)
             {
                 my $id = substr(reverse($url), 0, $found);
-                $url =
-"http://api.themoviedb.org/2.1/Movie.getInfo/en/xml/9fc8c3894a459cac8c75e3284b712dfc/"
+                  $url ="http://api.themoviedb.org/2.1/Movie.getInfo/en/xml/9fc8c3894a459cac8c75e3284b712dfc/"
                   . reverse($id);
             }
         }
@@ -282,8 +175,33 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return
-"http://api.themoviedb.org/2.1/Movie.search/en/xml/9fc8c3894a459cac8c75e3284b712dfc/$word";
+        return "https://api.themoviedb.org/3/search/tv".$self->{apiKey}."&query=$word";
+    }
+
+    sub getNumberPasses
+    {
+        return 2;
+    }
+
+    sub getReturnedFields
+    {
+        my $self = shift;
+
+        if ($self->{pass} == 1)
+        {
+            $self->{hasField} = {
+                title => 1,
+                firstaired => 1,
+            };
+        }
+        else
+        {
+            $self->{hasField} = {
+                series => 1,
+                season => 1,
+                firstaired => 1,
+            };
+        }
     }
 
     sub changeUrl
@@ -300,7 +218,14 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
 
     sub getAuthor
     {
-        return 'Zombiepig';
+        return 'Zombiepig - Kerenoc';
+    }
+
+    sub siteLanguage
+    {
+        my $self = shift;
+
+        return 'en-US';
     }
 
     sub getLang
