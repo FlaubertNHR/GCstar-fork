@@ -34,12 +34,10 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
 
     use base 'GCPlugins::GCTVseries::GCTVseriesPluginsBase';
 
-    use XML::Simple;
-
     use JSON qw( decode_json );
 
     my $apiRoot = "https://api.themoviedb.org/3";
-    my $apiKey = "?api_key=5d745f48f51cc8fd8118412d52db5a9a&language=";
+    my $apiKey = "?api_key=5d745f48f51cc8fd8118412d52db5a9a";
 
     sub parse
     {
@@ -130,7 +128,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
             firstaired     => 1
         };
 
-        $self->{apiKey} = $apiKey.$self->siteLanguage();
+        $self->{apiKey} = $apiKey."&language=".$self->siteLanguage();
         return $self;
     }
 
