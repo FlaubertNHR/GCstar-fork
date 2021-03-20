@@ -421,7 +421,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
-        return "http://www.allocine.fr/recherche/?q=$word";
+        return "http://www.allocine.fr/rechercher/?q=$word";
     }
 
     sub getSearchCharset
