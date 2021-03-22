@@ -67,21 +67,22 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $item->{air_date};
                 $self->{itemsList}[$self->{itemIdx}]->{season} = $item->{season_number};
             }
-            $self->{serie_name} = $json->{name};
-            $self->{serie_time} = $json->{episode_run_time}[0];
+            $self->{data}->{serie_name} = $json->{name};
+            $self->{data}->{serie_time} = $json->{episode_run_time}[0];
             foreach my $genre ( @{$json->{genres}} )
             {
                 #push @{$self->{serie_genre}}, [$genre->{name}];
-                $self->{serie_genre} .= "$genre->{name}".", "
-                    if ! ($self->{serie_genre} =~ m/$genre->{name}/);
+                $self->{data}->{serie_genre} .= "$genre->{name}".", "
+                    if ! ($self->{data}->{serie_genre} =~ m/$genre->{name}/);
             }
+            $self->{data}->{serie_genre} =~ s/, $//;
             foreach my $country (@{$json->{origin_country}} )
             {
-                $self->{serie_country} .= $country.", "
-                    if ! ($self->{serie_country} =~ m/$country/);
+                $self->{data}->{serie_country} .= $country.", "
+                    if ! ($self->{data}->{serie_country} =~ m/$country/);
             }
-            $self->{serie_country} =~ s/, $//;
-            $self->{serie_id} = $json->{id};
+            $self->{data}->{serie_country} =~ s/, $//;
+            $self->{data}->{serie_id} = $json->{id};
         }
         elsif ($self->{parsingList} && $self->{pass} eq 3)
         {
@@ -89,6 +90,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{name} = $item->{name};
+                $self->{itemsList}[$self->{itemIdx}]->{series} = $self->{title};
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
                 $item->{air_date} =~ s/-/\//g;
                 $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $item->{air_date};
@@ -109,22 +111,21 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                     push @{$self->{itemsList}[$self->{itemIdx}]->{actors}}, [$actor->{name}, $actor->{character}];
                 }
             }
-            $self->{serie_image} = "https://image.tmdb.org/t/p/w440_and_h660_face".$json->{poster_path};
+            $self->{data}->{serie_image} = "https://image.tmdb.org/t/p/w440_and_h660_face".$json->{poster_path};
         }
         else
         {
-            foreach my $idx ('season', 'episode', 'name', 'director', 'image', 'synopsis', 'firstaired', 'actors')
+            foreach my $idx ('season', 'episode', 'name', 'director', 'image', 'synopsis', 'firstaired', 'actors', 'series')
             {
                 $self->{curInfo}->{$idx} = $self->{itemsList}[$self->{wantedIdx}]->{$idx};
             }
-            $self->{curInfo}->{image} = $self->{serie_image} if ! $self->{curInfo}->{image};
-            $self->{curInfo}->{series} = $self->{serie_name};
-            $self->{curInfo}->{time} = $self->{serie_time};
-            $self->{curInfo}->{genre} = $self->{serie_genre};
-            $self->{curInfo}->{country} = $self->{serie_country};
-            $self->{curInfo}->{webPage} = "https://www.themoviedb.org/tv/".$self->{serie_id}."/season/".$self->{curInfo}->{season}
+            $self->{curInfo}->{image} = $self->{data}->{serie_image} if ! $self->{curInfo}->{image};
+            $self->{curInfo}->{time} = $self->{data}->{serie_time};
+            $self->{curInfo}->{genre} = $self->{data}->{serie_genre};
+            $self->{curInfo}->{country} = $self->{data}->{serie_country};
+            $self->{curInfo}->{webPage} = "https://www.themoviedb.org/tv/".$self->{data}->{serie_id}."/season/".$self->{curInfo}->{season}
                 ."?language=".$self->siteLanguage();
-       }
+        }
     }
 
     sub new
@@ -157,7 +158,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
         {
             # Url isn't for the movie db api, so we need to find the movie id
             # and return a url corresponding to the api page for this movie
-            print "\nDBG Plugin Series TheMovieDB suspicious url :".$url;
+            print "\nPlugin Series TheMovieDB suspicious url :".$url;
             my $found = index(reverse($url), "/");
             if ($found >= 0)
             {
