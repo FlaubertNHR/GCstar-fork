@@ -89,7 +89,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{name} = $item->{name};
-                $self->{itemsList}[$self->{itemIdx}]->{url} = $apiRoot."/tv/".$self->{serie_id}."/season/".$item->{season_number}.$self->{apiKey};
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
                 $item->{air_date} =~ s/-/\//g;
                 $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $item->{air_date};
                 $self->{itemsList}[$self->{itemIdx}]->{season} = $item->{season_number};
