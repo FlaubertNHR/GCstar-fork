@@ -149,6 +149,7 @@ sub loadAllPlugins
                     $plugin->{searchField} = $info->{field};
                     $plugin->{pass} = $info->{pass};
                     $plugin->{nextUrl} = $info->{nextUrl};
+                    $plugin->{data} = $info->{data};      # get data shared between passes
 
                     $plugin->load;
                     

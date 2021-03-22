@@ -453,7 +453,8 @@ use Gtk3;
                                 urlField => $self->{model}->{commonFields}->{url},
                                 bigPics => $self->{options}->bigPics,
                                 pass => $pass,
-                                nextUrl => $plugin->{nextUrl}
+                                nextUrl => $plugin->{nextUrl},
+                                data => $plugin->{data}         # allow data to be shared between passes
                            };
                 # Send the information to the other process that will perform the actual search
                 store_fd $info, $self->{searchJob}->{command};
@@ -738,7 +739,8 @@ use Gtk3;
                                 urlField => $self->{model}->{commonFields}->{url},
                                 bigPics => $self->{options}->bigPics,
                                 pass => $pass,
-                                nextUrl => $plugin->{nextUrl}
+                                nextUrl => $plugin->{nextUrl},
+                                data => $plugin->{data}         # allow data to be shared between passes
                            };
                 # Send the information to the other process that will perform the actual search
                 store_fd $info, $self->{searchJob}->{command};
