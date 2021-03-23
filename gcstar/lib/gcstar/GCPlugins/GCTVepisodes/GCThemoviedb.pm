@@ -58,31 +58,42 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
         }
         elsif ($self->{parsingList} && $self->{pass} eq 2)
         {
-            foreach my $item ( @{$json->{seasons}} )
+            if ($self->{loadedUrl} !~ m/credits/)
             {
-                $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{series} = $json->{name};
-                $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = $apiRoot."/tv/".$json->{id}."/season/".$item->{season_number}.$self->{apiKey};
-                $item->{air_date} =~ s/-/\//g;
-                $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $item->{air_date};
-                $self->{itemsList}[$self->{itemIdx}]->{season} = $item->{season_number};
+                foreach my $item ( @{$json->{seasons}} )
+                {
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{series} = $json->{name};
+                    $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = $apiRoot."/tv/".$json->{id}."/season/".$item->{season_number}.$self->{apiKey};
+                    $item->{air_date} =~ s/-/\//g;
+                    $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $item->{air_date};
+                    $self->{itemsList}[$self->{itemIdx}]->{season} = $item->{season_number};
+                }
+                $self->{data}->{serie_name} = $json->{name};
+                $self->{data}->{serie_time} = $json->{episode_run_time}[0];
+                foreach my $genre ( @{$json->{genres}} )
+                {
+                    #push @{$self->{serie_genre}}, [$genre->{name}];
+                    $self->{data}->{serie_genre} .= "$genre->{name}".", "
+                        if ! ($self->{data}->{serie_genre} =~ m/$genre->{name}/);
+                }
+                $self->{data}->{serie_genre} =~ s/, $//;
+                foreach my $country (@{$json->{origin_country}} )
+                {
+                    $self->{data}->{serie_country} .= $country.", "
+                        if ! ($self->{data}->{serie_country} =~ m/$country/);
+                }
+                $self->{data}->{serie_country} =~ s/, $//;
+                $self->{data}->{serie_id} = $json->{id};
+                # trigger loading the credit page to get actors
+                $self->{nextUrl} = $apiRoot."/tv/".$self->{data}->{serie_id}."/credits".$self->{apiKey};
             }
-            $self->{data}->{serie_name} = $json->{name};
-            $self->{data}->{serie_time} = $json->{episode_run_time}[0];
-            foreach my $genre ( @{$json->{genres}} )
+
+            # save recurrent actors of serie
+            foreach my $actor ( @{$json->{cast}} )
             {
-                #push @{$self->{serie_genre}}, [$genre->{name}];
-                $self->{data}->{serie_genre} .= "$genre->{name}".", "
-                    if ! ($self->{data}->{serie_genre} =~ m/$genre->{name}/);
+                push @{$self->{data}->{actors}}, [$actor->{name}, $actor->{character}];
             }
-            $self->{data}->{serie_genre} =~ s/, $//;
-            foreach my $country (@{$json->{origin_country}} )
-            {
-                $self->{data}->{serie_country} .= $country.", "
-                    if ! ($self->{data}->{serie_country} =~ m/$country/);
-            }
-            $self->{data}->{serie_country} =~ s/, $//;
-            $self->{data}->{serie_id} = $json->{id};
         }
         elsif ($self->{parsingList} && $self->{pass} eq 3)
         {
@@ -102,7 +113,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                 for my $crew ( @{$item->{crew}} )
                 {
                     $self->{itemsList}[$self->{itemIdx}]->{director} .= $crew->{name}.", "
-                        if $crew->{job} eq 'Director' 
+                        if $crew->{job} eq 'Director'
                            && ! ($self->{itemsList}[$self->{itemIdx}]->{director} =~ m/$crew->{name}/);
                 }
                 $self->{itemsList}[$self->{itemIdx}]->{director} =~ s/, $//;
@@ -123,6 +134,15 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
             $self->{curInfo}->{time} = $self->{data}->{serie_time};
             $self->{curInfo}->{genre} = $self->{data}->{serie_genre};
             $self->{curInfo}->{country} = $self->{data}->{serie_country};
+
+            # merge series actors with episode actors without duplicates
+            my %uniques;
+            @uniques{@{$self->{data}->{actors}}} = @{$self->{data}->{actors}} x (1);
+            for (@{$self->{curInfo}->{actors}}) {
+                push @{$self->{data}->{actors}}, $_ if ! $uniques{$_};
+            }
+
+            $self->{curInfo}->{actors} = $self->{data}->{actors};
             $self->{curInfo}->{webPage} = "https://www.themoviedb.org/tv/".$self->{data}->{serie_id}."/season/".$self->{curInfo}->{season}
                 ."?language=".$self->siteLanguage();
         }
