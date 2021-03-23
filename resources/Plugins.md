@@ -14,7 +14,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 
 | Plugin               | Lang | Authors               | Status | Comment |
 | ------               | ---  | ------                | -----  | ------- |
-| Amazon BR	           | PT   | Varkolak-Kerenoc-Knight Rider | ok     | |
+| Amazon BR            | PT   | Varkolak-Kerenoc-Knight Rider | ok     | |
 | Amazon CA-UK-US      | EN   | Varkolak-Kerenoc      | ok     | |
 | Amazon DE            | DE   | Varkolak-Kerenoc      | ok     | |
 | Amazon FR            | FR   | Varkolak-Kerenoc      | ok     | |
@@ -92,7 +92,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | FilmUP          | IT   | Tian                        | ok         | |
 | FilmWeb         | PL   | Tian - Kerenoc              | to improve | |
 | IBS - Internet Bookshop | IT   | t-storm             | ok         | |
-| IMDb            | EN   | groms                       | ok         | |
+| IMDb            | EN   | groms - snaporaz            | ok         | |
 | Moviecovers     | FR   | 2emeagauche - P Fratczak    | ok | |
 | MovieMeter      | NL   | MaTiZ                       | ok         | |
 | OdeonHU         | HU   | Anonymous                   | ok         | |
@@ -109,7 +109,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Onet            | PL   | Marek Cendrowicz            | nok        | to fix |
 | Port.hu         | HU   | Anonymous                   | nok        | to fix |
 | Stopklatka      | PL   | Marek Cendrowicz            | nok        | to fix |
-| TheMovieDB      | DE EN ES FR | Zombiepig            | nok        | requires a key to use the new API |
+| TheMovieDB      | DE EN ES FR | Zombiepig            | ok         | new key for the API v3|
 | ~~CartelesPeliculas~~       | ES  | DoVerMan         | ko         | closed web site |
 | ~~CartelesMetropoliGlobal~~ | ES  | DoVerMan         | ko         | closed web site |
 | ~~CulturaliaNet~~           | ES  | MeV              | ko         | closed web site |
@@ -143,25 +143,18 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 
 ## TV Episodes
 
-| Plugin       | Lang | Authors    | Status | Comment |
-| ------       | ---- | -------    | ------ | ------- |
-| Tvdb         | EN   | Zombiepieg | ok     |         |
-| Tvdb ES      | EN   | Zombiepieg | ok     |         |
-| Tvdb FR      | EN   | Zombiepieg | ok     |         |
-| Tvdb IT      | EN   | Zombiepieg | ok     |         |
+| Plugin       | Lang        | Authors   | Status | Comment               |
+| ------       | ----        | -------   | ------ | -------               |
+| Tvdb         | EN ES FR IT | Zombiepig | ok     |                       |
+| TheMovieDB   | DE EN ES FR | Kerenoc   | ok     | new key for the API v3|
 
 
 ## TV Series
 
-
-| Plugin       | Lang | Authors    | Status | Comment |
-| ------       | ---- | -------    | ------ | ------- |
-| The Movie DB | EN   | Zombiepieg | ok     |         |
-| Tvdb         | EN   | Zombiepieg | ok     |         |
-| Tvdb ES      | EN   | Zombiepieg | ok     |         |
-| Tvdb FR      | EN   | Zombiepieg | ok     |         |
-| Tvdb IT      | EN   | Zombiepieg | ok     |         |
-| The Movie DB | EN   | Zombiepieg | ok     |         |
+| Plugin       | Lang         | Authors             | Status | Comment |
+| ------       | ----         | -------             | ------ | ------- |
+| TheMovieDB   | DE EN ES FR  | Zombiepig - Kerenoc | ok     |         |
+| Tvdb         | EN ES FR IT  | Zombiepieg          | ok     |         |
 
 
 ## Video games
@@ -183,4 +176,3 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | ~~DicoDuNet~~ | FR   | TPF            | ko     |         |
 | ~~Ludus~~     | IT   | TPF            | ko     |         |
 |~~TheLegac~~   | DE   | TPF            | ko     | site closed before GDPR enforcement |
-
