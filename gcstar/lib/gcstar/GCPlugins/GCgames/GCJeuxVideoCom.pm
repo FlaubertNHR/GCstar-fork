@@ -606,7 +606,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my ($self, $word) = @_;
         $word =~ s/\+/ /g;
-        return 'http://www.jeuxvideo.com/recherche.php?q='.$word.'&m=9';
+        return 'http://www.jeuxvideo.com/rechercher.php?q='.$word.'&m=9';
     }
 
     sub getItemUrl
