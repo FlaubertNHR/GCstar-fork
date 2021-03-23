@@ -58,31 +58,40 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
         }
         elsif ($self->{parsingList} && $self->{pass} eq 2)
         {
-            foreach my $item ( @{$json->{seasons}} )
+            if ($self->{loadedUrl} !~ m/credits/)
             {
-                $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{series} = $json->{name};
-                $self->{itemsList}[$self->{itemIdx}]->{url} = $apiRoot."/tv/".$json->{id}."/season/".$item->{season_number}.$self->{apiKey};
-                $item->{air_date} =~ s/-/\//g;
-                $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $item->{air_date};
-                $self->{itemsList}[$self->{itemIdx}]->{season} = $item->{season_number};
+                foreach my $item ( @{$json->{seasons}} )
+                {
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{series} = $json->{name};
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $apiRoot."/tv/".$json->{id}."/season/".$item->{season_number}.$self->{apiKey};
+                    $item->{air_date} =~ s/-/\//g;
+                    $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $item->{air_date};
+                    $self->{itemsList}[$self->{itemIdx}]->{season} = $item->{season_number};
+                }
+                $self->{serie_name} = $json->{name};
+                $self->{serie_time} = $json->{episode_run_time}[0];
+                foreach my $genre ( @{$json->{genres}} )
+                {
+                    push @{$self->{serie_genre}}, [$genre->{name}];
+                }
+                foreach my $country (@{$json->{origin_country}} )
+                {
+                    $self->{serie_country} .= $country.", ";
+                }
+                $self->{serie_country} =~ s/, $//;
+                $self->{serie_id} = $json->{id};
+                # trigger loading the credit page
+                $self->{nextUrl} = $apiRoot."/tv/".$self->{serie_id}."/credits".$self->{apiKey};
             }
-            $self->{serie_name} = $json->{name};
-            $self->{serie_time} = $json->{episode_run_time}[0];
-            foreach my $genre ( @{$json->{genres}} )
+            foreach my $actor ( @{$json->{cast}} )
             {
-                push @{$self->{serie_genre}}, [$genre->{name}];
+                push @{$self->{data}->{actors}}, [$actor->{name}, $actor->{character}];
             }
-            foreach my $country (@{$json->{origin_country}} )
-            {
-            	$self->{serie_country} .= $country.", ";
-            }
-            $self->{serie_country} =~ s/, $//;
-            $self->{serie_id} = $json->{id};
         }
         else
         {
-        	$self->{curInfo}->{time} = $self->{serie_time};
+            $self->{curInfo}->{time} = $self->{serie_time};
             $self->{curInfo}->{genre} = $self->{serie_genre};
             $self->{curInfo}->{series} = $self->{serie_name};
             $self->{curInfo}->{title} = $self->{serie_name}." - ".$json->{name};
@@ -92,20 +101,18 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
             $self->{curInfo}->{season} = $json->{season_number};
             my ($year, $month, $day) = split m|-|, $json->{air_date};
             $self->{curInfo}->{firstaired} = "$day/$month/$year";
-
+            $self->{curInfo}->{actors} = $self->{data}->{actors};
             $self->{curInfo}->{synopsis} = $json->{overview};
             $self->{curInfo}->{audio} = '';
             foreach my $lang ( @{$json->{spoken_languages}} )
             {
                    $self->{curInfo}->{audio} .= $lang->{name}.', ';
             }
-            # trigger loading the credit page
-            #$self->{curInfo}->{nextUrl} = $apiRoot."/tv/".$json->{id}."/credits".$self->{apiKey};
-
             foreach my $episode ( @{$json->{episodes}} )
             {
                 push @{$self->{curInfo}->{episodes}}, [$episode->{episode_number}, $episode->{name}];
             }
+
             foreach my $crew ( @{$json->{crew}} )
             {
                 $self->{curInfo}->{director} .=  $crew->{name}.", "
