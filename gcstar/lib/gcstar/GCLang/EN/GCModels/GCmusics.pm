@@ -43,7 +43,7 @@
         Unique => 'ISRC/EAN',
         Title => 'Title',
         Cover => 'Cover',
-        Artist => 'Artist',
+        Artist => 'Artists',
         Format => 'Format',
         Running => 'Running time',
         Release => 'Release date',

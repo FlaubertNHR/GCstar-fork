@@ -50,7 +50,7 @@
         Unique => 'ISRC/EAN',
         Title => 'Titre',
         Cover => 'Pochette',
-        Artist => 'Artiste',
+        Artist => 'Artistes',
         Format => 'Format',
         Running => 'Durée',
         Release => 'Date de sortie',
