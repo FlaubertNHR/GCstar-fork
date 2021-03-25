@@ -34,7 +34,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
     use base 'GCPlugins::GCmusics::GCmusicsPluginsBase';
     use XML::Simple;
-    
+
     # Token for Discogs API (profile / applications )
     use constant token => "OmlySInbXXKkXAFWqsTxkDJyiETWEhwcdFHDHruv";
     use constant resultsPerPage => "60";
@@ -42,16 +42,28 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub parse
     {
         my ($self, $page) = @_;
-        
+
         my $json        = JSON->new->utf8;
-      	my $json_text   = $page;
+        my $json_text   = $page;
         my $json_decoded = $json->decode( $json_text );
-  		           
+
         my $key = $self->{searchField};
         if ($self->{parsingList})
         {
             my $release;
-             
+
+            if ($self->{searchField} eq 'title' && scalar @{$json_decoded->{results}} eq 0)
+            {
+                # check if the title is numeric
+                $self->{searchWord} =~ s/[\-\+\s]//g;
+                if ($self->{searchWord} =~ /^\d+$/)
+                {
+                    # search again as EAN
+                    $self->{searchField} = 'ean';
+                    $self->{nextUrl} = $self->getSearchUrl($self->{searchWord});
+                }
+                return;
+            }
             foreach $release ( @{$json_decoded->{results}})
             {
                 if ($release->{type} eq 'release' || $release->{type} eq 'master')
@@ -60,12 +72,12 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $release->{resource_url} if ($key eq 'artist' && $release->{type} eq 'master');
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $release->{resource_url};
                     $self->{itemsList}[$self->{itemIdx}]->{release} = $release->{year};
-                  
+
                     my $found = index($release->{title},"-");
                     if ( $found >= 0 )
                     {
                         $self->{itemsList}[$self->{itemIdx}]->{title} = substr($release->{title}, $found +length('-'),length($release->{title})- $found -length('-'));
-                        $self->{itemsList}[$self->{itemIdx}]->{title} =~ s/^\s+//;                                        
+                        $self->{itemsList}[$self->{itemIdx}]->{title} =~ s/^\s+//;
                         $self->{itemsList}[$self->{itemIdx}]->{artist} = substr($release->{title}, 0, $found);
                         $self->{itemsList}[$self->{itemIdx}]->{artist} =~ s/\s+$//;
                    }
@@ -80,16 +92,16 @@ use GCPlugins::GCmusics::GCmusicsCommon;
         {
             if ($json_decoded->{main_release_url})
             {
-                $self->{curInfo}->{nextUrl} = $json_decoded->{main_release_url};                    
+                $self->{curInfo}->{nextUrl} = $json_decoded->{main_release_url};
                 return;
             }
-             
+
             $self->{curInfo}->{title} = $json_decoded->{title};
             $self->{curInfo}->{artist} = '';
             for my $art (@{$json_decoded->{artists}})
             {
                 $self->{curInfo}->{artist} .= $art->{name}.', ';
-            }     
+            }
             $self->{curInfo}->{artist} =~ s/, $//;
             $self->{curInfo}->{producer} = '';
             $self->{curInfo}->{composer} = '';
@@ -117,12 +129,10 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 }
                 for my $artist(@{$track->{artists}})
                 {
-                	print "\nDBG artists: ".$artist->{name};
                     $artists .= $artist->{name}.", ";
                 }
                 for my $artist(@{$track->{extraartists}})
                 {
-                    print "\nDBG artists: ".$artist->{name};
                     $artists .= $artist->{name}.", ";
                 }
                 $artists =~ s/, $//;
@@ -130,12 +140,12 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             }
             $self->{curInfo}->{tracks} = $self->getTracks;
             $self->{curInfo}->{running} = $self->getTotalTime;
-            
+
             for my $ident (@{$json_decoded->{identifiers}})
             {
-            	$self->{curInfo}->{ean} = $ident->{value} if $ident->{type} eq 'Barcode';
+                $self->{curInfo}->{ean} = $ident->{value} if $ident->{type} eq 'Barcode';
             }
-            
+
             my $image = '';
             for my $cover (@{$json_decoded->{images}})
             {
@@ -159,17 +169,17 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 $self->{curInfo}->{genre} .= $genre.',';
             }
             $self->{curInfo}->{genre} =~ s/,$//;
-            $self->{curInfo}->{origin} = $json_decoded->{country}; 
+            $self->{curInfo}->{origin} = $json_decoded->{country};
             $self->{curInfo}->{origin} =~ s/,$//;
             for my $format(@{$json_decoded->{formats}})
             {
                 if (  $self->{curInfo}->{format} eq '')
                 {
                     $self->{curInfo}->{format} = $format->{name};
-                    $self->{curInfo}->{format} =~ s/,$//; 
+                    $self->{curInfo}->{format} =~ s/,$//;
                 }
             }
-            $self->{curInfo}->{web} = "https://www.discogs.com/release/" . $json_decoded->{id};            
+            $self->{curInfo}->{web} = "https://www.discogs.com/release/" . $json_decoded->{id};
         }
     }
 
@@ -198,7 +208,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
         return $html;
     }
-    
+
     sub decodeEntitiesWanted
     {
         return 0;
@@ -207,34 +217,35 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        
+
+        $self->{searchWord} = $word;
         my $searchUrl = "https://api.discogs.com/database/search";
-        
+
         my $searchVar = 'release_title';
         my $key = $self->{searchField};
         $searchVar = 'artist'  if ( $key eq 'artist' );
         $searchVar = 'label'   if ( $key eq 'label'  );
         $searchVar = 'barcode' if ( $key eq 'unique' );
         $searchVar = 'barcode' if ( $key eq 'ean'    );
-        
+
         my $url = "$searchUrl?$searchVar=$word&per_page=".resultsPerPage."&page=1";
-        
+
         return $url;
     }
-    
+
     sub getItemUrl
     {
         my ($self, $url) = @_;
 
         $url = "http://www.discogs.com" if (!$url);
-       
+
         return $url;
     }
 
     sub changeUrl
     {
         my ($self, $url) = @_;
-        
+
         return $self->getItemUrl($url);
     }
 
@@ -242,12 +253,12 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     {
         return 'Discogs';
     }
-    
+
     sub getAuthor
     {
         return 'TPF - ilpiero';
     }
-    
+
     sub getLang
     {
         return 'EN';
@@ -256,10 +267,10 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub getCharset
     {
         my $self = shift;
-    
+
         return "UTF-8";
     }
-    
+
     sub getSearchCharset
     {
         my $self = shift;
