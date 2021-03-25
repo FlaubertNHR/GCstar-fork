@@ -117,9 +117,6 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             $self->{curInfo}->{release} = $json_decoded->{released};
             for my $track(@{$json_decoded->{'tracklist'}})
             {
-                my $duree = $track->{duration};
-                $duree =~ /([0-9]+):([0-9]+)/;
-                my $duree2 = int($1*60 + $2);
                 my $position = "";
                 my $artists = "";
                 # Sometimes the position is missing, which causes it to be an array
@@ -136,7 +133,24 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                     $artists .= $artist->{name}.", ";
                 }
                 $artists =~ s/, $//;
-                $self->addTrack($track->{title}, $duree2, $position, $artists);
+                if ($track->{type_} eq 'track')
+                {
+                    my $duree = $track->{duration};
+                    $duree =~ /([0-9]+):([0-9]+)/;
+                    my $duree2 = int($1*60 + $2);
+                    $self->addTrack($track->{title}, $duree2, $position, $artists);
+                }
+                elsif ($track->{type_} eq 'index')
+                {
+                    for my $subtrack(@{$track->{sub_tracks}})
+                    {
+                        my $duree = $subtrack->{duration};
+                        $duree =~ /([0-9]+):([0-9]+)/;
+                        my $duree2 = int($1*60 + $2);
+                        $self->addTrack($track->{title}." / ".$subtrack->{title},
+                                        $duree2, $subtrack->{position}, $artists);
+                    }
+                }
             }
             $self->{curInfo}->{tracks} = $self->getTracks;
             $self->{curInfo}->{running} = $self->getTotalTime;
