@@ -153,7 +153,6 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
         {
             # Url isn't for the movie db api, so we need to find the movie id
             # and return a url corresponding to the api page for this movie
-            print "\nDBG Plugin Series TheMovieDB suspicious url :".$url;
             my $found = index(reverse($url), "/");
             if ($found >= 0)
             {

@@ -356,7 +356,6 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
     sub getItemUrl {
         my ( $self, $url ) = @_;
 		
-		print "\nDBG Alfred ".$url;
         return 'https://www.alfred.com' . $url;
     }
 

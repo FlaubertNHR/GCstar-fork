@@ -304,7 +304,6 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub changeUrl
     {
         my ($self, $url) = @_;
-        print "\nDBG MusicBrainz ".$url;
         $url =~ s|http://musicbrainz.org/album/(.*?)\.html|http://musicbrainz.org/ws/2/release/$1?inc=artists+recordings|;
         $url =~ s|http://musicbrainz.org/release/(.*?)\.html|http://musicbrainz.org/ws/2/release/$1?inc=artists+recordings|;
         return $url;

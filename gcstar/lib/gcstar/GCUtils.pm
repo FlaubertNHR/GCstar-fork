@@ -504,7 +504,6 @@ sub setWidgetPixmap
     $cssProvider->load_from_data ($cssTheme);
     $widget->set_name("backgroundImage");
     my $styleContext = $widget->get_style_context();
-    # print "\nDBG styleContext ".$styleContext->get_path()->to_string();
     $styleContext->add_provider($cssProvider, 700);
 }
 
