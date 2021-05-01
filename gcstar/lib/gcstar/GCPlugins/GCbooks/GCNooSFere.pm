@@ -171,14 +171,16 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isPublisher} = 0;
                 $self->{isTranslator} = 0;
                 $self->{isSerie} = 0;
-                $self->{isTranslation} = 1 if ($self->{isAuthors} > 0);
+                # $self->{isTranslation} = 1 if ($self->{isAuthors} > 0);
                 $self->{isAuthors} = 0;
                 $self->{curInfo}->{description} .= "\n" if ($self->{isDescription});
             }
-            elsif ($tagname eq 'div' && $attr->{id} =~ m/R.*sumes|Sommaire|List/)
+            elsif ($tagname eq 'div' && $attr->{id} =~ m/R.*sumes|Sommaire|List|quatrieme/)
             {
                 # categories : R.*sumes|Sommaire|ListRef|CitationListes
                 $self->{isDescription} = 1;
+                $self->{isAuthors} = 0;
+                $self->{isTranslation} = 0;
             }
             elsif ($tagname eq 'style')
             {
@@ -187,6 +189,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($self->{isDescription})
             {
                 $self->{curInfo}->{description} .= "\n" if ($tagname eq 'tr' && $self->{curInfo}->{description});
+                #$self->{curInfo}->{description} .= "\n" if ($tagname eq 'p' && $attr->{style} =~ /text-align:center/);
             }
         }
     }
@@ -206,8 +209,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $tagname) = @_;
 
         $self->{inside}->{$tagname}--;
-        $self->{isAnalyse} = 0 if ($tagname eq 'span');
+        $self->{isAnalyse} = 0 if ($tagname eq 'div');
         $self->{curInfo}->{description} .= "\n" if ($self->{isDescription} && $tagname eq 'div');
+        $self->{curInfo}->{description} .= "\n" if ($self->{isDescription} && $tagname eq 'p');
         if ($self->{parsingList})
         {
             if (($tagname eq 'table' || $tagname eq 'tr') && $self->{saveUrl})
@@ -309,12 +313,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $origtext) = @_;
 
+        # Enleve les blancs en debut de chaine
+        $origtext =~ s/^\s+//;
+        # Enleve les blancs en fin de chaine
+        $origtext =~ s/\s+$//g;
+
         if ($self->{parsingList})
         {
-            # Enleve les blancs en debut de chaine
-            $origtext =~ s/^\s+//;
-            # Enleve les blancs en fin de chaine
-            $origtext =~ s/\s+$//g;
             if ($self->{isTitle})
             {
                 $self->{saveTitle} = $origtext;
@@ -388,13 +393,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 return;
             }
 
-            # Enleve les blancs en debut de chaine
-            $origtext =~ s/^\s+//;
-            # Enleve les blancs en debut de chaine
-            $origtext =~ s/^\s+//;
-            # Enleve les blancs en fin de chaine
-            $origtext =~ s/\s+$//g;
-
             if ($origtext =~ m/Titre original/)
             {
                 $self->{isTranslation} = 1;
@@ -438,7 +436,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                    my $date = "01/".($trimestre*3-2)."/".$annee;
                    $self->{curInfo}->{publication} = $self->decodeDate($date);
                }
-               elsif ($origtext =~ m/Genre : (.*)/)
+               elsif ($origtext =~ m/Genre  *:  *(.*)/)
                {
                    $self->{curInfo}->{genre} = $1;
                }
@@ -464,7 +462,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isTranslation} eq 1)
             {
-                $self->{curInfo}->{original} = $origtext;
+                $self->{curInfo}->{original} = $origtext." ";
                 $self->{isTranslation} = 0;
             }
             elsif ($self->{isTranslator} eq 1)
