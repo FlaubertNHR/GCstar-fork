@@ -291,6 +291,7 @@ sub getMailers
 
 {
     package GCMailProgramsDialog;
+    use GCUtils 'localName';
     use base 'GCModalDialog';
     use XML::Simple;
 
