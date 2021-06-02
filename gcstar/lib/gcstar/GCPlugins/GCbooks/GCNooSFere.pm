@@ -188,9 +188,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isDescription} = 0;
             }
             elsif ($self->{isDescription})
-	    {           
-                $self->{curInfo}->{description} .= "\n" if ($self->{curInfo}->{description});
-                #$self->{curInfo}->{description} .= "\n" if ($tagname eq 'p' && $attr->{style} =~ /text-align:center/);
+	        {
+                $self->{curInfo}->{description} .= "\n" if ($self->{curInfo}->{description}) && $tagname =~ /(div|p|br|hr)/;
             }
         }
     }
@@ -205,6 +204,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         return 0;
     }
+
     sub end
     {
         my ($self, $tagname) = @_;
@@ -315,9 +315,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $origtext) = @_;
 
         # Enleve les blancs en debut de chaine
-        $origtext =~ s/^\s+//;
+        # $origtext =~ s/^\s+//;
         # Enleve les blancs en fin de chaine
-        $origtext =~ s/\s+$//g;
+        # $origtext =~ s/\s+$//g;
 
         if ($self->{parsingList})
         {
@@ -585,6 +585,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $html =~ s|\x{85}|...|gi;
             $html =~ s|\x{8C}|OE|gi;
             $html =~ s|\x{9C}|oe|gi;
+            $html =~ s|</em><em>||gi;
+            $html =~ s|</*em>| |gi;
             return $html;
         }
         return $html;
