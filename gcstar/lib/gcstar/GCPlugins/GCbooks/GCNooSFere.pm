@@ -158,7 +158,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isTranslator} = 2 ;
             }
-            elsif (($tagname eq 'font') && ($attr->{style} eq 'font-size:14px;') && ($self->{isAnalyse} eq 0))
+            elsif (($tagname eq 'font') && ($attr->{style} eq "font size='1'") && ($self->{isAnalyse} eq 0))
             {
                 $self->{isAnalyse} = 1 ;
             }
@@ -182,13 +182,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isAuthors} = 0;
                 $self->{isTranslation} = 0;
             }
-            elsif ($tagname eq 'style')
-            {
+            elsif (($tagname eq 'div') && ($attr->{name} eq "Critiques")# ôte les champs à partir de Critiques...
+             	|| ($tagname eq 'style' )) #  ôte  .sedna { ...  Quand il n'y a pas de critiques
+            { 
                 $self->{isDescription} = 0;
             }
             elsif ($self->{isDescription})
-            {
-                $self->{curInfo}->{description} .= "\n" if ($tagname eq 'tr' && $self->{curInfo}->{description});
+	    {           
+                $self->{curInfo}->{description} .= "\n" if ($self->{curInfo}->{description});
                 #$self->{curInfo}->{description} .= "\n" if ($tagname eq 'p' && $attr->{style} =~ /text-align:center/);
             }
         }
@@ -366,9 +367,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                    # directly on final page : the search list has only one book
                    $self->{saveUrl} = $self->{loadedUrl};
                    $self->{isFound} = 2;
-                   #$self->{itemIdx}++;
-                   #$self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
-                   #$self->{isFound} = 2 ;
                 }
                 else
                 {
