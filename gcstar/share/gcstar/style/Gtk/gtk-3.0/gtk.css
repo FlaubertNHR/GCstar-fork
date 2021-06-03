@@ -3,8 +3,8 @@
 }
 
 button { 
-    background-color: skyblue; border-radius: 3; border-width: 2; border-style: outset;
+    background-color: skyblue; border-radius: 3px; border-width: 2px; border-style: outset;
 }
 button:hover { background: turquoise; border-color: #8bb; }
 #GCOptionsTabs { background-color: blue; }
-menubar { background-color: darkcyan ; border-radius: 3; border-width: 2; border-style: outset; }
+menubar { background-color: darkcyan ; border-radius: 3px; border-width: 2px; border-style: outset; }
