@@ -146,7 +146,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isPublisher} = 1 ;
                 $self->{isArtist} = 0;
             }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m|serie.asp\?NumSerie=|i) && ($self->{curInfo}->{serie} eq ''))
+            elsif (($tagname eq 'a') && ($attr->{href} =~ m|serie.asp\?NumSerie=|i) 
+                   && ($self->{curInfo}->{serie} eq '') && ($self->{isDescription} eq 0))
             {
                 $self->{isSerie} = 1 ;
             }
@@ -173,7 +174,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isSerie} = 0;
                 # $self->{isTranslation} = 1 if ($self->{isAuthors} > 0);
                 $self->{isAuthors} = 0;
-                $self->{curInfo}->{description} .= "\n" if ($self->{isDescription});
+                $self->{curInfo}->{description} .= "\n" if ($self->{isDescription} eq 1);
             }
             elsif ($tagname eq 'div' && $attr->{id} =~ m/R.*sumes|Sommaire|List|quatrieme/)
             {
@@ -185,9 +186,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif (($tagname eq 'div') && ($attr->{class} eq 'sousbloc')
             ||  ($tagname eq 'style' )) #  ôte  .sedna { ...  Quand il n'y a pas de critiques
             { 
-                $self->{isDescription} = 0;
+                $self->{isDescription} = 2;
             }
-            elsif ($self->{isDescription})
+            elsif ($self->{isDescription} eq 1)
 	        {
                 $self->{curInfo}->{description} .= "\n" if ($self->{curInfo}->{description}) && $tagname =~ /(div|p|br|hr)/;
             }
@@ -211,8 +212,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         $self->{inside}->{$tagname}--;
         $self->{isAnalyse} = 0 if ($tagname eq 'div');
-        $self->{curInfo}->{description} .= "\n" if ($self->{isDescription} && $tagname eq 'div');
-        $self->{curInfo}->{description} .= "\n" if ($self->{isDescription} && $tagname eq 'p');
+        $self->{curInfo}->{description} .= "\n" if ($self->{isDescription} eq 1 && $tagname eq 'div');
+        $self->{curInfo}->{description} .= "\n" if ($self->{isDescription} eq 1 && $tagname eq 'p');
         if ($self->{parsingList})
         {
             if (($tagname eq 'table' || $tagname eq 'tr') && $self->{saveUrl})
@@ -405,7 +406,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         else
         {
             return if ($origtext eq '');
-            if ($self->{isDescription})
+            if ($self->{isDescription} eq 1)
             {
                 return if ($origtext =~ /^[\r\t ]*$/);
                 my $s = $self->{curInfo}->{description}.$origtext;
