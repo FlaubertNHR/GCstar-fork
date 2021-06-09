@@ -182,8 +182,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isAuthors} = 0;
                 $self->{isTranslation} = 0;
             }
-            elsif (($tagname eq 'div') && ($attr->{name} eq "Critiques")# ôte les champs à partir de Critiques...
-             	|| ($tagname eq 'style' )) #  ôte  .sedna { ...  Quand il n'y a pas de critiques
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'sousbloc')
+            ||  ($tagname eq 'style' )) #  ôte  .sedna { ...  Quand il n'y a pas de critiques
             { 
                 $self->{isDescription} = 0;
             }
@@ -279,6 +279,34 @@ use GCPlugins::GCbooks::GCbooksCommon;
                                  $index4 = index($html, '>', $index4);
                                  $index5 = index($html, "</", $index4);
                                  $self->{itemsList}[$self->{itemIdx}]->{edition} = substr($html, $index4+1, $index5-$index4-1);
+                             }
+                             
+                             $index2 = index($html, "coll.", $index0);
+                             $index2 = index($html, "A>", $index2);
+                             my $index3 = index($html, "<", $index2);
+                             
+                             my $index4 = index($html, "editeur.asp?numediteur", $index3);
+                             my $index5 = index($html, "coll.", $index3);
+                             if ($index4 > 0 && ($index4 < $index5 || $index5 < 0))
+                             {
+                                 # get éditeur
+                                 $index4 = index($html, '>', $index4);
+                                 $index5 = index($html, "</", $index4);
+                                 $self->{itemsList}[$self->{itemIdx}]->{publisher} = substr($html, $index4+1, $index5-$index4-1);
+                             }
+                             $index2 = index($html, "numserie", $index0);
+                             $index2 = index($html, ">", $index2);
+                             my $index3 = index($html, "<", $index2);
+                             
+                             my $index4 = index($html, "Cycle", $index3);
+                             my $index5 = index($html, "numserie", $index3);
+                             if ($index4 > 0 && ($index4 < $index5 || $index5 < 0) )
+                             {
+                                 # get serie
+                                 $index4 = index($html, '>', $index4);
+                                 $index5 = index($html, "</", $index4);
+                                 $self->{saveSerie} = substr($html, $index4+1, $index5-$index4-1);
+                                 $self->{itemsList}[$self->{itemIdx}]->{serie} = substr($html, $index4+1, $index5-$index4-1);
                              }
                          }
                          $html = substr($html, $index0, length($html)-$index0);
@@ -377,10 +405,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         else
         {
             return if ($origtext eq '');
-
             if ($self->{isDescription})
             {
-                # if ($origtext =~ m/Pas de texte sur la quatri.me de couverture\./i)
                 return if ($origtext =~ /^[\r\t ]*$/);
                 my $s = $self->{curInfo}->{description}.$origtext;
                 $s =~ s/[\r\t]//g;
@@ -388,6 +414,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $s =~ s/\n\n*\s\s*/\n\n/g;
                 $s =~ s/^[\n\s]//;
                 $self->{curInfo}->{description} = $s;
+            }
+            elsif ($origtext =~ m/Pas de texte sur la quatri.me de couverture\./i)
+            {
+                $self->{curInfo}->{description} .= "Pas de texte sur la quatrième de couverture \n	ou concerne un autre ouvrage.";
                 return;
             }
 
