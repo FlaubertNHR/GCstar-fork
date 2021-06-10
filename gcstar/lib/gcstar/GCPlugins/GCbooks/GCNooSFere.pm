@@ -186,7 +186,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif (($tagname eq 'div') && ($attr->{class} eq 'sousbloc')
             ||  ($tagname eq 'style' )) #  ôte  .sedna { ...  Quand il n'y a pas de critiques
             { 
-                $self->{isDescription} = 2;
+                $self->{isDescription} = 2 if $self->{isDescription} eq 1;
             }
             elsif ($self->{isDescription} eq 1)
 	        {
