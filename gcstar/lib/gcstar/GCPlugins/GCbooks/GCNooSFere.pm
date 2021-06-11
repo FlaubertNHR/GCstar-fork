@@ -532,6 +532,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 return if ($origtext eq '');
                 my $numero = $origtext;
                 $numero =~ s/,.*//;
+                $numero =~ s/.*\. *//;
                 return if ! ($numero =~ m/[0-9]+/);
                 $self->{curInfo}->{volume} = $numero;
             }
