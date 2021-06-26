@@ -49,7 +49,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{parsingList} = 0;
                 $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};                
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
             }
             elsif ($tagname eq 'meta' && $attr->{'http-equiv'} eq 'refresh')
             {
@@ -59,7 +59,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 my $content = $attr->{content};
                 $content =~ s/.*URL=//;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.noosfere.org".$content;
-            	
             }
             elsif (($tagname eq 'td') && ($attr->{class} eq 'onglet_bleu'))
             {
@@ -76,7 +75,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{savePublisher} = '';
                 $self->{saveEdition} = '';
             }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m/editionslivre.asp\?.*item.*=/i) && !($attr->{href} =~ m/numediteur=/i) && !($attr->{href} =~ m/tri=/i))
+            elsif (($tagname eq 'a') && ($attr->{href} =~ m/editionslivre.asp\?.*item.*=/i) && !($attr->{href} =~ m/numediteur=/i)) # && !($attr->{href} =~ m/tri=/i)) Plus de <<tri=>>.
             {
                 $self->{isTitle} = 1 ;
                 $self->{isAuthors} = 0 ;
@@ -92,7 +91,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m|./collection.asp\?NumCollection=|i))
             {
-                     $self->{isEdition} = 1 ;
+                $self->{isEdition} = 1 ;
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m|./serie.asp\?NumSerie=|i) && ! $self->{saveSerie})
             {
@@ -100,18 +99,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m/editionslivre.asp\?.*item.*=/i) && ($attr->{href} =~ m/numediteur=/i))
             {
-				$attr->{href} += '/livres/' if ! $attr->{href} =~ /^\//;
+                $attr->{href} += '/livres/' if ! $attr->{href} =~ /^\//;
                 $self->{loadUrl} = "https://www.noosfere.org" . $attr->{href};
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m|./niourf.asp\?numlivre=|i) && $self->{isFound} ne 2)
             {
-				$attr->{href} += '/livres/' if ! $attr->{href} =~ /^\//;
+                $attr->{href} += '/livres/' if ! $attr->{href} =~ /^\//;
                 $self->{saveUrl} = "https://www.noosfere.org" . $attr->{href};
             }
-            elsif (($tagname eq 'td') && ($attr->{class} eq 'onglet_biblio1'))
-            {
-                $self->{isAuthors} = 2 ;
-            }
+            # Il n'y a plus <<onglet_biblio1>>
+            # elsif (($tagname eq 'td') && ($attr->{class} eq 'onglet_biblio1'))
+            # {
+            #     $self->{isAuthors} = 2 ;
+            # }
             elsif (($tagname eq 'table') && ($attr->{class} eq 'piedpage'))
             {
                 $self->{isAuthors} = 0 ;
@@ -146,7 +146,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isPublisher} = 1 ;
                 $self->{isArtist} = 0;
             }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m|serie.asp\?NumSerie=|i) 
+            elsif (($tagname eq 'a') && ($attr->{href} =~ m|serie.asp\?NumSerie=|i)
                    && ($self->{curInfo}->{serie} eq '') && ($self->{isDescription} eq 0))
             {
                 $self->{isSerie} = 1 ;
@@ -185,8 +185,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif (($tagname eq 'div') && ($attr->{class} eq 'sousbloc')
             ||  ($tagname eq 'style' )) #  ôte  .sedna { ...  Quand il n'y a pas de critiques
-            { 
+            {
                 $self->{isDescription} = 2 if $self->{isDescription} eq 1;
+                # Evite de fausses remontées de la valeur <<série>> contenues dans <<Critiques>>, si l'ouvrage n'en fait pas partie.Exemple Haute-Ecole.
             }
             elsif ($self->{isDescription} eq 1)
 	        {
@@ -239,7 +240,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 # test if page already processed
                 foreach (@{$self->{loadedUrls}})
-                { 
+                {
                     return if $_ eq $self->{loadUrl};
                 }
                 push @{$self->{loadedUrls}}, $self->{loadUrl};
@@ -261,9 +262,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                          my $url = "https://www.noosfere.org/livres/niourf.asp?numlivre=" . substr($html,$index0,$index1-$index0);
                          if (! $self->wasUrlDetected($url))
                          {
-                             $index2 = index($html, "numediteur", $index0);
-                             $index2 = index($html, ">", $index2);
-                             my $index3 = index($html, "<", $index2);
                              $self->{itemIdx}++;
                              $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
                              $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthors};
@@ -272,6 +270,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
                              $self->{itemsList}[$self->{itemIdx}]->{edition} = $self->{saveEdition};
                              $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
                              
+                             $index2 = index($html, "numediteur", $index0);
+                             $index2 = index($html, ">", $index2);
+                             my $index3 = index($html, "<", $index2);
                              my $index4 = index($html, "numcollection=", $index3);
                              my $index5 = index($html, "numediteur=", $index3);
                              if ($index4 > 0 && ($index4 < $index5 || $index5 < 0) )
@@ -283,9 +284,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
                              }
                              
                              $index2 = index($html, "coll.", $index0);
-                             $index2 = index($html, "A>", $index2);
-                             my $index3 = index($html, "<", $index2);
-                             
+                             $index2 = index($html, "<A", $index2);
+                             my $index3 = index($html, "A>", $index2);
                              my $index4 = index($html, "editeur.asp?numediteur", $index3);
                              my $index5 = index($html, "coll.", $index3);
                              if ($index4 > 0 && ($index4 < $index5 || $index5 < 0))
@@ -295,11 +295,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
                                  $index5 = index($html, "</", $index4);
                                  $self->{itemsList}[$self->{itemIdx}]->{publisher} = substr($html, $index4+1, $index5-$index4-1);
                              }
+                             
                              $index2 = index($html, "numserie", $index0);
                              $index2 = index($html, ">", $index2);
                              my $index3 = index($html, "<", $index2);
-                             
-                             my $index4 = index($html, "Cycle", $index3);
+                             my $index4 = index($html, "Cycle :", $index3);
                              my $index5 = index($html, "numserie", $index3);
                              if ($index4 > 0 && ($index4 < $index5 || $index5 < 0) )
                              {
@@ -386,7 +386,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 else
                 {
-                    $self->{saveSerie} .= $origtext;
+                    $self->{saveSerie} = $origtext;
                 }
             }
             elsif ($self->{isFound} eq 1)
@@ -418,7 +418,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($origtext =~ m/Pas de texte sur la quatri.me de couverture\./i)
             {
-                $self->{curInfo}->{description} .= "Pas de texte sur la quatrième de couverture \n	ou concerne un autre ouvrage.";
+                $self->{curInfo}->{description} = "Pas de texte sur la quatrième de couverture \n	ou concerne un autre ouvrage.\n\n";
                 return;
             }
 
@@ -649,7 +649,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getCharset
     {
         my $self = shift;
-        return "ISO-8859-15";
+        return "ISO-8859-1";
     }
 
     sub getAuthor
