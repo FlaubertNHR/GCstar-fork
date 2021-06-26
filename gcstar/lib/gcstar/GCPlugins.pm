@@ -1439,9 +1439,11 @@ sub loadAllPlugins
             {
                 my $value = '';
                 $value = $item->{$field} if exists $item->{$field};
-                (my $shortField = $value) =~ s/(.{40}).*/$1.../;
+                my $colWidth = 40;
+                $colWidth = 100 if ($col eq 0);
+                (my $shortField = $value) =~ s/(.{$colWidth}).*/$1.../;
                 push @$infos, $shortField."\n";
-                # We store a tooltip is the text has been truncated
+                # We store a tooltip if the text has been truncated
                 $self->{tooltipsStrings}->{$idx}->{$col} = $value
                     if $value ne $shortField;
                 $col++;
