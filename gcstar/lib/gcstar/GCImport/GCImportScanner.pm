@@ -35,6 +35,7 @@ use GCImport::GCImportBase;
     use base 'GCModalDialog';
     
     use XML::Simple;
+    use HTML::Entities;
     use IO::Socket::INET;
 
     my $scanned :shared;
@@ -107,7 +108,8 @@ use GCImport::GCImportBase;
         my $label;
         if ($previous)
         {
-            ($label = $self->{lang}->{Previous}) =~ s|%s|<b>$previous</b>|;
+            my $encodedPrevious = encode_entities($previous);
+            ($label = $self->{lang}->{Previous}) =~ s|%s|<b>$encodedPrevious</b>|;
         }
         else
         {
@@ -355,7 +357,7 @@ use GCImport::GCImportBase;
                 type => 'options',
                 label => 'Type',
                 valuesList => 'Local,Network',
-                default => 'Local',
+                default => 'Network',
                 changedCallback => sub {shift; $self->checkPortField(@_)},
             },
             {
