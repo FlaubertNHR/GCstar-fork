@@ -169,7 +169,7 @@ use GCExportImport;
             # option to set tags (scanner)
             if ($options->{tags})
             {
-                undef $info->{tags};
+                undef $info->{tags} if ($info->{tags} eq "");
                 foreach my $tags (split /;/, $options->{tags})
                 {
                     push @{$info->{tags}}, [$tags];
