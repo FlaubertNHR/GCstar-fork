@@ -7,7 +7,7 @@ package GCPlugins::GCcoins::GCNumista;
 ###################################################
 #
 #  Copyright 2005-2010 Tian
-#  Copyright 2014-2020 MesBedes
+#  Copyright 2014-2021 MesBedes
 #
 #  This file is part of GCstar.
 #
@@ -62,7 +62,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # recherche sur le pays (&r=pays:nom traduit en &r=pays%3Anom)
                 $url = "https://fr.numista.com/catalogue/index.php?ca=3&no=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&mode=simplifie&p=1&e=&d=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&ct=coin&q=100&r=pays:".$word;
             }
-            else
+            elsif ($self->{searchField} eq 'number1')
             {
                 # recherche par KM (&km=numero)
                 # todo : ne marche pas si séparateur espace
@@ -70,6 +70,14 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $word =~ s/ //;
                 $url = "https://fr.numista.com/catalogue/index.php?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&ct=coin&q=100&r=".$word;
             }
+                else
+                {
+                    # recherche dans les jetons
+                    # TODO CT=exonumia ne fonctionne pas
+                    # faut-il rajouter un champ de critère de recherche dans le modèle ou faire un modèle spécifique pour les jetons ?
+                    $word =~ s/ //;
+                    $url = "https://fr.numista.com/catalogue/index.php?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&ct=exonumia&q=100&r=".$word;
+                }
         return $url;
     }
 
@@ -109,7 +117,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
 
     sub getSearchFieldsArray
     {
-        return ['name', 'country', 'number1'];
+        return ['name', 'country', 'number1', 'exonumia'];
     }
 
     # getSearchCharset
@@ -298,6 +306,10 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 {
                     $self->{isDemon} = 2 ;
                 }
+                elsif ($self->{isNum} eq 1)
+                {
+                    $self->{isNum} = 2 ;
+                }
                 elsif ($self->{isRef} eq 1)
                 {
                     $self->{isRef} = 2 ;
@@ -321,7 +333,11 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 $self->{isCountry} = 3 ;
             }
-            elsif (($tagname eq "abbr") && ($self->{isRef} eq 2))
+            elsif (($tagname eq "a") && ($self->{isNum} eq 2))
+            {
+                $self->{isNum} = 3 ;
+            }
+            elsif (($tagname eq "a") && ($self->{isRef} eq 2))
             {
                 $self->{isRef} = 3 ;
             }
@@ -583,6 +599,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         {
             # au 04/06/2020 la liste de résultat ne s'affiche plus (modification de l'intitulé pièce en résultat)
             # au 25/07/2020 la liste ne renvoi plus le bon nombre de pièces, détection fin de pièce cassé (class resultat_recherche_ad en trop google)
+            # au 31/07/2021 les jetons ne sont plus trouvés (cf CT=exonumia <> coin)
             # TODO : la liste des résultats ne se remplie plus correctement, pb de balise BR
             if ((($origtext =~ /(\d+) résultat trouvé/) || ($origtext =~ /(\d+) résultats trouvés/) || ($origtext =~ /(\d+) r..?sultats trouv..?s/) || ($origtext =~ /(\d+) r..?sultat trouv..?/)) && ($1 > 0))
             {
@@ -629,7 +646,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # métal
                 # remplir la colonne métal dans le résultat de la recherche
                 # todo : trouver un autre moyen de détection du métal
-                if ($origtext =~ /Argent |Or |Cuivre|Bronze|Cupro|Bi-m|Alu|Nickel|Zinc|Laiton|Fer |Acier|Alliage|Billon|Maille/)
+                if ($origtext =~ /Argent |Or |Cuivre|Bronze|Cupro|Bi-m|Alu|Nickel|Zinc|Laiton|Fer |Acier|Alliage|Billon|Maille|Etain/)
                 {
                     $self->{itemsList}[ $self->{itemIdx} ]->{metal} .= $origtext;
                 }
@@ -717,7 +734,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 $self->{isCountry} = 1 if ($origtext =~ m/Emetteur/i);
                 $self->{isAutorit} = 1 if ($origtext =~ m/Autorit/i);
-                $self->{isPeriod} = 1 if (($origtext =~ m/Période/i) || ($origtext =~ m/P..?riode/i));
+                $self->{isPeriod} = 1 if ($origtext =~ m/P..?riode/i);
                 $self->{isType} = 1 if ($origtext =~ m/Type/i);
                 # TODO : au 25/07/2020, il y a confusion avec le mot "Date" sans S dans le tableau des tirages
                 # en cas d'année unique, par exemple les commémoratives (cf rattrapage)
@@ -733,6 +750,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{isForm} = 1 if ($origtext =~ m/Forme/i);
                 $self->{isAxis} = 1 if ($origtext =~ m/Orientation/i);
                 $self->{isDemon} = 1 if ($origtext =~ m/D..?mon..?tis..?e/i);
+                # TODO : au 31/07/2021, il y a une ligne Numéro en plus
+                $self->{isNum} = 1 if ($origtext =~ m/Num..?ro/i);
                 $self->{isRef} = 1 if ($origtext =~ m/R..?f..?rences/i);
 
                 $self->{isAnalyse} = 0 ;
@@ -753,7 +772,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isPeriod} eq 2)
             {
                 # en attendant mieux, on colle en commentaire
-                $self->{curInfo}->{comments} .= $origtext."\n";
+                $self->{curInfo}->{comments} .= "Période : ".$origtext."\n";
                 $self->{isPeriod} = 0 ;
             }
             elsif ($self->{isType} eq 2)
@@ -795,7 +814,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 # on se trouve sur la ligne qui affiche : valeur+devise+(valeur+unité)
                 # on remplace la virgule par le point
-                # a cause de la notation américaine dans GCStar
+                # a cause de la notation américaine des nombres dans GCStar
                 $origtext =~ s/,/\./g;
                 # on enlève les tabulations
                 $origtext =~ s/\t/ /g;
@@ -906,8 +925,10 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif ($self->{isWeight} eq 2)
             {
+                # on remplace la virgule par le point
                 $origtext =~ s/,/\./g;
-                if ($origtext =~ /(\d+\.?\d*) g/)
+                # on rajoute la détection des poids de plus de 1 000 g
+                if (($origtext =~ /^([0-9]{1,3} [0-9]{3}) g/) || ($origtext =~ /(\d+\.?\d*) g/))
                 {
                     $self->{curInfo}->{weight} = $1;
                 }
@@ -944,19 +965,46 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 if ($origtext =~ /Frappe monnaie/)
                 {
                     $self->{curInfo}->{axis} = "monetary";
-                    $self->{isAxis} = 0 ;
                 }
                 if ($origtext =~ /Frappe médaille/)
                 {
                     $self->{curInfo}->{axis} = "medal";
-                    $self->{isAxis} = 0 ;
                 }
+                $self->{isAxis} = 0 ;
             }
             elsif ($self->{isDemon} eq 2)
             {
                 # todo : mettre un champs démonétisée dans le modèle de collection GCCoins ?
                 $self->{curInfo}->{comments} .= "Démonétisée : ".$origtext."\n";
                 $self->{isDemon} = 0 ;
+            }
+            elsif ($self->{isNum} eq 2)
+            {
+                # test niveau 1
+                # rien ?
+            }
+            elsif ($self->{isNum} eq 3)
+            {
+                if ($origtext =~ /^(N)/)
+                {
+                    # TODO pour mise au point
+                    $self->{curInfo}->{comments} .= "Numéro : ".$origtext;
+                }
+                $self->{isNum} = 4 ;
+            }
+            elsif ($self->{isNum} eq 4)
+            {
+                if ($origtext =~ /(\# )/)
+                {
+                    # TODO pour mise au point
+                    $self->{curInfo}->{comments} .= $1;
+                }
+                if ($origtext =~ / (\d+)/)
+                {
+                    # TODO pour mise au point
+                    $self->{curInfo}->{comments} .= $1."\n";
+                }
+                $self->{isNum} = 0 ;
             }
             elsif ($self->{isRef} eq 2)
             {
@@ -968,6 +1016,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # test niveau 2
                 # avant le 04/10/2019 le contenu de la balise <abbr> (KM) + la valeur (#757)
                 # modification après le 04/10/2019 : KM dans la balise <abbr> et la valeur (#757) en dehors
+                # modification après 31/07/2021 : plus de balise <abbr>, maintenant c'est dans un lien <a>
                 if ($origtext =~ /^(KM|Y|C|X)/)
                 {
                     $self->{curInfo}->{number1} .= $1;
@@ -977,7 +1026,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif ($self->{isRef} eq 4)
             {
-                # la suite de la balise <td> ? (entre abbr et div/em) :
+                # la suite de la balise <td> ? (entre a et div) :
                 if ($origtext =~ /(\# )/)
                 {
                     $self->{curInfo}->{number1} .= $1;
@@ -1174,6 +1223,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         name => 1,
         country => 1,
         number1 => 1,
+        number2 => 1,
         year => 1,
         series => 1,
         value => 1,
@@ -1194,6 +1244,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         name => 1,
         country => 1,
         number1 => 1,
+        number2 => 1,
         year => 1,
         series => 1,
         value => 1,
@@ -1246,6 +1297,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isCurrency} = 0;
         $self->{isAtelier} = 0;
         $self->{isAutorit} = 0;
+        $self->{isNum} = 0;
 
         $html =~ s/&ndash;/ /gi;
         $html =~ s/&nbsp;/ /gi;
