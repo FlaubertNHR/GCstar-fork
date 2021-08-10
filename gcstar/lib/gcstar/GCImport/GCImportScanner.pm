@@ -38,11 +38,16 @@ use GCImport::GCImportBase;
     use HTML::Entities;
     use IO::Socket::INET;
 
-    my $scanned :shared;
+    # variables shared between threads used on Windows
+    my $scanned :shared;       # input from scanning app
+    my $scanResult :shared;    # result title to send to app
+    my $scanLocation :shared;  # location set by the app
+    my $scanTags :shared;      # tags set by the app
+    my $apiVersion :shared;    # version of the API, 0 for legacy
 
     sub new
     {
-        my ($proto, $parent, $lang, $model, $serverSocket, $port) = @_;
+        my ($proto, $parent, $lang, $model, $serverSocket, $port, $options) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new($parent,
                                        $lang->{Waiting},
@@ -50,14 +55,20 @@ use GCImport::GCImportBase;
         bless($self, $class);
 
         $scanned = '';
+        $scanResult = '_EMPTY_';
+        $scanLocation = '';
+        $scanTags = '';
+        $apiVersion = '0';
+        
         $self->{thr} = undef;
         $self->{timer} = undef;
         $self->{socket} = undef;
         
         $self->{lang} = $lang;
         $self->{model} = $model;
+        $self->{options} = $options;
         $self->{accepted} = 0;
-        print "\nDBG ScannerDialog new";
+
         my $table = new Gtk3::Grid();
         $table->set_row_spacing($GCUtils::halfMargin);
         $table->set_column_spacing($GCUtils::margin);
@@ -78,7 +89,6 @@ use GCImport::GCImportBase;
             my $local_ip_address = $tmpSocket->sockhost;
             my $waitingMsg = '_ '.$local_ip_address." / ".$port.' _';
             $self->{ean}->setValue($waitingMsg);
-            print "\nDBG ScannerDialog new msg ".$waitingMsg;
             $self->{network} = 1;
             $self->{serverSocket} = $serverSocket;
         }
@@ -100,16 +110,13 @@ use GCImport::GCImportBase;
     sub setPrevious
     {
         my ($self, $previous) = @_;
-        if (!$self->{first})
-        {
-            $self->{first} = 1;
-            return;
-        }
         my $label;
+
         if ($previous)
         {
-            my $encodedPrevious = encode_entities($previous);
-            ($label = $self->{lang}->{Previous}) =~ s|%s|<b>$encodedPrevious</b>|;
+            $previous =~ s/\&/\&amp;/g;
+            $previous =~ s/;/\&semi;/g;
+            ($label = $self->{lang}->{Previous}) =~ s|%s|<b>$previous</b>|;
         }
         else
         {
@@ -123,68 +130,86 @@ use GCImport::GCImportBase;
     sub readSocket
     {
         my ($self) = @_;
-        print "\nDBG readSocket ".$self->{socket}->fileno;
+        my $result = $scanResult;
+
         Glib::Source->remove($self->{socketWatch}) if $self->{socketWatch};
+
         my $socket = $self->{socket};
         my $line = <$socket>;
-        print "\nDBG readSocket empty" if !$line;
-        if (0 && $^O =~ /win32/i && !$line) 
-        {
-            $self->{socket}->close;
-            $self->{socket} = undef;
-            print "\nDBG readSocket stopping thread";
-            threads->exit(1);
-            return;
-        }
+
+        $scanned = '';
         return if ! $line;
         # $self->response('cancel') if !$line;
-        print "\nDBG readSocket got ".$line;
+
         my $xs = XML::Simple->new;
         my $scan = $xs->XMLin($line);
         my $code = $scan->{scan}->{content};
-        #$code = $self->eanToIsbn($code)
-        #    if $self->{model} eq 'GCbooks';
+        
         $self->{ean}->setValue($code);
         $self->{previousCode} = $code;
-        print "\nDBG readSocket code ".$code;
         $scanned = $code if ($^O =~ /win32/i && $scanned ne '_STOP_'); #GTK3
+        $apiVersion = '1' if defined $scan->{location};
+        $scan->{location} = '' if ! $scan->{location} || ref($scan->{location}) eq 'HASH';
+        $scanLocation = $scan->{location};
+        $scan->{tags} = '' if ! $scan->{tags} || ref($scan->{tags}) eq 'HASH';
+        $scanTags = $scan->{tags};
+
         $self->response('apply') if ($^O !~ /win32/i); #GTK3
+        if ($^O =~ /win32/i)
+        {
+            lock($scanResult); 
+            threads::shared::cond_wait($scanResult) until $scanResult ne '_EMPTY_';
+            $self->{socket}->write("<result><title>$scanResult</title></result>");
+            $scanResult = '_EMPTY_';
+        };
+    }
+    
+    # processResult
+    #
+    #     send back the result of the GCstar search
+    #
+    sub processResult
+    {
+        my ($self, $previous) = @_;
+  
+        if ($^O =~ /win32/i)
+        {
+            lock($scanResult);
+            $scanResult = $previous;
+            threads::shared::cond_signal($scanResult);
+        }
+        else
+        {
+            $self->{socket}->write("<result><title>$previous</title></result>");
+        }
     }
     
     sub waitForCode
     {
         my $self = shift;
-        print "\nDBG waitForCode ";
-        if ($^O !~ /win32/i) #GTK3
+
+        if ($^O !~ /win32/i)
         {
-            print "\nDBG waitForCode watch socket ".$self->{socket}->fileno;
+            # add_watch not working on Win32
             $self->{socketWatch} = Glib::IO->add_watch($self->{socket}->fileno,
             'in',
             sub {
                   $self->readSocket;
             });
-            print "\nDBG waitForCade wait for read launched";
         }
         else
         {
-            #$self->{thr}->detach;
             $SIG{'KILL'} = sub {
-                print "\nDBG waitForCode killed ".$self->{socket};
                 $self->{socket}->close if $self->{socket};
-                print "\nDBG waitForCode socket closed ".$self->{socket};
                 threads->exit();
-                print "\nDBG waitForCode socket end ";
             };
-            print "\nDBG waitForCode socket ".$self->{socket};
             $self->{socket} = $self->{serverSocket}->accept
                 if (! $self->{socket});
-            print "\nDBG waitForCode socket connect accepted";
-            my $loop = 10;
+
+            my $loop = 100000;
             while ($loop && $scanned ne '_STOP_')
             {
                 $self->readSocket;
-                #$loop = 0 if ($scanned eq '');
-                print "\nDBG waitForCode loop ".$loop." ".$scanned;
                 $loop--;
             }
         }
@@ -192,10 +217,9 @@ use GCImport::GCImportBase;
     
     sub clock {
         my $self = shift;
-        print "\nDBG clock";
-        if ($scanned ne '')
+
+        if ($scanned && $scanned ne '')
         {
-            print "\nDBG clock ean ".$scanned;
             $self->{ean}->setValue($scanned);
             $scanned = '';
             $self->response('apply');
@@ -226,65 +250,58 @@ use GCImport::GCImportBase;
         my $self = shift;
         my $thr = shift;
         
-        print "\nDBG show";
         $self->SUPER::show();
         $self->show_all;
         $self->showMe;
         if ($self->{network})
         {
-            print "\nDBG show accepted ".$self->{accepted};
             if (!$self->{accepted})
             {
-                if ($^O =~ /win32/i) #GTK3
+                if ($^O =~ /win32/i)
                 {
                     Glib::Object->set_threadsafe (1);
                     $self->{thr} = threads::async(\&waitForCode, $self)
                         if (! $self->{thr});
                     $self->{thr}->set_thread_exit_only(1);
-                    # $self->{thr}->detach;
                     $self->{timer} = Glib::Timeout->add (1000,\&clock, $self, $self->{thr});
-                    # $thr->join;
                 }
                 else
                 {
-                    print "\nDBG show watch server socket ".$self->{serverSocket}->fileno;
                     $self->{serverWatch} = Glib::IO->add_watch($self->{serverSocket}->fileno,
                         'in',
                         sub {
-                            print "\nDBG show accepting connexion ".$self->{serverSocket}->fileno;
                             return if $self->{socket}; # connexion may trigger twice
                             $self->{socket} = $self->{serverSocket}->accept;
                             $self->{accepted} = 1;
                             $self->waitForCode;
                         });
                 }
-            
             }
             else
             {
-                print "\nDBG show waiting for code";
                 $self->waitForCode if ($^O !~ /win32/i);
             }
         }
         else
         {
-            print "\nDBG show empty focus";
             $self->{ean}->setValue('');
             $self->{ean}->grab_focus;
         }
-        print "\nDBG show dialog run";
+
         my $code = $self->run;
-        print "\nDBG show dialog end run ".$code;
         $self->hide;
-        return $self->{ean}->getValue if $code eq 'apply';
+
+        my $location = $scanLocation;
+        my $tags = $scanTags;
+        my $value = $self->{ean}->getValue;
+        return "$value|$location|$tags" if $code eq 'apply';
+        
         Glib::Source->remove($self->{timer}) if ($self->{timer});
         $self->{socket}->close if ($self->{socket});
+        $self->{serverSocket}->close if ($self->{serverSocket});
         $self->{socket} = undef;
+        $self->{serverSocket} = undef;
         $scanned = '_STOP_';
-        #print "\nDBG killing thread ".$self->{thr}." ".ref($self->{thr});
-        #$self->{thr}->kill('TERM');
-        #$self->{thr}->kill('KILL')->detach if $self->{thr};
-        #print "\nDBG thread closed";
         return undef;
     }
 }
@@ -332,7 +349,7 @@ use GCImport::GCImportBase;
         my ($self, $data) = @_;
         my ($parent, $list) = @{$data};
         my $model = $list->getValue ;
-        $parent->{options}->{port}->set_sensitive($model eq 'Network');
+        $parent->{options}->{port}->set_sensitive($model eq 'Network') if $parent->{options}->{port};
     }
 
     sub getOptions
@@ -384,7 +401,7 @@ use GCImport::GCImportBase;
                 name => 'overwriteItems',
                 type => 'yesno',
                 label => $self->{model}->{parent}->{lang}->{ImportOverwriteItems}." (".$nameEAN.")",
-                default => '0'
+                default => '1'
             },
             {
                 name => 'location',
@@ -412,7 +429,7 @@ use GCImport::GCImportBase;
     sub getBarCode
     {
         my ($self, $previous) = @_;
-        #my $dialog = new
+
         $self->{dialog}->setPrevious($previous);
         return $self->{dialog}->show;
     }
@@ -439,12 +456,10 @@ use GCImport::GCImportBase;
             $resultsDialog->setModel($self->{model}, $self->{model}->{fieldsInfo});
             $resultsDialog->setMultipleSelection(0);
         }
-        my $search;
-        
+
         my $socket;
         if ($self->{options}->{type} eq 'Network')
         {
-            print "\nDBG getItemsArray new socket ".$self->{options}->{port};
             $socket = new IO::Socket::INET(
                 LocalPort => $self->{options}->{port},
                 Proto => 'tcp',
@@ -457,71 +472,119 @@ use GCImport::GCImportBase;
                                               $self->getLang,
                                               $self->{model}->getName,
                                               $socket,
-                                              $self->{options}->{port});
+                                              $self->{options}->{port},
+                                              $self->{options});
         my $previous = '';
-        while ($search = $self->getBarCode($previous))
+        my $info;
+        my $result;
+        while ($result = $self->getBarCode($previous))
         {
+        	my ($search, $location, $tags) = split /\|/, $result, 3;
+            
+            $location = $self->{options}->{location} if ! $location;
+            $tags = $self->{options}->{tags} if ! $tags;
             chomp $search;
             next if ! $search;
-            # prepare the plugin
-            $plugin->setProxy($self->{options}->{parent}->{options}->proxy);
-            $plugin->setCookieJar($self->{options}->{parent}->{options}->cookieJar);
-            # $_ contains the title to search
-            $plugin->{title} = $search;
-            $plugin->{pass} = $pass;
-            $plugin->{type} = 'load';
-            $plugin->{urlField} = $self->{model}->{commonFields}->{url};
-            $plugin->{searchField} = $searchField;
-            $plugin->{nextUrl} = "" if ($pass == 1);
-            
-            #Initialize what will be pushed in the array
-            my $info = {$searchField => $search};
-            
-            $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{StatusSearch}.' ('.$search.')');
-            $plugin->load;
-
-            my $itemNumber = $plugin->getItemsNumber;
-
-            if ($itemNumber != 0)
+            my $itemExists = 0;
+            if ($self->{options}->{overwriteItems} && ! $self->{options}->{newList})
             {
-                $plugin->{type} = 'info';
-                if (($itemNumber == 1) || ($self->{options}->{first}))
+                # search if the item is already in the current ollection
+                my $allItems = $self->{model}->{parent}->{items}->{itemArray};
+                my $nbItems = scalar @{$allItems};
+                my $realModel = $self->getModelName;
+                my $overwriteName = $self->{model}->{commonFields}->{title};
+                if ($self->{moduleName} =~ m/Scanner/)
                 {
-                    $plugin->{wantedIdx} = 0;
+                    $overwriteName = 'ean';
+                    $overwriteName = 'isbn' if ($realModel eq 'GCbooks' || $realModel eq 'GCcomics');
                 }
-                else
-                {
-                    my $withNext = 0;
-                    my @items = $plugin->getItems;
-                    $resultsDialog->setWithNext(0);
-                    $resultsDialog->setSearchPlugin($plugin);
-                    $resultsDialog->setList($search);
-                    $resultsDialog->show;
-                    if ($resultsDialog->{validated})
+                for (my $i=0; $i < $nbItems && ! $itemExists; $i++) {
+                    if ($search eq @{$allItems}[$i]->{$overwriteName})
                     {
-                        $plugin->{wantedIdx} = $resultsDialog->getItemsIndexes->[0];
+                        $itemExists = 1;
+                        $info = @{$allItems}[$i];
                     }
                 }
-                $info = $plugin->getItemInfo;
-                my $title = $info->{$titleField};
-                $info->{$plugin->getEanField} = $search if (! $info->{$plugin->getEanField});
-                $self->{options}->{parent}->{defaultPictureSuffix} = $plugin->getDefaultPictureSuffix;
-                foreach my $field(@{$self->{model}->{managedImages}})
-                {
-                    $info->{$field} = '' if $info->{$field} eq 'empty';
-                    next if !$info->{$field};
-                    ($info->{$field}) = $self->{options}->{parent}->downloadPicture($info->{$field}, $title);
-                }
+            }
+            if (! $itemExists)
+            {
+                # prepare the plugin
+                $plugin->setProxy($self->{options}->{parent}->{options}->proxy);
+                $plugin->setCookieJar($self->{options}->{parent}->{options}->cookieJar);
+                # $_ contains the title to search
+                $plugin->{title} = $search;
+                $plugin->{pass} = $pass;
+                $plugin->{type} = 'load';
+                $plugin->{urlField} = $self->{model}->{commonFields}->{url};
+                $plugin->{searchField} = $searchField;
+                $plugin->{nextUrl} = "" if ($pass == 1);
 
-                # Add the default value
-                my $defaultInfo = $self->{model}->getDefaultValues;
-                foreach my $field(keys %$defaultInfo)
+                #Initialize what will be pushed in the array
+                $info = {$searchField => $search};
+
+                $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{StatusSearch}.' ('.$search.')');
+                $plugin->load;
+
+                my $itemNumber = $plugin->getItemsNumber;
+
+                if ($itemNumber != 0)
                 {
-                    next if exists $info->{$field};
-                    $info->{$field} = $defaultInfo->{$field};
+                    $plugin->{type} = 'info';
+                    if (($itemNumber == 1) || ($self->{options}->{first}))
+                    {
+                        $plugin->{wantedIdx} = 0;
+                    }
+                    else
+                    {
+                        my $withNext = 0;
+                        my @items = $plugin->getItems;
+                        $resultsDialog->setWithNext(0);
+                        $resultsDialog->setSearchPlugin($plugin);
+                        $resultsDialog->setList($search);
+                        $resultsDialog->show;
+                        if ($resultsDialog->{validated})
+                        {
+                            $plugin->{wantedIdx} = $resultsDialog->getItemsIndexes->[0];
+                        }
+                    }
+                    $info = $plugin->getItemInfo;
+                    my $title = $info->{$titleField};
+                    $info->{$plugin->getEanField} = $search if (! $info->{$plugin->getEanField});
+                    $self->{options}->{parent}->{defaultPictureSuffix} = $plugin->getDefaultPictureSuffix;
+                    foreach my $field(@{$self->{model}->{managedImages}})
+                    {
+                        $info->{$field} = '' if $info->{$field} eq 'empty';
+                        next if !$info->{$field};
+                        ($info->{$field}) = $self->{options}->{parent}->downloadPicture($info->{$field}, $title);
+                    }
+
+                    # Add the default value
+                    my $defaultInfo = $self->{model}->getDefaultValues;
+                    foreach my $field(keys %$defaultInfo)
+                    {
+                        next if exists $info->{$field};
+                        $info->{$field} = $defaultInfo->{$field};
+                    }
                 }
             }
+
             $previous = $info->{$titleField};
+            if ($location)
+            {
+                $info->{location} = $location;
+                $info->{place} = $location if ($self->{model}->{collection}->{name} eq 'GCfilms');
+                # $self->getModelName yields an error, replaced by the full path to the name
+            }
+            # option to set tags (scanner)
+            if ($tags)
+            {
+                undef $info->{tags};
+                foreach my $tag (split /;/, $tags)
+                {
+                    push @{$info->{tags}}, [$tag];
+                }
+            }
+            $self->{dialog}->processResult($previous) if $socket;
             push @result, $info;
             $self->{options}->{parent}->restoreCursor;
         }
