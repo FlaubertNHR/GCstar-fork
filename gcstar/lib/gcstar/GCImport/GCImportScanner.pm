@@ -112,6 +112,7 @@ use GCImport::GCImportBase;
         my ($self, $previous) = @_;
         my $label;
 
+        return if $previous eq '_FIRST_';
         if ($previous)
         {
             $previous =~ s/\&/\&amp;/g;
@@ -474,7 +475,7 @@ use GCImport::GCImportBase;
                                               $socket,
                                               $self->{options}->{port},
                                               $self->{options});
-        my $previous = '';
+        my $previous = '_FIRST_';
         my $info;
         my $result;
         while ($result = $self->getBarCode($previous))
