@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<collection description="GCpostcards" name="GCpostcards">
+<lang>GCpostcards</lang>
+  <fields lending="false" tags="false">
+    #<field default="view" displayed="Flag of the country" group="Generality" init="" label="Flag of the country" type="image" value="gcsfield1" />
+    <field displayed="Legend of the postcard" group="Generality" init="" label="Legend of the postcard" type="long text" value="gcsfield11" />
+    <field displayed="Country" group="Generality" init="(Country of the postcard)" label="Country" type="history text" value="gcsfield2" />
+    <field default="view" displayed="Front postcard" group="Generality" init="" label="Front postcard" type="image" value="gcsfield4" />
+    <field default="view" displayed="Back postcard" group="Generality" init="" label="Back postcard" type="image" value="gcsfield5" />
+    <field displayed="Postcard type" group="Generality" init="" label="Postcard type" type="options" value="gcsfield6" values="Black &amp; white, Black &amp; white colorized, black &amp; white multiviews, black &amp; white multiviews colorized, color, color multiviews, Black &amp; white photo card, black &amp; white colorized photo card, Black &amp; white multiviews photo card, Black &amp; white colorizes multiviews photo card, Color photo card, Multiviews color photo card, MailArt postcard,Collage postcard, Not define" />
+    <field displayed="Period of the postcard" group="Generality" init="" label="Period of the postcard" type="options" value="gcsfield7" values="Precursor, Old, Semi-modern, Modern, Contemporary, To define" />
+    <field displayed="Format of the postcard" group="Generality" init="" label="Format of the postcard" type="options" value="gcsfield8" values="Horizontal, Vertical, Triangular, Circular, Oval" />
+    <field displayed="State of the postcard" group="Specifications" init="" label="State of the postcard" type="options" value="gcsfield9" values="New, Excellent condition, Very good condition, Good condition, Average condition, Mediocre state, Bad condition, To replace as soon as possible" />
+    <field displayed="Dimensions" group="Specifications" init="" label="Dimensions" type="history text" value="gcsfield10" />
+    <field displayed="Numbering" group="Specifications" init="" label="Numbering" type="history text" value="gcsfield12" />
+    <field displayed="Editor" group="Specifications" init="" label="Editor" type="history text" value="gcsfield33" />
+    <field displayed="Photographer" group="Specifications" init="" label="Photographer" type="history text" value="gcsfield16" />
+    <field displayed="Number of printed card" group="Specifications" init="" label="Number of printed card" type="history text" value="gcsfield13" />
+    <field displayed="Has traveled" group="Specifications" init="no" label="Has traveled" type="yesno" value="gcsfield14" />
+    <field displayed="Interesting cancellation" group="Specifications" init="" label="Interesting cancellation" type="yesno" value="gcsfield15" />
+    <field displayed="Observations" group="Specifications" init="" label="Observations" type="long text" value="gcsfield17" />
+    <field displayed="Possess" group="Management Collection" init="" label="Possess" type="yesno" value="gcsfield18" />
+    <field displayed="Search it" group="Management Collection" init="" label="Search it" type="yesno" value="gcsfield19" />
+    <field displayed="Where you buy it" group="Management Collection" init="" label="Where you buy it" type="options" value="gcsfield20" values="Shop, Salon Cartophilic, Delcampe, Ebay, Internet, Exchange, Donation, I do not remenber !," />
+    <field displayed="Order date" group="Management Collection" init="" label="Order date" type="date" value="gcsfield21" />
+    <field displayed="Receipt date" group="Management Collection" init="" label="Receipt date" type="date" value="gcsfield22" />
+    <field displayas="text" displayed="Purchase price (£) (excluding delivery charges)" group="Management Collection" init="0.00" label="Purchase price (£) (excluding delivery charges)" max="" min="0.10" step="0.10" type="number" value="gcsfield23" />
+    <field displayas="text" displayed="Estimated value (£) (average of Internet sales)" group="Management Collection" init="0.10" label="Estimated value (£) (average of Internet sales)" max="" min="" step="0.10" type="number" value="gcsfield24" />
+    <field displayed="Remarks" group="Management Collection" init="" label="Remarks" type="long text" value="gcsfield25" />
+    <field displayed="City - place" group="Metadata" init="" label="City - place" type="history text" value="gcsfield26" />
+    <field displayed="Region" group="Metadata" init="" label="Region" type="history text" value="gcsfield27" />
+    <field displayed="Operative word 01" group="Metadata" init="" label="Operative word 01" type="history text" value="gcsfield28" />
+    <field displayed="Operative word 02" group="Metadata" init="" label="Operative word 02" type="history text" value="gcsfield29" />
+    <field displayed="Operative word 03" group="Metadata" init="" label="Operative word 03" type="history text" value="gcsfield30" />
+    <field displayed="Operative word 04" group="Metadata" init="" label="Operative word 04" type="history text" value="gcsfield31" />
+    <field default="view" displayed="Front card" group="Metadata" init="" label="Front card" type="image" value="gcsfield32" />
+    <field displayed="" group="" imported="false" init="" label="" type="number" value="gcsautoid" />
+  </fields>
+  <filters>
+    <group label="Generality">
+      <filter comparison="contain" field="gcsfield11" numeric="false" quick="false" />
+      <filter comparison="contain" field="gcsfield2" numeric="false" quick="false" />
+      <filter comparison="contain" field="gcsfield6" numeric="false" quick="false" />
+      <filter comparison="contain" field="gcsfield7" numeric="false" quick="false" />
+      <filter comparison="contain" field="gcsfield8" numeric="false" quick="false" />
+    </group>
+    <group label="Specifications">
+      <filter comparison="contain" field="gcsfield9" numeric="false" quick="false" />
+      <filter comparison="contain" field="gcsfield17" numeric="false" quick="false" />
+    </group>
+    <group label="Management Collection">
+      <filter comparison="contain" field="gcsfield18" numeric="false" quick="false" />
+      <filter comparison="contain" field="gcsfield19" numeric="false" quick="false" />
+      <filter comparison="contain" field="gcsfield21" labelselect="Contains" numeric="false" quick="false" />
+      <filter comparison="contain" field="gcsfield22" labelselect="Contains" numeric="false" quick="false" />
+      <filter comparison="contain" field="gcsfield25" numeric="false" quick="false" />
+    </group>
+    <group label="Metadata">
+      <filter comparison="contain" field="gcsfield26" numeric="false" quick="false" />
+      <filter comparison="contain" field="gcsfield27" numeric="false" quick="false" />
+      <filter comparison="contain" field="gcsfield28" numeric="false" quick="false" />
+      <filter comparison="contain" field="gcsfield29" numeric="false" quick="false" />
+      <filter comparison="contain" field="gcsfield30" numeric="false" quick="false" />
+      <filter comparison="contain" field="gcsfield31" numeric="false" quick="true" />
+    </group>
+  </filters>
+  <groups>
+    <group id="Generality" label="Generality" />
+    <group id="Specifications" label="Specifications" />
+    <group id="Management Collection" label="Management Collection" />
+    <group id="Metadata" label="Metadata" />
+  </groups>
+  <options>
+    <defaults image="no.png" />
+    <fields cover="gcsfield1" id="gcsautoid" play="" title="gcsfield2">
+      <results></results>
+      <summary></summary>
+    </fields>
+    <values id="Precursor, Old, Semi-modern, Modern, Contemporary, To define">
+    </values>
+    <values id="Precursor, Old, Semi-modern, Modern, Contemporary, To define?" />
+    <values id="filesizeunits">
+      <value displayed="Bytes">0</value>
+      <value displayed="kB">1</value>
+      <value displayed="MB">2</value>
+      <value displayed="GB">3</value>
+      <value displayed="TB">4</value>
+      <value displayed="PB">5</value>
+      <value displayed="EB">6</value>
+      <value displayed="ZB">7</value>
+      <value displayed="YB">8</value>
+    </values>
+  </options>
+  <panels>
+   <panel editable="true" label="PanelForm" name="form">
+      <item type="line">
+	  <item expand="false" for="gcsfield11" type="label" />
+        <item expand="true" for="gcsfield11" type="value" />
+      </item>
+      <item expand="true" type="notebook">
+        <item expand="true" title="Generality" type="tab" value="bla">
+          <item type="line">
+		  
+            <item for="gcsfield1" height="100" type="value" width="100" />
+            <item cols="2" type="frame">
+			<item col="0" for="gcsfield2" row="0" type="label" />
+              <item col="0" colspan="1" expand="true" for="gcsfield2" row="1" type="value" />
+              <item col="1" for="gcsfield6" row="0" type="label" />
+              <item col="1" colspan="1" expand="true" for="gcsfield6" row="1" type="value" />
+              <item col="2" for="gcsfield7" row="0" type="label" />
+              <item col="2" colspan="1" expand="true" for="gcsfield7" row="1" type="value" />
+              <item col="3" for="gcsfield8" row="0" type="label" />
+              <item col="3" colspan="1" expand="true" for="gcsfield8" row="1" type="value" />
+            </item>
+          </item>
+          <item cols="2" rows="3" type="table">
+            <item col="0" for="gcsfield11" row="0" type="label" />
+            <item col="1" colspan="3" expand="true" for="gcsfield11" row="0" type="value" />
+			
+            <item col="0" for="gcsfield4" row="0" type="label" />
+            <item col="0" colspan="4" expand="false" for="gcsfield4" row="1" height="380" type="value"  width="380"/>
+            <item col="5" for="gcsfield5" row="0" type="label" />
+            <item col="5" colspan="4" expand="false" for="gcsfield5" row="1" height="380" type="value"  width="380"/>
+          </item>
+        </item>
+        <item expand="true" title="Specifications" type="tab" value="bla">
+          <item cols="4" expand="true" rows="9" type="table">
+            <item col="0" for="gcsfield9" row="0" type="label" />
+            <item col="1" colspan="1" expand="default" for="gcsfield9" row="0" type="value" />
+            <item col="0" for="gcsfield10" row="1" type="label" />
+            <item col="1" colspan="1" expand="default" for="gcsfield10" row="1" type="value" />
+            <item col="0" for="gcsfield12" row="2" type="label" />
+            <item col="1" colspan="1" expand="default" for="gcsfield12" row="2" type="value" />
+            <item col="0" for="gcsfield33" row="3" type="label" />
+            <item col="1" colspan="1" expand="default" for="gcsfield33" row="3" type="value" />
+            <item col="0" for="gcsfield16" row="4" type="label" />
+            <item col="1" colspan="1" expand="default" for="gcsfield16" row="4" type="value" />
+            <item col="0" for="gcsfield13" row="5" type="label" />
+            <item col="1" colspan="1" expand="default" for="gcsfield13" row="5" type="value" />
+            <item col="0" colspan="2" expand="default" for="gcsfield14" row="6" type="value" />
+            <item col="0" colspan="2" expand="default" for="gcsfield15" row="7" type="value" />
+            <item col="0" for="gcsfield17" row="8" type="label" />
+            <item col="1" colspan="3" expand="true" for="gcsfield17" row="8" type="value" />
+          </item>
+        </item>
+    <item expand="true" title="Management Collection" type="tab" value="bla">
+          <item cols="4" expand="true" rows="8" type="table">
+            <item col="0" colspan="2" expand="default" for="gcsfield18" row="0" type="value" />
+            <item col="1" colspan="2" expand="default" for="gcsfield19" row="0" type="value" />
+            <item col="0" for="gcsfield20" row="2" type="label" />
+            <item col="1" colspan="1" expand="default" for="gcsfield20" row="2" type="value" />
+            <item col="0" for="gcsfield21" row="3" type="label" />
+            <item col="1" colspan="1" expand="default" for="gcsfield21" row="3" type="value" />
+            <item col="0" for="gcsfield22" row="4" type="label" />
+            <item col="1" colspan="1" expand="default" for="gcsfield22" row="4" type="value" />
+            <item col="0" for="gcsfield23" row="5" type="label" />
+            <item col="1" colspan="1" expand="default" for="gcsfield23" row="5" type="value" />
+            <item col="0" for="gcsfield24" row="6" type="label" />
+            <item col="1" colspan="1" expand="default" for="gcsfield24" row="6" type="value" />
+            <item col="0" for="gcsfield25" row="7" type="label" />
+            <item col="1" colspan="3" expand="true" for="gcsfield25" row="7" type="value" />
+          </item>
+        </item>
+        <item expand="true" title="Metadata" type="tab" value="bla">
+          <item cols="4" expand="true" rows="7" type="table">
+            <item col="0" for="gcsfield26" row="0" type="label" />
+            <item col="0" colspan="1" expand="default" for="gcsfield26" row="1" type="value" />
+            <item col="1" for="gcsfield27" row="0" type="label" />
+            <item col="1" colspan="1" expand="default" for="gcsfield27" row="1" type="value" />
+
+            <item col="0" for="gcsfield28" row="2" type="label" />
+            <item col="0" colspan="1" expand="default" for="gcsfield28" row="3" type="value" />
+            <item col="1" for="gcsfield29" row="2" type="label" />
+            <item col="1" colspan="1" expand="default" for="gcsfield29" row="3" type="value" />
+			
+            <item col="2" for="gcsfield30" row="2" type="label" />
+            <item col="2" colspan="1" expand="default" for="gcsfield30" row="3" type="value" />
+            <item col="3" for="gcsfield31" row="2" type="label" />
+            <item col="3" colspan="1" expand="default" for="gcsfield31" row="3" type="value" />
+			
+            <item col="1" for="gcsfield32" row="6" type="label" />
+            <item col="1" colspan="2" expand="false" for="gcsfield32" row="7" height="380" type="value"  width="380" />
+          </item>
+        </item>
+      </item>
+      <item type="line">
+        <item expand="true" for="deleteButton" type="special" />
+      </item>
+    </panel>
+    <panel editable="false" label="PanelReadOnly" name="readonly">
+      <item type="line">
+        <item col="0" colspan="3" expand="true" for="gcsfield2" row="0" style="header" type="value" />
+      </item>
+      <item type="line">
+        <item style="page" type="box" width="150">
+          <item for="gcsfield1" type="value" width="140" />
+        </item>
+        <item expand="true" type="box">
+          <item cols="2" expand="true" type="table">
+            <item col="0" for="gcsfield6" row="0" type="label" />
+            <item col="1" colspan="1" expand="true" flat="false" for="gcsfield6" row="0" type="value" />
+            <item col="0" for="gcsfield7" row="1" type="label" />
+            <item col="1" colspan="1" expand="true" flat="false" for="gcsfield7" row="1" type="value" />
+            <item col="0" for="gcsfield8" row="2" type="label" />
+            <item col="1" colspan="1" expand="true" flat="false" for="gcsfield8" row="2" type="value" />
+          </item>
+        </item>
+      </item>
+      <item cols="2" expand="true" rows="3" type="table">
+        <item col="0" for="gcsfield11" row="0" type="label" />
+        <item col="1" colspan="1" expand="true" flat="false" for="gcsfield11" row="0" type="value" />
+        <item col="0" for="gcsfield4" row="1" type="label" />
+        <item col="1" colspan="1" expand="true" flat="false" for="gcsfield4" row="1" type="value" />
+        <item col="0" for="gcsfield5" row="2" type="label" />
+        <item col="1" colspan="1" expand="true" flat="false" for="gcsfield5" row="2" type="value" />
+      </item>
+      <item title="Specifications" type="expander">
+        <item cols="2" expand="true" rows="9" type="table">
+          <item col="0" for="gcsfield9" row="0" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield9" row="0" type="value" />
+          <item col="0" for="gcsfield10" row="1" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield10" row="1" type="value" />
+          <item col="0" for="gcsfield12" row="2" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield12" row="2" type="value" />
+          <item col="0" for="gcsfield33" row="3" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield33" row="3" type="value" />
+          <item col="0" for="gcsfield16" row="4" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield16" row="4" type="value" />
+          <item col="0" for="gcsfield13" row="5" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield13" row="5" type="value" />
+          <item col="0" for="gcsfield14" row="6" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield14" row="6" type="value" />
+          <item col="0" for="gcsfield15" row="7" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield15" row="7" type="value" />
+          <item col="0" for="gcsfield17" row="8" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield17" row="8" type="value" />
+        </item>
+      </item>
+      <item title="Management Collection" type="expander">
+        <item cols="2" expand="true" rows="8" type="table">
+          <item col="0" for="gcsfield18" row="0" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield18" row="0" type="value" />
+          <item col="0" for="gcsfield19" row="1" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield19" row="1" type="value" />
+          <item col="0" for="gcsfield20" row="2" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield20" row="2" type="value" />
+          <item col="0" for="gcsfield21" row="3" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield21" row="3" type="value" />
+          <item col="0" for="gcsfield22" row="4" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield22" row="4" type="value" />
+          <item col="0" for="gcsfield23" row="5" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield23" row="5" type="value" />
+          <item col="0" for="gcsfield24" row="6" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield24" row="6" type="value" />
+          <item col="0" for="gcsfield25" row="7" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield25" row="7" type="value" />
+        </item>
+      </item>
+      <item title="Metadata" type="expander">
+        <item cols="2" expand="true" rows="7" type="table">
+          <item col="0" for="gcsfield26" row="0" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield26" row="0" type="value" />
+          <item col="0" for="gcsfield27" row="1" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield27" row="1" type="value" />
+          <item col="0" for="gcsfield28" row="2" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield28" row="2" type="value" />
+          <item col="0" for="gcsfield29" row="3" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield29" row="3" type="value" />
+          <item col="0" for="gcsfield30" row="4" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield30" row="4" type="value" />
+          <item col="0" for="gcsfield31" row="5" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield31" row="5" type="value" />
+          <item col="0" for="gcsfield32" row="6" type="label" />
+          <item col="1" colspan="1" expand="true" flat="false" for="gcsfield32" row="6" type="value" />
+        </item>
+      </item>
+    </panel>
+  </panels>
+  <random></random>
+</collection>
