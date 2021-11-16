@@ -72,7 +72,7 @@
   </groups>
   <options>
     <defaults image="no.png" />
-    <fields cover="gcsfield1" id="gcsautoid" play="" title="gcsfield2">
+    <fields cover="gcsfield4" id="gcsautoid" play="" title="gcsfield11">
       <results></results>
       <summary></summary>
     </fields>
