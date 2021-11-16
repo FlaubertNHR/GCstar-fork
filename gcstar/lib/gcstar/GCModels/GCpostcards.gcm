@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <collection description="GCpostcards" name="GCpostcards">
-<lang>GCpostcards</lang>
+  <lang>GCpostcards</lang>
   <fields lending="false" tags="false">
-    #<field default="view" displayed="Flag of the country" group="Generality" init="" label="Flag of the country" type="image" value="gcsfield1" />
-    <field displayed="Legend of the postcard" group="Generality" init="" label="Legend of the postcard" type="long text" value="gcsfield11" />
+    <field default="view" displayed="Flag" group="Generality" init="" label="Flag" type="image" value="gcsfield1" />
+    <field displayed="Legend" group="Generality" init="" label="Legend" type="long text" value="gcsfield11" />
     <field displayed="Country" group="Generality" init="(Country of the postcard)" label="Country" type="history text" value="gcsfield2" />
     <field default="view" displayed="Front postcard" group="Generality" init="" label="Front postcard" type="image" value="gcsfield4" />
     <field default="view" displayed="Back postcard" group="Generality" init="" label="Back postcard" type="image" value="gcsfield5" />
-    <field displayed="Postcard type" group="Generality" init="" label="Postcard type" type="options" value="gcsfield6" values="Black &amp; white, Black &amp; white colorized, black &amp; white multiviews, black &amp; white multiviews colorized, color, color multiviews, Black &amp; white photo card, black &amp; white colorized photo card, Black &amp; white multiviews photo card, Black &amp; white colorizes multiviews photo card, Color photo card, Multiviews color photo card, MailArt postcard,Collage postcard, Not define" />
-    <field displayed="Period of the postcard" group="Generality" init="" label="Period of the postcard" type="options" value="gcsfield7" values="Precursor, Old, Semi-modern, Modern, Contemporary, To define" />
-    <field displayed="Format of the postcard" group="Generality" init="" label="Format of the postcard" type="options" value="gcsfield8" values="Horizontal, Vertical, Triangular, Circular, Oval" />
-    <field displayed="State of the postcard" group="Specifications" init="" label="State of the postcard" type="options" value="gcsfield9" values="New, Excellent condition, Very good condition, Good condition, Average condition, Mediocre state, Bad condition, To replace as soon as possible" />
+    <field displayed="Type" group="Generality" init="" label="Type" type="options" value="gcsfield6" values="Black &amp; white, Black &amp; white colorized, black &amp; white multiviews, black &amp; white multiviews colorized, color, color multiviews, Black &amp; white photo card, black &amp; white colorized photo card, Black &amp; white multiviews photo card, Black &amp; white colorizes multiviews photo card, Color photo card, Multiviews color photo card, MailArt postcard,Collage postcard, Not defined" />
+    <field displayed="Period" group="Generality" init="" label="Period" type="options" value="gcsfield7" values="Precursor, Old, Semi-modern, Modern, Contemporary, To define" />
+    <field displayed="Format" group="Generality" init="" label="Format" type="options" value="gcsfield8" values="Horizontal, Vertical, Triangular, Circular, Oval, Other" />
+    <field displayed="Condition" group="Specifications" init="" label="Condition" type="options" value="gcsfield9" values="New, Excellent condition, Very good condition, Good condition, Average condition, Mediocre state, Bad condition, To replace as soon as possible" />
     <field displayed="Dimensions" group="Specifications" init="" label="Dimensions" type="history text" value="gcsfield10" />
     <field displayed="Numbering" group="Specifications" init="" label="Numbering" type="history text" value="gcsfield12" />
     <field displayed="Editor" group="Specifications" init="" label="Editor" type="history text" value="gcsfield33" />
@@ -19,14 +19,14 @@
     <field displayed="Has traveled" group="Specifications" init="no" label="Has traveled" type="yesno" value="gcsfield14" />
     <field displayed="Interesting cancellation" group="Specifications" init="" label="Interesting cancellation" type="yesno" value="gcsfield15" />
     <field displayed="Observations" group="Specifications" init="" label="Observations" type="long text" value="gcsfield17" />
-    <field displayed="Possess" group="Management Collection" init="" label="Possess" type="yesno" value="gcsfield18" />
-    <field displayed="Search it" group="Management Collection" init="" label="Search it" type="yesno" value="gcsfield19" />
-    <field displayed="Where you buy it" group="Management Collection" init="" label="Where you buy it" type="options" value="gcsfield20" values="Shop, Salon Cartophilic, Delcampe, Ebay, Internet, Exchange, Donation, I do not remenber !," />
-    <field displayed="Order date" group="Management Collection" init="" label="Order date" type="date" value="gcsfield21" />
-    <field displayed="Receipt date" group="Management Collection" init="" label="Receipt date" type="date" value="gcsfield22" />
-    <field displayas="text" displayed="Purchase price (£) (excluding delivery charges)" group="Management Collection" init="0.00" label="Purchase price (£) (excluding delivery charges)" max="" min="0.10" step="0.10" type="number" value="gcsfield23" />
-    <field displayas="text" displayed="Estimated value (£) (average of Internet sales)" group="Management Collection" init="0.10" label="Estimated value (£) (average of Internet sales)" max="" min="" step="0.10" type="number" value="gcsfield24" />
-    <field displayed="Remarks" group="Management Collection" init="" label="Remarks" type="long text" value="gcsfield25" />
+    <field displayed="Owned" group="Collection Management" init="" label="Owned" type="yesno" value="gcsfield18" />
+    <field displayed="Search for it" group="Collection Management" init="" label="Search for it" type="yesno" value="gcsfield19" />
+    <field displayed="Origin" group="Collection Management" init="" label="Origin" type="options" value="gcsfield20" values="Shop, Cartophilic event, Delcampe, Ebay, Internet, Exchange, Donation, I do not remember !," />
+    <field displayed="Order date" group="Collection Management" init="" label="Order date" type="date" value="gcsfield21" />
+    <field displayed="Receipt date" group="Collection Management" init="" label="Receipt date" type="date" value="gcsfield22" />
+    <field displayas="text" displayed="Purchase price (£) (excluding delivery charges)" group="Collection Management" init="0.00" label="Purchase price (£) (excluding delivery charges)" max="" min="0.10" step="0.10" type="number" value="gcsfield23" />
+    <field displayas="text" displayed="Estimated value (£) (average of Internet sales)" group="Collection Management" init="0.10" label="Estimated value (£) (average of Internet sales)" max="" min="" step="0.10" type="number" value="gcsfield24" />
+    <field displayed="Remarks" group="Collection Management" init="" label="Remarks" type="long text" value="gcsfield25" />
     <field displayed="City - place" group="Metadata" init="" label="City - place" type="history text" value="gcsfield26" />
     <field displayed="Region" group="Metadata" init="" label="Region" type="history text" value="gcsfield27" />
     <field displayed="Operative word 01" group="Metadata" init="" label="Operative word 01" type="history text" value="gcsfield28" />
@@ -48,7 +48,7 @@
       <filter comparison="contain" field="gcsfield9" numeric="false" quick="false" />
       <filter comparison="contain" field="gcsfield17" numeric="false" quick="false" />
     </group>
-    <group label="Management Collection">
+    <group label="Collection Management">
       <filter comparison="contain" field="gcsfield18" numeric="false" quick="false" />
       <filter comparison="contain" field="gcsfield19" numeric="false" quick="false" />
       <filter comparison="contain" field="gcsfield21" labelselect="Contains" numeric="false" quick="false" />
@@ -67,7 +67,7 @@
   <groups>
     <group id="Generality" label="Generality" />
     <group id="Specifications" label="Specifications" />
-    <group id="Management Collection" label="Management Collection" />
+    <group id="Collection Management" label="Collection Management" />
     <group id="Metadata" label="Metadata" />
   </groups>
   <options>
@@ -143,10 +143,10 @@
             <item col="1" colspan="3" expand="true" for="gcsfield17" row="8" type="value" />
           </item>
         </item>
-    <item expand="true" title="Management Collection" type="tab" value="bla">
+    <item expand="true" title="Collection Management" type="tab" value="bla">
           <item cols="4" expand="true" rows="8" type="table">
-            <item col="0" colspan="2" expand="default" for="gcsfield18" row="0" type="value" />
-            <item col="1" colspan="2" expand="default" for="gcsfield19" row="0" type="value" />
+            <item col="0" colspan="1" expand="default" for="gcsfield18" row="0" type="value" />
+            <item col="1" colspan="1" expand="default" for="gcsfield19" row="0" type="value" />
             <item col="0" for="gcsfield20" row="2" type="label" />
             <item col="1" colspan="1" expand="default" for="gcsfield20" row="2" type="value" />
             <item col="0" for="gcsfield21" row="3" type="label" />
@@ -236,7 +236,7 @@
           <item col="1" colspan="1" expand="true" flat="false" for="gcsfield17" row="8" type="value" />
         </item>
       </item>
-      <item title="Management Collection" type="expander">
+      <item title="Collection Management" type="expander">
         <item cols="2" expand="true" rows="8" type="table">
           <item col="0" for="gcsfield18" row="0" type="label" />
           <item col="1" colspan="1" expand="true" flat="false" for="gcsfield18" row="0" type="value" />
