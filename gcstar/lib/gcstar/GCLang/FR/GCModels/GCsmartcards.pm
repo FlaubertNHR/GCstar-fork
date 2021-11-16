@@ -46,7 +46,7 @@
                   T => 'tes',
                   GEN => 'e'},
 
-        NewItem => 'Nouvelle Carte à Puce',
+        "New Item" => 'Nouvelle Carte à Puce',
         Currency => 'Devise',
 
 	  Help => 'Aide sur les Champs à Remplir',
