@@ -25,7 +25,6 @@ package GCImport::GCImportDataCrow;
 use strict;
 use utf8;
 use GCImport::GCImportBase;
-
 {
     package GCImport::GCImporterDataCrow;
 
@@ -36,6 +35,7 @@ use GCImport::GCImportBase;
     use XML::Simple;
 
     use GCUtils 'localName';
+
     sub new
     {
         my $proto = shift;
@@ -71,6 +71,21 @@ use GCImport::GCImportBase;
         return "";
     }
 
+    sub getPictureName
+    {
+        my ($self, $pictureName, $filename, $dir, $title) = @_;
+
+        $pictureName =~ s/.*$filename/$dir$filename/;
+        $pictureName =~ s/\\/\// if ($^O =~ /win32/i);
+        if (-e localName($pictureName))
+        {
+            my $pic = $self->{options}->{parent}->getUniqueImageFileName('jpg', $title);
+            copy localName($pictureName), localName($pic);
+            return $pic;
+        }
+        return $pictureName;
+    }
+
     sub getItemsArray
     {
         my ($self, $file) = @_;
@@ -78,21 +93,25 @@ use GCImport::GCImportBase;
         my $parent = $self->{options}->{parent};
         $self->{modelsFactory} = $parent->{modelsFactory};
         $self->{modelAlreadySet} = 0;
+        my $model = $self->getModelName();
 
         my $xml = XML::Simple->new;
         my $data = $xml->XMLin (
             localName($file),
-            forceArray => ['book','authors', 'publishers'],
+            forceArray => ['book','authors', 'publishers', 'movie'],
             KeyAttr    => ['']
         );
 
         my @result;
-        my $book;
         
         my($filename, $dirs, $suffix) = fileparse($file);
         $filename =~ s/.xml//;
 
-        foreach $book(@{$data->{book}}){
+        if ($model eq 'GCbooks')
+        {
+            my $book;
+
+            foreach $book(@{$data->{book}}){
                 my $item;
 
                 $item->{title} = $book->{title};
@@ -105,19 +124,42 @@ use GCImport::GCImportBase;
                 $item->{genre} = $book->{category};
                 $item->{authors} = $book->{'authors-list'};
                 $item->{publisher} = $book->{'publishers-list'};
+                $item->{web}  = $book->{webpage};
                 $item->{cover} = $book->{'picture-front'};
                 # get cover pictures
                 my $pictureName = $book->{'picture-front'};
-                $pictureName =~ s/.*$filename/$filename/;
+                $pictureName =~ s/.*$filename/$dirs$filename/;
                 $pictureName =~ s/\\/\// if ($^O =~ /win32/i);
-                if (-e localName($pictureName))
-                {
-                    my $pic = $self->{options}->{parent}->getUniqueImageFileName('jpg', $book->{title});
-                    copy localName($pictureName), localName($pic);
-                    $item->{cover} = $pic;
-                }
+                $item->{cover} = $self->getPictureName($book->{'picture-front'}, $filename, $dirs, $book->{title});
 
                 push @result, $item;
+            }
+        }
+        elsif ($model eq 'GCfilms')
+        {
+            my $movie;
+
+            foreach $movie(@{$data->{movie}})
+            {
+                my $item;
+
+                $item->{title} = $movie->{title};
+                $item->{original} = $movie->{'title-local'};
+                $item->{synopsis} = $movie->{description};
+                $item->{director} = $movie->{'directors-list'};
+                $item->{genre}    = $movie->{'genres-list'};
+                $item->{actors}   = $movie->{'actors-list'};
+                $item->{webPage}  = $movie->{webpage};
+                if ($movie->{playlength} =~ m/(\d+):(\d+):(\d+)/)
+                {
+                   $item->{time} = 60 * $1 + $2;
+                }
+                $item->{rating}   = $movie->{rating};
+                $item->{date}     = $movie->{year};
+                $item->{image} = $self->getPictureName($movie->{'picture-front'}, $filename, $dirs, $movie->{title});
+
+                push @result, $item;
+            }
         }
         return \@result;
     }
