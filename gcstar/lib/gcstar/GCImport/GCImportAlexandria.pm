@@ -203,7 +203,7 @@ use GCImport::GCImportBase;
         $file =~ s/yaml$/cover/;
         if (-e localName($file))
         {
-            my $pic = $self->{options}->{parent}->getUniqueImageFileName('jpg', $book{title});
+            my $pic = $self->{options}->{parent}->getUniqueImageFileName('.jpg', $book{title});
             copy localName($file), localName($pic);
             $book{cover} = $pic;
         }
