@@ -79,7 +79,7 @@ use GCImport::GCImportBase;
         $pictureName =~ s/\\/\// if ($^O =~ /win32/i);
         if (-e localName($pictureName))
         {
-            my $pic = $self->{options}->{parent}->getUniqueImageFileName('jpg', $title);
+            my $pic = $self->{options}->{parent}->getUniqueImageFileName('.jpg', $title);
             copy localName($pictureName), localName($pic);
             return $pic;
         }
@@ -99,6 +99,7 @@ use GCImport::GCImportBase;
         my $data = $xml->XMLin (
             localName($file),
             forceArray => ['book','authors', 'publishers', 'movie'],
+            suppressEmpty => "",
             KeyAttr    => ['']
         );
 
@@ -149,7 +150,9 @@ use GCImport::GCImportBase;
                 $item->{director} = $movie->{'directors-list'};
                 $item->{genre}    = $movie->{'genres-list'};
                 $item->{actors}   = $movie->{'actors-list'};
+                $item->{tags}     = $movie->{'tags-list'};
                 $item->{webPage}  = $movie->{webpage};
+                $item->{added} = GCUtils::strToTime($movie->{created},"%Y-%m-%e",undef);
                 if ($movie->{playlength} =~ m/(\d+):(\d+):(\d+)/)
                 {
                    $item->{time} = 60 * $1 + $2;
