@@ -124,6 +124,8 @@ use GCImport::GCImportBase;
                 $item->{isbn} = $book->{'isbn-13'};
                 $item->{genre} = $book->{category};
                 $item->{authors} = $book->{'authors-list'};
+                $item->{tags}      = $book->{'tags-list'};
+                $item->{location}  = $book->{'container-list'};
                 $item->{publisher} = $book->{'publishers-list'};
                 $item->{web}  = $book->{webpage};
                 $item->{cover} = $book->{'picture-front'};
@@ -151,6 +153,7 @@ use GCImport::GCImportBase;
                 $item->{genre}    = $movie->{'genres-list'};
                 $item->{actors}   = $movie->{'actors-list'};
                 $item->{tags}     = $movie->{'tags-list'};
+                $item->{place}    = $movie->{'container-list'};
                 $item->{webPage}  = $movie->{webpage};
                 $item->{added} = GCUtils::strToTime($movie->{created},"%Y-%m-%e",undef);
                 if ($movie->{playlength} =~ m/(\d+):(\d+):(\d+)/)
