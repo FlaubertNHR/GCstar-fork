@@ -40,6 +40,8 @@ use GCUtils;
     sub compareContain
     {
         my ($field, $value) = @_;
+        return (($3 >= $1) && ($3 <= $2))
+            if ("$field|$value" =~ m/(\d+)-(\d+)\|(\d+)/);
         return $field =~ m/\Q$value\E/;
     }
 
