@@ -105,6 +105,10 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             {
                 $self->{insidePictures} = 1;
             }
+            elsif (($tagname eq "a") && ($attr->{href} =~ m/jeux-de-la-categorie/))
+            {
+                $self->{isCategory} = 1;
+            }
             elsif (($tagname eq "div") && ($self->{isInfo}))
             {
                 $self->{isInfo} = 0;
@@ -127,10 +131,10 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             elsif (($tagname eq 'a') && ($attr->{class} =~ m/radius green/))
             {
                 # Extensions
-        my $page = $self->loadPage($attr->{href});
+                my $page = $self->loadPage($attr->{href});
                 $page = substr($page, index($page,"Ses extensions") );
                 $page = substr($page, 0, index($page, 'class="section"'));
-            $page =~ s/&#039;/'/g;
+                    $page =~ s/&#039;/'/g;
                 $page =~ s/&amp;/&/g;
                 my $end = 0;
                 my $searched = "";
@@ -276,6 +280,11 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                     $self->{curInfo}->{playingtime} = $self->{infoText};
                 }
             }
+            elsif ($self->{isCategory} eq 1)
+            {
+                $self->{isCategory} = 0;
+                $self->{curInfo}->{category} .= $origtext.', ';
+            }
             elsif ($self->{insideDescription} eq 1 && $origtext =~ m/Description/)
             {
                 $self->{insideDescription} = 2;
@@ -311,6 +320,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         $self->{isDate} = 0;
         $self->{isInfo} = 0;
         $self->{isInfo2} = 0;
+        $self->{isCategory} = 0;
         $self->{insideDesigner} = 0;
         $self->{insideIllustrator} = 0;
         $self->{insidePublishers} = 0;
