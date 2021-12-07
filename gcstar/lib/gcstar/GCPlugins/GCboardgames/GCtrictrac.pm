@@ -109,6 +109,10 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             {
                 $self->{isCategory} = 1;
             }
+            elsif ($tagname eq "h5")
+            {
+                $self->{isRating} = 1;
+            }
             elsif (($tagname eq "div") && ($self->{isInfo}))
             {
                 $self->{isInfo} = 0;
@@ -285,6 +289,15 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                 $self->{isCategory} = 0;
                 $self->{curInfo}->{category} .= $origtext.', ';
             }
+            elsif (($self->{isRating} eq 1) && ($origtext =~ m/Note du jeu/))
+            {
+                $self->{isRating} = 2;
+            }
+            elsif ($self->{isRating} eq 2)
+            {
+                $self->{isRating} = 0;
+                $self->{curInfo}->{ratingpress} = $origtext;
+            }
             elsif ($self->{insideDescription} eq 1 && $origtext =~ m/Description/)
             {
                 $self->{insideDescription} = 2;
@@ -321,6 +334,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         $self->{isInfo} = 0;
         $self->{isInfo2} = 0;
         $self->{isCategory} = 0;
+        $self->{isRating} = 0;
         $self->{insideDesigner} = 0;
         $self->{insideIllustrator} = 0;
         $self->{insidePublishers} = 0;
