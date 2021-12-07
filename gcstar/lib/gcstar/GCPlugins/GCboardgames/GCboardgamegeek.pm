@@ -79,6 +79,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             $self->{curInfo}->{players} = $xml->{boardgame}->{minplayers}."-".$xml->{boardgame}->{maxplayers};
             $self->{curInfo}->{playingtime} = $xml->{boardgame}->{playingtime}." mins";
             $self->{curInfo}->{suggestedage} = $xml->{boardgame}->{age};
+            $self->{curInfo}->{ratingpress} = $xml->{boardgame}->{statistics}->{ratings}->{average};
             
             my $primaryName = "";
             for my $name (@{$xml->{boardgame}->{name}})
@@ -193,7 +194,11 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             # and return a url corresponding to the api page for this game
             $url =~ /\/([0-9]+)[\/]*/;
             my $id = $1;
-            $url = "http://www.boardgamegeek.com/xmlapi/boardgame/".$id;
+            $url = "http://www.boardgamegeek.com/xmlapi/boardgame/".$id."?stats=1";
+        }
+        else
+        {
+            $url .= "?stats=1";
         }
         return $url;
     }
