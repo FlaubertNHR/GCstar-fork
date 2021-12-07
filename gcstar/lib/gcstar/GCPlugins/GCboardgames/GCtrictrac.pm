@@ -30,18 +30,17 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     package GCPlugins::GCboardgames::GCPlugintrictrac;
 
     use base qw(GCPlugins::GCboardgames::GCboardgamesPluginsBase);
- 
+
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+
         $self->{inside}->{$tagname}++;
 
         if ($self->{parsingEnded})
         {
             return;
         }
-        
 
         if ($self->{parsingList})
         {
@@ -60,7 +59,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             {
                 $self->{isBoardgame} = 1;
             }
-            elsif (($tagname eq "a") && ($attr->{itemprop} eq "name") && ($self->{isBoardgame} eq 1))
+            elsif (($tagname eq "a") && ($attr->{class} eq "header") && ($self->{isBoardgame} eq 1))
             {
                 # Add to search results
                 $self->{itemIdx}++;
@@ -76,14 +75,14 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             if (($tagname eq "img") && ($attr->{id} eq "img-game"))
             {
                 $self->{curInfo}->{name} = $attr->{alt};
-                $self->{curInfo}->{boxpic} = $attr->{src};
+                $self->{curInfo}->{boxpic} = $attr->{'data-src'};
                 $self->{curInfo}->{boxpic} =~ s/https/http/g;
             }
             elsif (($tagname eq "i") && ($attr->{class} =~ m/ion-clipboard/))
             {
                 $self->{isInfo} = 1;
             }
-            elsif ($tagname eq "h6")
+            elsif ($tagname eq "div" && $attr->{class} =~ m/stat mini/)
             {
                 $self->{isInfo2} = 1;
             }
@@ -110,28 +109,35 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             {
                 $self->{isInfo} = 0;
             }
-            elsif (($tagname eq "i") && ($attr->{class} =~ /ion-speakerphone/))
+            elsif ($tagname eq "h4")
             {
-                $self->{insideDescription} = 1;
+                if ($self->{insideDescription} eq 2)
+                {
+                    $self->{insideDescription} = 0;
+                }
+                else
+                {
+                    $self->{insideDescription} = 1;
+                }
             }
-            elsif ($tagname eq 'p' && $self->{insideDescription} eq 1 && $attr->{class} eq 'readmore')
+            elsif ($tagname eq 'br' && $self->{insideDescription} eq 2)
             {
-                $self->{insideDescription} = 2;
+                $self->{curInfo}->{description} .= "\n";
             }
             elsif (($tagname eq 'a') && ($attr->{class} =~ m/radius green/))
-            { 
+            {
                 # Extensions
-		my $page = $self->loadPage($attr->{href});
+        my $page = $self->loadPage($attr->{href});
                 $page = substr($page, index($page,"Ses extensions") );
                 $page = substr($page, 0, index($page, 'class="section"'));
-	        $page =~ s/&#039;/'/g;
+            $page =~ s/&#039;/'/g;
                 $page =~ s/&amp;/&/g;
                 my $end = 0;
                 my $searched = "";
                 my $found = index($page,'<div class="item"');
-		while ($found > 0)
-		{
-		    $end = index($page,">",$found);
+                while ($found > 0)
+                {
+                    $end = index($page,">",$found);
                     $searched = substr($page, $found, index($page,">",$found));
                     if (!($searched =~ /background/))
                     {
@@ -141,33 +147,21 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                         $self->{curInfo}->{expandedby} .= $2 .',';
                     }
                     $found = index($page,'<div class="item"', $found+1);
-		}
-            }   
+                }
+            }
             elsif (($tagname eq "img") && ($self->{insidePictures} eq 1))
             {
-                   return if ($self->{indexPicture} > 4);
-                   my $pictureName = "photo".$self->{indexPicture};
-                   $self->{curInfo}->{$pictureName} = $attr->{src};
-                   $self->{indexPicture}++;
-            } 
-            elsif ($tagname eq 'i' && $attr->{class} =~ m/ion-ios-people-outline/)
-            {
-                $self->{insidePlayers} = 1;
-            }         
-            elsif ($tagname eq 'i' && $attr->{class} =~ m/ion-ios-timer-outline/)
-            {
-                $self->{insidePlayingTime} = 1;
-            }         
-            elsif ($tagname eq 'i' && $attr->{class} =~ m/ion-ios-body-outline/)
-            {
-                $self->{insideAges} = 1;
+                return if ($self->{indexPicture} > 4);
+                my $pictureName = "photo".$self->{indexPicture};
+                $self->{curInfo}->{$pictureName} = $attr->{src};
+                $self->{indexPicture}++;
             }
         }
     }
 
     sub end
     {
-        my ($self, $tagname) = @_;	
+        my ($self, $tagname) = @_;
         $self->{inside}->{$tagname}--;
         if ($tagname eq "tr")
         {
@@ -184,12 +178,6 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         {
             $self->{isBoardgame} = 0;
         }
-        elsif (($tagname eq "p") && ($self->{insideDescription} eq 2))
-        {
-            $self->{insideDescription} = 0;
-        }
-                       
- 
     }
 
     sub text
@@ -197,7 +185,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         my ($self, $origtext) = @_;
 
         return if (length($origtext) < 2);
-        
+
         $origtext =~ s/&#34;/"/g;
         $origtext =~ s/&#179;/3/g;
         $origtext =~ s/\n//g;
@@ -205,9 +193,9 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         #French accents substitution
         #$origtext =~ s/&agrave;/é/;
         #$origtext =~ s/&eacute;/è/;
-        
+
         return if ($self->{parsingEnded});
-        
+
         if (!$self->{parsingList})
         {
             # Enleve les blancs en debut de chaine
@@ -216,26 +204,11 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             $origtext =~ s/\s+$//;
 
             return if ($origtext eq '');
-            # fetching information from page 
-            if ($self->{insidePlayers} eq 1)
-            {
-                $self->{curInfo}->{players} = $origtext;
-                $self->{insidePlayers} = 0;
-            }
-            elsif ($self->{insideAges} eq 1)
-            {
-                $self->{curInfo}->{suggestedage} = $origtext;
-                $self->{insideAges} = 0;
-            }
-            elsif ($self->{insidePlayingTime} eq 1)
-            {
-                $self->{curInfo}->{playingtime} = $origtext;
-                $self->{insidePlayingTime} = 0;
-            }   
-            elsif ($self->{insideReleased} eq 1)
+            # fetching information from page
+            if ($self->{insideReleased} eq 1)
             {
                 $self->{curInfo}->{released} = $origtext;
-            }                        
+            }
             elsif (($self->{isInfo} eq 1 ) && !($origtext eq "et") && !($origtext eq ","))
             {
                if ($origtext =~ /Auteurs/)
@@ -255,10 +228,62 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                   $self->{insideReleased} = 1;
                }
             }
+            elsif ($self->{isInfo2} eq 1)
+            {
+                $self->{infoText} = $origtext;
+                $self->{isInfo2} = 2;
+            }
+            elsif ($self->{isInfo2} eq 2)
+            {
+                $self->{isInfo2} = 0;
+                if ($origtext eq 'Joueurs')
+                {
+                    if ($self->{infoText} =~ m/(\d+) . (\d+)/)
+                    {
+                        $self->{curInfo}->{players} = $1.'-'.$2;
+                    }
+                    elsif ($self->{infoText} =~ m/jusqu'. (\d+)/)
+                    {
+                        $self->{curInfo}->{players} = $1;
+                    }
+                    else
+                    {
+                        $self->{curInfo}->{players} = $self->{infoText};
+                    }
+                }
+                elsif ($origtext =~ 'ge$')
+                {
+                    $self->{infoText} =~ s/ ans//;
+                    if ($self->{infoText} =~ m/(\d+) . (\d+)/)
+                    {
+                        $self->{curInfo}->{suggestedage} = $1.'-'.$2;
+                    }
+                    elsif ($self->{infoText} =~ m/(\d+)/)
+                    {
+                        $self->{curInfo}->{suggestedage} = $1;
+                    }
+                    else
+                    {
+                        $self->{curInfo}->{suggestedage} = $self->{infoText};
+                    }
+                }
+                elsif ($origtext =~ 'min' || $origtext =~ 'ans')
+                {
+                    $self->{isInfo2} = 2;
+                }
+                elsif ($origtext eq 'Temps de partie')
+                {
+                    $self->{curInfo}->{playingtime} = $self->{infoText};
+                }
+            }
+            elsif ($self->{insideDescription} eq 1 && $origtext =~ m/Description/)
+            {
+                $self->{insideDescription} = 2;
+            }
             elsif ($self->{insideDescription} eq 2)
             {
                 $self->{curInfo}->{description} .= $origtext." ";
-            } 
+            }
         }
     }
 
@@ -274,14 +299,13 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             released => 1,
         };
 
-
         return $self;
     }
 
     sub preProcess
     {
         my ($self, $html) = @_;
-        
+
         $self->{parsingEnded} = 0;
         $self->{isBoardgame} = 0;
         $self->{isDate} = 0;
@@ -290,15 +314,12 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         $self->{insideDesigner} = 0;
         $self->{insideIllustrator} = 0;
         $self->{insidePublishers} = 0;
-        $self->{insidePlayers} = 0;
-        $self->{insideAges} = 0;
-        $self->{insidePlayingTime} = 0;
         $self->{insideDescription} = 0;
         $self->{insidePictures} = 0;
         $self->{curName} = undef;
         $self->{curUrl} = undef;
         $self->{indexPicture} = 1;
-         
+
         $html =~ s/"&#34;/'"/g;
         $html =~ s/&#34;"/"'/g;
         $html =~ s|</a></b><br>|</a><br>|;
@@ -316,17 +337,17 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
 
     sub getSearchUrl
     {
-    	my ($self, $word) = @_;
-	  
-        # Url returned below is the for the search page, where $word is replaced by the search  
+        my ($self, $word) = @_;
+
+        # Url returned below is the for the search page, where $word is replaced by the search
         return "https://www.trictrac.net/recherche?search=$word";
-	    return "https://www.trictrac.net/recherche?type=boardgames&page=1&limit=32&display=default&search=$word";
+        return "https://www.trictrac.net/recherche?type=boardgames&page=1&limit=32&display=default&search=$word";
     }
-    
+
     sub getItemUrl
     {
         my ($self, $url) = @_;
-		
+
         return $url if (($url =~ /^http:/) || ($url =~ /^https:/));
         if ($url =~ /^\//)
         {
@@ -342,18 +363,18 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     {
         return "Tric Trac";
     }
-    
+
     sub getAuthor
     {
         return 'Florent - Kerenoc';
     }
-    
+
     sub getLang
     {
         return 'FR';
     }
-    
-    
+
+
 }
 
 1;
