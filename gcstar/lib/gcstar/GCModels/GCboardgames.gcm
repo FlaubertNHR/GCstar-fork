@@ -25,7 +25,7 @@ name="GCboardgames">
 		</fields>
 
 		<overlay>
-                        <image>subtle.png</image>
+			<image>subtle.png</image>
 			<paddingLeft>13</paddingLeft>
 			<paddingRight>13</paddingRight>
 			<paddingTop>13</paddingTop>
@@ -184,6 +184,15 @@ name="GCboardgames">
 				max="10"
 				group="personal"
 				imported="false"/>
+		<field value="ratingpress"
+				type="number"
+				displayas="graphical"
+				label="PanelPressRating"
+				init="0"
+				min="0"
+				max="10"
+				group="details"
+				imported="true"/>
 		<field value="timesplayed"
 				type="number"
 				label="TimesPlayed"
@@ -267,9 +276,12 @@ name="GCboardgames">
 			<filter field="category" comparison="contain" quick="true"/>
 		</group>
 		<group label="Details">
-			<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
-                        <filter field="completecontents" comparison="eq" values="both" labeloff="CompleteNo" labelon="CompleteYes" labelselect="CompleteContents" quick="true"/>
+			<filter field="ratingpress" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
+			<filter field="completecontents" comparison="eq" values="both" labeloff="CompleteNo" labelon="CompleteYes" labelselect="CompleteContents" quick="true"/>
 		</group>
+        <group label="Personal">
+            <filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
+        </group>
 	</filters>
 	<panels>
 		<panel name="form" label="PanelForm" editable="true">
@@ -315,6 +327,8 @@ name="GCboardgames">
 							<item type="value" for="publishedby" row="0" col="3" expand="default"/>
 							<item type="label" for="illustratedby" row="2" col="0"/>
 							<item type="value" for="illustratedby" row="2" col="1" expand="default"/>
+							<item type="label" for="ratingpress" row="2" col="2"/>
+							<item type="value" for="ratingpress" row="2" col="3" colspan="2"/>      
 						</item>
 						<item type="expander" title="Category" collapsed="%category%">
 							<item type="value" for="category"/>
