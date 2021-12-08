@@ -384,7 +384,7 @@ our $linkNameSeparator = '##';
             push @fieldsNotNull, $name
                 if (exists $_->{notnull}) && ($_->{notnull} eq 'true');
             push @fieldsNotFormatted, $name
-                if ((!exists $_->{type}) || ($_->{type} ne 'formatted'));
+                if ((!exists $_->{type}) || ($_->{type} !~ m/(formatted|imglink)/));
         }
         $self->{fieldsNames} = \@fieldsNames;
         $self->{fieldsInfo} = \%fieldsInfo;
@@ -1370,7 +1370,7 @@ our $linkNameSeparator = '##';
         foreach my $field (@{$self->{fieldsNames}})
         {
             $info->{$field} = $self->getDisplayedText($self->{fieldsInfo}->{$field}->{init});
-            if ($self->{fieldsInfo}->{$field}->{type} eq 'formatted')
+            if ($self->{fieldsInfo}->{$field}->{type} =~  m/(formatted|imglink)/)
             {
                 $info->{$field} =~ s/\[(.*?)\]//g;
                 $info->{$field} =~ s/%(.*?)%//g;
@@ -2089,7 +2089,7 @@ use Gtk3;
                 $self->{maxId} = $1 if $self->{maxId} < $1;
                 $self->{idToLabel}->{$_->{value}} = $_->{label};
                 $_->{init} = $self->convertFormat($_->{init}, 1)
-                    if $_->{type} eq 'formatted';
+                    if $_->{type} =~ m/(formatted|imglink)/;
             }
             $self->displayField(0) if scalar(@{$self->{fields}});
         }
@@ -2221,7 +2221,7 @@ use Gtk3;
             foreach my $field(@{$self->{fields}})
             {
                 $field->{init} = $self->convertFormat($field->{init}, 0)
-                    if $field->{type} eq 'formatted';
+                    if $field->{type} =~ m/(formatted|imglink)/;
             }
         }
         return ($response eq 'ok');
@@ -2697,7 +2697,8 @@ use Gtk3;
                                     {value => 'single list', displayed => $parent->{lang}->{ModelFieldTypeSingleList}},
                                     {value => 'file', displayed => $parent->{lang}->{ModelFieldTypeFile}},
                                     {value => 'formatted', displayed => $parent->{lang}->{ModelFieldTypeFormatted}},
-                                 ]);
+                                    {value => 'imglink', displayed => $parent->{lang}->{ModelFieldTypeImgLink}},
+                                    ]);
         $self->{params}->{type}->signal_connect('changed' => sub {
             $self->checkFieldType;
         });

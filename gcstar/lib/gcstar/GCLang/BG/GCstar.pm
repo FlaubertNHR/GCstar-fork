@@ -268,6 +268,7 @@ Adolfo González: Програмист
         'ModelFieldTypeSingleList' => 'Simple list',
         'ModelFieldTypeFile' => 'File',
         'ModelFieldTypeFormatted' => 'Dependant on other fields',
+        'ModelFieldTypeImgLink' => 'Link to another image',
         'ModelFieldParameters' => 'Parameters',
         'ModelFieldHasHistory' => 'Use an history',
         'ModelFieldFlat' => 'Display on one line',

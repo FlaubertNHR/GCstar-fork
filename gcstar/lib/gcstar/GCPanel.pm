@@ -30,6 +30,7 @@ use strict;
 
 {
     package GCItemPanel;
+
     @GCItemPanel::ISA = ('Gtk3::Frame');
     
     sub new
@@ -57,8 +58,9 @@ use strict;
         $self->{options} = $options;
         $self->{layout} = $layout;
         $self->set_shadow_type('none');
-        
+
         #$self->{defaultImage} = $parent->getDefaultImage;
+
         $self->{infoBox} = new Gtk3::VBox(1,0);
         $self->{viewAllBox} = new Gtk3::EventBox;
         $self->{viewAllVBox} = new Gtk3::VBox(0,0);
@@ -77,11 +79,11 @@ use strict;
 
         return $self;
     }
-    
+
     sub loadStyles
     {
         my ($self, $style) = @_;
-    }    
+    }
 
 
     sub setExpandersMode
@@ -143,13 +145,13 @@ use strict;
 
         $self->show_all;
     }
-    
+
     sub initShow
     {
         my ($self, $show, $hasToShow) = @_;
 
         $self->{show} = $show;
-       
+
         if ($hasToShow)
         {
             $self->show_all;
@@ -163,7 +165,7 @@ use strict;
             return 0;
         }
     }
-    
+
     sub show
     {
         my $self = shift;
@@ -172,7 +174,7 @@ use strict;
         $self->setShowOption($self->{show}, 1) if $self->{previouslyHidden};
         $self->{previouslyHidden} = 0;
     }
-    
+
     sub setShowOption
     {
         my ($self, $show, $hasToShow) = @_;
@@ -222,7 +224,7 @@ use strict;
         {
             $parentsToHide{$_}->hide if ($parentsToHide{$_});
         }
-        
+
         $self->setShowOptionForSpecials($show, $hasToShow);
     }
 
@@ -246,7 +248,7 @@ use strict;
         }
         $self->{mainBox}->hide;
     }
-    
+
     sub showMe
     {
         my $self = shift;
@@ -258,12 +260,12 @@ use strict;
         }
         $parent->present if $parent;
     }
-    
+
     sub isReadOnly
     {
         return 1;
     }
-    
+
     sub getAsHash
     {
         my $self = shift;
@@ -271,20 +273,20 @@ use strict;
         $hash->{$_} = $self->$_ foreach(@{$self->{parent}->{model}->{fieldsNames}});
         return $hash;
     }
-    
+
     sub getValue
     {
         my ($self, $field) = @_;
-        
+
         return $self->$field;
     }
-    
+
     sub disableBorrowerChange
     {
         my $self = shift;
         $self->{disableBorrowerChange} = 1;
     }
-    
+
     sub disableAutoUpdate
     {
         my $self = shift;
@@ -325,13 +327,13 @@ use strict;
 
         return new GCExpander($label);
     }
-    
+
     sub formatLabel
     {
         my ($self, $format, $info) = @_;
 
         my $label = $format;
-        
+
         # Remove from format conditional part using this format:
         # =field.....=
         $label =~ s/\=(\w*)([^\=]*)\=/($self->{show}->{$1}) ? $2 : ''/eg;
@@ -351,16 +353,16 @@ use strict;
         }
 
         $label =~ s/@(.*?)@/$self->{model}->getDisplayedText($1)/eg;
-        
+
         # Strings between ^ cannot be on the end or on the beginning.
         # Typically used for separators
         $label =~ s/^\^([^\^]*)\^//;
         $label =~ s/\^([^\^]*)\^$//;
         $label =~ s/\^//g;
-        
+
         return $label;
     }
-    
+
     sub setExpanderLabel
     {
         my ($self, $expander, $init) = @_;
@@ -370,7 +372,7 @@ use strict;
         $label = $self->formatLabel($expander->{collapsedTemplate}) if $expander->{collapsedTemplate};
         $count = (scalar (split /,/, $label)) if $expander->{collapsedTemplate};
         $count = 0 if ($label =~ m/\]\s*$/);
-        
+
         if ($expander->{collapsedTemplate}
         && ($expander->get_expanded xor $init))
         {
@@ -384,7 +386,7 @@ use strict;
             $expander->setValue($expander->{originalLabel}." (".$count.")") if $count;
         }
     }
-    
+
     sub setAsFormatted
     {
         my ($self, $widget, $name, $format) = @_;
@@ -488,18 +490,18 @@ use strict;
             }
         }
     }
-    
+
     sub setWidgetStyle
     {
         my ($self, $widget, $name, $style) = @_;
     }
-    
+
     sub getWidget
     {
         my ($self, $field, $info) = @_;
         return $self->{$field};
     }
-    
+
     sub createLayout
     {
         my ($self, $xml, $container, $parent, $noTab) = @_;
@@ -512,12 +514,24 @@ use strict;
 
             # TODO We should return an error here
             $_->{type} = 'default' if ! exists $_->{type};
-            if ($_->{type} eq 'formatted')
+            if ($_->{type} =~ m/(formatted|imglink)/)
             {
                 my $info = {};
-                $info->{type} = 'short text';
+                my $foo = $_;
+                if ($_->{type} =~ m/imglink/)
+                {
+                    $info->{type} = 'image';
+                }
+                else
+                {
+                    $info->{type} = 'short text';
+                }
                 $info->{value} = $_->{name};
                 $widget = $self->createItem($info);
+                $widget->setWidth($_->{width}) if $_->{width};
+                $widget->setHeight($_->{height}) if $_->{height};
+                $widget->expand if (exists $_->{expand}) && ($_->{expand} eq 'true');
+
                 $self->{$_->{name}} = $widget;
                 $self->setAsFormatted($widget, $_->{name}, $_->{value});
                 $_->{for} = $widget->{name};
@@ -532,7 +546,7 @@ use strict;
                     $widget->expand if (exists $_->{expand}) && ($_->{expand} eq 'true');
                     if ($_->{values} || $self->{model}->{fieldsInfo}->{$_->{for}}->{values})
                     {
-                        $self->{displayedValues}->{$_->{for}} = 
+                        $self->{displayedValues}->{$_->{for}} =
                                 $_->{values}
                              || $self->{model}->{fieldsInfo}->{$_->{for}}->{values};
                     }
@@ -547,7 +561,7 @@ use strict;
             elsif ($_->{type} eq 'label')
             {
                 if ($_->{for})
-                { 
+                {
                     $widget = $self->{$_->{for}.'Label'};
                 }
                 else
@@ -576,7 +590,7 @@ use strict;
             {
                 my $valueWidget = $self->{$_->{for}};
                 my $format = $self->{model}->{fieldsInfo}->{$_->{for}}->{format};
-                
+
                 # If the launcher is for a video or music file, label the button 'play'
                 if (($format eq 'video') || ($format eq 'audio') || ($format eq 'ebook'))
                 {
@@ -592,7 +606,7 @@ use strict;
                     # Label the button 'open'
                     $widget = Gtk3::Button->new_from_stock('gtk-open');
                 }
-                
+
                 $widget->signal_connect('clicked' => sub {
                     $self->{parent}->launch($valueWidget->getValue, $format);
                 });
@@ -712,17 +726,17 @@ use strict;
                 $isContainer = 1;
                 $_->{style} = 'expander' if !exists $_->{style};
             }
-            
+
             if (exists $_->{border})
             {
                 $widget->set_border_width($_->{border});
             }
-            
+
             if (exists $_->{collapse})
             {
-                $widget->{collapse} = $_->{collapse};            
+                $widget->{collapse} = $_->{collapse};
             }
-            
+
             if ($isContainer)
             {
                 $self->createLayout($_, $box, $widget, $noTab);
@@ -746,7 +760,7 @@ use strict;
 
     use File::Basename;
     use GCUtils 'localName';
-    
+
     sub new
     {
         my ($proto, $parent, $options, $layout) = @_;
@@ -762,7 +776,6 @@ use strict;
 
         $self->{inBox} = new Gtk3::VBox(0, 0);
         $self->{inBox}->set_border_width($self->{margin});
-       
         $self->set_name('GCReadOnlyPanel');
 
         $self->{inBox} = new Gtk3::VBox(0, 0);
@@ -790,21 +803,21 @@ use strict;
 
 
         $self->{warning} = new Gtk3::Label;
-        
+
         $self->{infoBox}->pack_start($self->{warning},1,1,0);
         $self->{infoBox}->pack_start($self->{viewAllBox},1,1,0);
         $realMain->pack_start($self->{infoBox},1,1,0);
 
         return $self;
     }
-    
+
     sub loadStyles
     {
         my ($self, $style) = @_;
-        
+
         $self->{styles} = {};
         my $styleFile = $ENV{GCS_SHARE_DIR}.'/panels/'.$style;
-        
+
         open STYLE, localName($styleFile);
         while (<STYLE>)
         {
@@ -817,7 +830,7 @@ use strict;
             my $comp = $1;
             my $style = lc $2;
             $self->{styles}->{$comp}->{$style} = $value;
-        }            
+        }
         close STYLE;
         foreach (keys %{$self->{styles}})
         {
@@ -827,7 +840,7 @@ use strict;
         }
         #$self->{styles}->{invisible}->{}
     }
-    
+
     sub deactivate
     {
         my $self = shift;
@@ -843,11 +856,11 @@ use strict;
             return $borrowers;
         }
         else
-        {        
-            return $self->{$field}->getValues;                
+        {
+            return $self->{$field}->getValues;
         }
     }
-    
+
 
     sub selectTitle
     {
@@ -864,7 +877,7 @@ use strict;
 #        {
 #            $self->{gcMain} = Gtk3::Gdk::GC->new($window);
 #        }
-#        $window->draw_pixbuf($self->{gcMain}, $self->{backgroundPixbuf}, 0, 0, 0, 0, -1, -1, "none", 5, 5); 
+#        $window->draw_pixbuf($self->{gcMain}, $self->{backgroundPixbuf}, 0, 0, 0, 0, -1, -1, "none", 5, 5);
 #    }
 
     sub setBorrowers
@@ -876,11 +889,11 @@ use strict;
     {
         my $self = shift;
     }
-    
+
     sub createLabel
     {
         my ($self, $info) = @_;
-        
+
         my $label = $self->{model}->getDisplayedText($info->{label});
         my $widget = new GCColorLabel($self->{styles}->{label}->{bgColor});
         $widget->set_selectable(0);
@@ -889,7 +902,7 @@ use strict;
         $widget->set_markup("<span ".$self->{styles}->{label}->{style}.">".$label.'</span>');
         return $widget;
     }
-    
+
     sub createExpander
     {
         my ($self, $label) = @_;
@@ -913,7 +926,7 @@ use strict;
             my $justify = $self->{styles}->{$style}->{justify};
             $widget->set_justify($justify) if $justify;
         }
-        
+
         if ($widget->isa('GCColorExpander'))
         {
             my $arrowColor = Gtk3::Gdk::RGBA::parse($self->{styles}->{expander}->{arrow});
@@ -933,13 +946,13 @@ use strict;
             $widget->override_color('prelight', $arrowColor);
         }
     }
-    
+
     sub createItem
     {
         my ($self, $info) = @_;
-        
+
         my $widget;
-        
+
         if ($info->{type} eq 'long text')
         {
             $widget = new GCColorText($self->{styles}->{field}->{bgColor}, 0);
@@ -947,7 +960,7 @@ use strict;
         }
         elsif ($info->{type} eq 'image')
         {
-            $widget = new GCItemImage($self->{parent}->{options}, 
+            $widget = new GCItemImage($self->{parent}->{options},
                                       $self->{parent});
         }
         elsif ($info->{type} eq 'button')
@@ -992,9 +1005,9 @@ use strict;
             $widget->set_padding(5,5);
             $widget->set_justify('fill');
             $self->setAsFormatted($widget, $info->{value}, $info->{init})
-                if ($info->{type} eq 'formatted');
+                if ($info->{type} =~ m/(formatted|imglink)/);
         }
-        $widget->{name} = $info->{value};        
+        $widget->{name} = $info->{value};
         return $widget;
     }
 
@@ -1041,7 +1054,7 @@ use strict;
         my ($self, $value, $extra) = @_;
         return GCPreProcess::multipleList($value, $extra);
     }
-    
+
     sub prepareBorrower
     {
         my ($self, $value) = @_;
@@ -1057,7 +1070,7 @@ use strict;
         (my $name = $AUTOLOAD) =~ s/.*?::(.*)/$1/;
         return if !$name;
         no strict 'refs';
-        
+
         *{$AUTOLOAD} = sub {
             my $self = shift;
             return 0 if !$self->{$name};
@@ -1082,9 +1095,9 @@ use strict;
                 else
                 {
                     # Otherwise, make sure the field is shown
-                    $self->{$name}->show;                    
+                    $self->{$name}->show;
                 }
-            
+
                 if ($self->{$name}->acceptMarkup)
                 {
                     $self->{$name}->setMarkup("<span ".
@@ -1114,7 +1127,7 @@ use strict;
     sub createSpecial
     {
         my $self = shift;
-    
+
         $self->{mailButton} = new GCButton($self->{parent}->{lang}->{MailTitle});
         $self->{mailButton}->signal_connect('clicked' => sub {
             $self->sendBorrowerEmail;
@@ -1143,17 +1156,17 @@ use strict;
         
         $subMenuSearch[3]=Gtk3::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextOptions});
         $subMenuSearch[3]->signal_connect("activate" ,sub {$self->{parent}->options(0,3)});
-        
+
         $self->{searchButton}->setContextMenu(\@subMenuSearch);
         $self->{searchButton}->enableContextMenu;
         $self->{searchButton}->set_tooltip_text($self->{parent}->{lang}->{PanelSearchTip});
         push @{$self->{toDestroy}}, $self->{searchButton};
-        
+
         $self->{deleteButton} = GCButton->newFromStock('gtk-delete');
         $self->{deleteButton}->signal_connect("clicked" => \&deleteItem, $self);
         $self->{deleteButton}->set_tooltip_text($self->{parent}->{lang}->{PanelRemoveTip});
         push @{$self->{toDestroy}}, $self->{deleteButton};
-        
+
         $self->{refreshButton} = new GCButton($self->{parent}->{lang}->{PanelRefresh});
         $self->{refreshButton}->signal_connect("clicked" =>  sub {
             $self->searchItem('refresh');
@@ -1193,10 +1206,10 @@ use strict;
         $self->{infoBox}->pack_start($self->{warning},1,1,0);
         $self->{infoBox}->pack_start($self->{viewAllBox},1,1,0);
         $realMain->pack_start($self->{infoBox},1,1,0);
-        
+
         return $self;
     }
-    
+
     sub isReadOnly
     {
         return 0;
@@ -1210,7 +1223,7 @@ use strict;
         if ($pluginType eq 'refresh')
         {
             $self->{parent}->refreshItemForPanel($self, $self->{$self->{model}->{commonFields}->{url}}->getValue);
-        } 
+        }
         else
         {
             $self->{parent}->searchItemForPanel($self, $pluginType);
@@ -1231,7 +1244,7 @@ use strict;
         $self->{itemBackButton}->lock($locked)
             if $self->{itemBackButton};
     }
-    
+
     sub itemBack
     {
         my $self = shift;
@@ -1263,13 +1276,13 @@ use strict;
         $self->showMe;
         return $isBack;
     }
-    
+
     sub lock
     {
         my ($self, $value) = @_;
         $self->changeState($self, $value);
     }
-    
+
     sub deactivate
     {
         my $self = shift;
@@ -1295,7 +1308,7 @@ use strict;
         $self->{deleteButton}->lock($locked);
         $self->{refreshButton}->lock($locked);
     }
-    
+
     sub setShowOptionForSpecials
     {
         my ($self, $show, $hasToShow) = @_;
@@ -1313,7 +1326,7 @@ use strict;
         my $self = shift;
 
         return if ! $self->{borrowerControl};
-  
+
         my $borrowers = $self->{model}->getValues($self->{model}->{commonFields}->{borrower}->{name});
         shift @{$borrowers} if !$borrowers->[0]->{displayed};
         $self->{borrowerControl}->setValues($borrowers);
@@ -1354,9 +1367,9 @@ use strict;
     sub createItem
     {
         my ($self, $info) = @_;
-        
+
         my $widget;
-        
+
         if (exists $info->{linkedto})
         {
             $widget = new GCLinkedComponent($self->{$info->{linkedto}});
@@ -1430,13 +1443,13 @@ use strict;
         {
             $widget = new GCImageListWidget($self->{parent},0,$info);
         }
-		elsif ($info->{type} eq 'checked text')
-		{
-			$widget = new GCCheckedText($info->{format});
-			$widget->signal_connect('activate', sub {
-				$self->searchItem;
-			}) if $self->{model}->isSearchField($info->{value});
-		}
+        elsif ($info->{type} eq 'checked text')
+        {
+            $widget = new GCCheckedText($info->{format});
+            $widget->signal_connect('activate', sub {
+                $self->searchItem;
+            }) if $self->{model}->isSearchField($info->{value});
+        }
         elsif ($info->{type} eq 'number')
         {
             if (($info->{displayas} eq 'graphical')
@@ -1448,7 +1461,7 @@ use strict;
             {
                 if ((exists $info->{min}) && ($info->{min} ne ''))
                 {
-                    $widget = new GCNumeric($info->{init}, 
+                    $widget = new GCNumeric($info->{init},
                                             $info->{min},
                                             $info->{max},
                                             $info->{step},
@@ -1467,7 +1480,7 @@ use strict;
         }
         elsif ($info->{type} eq 'image')
         {
-            my $img = new GCItemImage($self->{parent}->{options}, 
+            my $img = new GCItemImage($self->{parent}->{options},
                                       $self->{parent});
             my $isCover = 0;
             $isCover = 1 if $info->{value} eq $self->{model}->{commonFields}->{cover};
@@ -1512,19 +1525,26 @@ use strict;
             $widget->setReadOnly;
             $self->setAsFormatted($widget, $info->{value}, $info->{init});
         }
+        elsif ($info->{type} eq 'imglink')
+        {
+            $info->{type} = 'image';
+            $widget = $self->createItem($info);
+            # $widget->setReadOnly;
+            $self->setAsFormatted($widget, $info->{value}, $info->{init});
+        }
         else
         {
-            print "Invalid type : ",$info->{type}," for ",$info->{value},"\n";
+            print "\n!!!!!!!!!!!!!! Invalid type : ",$info->{type}," for ",$info->{value},"\n";
             $widget = 0;
         }
-        
+
         $widget->{name} = $info->{value} if $widget;
         $widget->set_tooltip_text($self->{model}->getDisplayedText($info->{tip}))
             if $info->{tip};
         $widget->activateStateTracking;
         return $widget;
     }
-    
+
     sub getValues
     {
         my ($self, $field) = @_;
@@ -1532,7 +1552,7 @@ use strict;
             if exists $self->{$field};
         return [];
     }
-    
+
     sub AUTOLOAD
     {
         return if our $AUTOLOAD =~ /::DESTROY$/;

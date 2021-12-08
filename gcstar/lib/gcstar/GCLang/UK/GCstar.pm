@@ -266,6 +266,7 @@ Adolfo González : програміст
         'ModelFieldTypeSingleList' => 'Простий список',
         'ModelFieldTypeFile' => 'Файл',
         'ModelFieldTypeFormatted' => 'Залежне від інших полів',
+        'ModelFieldTypeImgLink' => 'Link to another image',
         'ModelFieldParameters' => 'Параметри',
         'ModelFieldHasHistory' => 'Використовувати історію',
         'ModelFieldFlat' => 'Показувати в один рядок',
