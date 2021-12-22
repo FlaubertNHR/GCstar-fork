@@ -86,7 +86,7 @@
                             Oval=> 'Oval',
                             Other => 'Other',
                             
-         "Specifications" => 'Specifications',
+         Specifications => 'Specifications',
                     Condition => 'Condition',
                         New => 'New',
                         Excellent => 'Excellent',
@@ -131,7 +131,13 @@
                     Word02 => 'Keyword 02',
                     Word03 => 'Keyword 03',
                     Word04 => 'Keyword 04',
-
+        Storage => 'Storage',
+                    Building => 'Building',
+                    Room => 'Room',
+                    Furniture => 'Furniture',
+                    Level => 'Level',
+                    Container => 'Containeur',
+                    Index => 'Index,'
      );
 }
 

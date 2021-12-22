@@ -134,12 +134,14 @@
                     Word03 => 'Mot clé 03',
                     Word04 => 'Mot clé 04',
                     
-
-
-         
-         
-          
-        
+        Storage => 'Rangement',
+                    Building => 'Bâtiment',
+                    Room => 'Pièce',
+                    Furniture => 'Meuble',
+                    Level => 'Niveau',
+                    Container => 'Contenant',
+                    Index => 'Index,'
+       
      );
 }
 
