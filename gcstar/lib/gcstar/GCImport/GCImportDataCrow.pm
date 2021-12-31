@@ -76,6 +76,7 @@ use GCImport::GCImportBase;
         my ($self, $pictureName, $filename, $dir, $title) = @_;
 
         $pictureName =~ s/.*$filename/$dir$filename/;
+        $pictureName =~ s/file:\/\/\///;
         $pictureName =~ s/\\/\// if ($^O =~ /win32/i);
         if (-e localName($pictureName))
         {
