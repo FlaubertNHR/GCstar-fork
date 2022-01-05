@@ -2105,7 +2105,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my $self = shift;
         
-        return 1 if (! (%{$self->{listModel}} && defined $self->get_active_iter));
+        return 1 if (! (%{$self->{listModel}} && ($self->get_active() eq -1)));
         return ($self->{listModel}->get($self->get_active_iter))[1] eq '';
         my $idx = $self->get_history;
         $idx-- if $idx >= $self->{separatorPosition};
@@ -2127,9 +2127,10 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub getValue
     {
         my ($self, $formatted) = @_;
-        my $iter = $self->get_active_iter;
         my $value = '';
-        eval { $value = ($self->{listModel}->get($iter))[0] if ($iter); };
+        return $value if ($self->get_active() eq -1);
+        my $iter = $self->get_active_iter;
+        $value = ($self->{listModel}->get($iter))[0] if ($iter);
         #GTK bug in ComboBox if ($@) { print "\n !!!! GTK3 migration for ComboBox ".(ref $self); }
         $value = $self->valueToDisplayed($value) if $formatted;
         return $value;
@@ -2138,9 +2139,10 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub getDisplayedValue
     {
         my $self = shift;
-        my $iter = $self->get_active_iter;
         my $value = '';
-        eval { $value = ($self->{listModel}->get($iter))[1] if ($iter); };
+        return $value if ($self->get_active() eq -1);
+        my $iter = $self->get_active_iter;
+        $value = ($self->{listModel}->get($iter))[1] if ($iter);
         #GTK bug in ComboBox if ($@) { print "\nDBG !!!! GTK3 migration for ComboBox ".(ref $self); }
         return $value;
     }
