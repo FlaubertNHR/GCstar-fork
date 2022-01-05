@@ -316,9 +316,7 @@
 			  	  	  		<item col="3" colspan="1" expand="true" for="format" row="1" type="value" />
 			  	  	  	</item>
 			  	  	</item>
-			  	  	<item cols="2" rows="3" type="table">
-			  	  		<item col="0" for="legend" row="0" type="label" />
-			  	  		<item col="1" colspan="3" expand="true" for="legend" row="0" type="value" />
+			  	  	<item cols="2" rows="6" type="table">
 			  	  		<item col="0" for="front" row="0" type="label" />
 			  	  		<item col="0" colspan="4" expand="false" for="front" row="1" height="380" type="value"  width="380"/>
 			  	  		<item col="5" for="back" row="0" type="label" />
