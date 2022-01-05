@@ -873,7 +873,7 @@ use Gtk3;
 
         my $offset1 = 0;
         $offset1 = 4;
-        $allTable->attach($labelType, 0, $offset1, 3, 0);
+        $allTable->attach($labelType, 0, $offset1, 3, 1);
         $allTable->attach($self->{testAnd}, 2, $offset1 + 1, 1, 1);
         $allTable->attach($self->{testOr}, 2, $offset1 + 2, 1, 1);
         $allTable->attach($labelPreferences, 0, $offset1 + 4, 3, 1);
