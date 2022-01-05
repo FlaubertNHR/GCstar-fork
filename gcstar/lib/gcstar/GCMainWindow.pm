@@ -3376,7 +3376,8 @@ use Gtk3;
         return $title if ! $self->{options}->{options}->{transform};
         
         return $title if $title !~ $self->{articlesRegexp};
-        return ucfirst($4)." ($1$3)";
+        my $sep = ($2 eq '\'') ? '\'' : '';
+        return ucfirst($3)." ($1$sep)";
     }
 
     sub transformValue
@@ -4007,8 +4008,7 @@ use Gtk3;
 
         $self->{articles} = \@array;
         #$self->{articlesRegexp} = $tmpExpr;
-        $self->{articlesRegexp} = qr/^($tmpExpr)(\s+|('))(.*)/i;
-        #'
+        $self->{articlesRegexp} = qr/^($tmpExpr)(\s+|')(.*)/i;
         $self->reloadList if ! $self->{initializing};
     }
     
