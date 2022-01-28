@@ -3,6 +3,7 @@ package GCTextLists;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2016-2022 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -22,12 +23,14 @@ package GCTextLists;
 #
 ###################################################
 
+
 #
 # This file handle the left list part, in text Mode and Detailed Mode
 #
 
+use utf8;
 use strict;
-use locale;        
+use locale;
 
 {
     package GCBaseTextList;
@@ -75,10 +78,11 @@ use locale;
     {
         my ($self, $iter) = @_;
         return '' if ! $iter;
-
-        return $self->{completeModel}->get_string_from_iter($iter);
+        my $result = $self->{completeModel}->get_path($iter);
+        my $resultString = $result->to_string if defined $result;
+        return $resultString;
     }
-    
+
     sub convertIdxToIter
     {
         my ($self, $idx) = @_;
@@ -107,16 +111,16 @@ use locale;
         $self->{deactivateUpdate} = $deactivateUpdate;
         $self->{list}->get_selection->unselect_all;
         $self->{list}->get_selection->select_iter($iter);
+        #my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
         $self->{deactivateUpdate} = 0;
     }
-    
+
     sub getCurrentIter
     {
         my $self = shift;
         my $iter = undef;
-        #my $iter = $self->{list}->get_selection->get_selected;
         my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
-        $iter = $self->{list}->get_model->get_iter(@{$rows}[0]) if @{$rows}[0];
+        $iter = $model->get_iter(@{$rows}[0]) if @{$rows}[0];
         return $iter;
     }
 
@@ -151,7 +155,7 @@ use locale;
         my ($indexes, $iterators) = $self->getCurrentItems;
 
         $self->{deactivateSortCache} = 1;
-        
+
         my ($nextIter, $newIdx) = $self->getNextIter($iterators->[-1], $indexes);
         my $realIter = $self->convertIterToChildIter($nextIter);
         my $nextPath = $self->{model}->get_path($realIter)->to_string;
@@ -160,10 +164,10 @@ use locale;
 
         $self->{count} -= $count;
         $self->{nextItemIdx} -= $count;
-        
+
         $self->{list}->expand_to_path($self->{completeModel}->get_path($nextIter))
             if $self->{currentIterString} =~ /:/;
-        $self->selectIter($nextIter)
+        $self->selectIter($nextIter,1)
             if ($nextIter);
 
         my @toBeRemoved;
@@ -201,19 +205,29 @@ use locale;
             }
             $offset++;
         }
-        
+
         # Update caches
         $self->{sorter}->clear_cache;
         $self->{testCache} = [];
 
+        $self->{deactivateUpdate} = 1;
         # Removing all the instances
         foreach(@toBeRemoved)
         {
             $self->removeFromModel($self->{model}->get_iter($_->get_path));
         }
+        $self->{deactivateUpdate} = 0;
 
         $self->{deactivateSortCache} = 0;
 
+        my $currentIter = $self->getCurrentIter;
+        if (defined $currentIter)
+        {
+            $newIdx = $self->convertIterToIdx($currentIter);
+            $self->{parent}->{items}->{currentItem} = $newIdx;
+            $self->selectIter($currentIter);
+            $self->{parent}->{items}->displayCurrent;
+        }
         return $newIdx;
     }
 
@@ -225,12 +239,12 @@ use locale;
         $self->convertIdxToIter($idx);
         return $self->changeCurrent($previous, $new, $idx, 0);
     }
-    
+
     sub updateMenus
-    {    
+    {
         # Update menu items to reflect number of items selected
         my ($self, $nbSelected) = @_;
-        
+
         my $menu = $self->{parent}->{menubar};
         my @updateList;
         if ($nbSelected > 1)
@@ -258,7 +272,7 @@ use locale;
             $menu->updateItem($_->[0]->{$_->[1]}, $_->[2]);
         }
     }
-    
+
     sub checkLock
     {
         my ($self, $iter) = @_;
@@ -272,6 +286,30 @@ use locale;
         {
             $self->{parent}->{panel}->lock(0);
         }
+    }
+    
+    sub dumpModels
+    {
+        my ($self,$text) = @_;
+        print "\nDBG ------------------------ model ".$self->{model};
+        $self->{model}->foreach(sub {
+           my ($model, $path, $iter) = @_;
+           my $value = "";
+           $value = $model->get($iter,0);
+           my $idx = $model->get_value($iter, 1);
+           print "\nDBG ===== ".$text." [".$path->to_string." | ".$idx."] ".$value;
+           return 0;
+        });
+        print "\nDBG ------------------------ complete ".$self->{completeModel};
+        $self->{completeModel}->foreach(sub {
+           my ($model, $path, $iter) = @_;
+           my $value = "";
+           $value = $model->get($iter,0);
+           my $idx = $model->get_value($iter, 1);
+           print "\nDBG = = = ".$text." [".$path->to_string." | ".$idx."] ".$value;
+           return 0;
+        });
+        # print "\nDBG ------------------------";
     }
 }
 
@@ -291,15 +329,16 @@ use locale;
 
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
         $self->{idxColumn} = 1;
+        $self->{visibleCol} = 2;
         $self->{orderSet} = 0;
-        
+
         $self->set_policy ('automatic', 'automatic');
         $self->set_shadow_type('none');
-        
-        my $columnType = ($parent->{model}->{fieldsInfo}->{$self->{titleField}}->{type} eq 'number') ? 
+
+        my $columnType = ($parent->{model}->{fieldsInfo}->{$self->{titleField}}->{type} eq 'number') ?
                          'Glib::Int' :
                         'Glib::String';
-        my $column = Gtk3::TreeViewColumn->new_with_attributes($title,  Gtk3::CellRendererText->new, 
+        my $column = Gtk3::TreeViewColumn->new_with_attributes($title,  Gtk3::CellRendererText->new,
                                                                'text' => 0);
         $column->set_resizable(1);
         $column->set_reorderable(1);
@@ -307,14 +346,14 @@ use locale;
         # Columns are: Title, Index, isVisible
         $self->{model} = new Gtk3::TreeStore($columnType, 'Glib::Int', 'Glib::Boolean');
         $self->{filter} = new Gtk3::TreeModelFilter($self->{model});
-        $self->{filter}->set_visible_column(2);
+        $self->{filter}->set_visible_column($self->{visibleCol});
         {
             package GCSimpleTreeModelSort;
             use Glib::Object::Subclass
                 Gtk3::TreeModelSort::,
                 interfaces => [ 'Gtk3::TreeDragDest' ],
                 ;
-            
+
             sub new
             {
                 my ($proto, $childModel) = @_;
@@ -352,7 +391,7 @@ use locale;
             my $iter = $self->getCurrentIter;
             $self->{currentIterString} = $self->convertIterToString($iter);
             $self->checkLock;
-            
+
             # Update menus to reflect number of items selected
             $self->updateMenus($nbSelected);
         });
@@ -364,7 +403,7 @@ use locale;
             my ($widget, $event) = @_;
             # process right clicks only
             return 0 if $event->button ne 3;
-            
+
 
             # Check if row clicked on is in the current selection
             my ($path, $column, $cell_x, $cell_y) = $widget->get_path_at_pos( $event->x, $event->y );
@@ -382,7 +421,7 @@ use locale;
 
             # Popup the menu
             $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
-            
+
             # If row clicked on was in the selection, return true, else return false to clear selection
             # to clicked on item
             if ($clickedOnSelection)
@@ -392,7 +431,7 @@ use locale;
             else
             {
                 return 0;
-            } 
+            }
         });
 
         $self->{list}->signal_connect('key-press-event' => sub {
@@ -425,7 +464,7 @@ use locale;
     sub couldExpandAll
     {
         my $self = shift;
-        
+
         return 0;
     }
 
@@ -473,7 +512,7 @@ use locale;
     sub sortCaseInsensitive
     {
         my ($childModel, $iter1, $iter2, $self) = @_;
-        
+
         if ($self->{deactivateSortCache})
         {
             my $val1 = uc($childModel->get_value($iter1, 0));
@@ -495,7 +534,7 @@ use locale;
     sub testIter
     {
         my ($self, $filter, $items, $iter) = @_;
-        my $idx = ($self->{model}->get($iter))[1];
+        my $idx = ($self->{model}->get($iter))[$self->{idxColumn}];
         my $displayed;
         if (defined $self->{testCache}->[$idx])
         {
@@ -508,7 +547,7 @@ use locale;
             $self->{count}++ if $displayed;
         }
         $self->{model}->set($iter,
-                            2,
+                            $self->{visibleCol},
                             $displayed
                            );
         return $displayed;
@@ -529,7 +568,7 @@ use locale;
             return 0;
         });
         $self->{filter}->refilter;
-        
+
         my $currentIter = $self->getCurrentIter;
         return $self->{completeModel}->get_value($currentIter, 1)
             if $currentIter;
@@ -543,7 +582,7 @@ use locale;
         {
             return 0;
         }
-        
+
     }
 
     sub clearCache
@@ -559,27 +598,41 @@ use locale;
         $self->{currentIdx} = 0;
         $self->{nextItemIdx} = -1;
     }
-    
+
     sub done
     {
         my $self = shift;
         $self->{list}->set_model($self->{sorter});
     }
-    
+
     sub getNextIter
     {
-        my ($self, $viewedIter) = @_;
+        my ($self, $viewedIter, $indexes) = @_;
+        $self->dumpModels("getNextIter");
+        print "\nDBG == getNextIter 1 ".$self->{completeModel}->get_path($viewedIter)->to_string." - ".$self->{completeModel}->get($viewedIter,0);
         my $nextIter = $viewedIter;
-        $nextIter = 0 if (! $self->{completeModel}->iter_next($nextIter));
+        my $viewedString = $self->{completeModel}->get_path($viewedIter)->to_string;
+        $nextIter = undef if (! $self->{completeModel}->iter_next($nextIter));
+        print "\nDBG == getNextIter 2 ".$self->{completeModel}->get_path($nextIter)->to_string." - ".$self->{completeModel}->get($nextIter,0) if $nextIter;
         # If we removed the last one, we are using the previous one.
         $nextIter = $self->{completeModel}->iter_nth_child(undef, $self->{count} - 1)
-            if !$nextIter && ($self->{count} > 0);
+            if (!$nextIter && ($self->{count} > 0));
+        print "\nDBG == getNextIter 3 ".$self->{completeModel}->get_path($nextIter)->to_string." - ".$self->{completeModel}->get($nextIter,0) if $nextIter;
+        #print "\nDBG getNextIter ".$self->{completeModel}->get_path($viewedIter)." ".$self->{completeModel}->get_path($nextIter)->to_string;
+        if ($nextIter && $self->{count} > 1 &&
+            $viewedString eq $self->{completeModel}->get_path($nextIter)->to_string)
+        {
+            $nextIter = $self->{completeModel}->iter_nth_child(undef, $self->{count} - 2);
+            print "\nDBG == getNextIter 4 ".$self->{completeModel}->get_path($nextIter)->to_string." - ".$self->{completeModel}->get($nextIter,0) if $nextIter;
+        }
+
         my $newIdx = 0;
         if ($nextIter)
         {
             $newIdx = $self->{completeModel}->get_value($nextIter, 1);
-            #$self->selectIter($nextIter);
+            print "\nDBG == getNextIter 5 ".$self->{completeModel}->get_path($nextIter)->to_string." - ".$self->{completeModel}->get_value($nextIter, 0);
         }
+        print "\nDBG <<<<<<<<<<< getNextIter ".$newIdx." ".$nextIter;
         return ($nextIter, $newIdx);
     }
 
@@ -590,12 +643,12 @@ use locale;
         $self->{count}++;
         my @data = (
                     0 => $self->{parent}->transformTitle($info->{$self->{titleField}}),
-                    1 => $self->{nextItemIdx},
-                    2 => 1
+                    $self->{idxColumn} => $self->{nextItemIdx},
+                    $self->{visibleCol} => 1
                     );
         $self->{model}->set($self->{model}->append(undef), @data);
     }
-    
+
     sub removeFromModel
     {
         my ($self, $iter) = @_;
@@ -633,7 +686,7 @@ use locale;
 
         if ($idx == -1)
         {
-            return -1 if (! defined $self->{completeModel}); #GTK 
+            print "\nDBG !!!!!!!!!!!!!!!!! GTK3 missing model " if (! defined $self->{completeModel}); #GTK
             $self->{currentIterString} = '0';
             my $currentIter = $self->{completeModel}->get_iter_first;
             if (!$currentIter)
@@ -642,17 +695,16 @@ use locale;
                 return;
             }
             $idx = $self->{completeModel}->get_value($currentIter, 1);
-            $self->selectIter($currentIter);
+            $self->selectIter($currentIter,1);
         }
         else
         {
-            $self->{currentIterString} = '0' if ! $self->{currentIterString};
+            $self->{currentIterString} = '0' if ! defined $self->{currentIterString};
             $self->{completeModel}->foreach(sub {
                 my ($model, $path, $iter) = @_;
                 if ($model->get_value($iter, 1) == $idx)
                 {
-                    $self->{currentIterString} = $model->get_path($iter)->to_string;
-                    $self->selectIter($iter);
+                    $self->selectIter($iter,1);
                     return 1;
                 }
                 return 0;
@@ -660,7 +712,7 @@ use locale;
         }
         return $idx;
     }
-    
+
     sub showCurrent
     {
         my $self = shift;
@@ -672,26 +724,36 @@ use locale;
     sub changeCurrent
     {
         my ($self, $previous, $new, $idx, $wantSelect) = @_;
-        my $selected = $self->getCurrentIterFromString;;
+
+        my $selected = $self->getCurrentIter;
         return if ! $selected;
         my $currentIter = $self->convertIterToChildIter($selected);
+        my $checkIdx = $self->{model}->get($currentIter, $self->{idxColumn});
+        if ($idx ne $checkIdx)
+        {
+            $self->convertIdxToIter($idx);
+            return $idx;
+        }
         my $newValue = $self->{parent}->transformTitle($new->{$self->{titleField}});
         my $newIdx = $idx;
         my $visible = $self->{tester} ? $self->{tester}->test($new) : 1;
-        
+
         if (!$visible)
         {
+        	return 0 if $self->{count} < 1;
             my $nextIter;
             ($nextIter, $newIdx) = $self->getNextIter($selected);
-            $self->selectIter($nextIter, 1) if $nextIter && $wantSelect;
+            $self->selectIter($nextIter,1) if $nextIter && $wantSelect;
             $self->{count}--;
+
         }
+
         $self->{model}->set($currentIter, 0, $newValue);
         # Update the isVisible field
-        $self->{model}->set($currentIter, 2, $visible);
-
+        $self->{model}->set($currentIter, $self->{visibleCol}, $visible);
         my $iter = $self->getCurrentIter;
-        $self->{currentIterString} = $self->convertIterToString($iter);
+        my $path = $self->{completeModel}->get_path($iter) if $iter;
+        $self->{currentIterString} = $path->to_string if $path;
         return $newIdx;
     }
 
@@ -699,7 +761,7 @@ use locale;
 
 {
     package GCDetailedList;
-    
+
     use File::Basename;
     use base 'GCBaseTextList';
     use GCUtils 'localName';
@@ -716,10 +778,10 @@ use locale;
         $self->{groupItems} = 0;
         $self->{isUsingDate} = 0;
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
-        
+
         $self->{imgWidth} = 60;
         $self->{imgHeight} = 80;
-        
+
         # Setting default options if they don't exist
         $self->{preferences}->detailImgSize(2) if ! $self->{preferences}->exists('detailImgSize');
         $self->{preferences}->details($self->{titleField})
@@ -735,18 +797,18 @@ use locale;
                         : ($size == 1) ? 0.8
                         : ($size == 3) ? 1.5
                         : ($size == 4) ? 2
-                        :                1;                        
+                        :                1;
         $self->{imgWidth} *= $self->{factor};
         $self->{imgHeight} *= $self->{factor};
-        
+
         $self->clearCache;
-        
+
         $self->set_policy ('automatic', 'automatic');
         $self->set_shadow_type('none');
 
         my @tmpArray = split m/\|/, $self->{preferences}->details;
         $self->{fieldsArray} = \@tmpArray;
-        
+
         $self->{imageIndex} = -1;
         my @columnsType;
         $self->{columnsArray} = [];
@@ -767,7 +829,7 @@ use locale;
         foreach my $field(@tmpArray)
         {
             my $title = $parent->{model}->{fieldsInfo}->{$field}->{displayed};
-        
+
             my $renderer;
             my $attribute;
             if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
@@ -799,7 +861,7 @@ use locale;
                 $attribute = 'text';
             }
             $self->{secondaryIndex} = $col if $field eq $self->{secondaryField};
-            $self->{columns}->{$field} = Gtk3::TreeViewColumn->new_with_attributes($title, $renderer, 
+            $self->{columns}->{$field} = Gtk3::TreeViewColumn->new_with_attributes($title, $renderer,
                                                                                    ($attribute) ? ($attribute => $col) : ());
             if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'number')
             {
@@ -807,7 +869,7 @@ use locale;
                     my ($column, $cell, $model, $iter, $colNum) = @_;
                     my $value = $model->get_value($iter, $colNum);
                     # TODO - not returning correct value when first column is a number
-                    # and a grouping field is set. 
+                    # and a grouping field is set.
                     # Remove trailing 0
                     $value =~ s/\.[0-9]*?0+$//;
                     $cell->set_property('text', $value);
@@ -834,7 +896,7 @@ use locale;
         $self->{idxColumn} = $col;
         push @columnsType, 'Glib::Boolean';
         $self->{visibleCol} = ++$col;
-        
+
         # There is a secondary field for sort, but we didn't add it yet
         if ($self->{secondaryField} && ($self->{secondaryIndex} == -1))
         {
@@ -843,14 +905,14 @@ use locale;
             $self->{secondaryIndex} = ++$col;
         }
 
-        $self->{model} = new Gtk3::TreeStore(@columnsType);        
+        $self->{model} = new Gtk3::TreeStore(@columnsType);
         {
             package GCTreeModelSort;
             use Glib::Object::Subclass
                 Gtk3::TreeModelSort::,
                 interfaces => [ Gtk3::TreeDragDest:: ],
                 ;
-            
+
             sub new
             {
                 my ($proto, $childModel) = @_;
@@ -869,7 +931,7 @@ use locale;
 
         $self->{list} = Gtk3::TreeView->new_with_model($self->{completeModel});
         $self->{list}->append_column($_) foreach (@{$self->{columnsArray}});
-        
+
         $self->{list}->set_name('GCItemsDetailsList');
         $self->{list}->set_headers_clickable(1);
         $self->{list}->set_rules_hint(1);
@@ -894,7 +956,7 @@ use locale;
         # fallback on title, or first column
         if (exists $self->{columns}->{$self->{collectionField}})
         {
-            $self->{generatedField} = $self->{collectionField};        
+            $self->{generatedField} = $self->{collectionField};
         }
         elsif (exists $self->{columns}->{$self->{titleField}})
         {
@@ -906,7 +968,7 @@ use locale;
         }
         $self->{generatedIndex} = $self->{fieldToId}->{$self->{generatedField}};
         $self->{list}->set_expander_column($self->{columns}->{$self->{generatedField}});
-        
+
         if (exists $self->{columns}->{$self->{titleField}})
         {
             $self->{searchField} = $self->{titleField};
@@ -941,9 +1003,9 @@ use locale;
                     ($self->{groupItems}) &&
                     ($sorter eq $self->{generatedField}))
                 {
-                    # The grouping field isn't visible, so we need to set 
+                    # The grouping field isn't visible, so we need to set
                     # the sort order on the column we're using for the group
-                    # headers to be sorted using the grouping field type 
+                    # headers to be sorted using the grouping field type
                     if (($parent->{model}->{fieldsInfo}->{$self->{collectionField}}->{type} eq 'date') ||
                         ($parent->{model}->{fieldsInfo}->{$self->{collectionField}}->{sorttype} eq 'date'))
                     {
@@ -959,9 +1021,9 @@ use locale;
                         $sorttype = "button";
                     }
                     else
-                    {                
-                        $sorttype = "text";                    
-                    }                
+                    {
+                        $sorttype = "text";
+                    }
                 }
                 elsif (($parent->{model}->{fieldsInfo}->{$sorter}->{type} eq 'number') ||
                        ($parent->{model}->{fieldsInfo}->{$sorter}->{sorttype} eq 'number'))
@@ -977,7 +1039,7 @@ use locale;
                 {
                     $sorttype = "text";
                 }
-                
+
                 # Set the column for the desired type of sorting
                 if ($sorttype eq "number")
                 {
@@ -1021,7 +1083,7 @@ use locale;
             $colIdx++;
         }
         $self->{list}->get_selection->set_mode ('multiple');
-        
+
         $self->{list}->get_selection->signal_connect('changed' => \&onSelectionChanged,
                                                      $self);
 
@@ -1035,12 +1097,12 @@ use locale;
         });
 
         $self->add($self->{list});
-        
+
         $self->{list}->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
             # process only right clicks
             return 0 if $event->button ne 3;
-           
+
             # Check if row clicked on is in the current selection
             my ($path, $column, $cell_x, $cell_y) = $widget->get_path_at_pos( $event->x, $event->y );
             my $selection = $widget->get_selection;
@@ -1057,7 +1119,7 @@ use locale;
 
             # Popup the menu
             $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
-            
+
             # If row clicked on was in the selection, return true, else return false to clear selection
             # to clicked on item
             if ($clickedOnSelection)
@@ -1067,7 +1129,7 @@ use locale;
             else
             {
                 return 0;
-            } 
+            }
         });
 
         $self->{list}->signal_connect('key-press-event' => sub {
@@ -1091,14 +1153,14 @@ use locale;
             my $targetEntryMoves = [
                 Gtk3::TargetEntry->new('MY_ROW_TARGET', ['same-widget'], 42)
             ];
-            
+
             $self->{list}->enable_model_drag_source('button1-mask', $targetEntryMoves, 'move');
             $self->{list}->enable_model_drag_dest( $targetEntryMoves, 'move');
 
             $self->{list}->signal_connect('drag_data_get' => sub {
                 return 1;
             });
-    
+
             $self->{list}->signal_connect('drag_data_received' => \&dropHandler, $self);
         }
         else
@@ -1140,10 +1202,10 @@ use locale;
         $self->{currentIterString} = $self->{selectedIterString}
             if !$self->{currentRemoved};
         $self->checkLock;
-        
+
         # Update menu items to reflect number of items selected
         $self->updateMenus($nbSelected);
-        
+
     }
 
     sub savePreferences
@@ -1172,21 +1234,21 @@ use locale;
     sub couldExpandAll
     {
         my $self = shift;
-        
+
         return 1;
     }
 
     sub expandAll
     {
         my $self = shift;
-        
+
         $self->{list}->expand_all;
     }
 
     sub collapseAll
     {
         my $self = shift;
-        
+
         $self->{list}->collapse_all;
     }
 
@@ -1255,7 +1317,7 @@ use locale;
         {
             my $targetIter = $model->get_iter($targetPath);
             #my $origIter = $treeview->get_selection->get_selected;
-            
+
             # Deactivate DnD for multiple selection
             my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
             if (scalar(@{$rows}) > 1)
@@ -1264,13 +1326,13 @@ use locale;
                 return;
             }
 
-            my $origIter = $self->getCurrentIter;            
+            my $origIter = $self->getCurrentIter;
             if ($model->iter_has_child($origIter))     # We can't move a master
             {
                 $context->finish(1,0,$time);
                 return;
-            }            
-            
+            }
+
             my $origIdx = $self->convertIterToIdx($origIter);
             my $origCollection = '';
             my $origParentIter = $model->iter_parent($origIter);
@@ -1349,7 +1411,7 @@ use locale;
                     $refreshCountNeeded = 1;
                 }
             }
-            
+
             $self->{model}->set($newIter, @origData);
             if ($self->{addCount})
             {
@@ -1366,10 +1428,10 @@ use locale;
             #$origIter = $treeview->get_selection->get_selected;
             $origIter = $self->getCurrentIter;
             #$self->removeParentIfNeeded($origIter);
-            
+
             # Removing previous instances in other collections
             $self->removeOtherInstances($origCollection, $origIdx);
-            
+
             $self->{parent}->{items}->setValue($origIdx, $self->{collectionField}, $collection);
             $context->finish(1,1,$time);
             $self->select($origIdx);
@@ -1382,7 +1444,7 @@ use locale;
         my ($self, $collection, $idx, $fullCollection) = @_;
         if ($collection)
         {
-            my $collectionArray = 
+            my $collectionArray =
                 $self->transformValue(
                     $fullCollection || $self->{parent}->{items}->getValue($idx, $self->{collectionField}),
                     $self->{collectionField},
@@ -1397,9 +1459,9 @@ use locale;
                     $self->removeInCollection($_, $idx);
                 }
             }
-            
+
         }
-    }        
+    }
 
     sub removeParentIfNeeded
     {
@@ -1449,7 +1511,7 @@ use locale;
 
         $self->{model}->remove($iter);
         $self->refreshCount($parentIter) if $refreshCountNeeded;
-        $self->{model}->remove($parentToRemove) if $parentToRemove;        
+        $self->{model}->remove($parentToRemove) if $parentToRemove;
     }
 
     sub isUsingDate
@@ -1459,7 +1521,7 @@ use locale;
     }
 
     sub setSortOrder
-    { 
+    {
         my ($self, $order, $splash, $willFilter) = @_;
         $self->{orderSet} = 1;
         my $progressNeeded = ($splash && !$willFilter);
@@ -1553,11 +1615,11 @@ use locale;
     sub getPixbufFromCache
     {
         my ($self, $path) = @_;
-        
+
         my $realPath = GCUtils::getDisplayedImage($path,
                                                   $self->{parent}->{defaultImage},
                                                   $self->{parent}->{options}->file);
-        
+
         if (! $self->{cache}->{$realPath})
         {
             my $pixbuf;
@@ -1625,7 +1687,7 @@ use locale;
                             $generated);
         $self->{originalValue}->{$generated} = $original;
         $self->{model}->set($iter, $self->{visibleCol}, $nbChildren);
-        
+
         my %totals;
         my $field;
         my $childIter = $self->{subModel}->iter_children($subIter);
@@ -1659,7 +1721,7 @@ use locale;
     sub transformValue
     {
         my ($self, $value, $field, $isGeneratedMaster, $multiAllowed, $isForSort, $forceArray) = @_;
-        
+
         my $type = '';
         $type = $self->{parent}->{model}->{fieldsInfo}->{$field}->{type}
             if defined $self->{parent}->{model}->{fieldsInfo}->{$field}->{type};
@@ -1744,7 +1806,7 @@ use locale;
         my $self = shift;
         return $self->convertIterToIdx($self->getCurrentIter);
     }
-    
+
     sub findMaster
     {
         my ($self, $collection) = @_;
@@ -1833,7 +1895,7 @@ use locale;
             $self->{model}->set($self->{model}->append(undef), @data);
             return;
         }
-        
+
         if (ref($collection) ne 'ARRAY')
         {
             my @array = ($collection);
@@ -1910,7 +1972,7 @@ use locale;
             $nextIter = $self->{completeModel}->iter_nth_child(undef, 0);
             $idx = $self->convertIterToIdx($nextIter);
         }
-        
+
         return ($nextIter, $idx);
     }
 
@@ -1961,7 +2023,7 @@ use locale;
         }
         return $idx;
     }
-    
+
     sub showCurrent
     {
         my $self = shift;
@@ -2042,7 +2104,7 @@ use locale;
                     {
                         # The parent already exists
                         # Check if the child were already there
-                        
+
                         # If it was, we remove it from parents
                         pop @parents if GCUtils::inArrayTest($collec, @$previousCollectionArray);
                     }
@@ -2067,7 +2129,7 @@ use locale;
                         $self->refreshCount($parent, 1) if ($self->{addCount});
                     }
                 }
-                
+
                 #First we store if we are removing the one that has been selected
                 $self->{currentRemoved} = ($self->{selectedIterString} eq $self->{currentIterString});
 
@@ -2114,7 +2176,7 @@ use locale;
             $self->{model}->set(
                 $self->convertIterToChildIter($currentIter),
                 @data
-            );               
+            );
         }
 
         # Update count for each parents only if we are not changing collection
@@ -2145,8 +2207,6 @@ use locale;
         $self->{filter}->refilter if $refilterNeeded;
         return $newIdx;
     }
-    
 }
-
 
 1;

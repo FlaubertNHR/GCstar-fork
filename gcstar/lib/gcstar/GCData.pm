@@ -28,7 +28,7 @@ use strict;
     package GCItems;
     #
     # This is seen as $main->{items}
-    #    
+    #
     use XML::Parser;
     use Storable;
     use File::Copy;
@@ -64,7 +64,7 @@ use strict;
     sub initModel
     {
         #if $modelChanged is set, that means we updated the currently used model
-        # and not that we changed the model 
+        # and not that we changed the model
         my ($self, $model, $modelUpdated) = @_;
         $self->{model} = $model;
         $self->{parent}->notifyModelChange($modelUpdated);
@@ -79,7 +79,7 @@ use strict;
     sub unselect
     {
         my ($self) = @_;
-        
+
         $self->{currentItem} = -1;
     }
 
@@ -96,11 +96,11 @@ use strict;
     {
         # $info contains default values that will be merged with new ones
         my ($self, $panel, $info) = @_;
-        
+
         my $idField = $self->{model}->{commonFields}->{id};
         my $panelId = $panel->$idField;
         my $previousId = $info->{$idField};
-        
+
         my $changed = 0;
         if ($panelId &&
            ($panelId != $previousId))
@@ -125,7 +125,7 @@ use strict;
             $info->{$field} = $panel->$field;
             $self->{parent}->{menubar}->checkFilter($field);
         }
-        
+
         return ($changed, $info, $previous);
     }
 
@@ -133,8 +133,11 @@ use strict;
     {
         my ($self, $withSelect, $forced) = @_;
         my $selectedChanged = 0;
-        my $filtered = 0;
         return $selectedChanged if $self->{currentItem} == -1;
+        return (0,0) if $self->{parent}->{itemsView}->{deactivateUpdate};
+        $self->{parent}->{itemsView}->{deactivateUpdate} = 1;
+
+        my $filtered = 0;
         my $info;
         if ($self->{multipleMode})
         {
@@ -203,9 +206,10 @@ use strict;
             $self->{parent}->checkPanelVisibility;
             $self->{parent}->markAsUpdated;
         }
+        $self->{parent}->{itemsView}->{deactivateUpdate} = 0;
         return ($selectedChanged, $filtered);
     }
-    
+
     sub getTitle
     {
         my ($self, $idx) = @_;
@@ -230,7 +234,7 @@ use strict;
             my $realIdx = $idx;
             $realIdx = $self->{currentItem} if ! defined $idx;
             return ($self->getItemsListFiltered)->[$realIdx]->{$self->{model}->{commonFields}->{title}};
-        }    
+        }
     }
 
     sub getCurrent
@@ -244,7 +248,7 @@ use strict;
         my ($self) = @_;
         $self->displayInPanel($self->{panel}, undef);
     }
-    
+
     sub displayInPanel
     {
         my ($self, $panel, $idx) = @_;
@@ -291,13 +295,13 @@ use strict;
     sub displayDataInPanel
     {
         my ($self, $panel, $info) = @_;
-        for my $field (@{$self->{model}->{fieldsNotFormatted}})
+       for my $field (@{$self->{model}->{fieldsNotFormatted}})
         {
             $panel->$field($info->{$field});
             $panel->{$field}->resetChanged
                 if $panel->{$field};
         }
-        
+
         $panel->dataChanged;
         $GCGraphicComponent::somethingChanged = 0;
     }
@@ -330,7 +334,7 @@ use strict;
         }
         my ($selectedHasChanged, $filtered) = (0, 0);
 
-        if ((!$noUpdate) && ($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
+       if ($withSelect && (!$noUpdate) && ($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
         {
             ($selectedHasChanged, $filtered) = $self->updateSelectedItemInfoFromPanel($withSelect);
         }
@@ -355,11 +359,11 @@ use strict;
         # For personal models, it won't return a value. Then we keep the original one.
         return $value;
     }
-                
+
     sub transformValue
     {
         my ($self, $value, $field, $type) = @_;
-        
+
         $type ||= $self->{model}->{fieldsInfo}->{$field}->{type};
         $value = $self->{parent}->transformTitle($value) if $field eq $self->{model}->{commonFields}->{title};
         #$value = GCPreProcess::reverseDate($value) if $type eq 'date';
@@ -373,10 +377,10 @@ use strict;
     sub getValue
     {
         my ($self, $idx, $field) = @_;
-        
+
         return ($self->getItemsListFiltered)->[$idx]->{$field};
     }
-    
+
     sub setValue
     {
         my ($self, $idx, $field, $value) = @_;
@@ -392,7 +396,7 @@ use strict;
     sub getItemsListFiltered
     {
         my ($self, $filter) = @_;
-        
+
         return $self->{itemArray} if ! $filter;
         my @results = ();
         foreach (@{$self->{itemArray}})
@@ -404,7 +408,7 @@ use strict;
         }
         return \@results;
     }
-    
+
     # Should only be used by GCCommandExecution
     sub setItemsList
     {
@@ -442,7 +446,7 @@ use strict;
                 if $self->{itemArray};
         }
         $self->{parent}->{itemsView}->reset if $self->{parent}->{itemsView};
-        
+
         my $lastDisplayed = -1;
         my $hasId = 0;
         my $j = 0;
@@ -466,7 +470,7 @@ use strict;
 
             $currentId = $_->{$idField};
 
-            $self->{parent}->{itemsView}->addItem($_, 0);               
+            $self->{parent}->{itemsView}->addItem($_, 0);
             $lastDisplayed = $j;
             $splash->setProgressForItemsDisplay($j) if $splash;
             $j++;
@@ -600,11 +604,11 @@ use strict;
         }
         else
         {
-            $self->{loaded}->{information}->{maxId}++;        
+            $self->{loaded}->{information}->{maxId}++;
             $currentId = $self->{loaded}->{information}->{maxId};
             $self->{itemArray}->[$nbItems]->{$self->{model}->{commonFields}->{id}} = $currentId;
         }
-        
+
         for my $field (@{$self->{model}->{fieldsNames}})
         {
             next if $field eq $self->{model}->{commonFields}->{id};
@@ -622,12 +626,12 @@ use strict;
         $self->displayCurrent;
         $self->select($nbItems, 0)
             if !$noSelect;
-        
+
         $self->{parent}->{itemsView}->showCurrent;
-        
+
         return $currentId;
     }
-    
+
     sub setOptions
     {
         my ($self, $options) = @_;
@@ -646,9 +650,9 @@ use strict;
     sub markToBeAdded
     {
         my ($self, $image) = @_;
-        push @{$self->{imagesToBeAdded}}, $image;        
+        push @{$self->{imagesToBeAdded}}, $image;
     }
-    
+
     sub removeMarkedPictures
     {
         my $self = shift;
@@ -666,7 +670,7 @@ use strict;
 
         $self->{imagesToBeAdded} = [];
     }
-    
+
     sub clean
     {
         my $self = shift;
@@ -695,7 +699,7 @@ use strict;
     sub setPreviousFile
     {
         my ($self, $prev) = @_;
-        
+
         $self->{previousFile} = $prev;
     }
 
@@ -741,7 +745,7 @@ use strict;
         $self->displayCurrent;
         $self->reloadList;
     }
-    
+
     sub findMaxId
     {
         my $self = shift;
@@ -753,7 +757,7 @@ use strict;
                 if $_->{$self->{model}->{commonFields}->{id}} > $self->{loaded}->{information}->{maxId};
         }
     }
-    
+
     sub clearList
     {
         my $self = shift;
@@ -800,7 +804,7 @@ use strict;
     sub getVersion
     {
         my ($self, $file) = @_;
-        
+
         return $self->getBackend($file)->getVersion;
     }
 
@@ -832,7 +836,7 @@ use strict;
         eval
         {
             $backend = $self->getBackend($file);
-            
+
             $self->{loaded} = $backend->load($splash);
             # We keep a direct access to this one
             $self->{itemArray} = $self->{loaded}->{data};
@@ -881,7 +885,7 @@ use strict;
         }
 
         $self->reloadList($splash, $fullProgress) unless $noReload;
-                
+
         if ($ENV{GCS_PROFILING} > 0)
         {
             my $elapsed;
@@ -910,9 +914,9 @@ use strict;
                     next if !$file;
                     next if ! exists $self->{oldImagesDirectory}->{Cwd::realpath(localName(dirname($file)))};
                     (my $suffix = $file) =~ s/.*?(\.[^.]*)$/$1/;
-                    my $new = 
+                    my $new =
                         $self->{parent}->getUniqueImageFileName(
-                            $suffix, 
+                            $suffix,
                             $_->{$self->{model}->{commonFields}->{title}});
                     if ($self->{copyImagesWhenChangingDir})
                     {
@@ -953,7 +957,7 @@ use strict;
             if $self->{newImagesDirectory};
         return (0, ['SaveError', $moveError])
             if $moveError;
-        
+
 
         if ($splash)
         {
@@ -1000,15 +1004,15 @@ use strict;
     sub getSummary
     {
         my ($self, $idx) = @_;
-        
+
         my $info = ($self->getItemsListFiltered)->[$idx];
 
         my $summary = "<b>".GCUtils::encodeEntities($info->{$self->{model}->{commonFields}->{title}})."</b>\n";
-        
+
         for my $field (@{$self->{model}->getSummaryFields})
         {
             my $value = $info->{$field};
-            
+
             if ($field eq $self->{model}->{commonFields}->{borrower}->{name})
             {
                 $value = $self->{parent}->{lang}->{PanelNobody}
