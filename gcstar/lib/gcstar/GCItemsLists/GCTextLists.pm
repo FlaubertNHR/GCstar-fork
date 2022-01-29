@@ -157,8 +157,12 @@ use locale;
         $self->{deactivateSortCache} = 1;
 
         my ($nextIter, $newIdx) = $self->getNextIter($iterators->[-1], $indexes);
-        my $realIter = $self->convertIterToChildIter($nextIter);
-        my $nextPath = $self->{model}->get_path($realIter)->to_string;
+        my $nextPath;
+        if ($nextIter) {
+        	# not last item of list
+            my $realIter = $self->convertIterToChildIter($nextIter);
+            $nextPath = $self->{model}->get_path($realIter)->to_string;        	
+        }
 
         my $count = scalar @$indexes;
 
@@ -615,11 +619,11 @@ use locale;
         $nextIter = undef if (! $self->{completeModel}->iter_next($nextIter));
         print "\nDBG == getNextIter 2 ".$self->{completeModel}->get_path($nextIter)->to_string." - ".$self->{completeModel}->get($nextIter,0) if $nextIter;
         # If we removed the last one, we are using the previous one.
-        $nextIter = $self->{completeModel}->iter_nth_child(undef, $self->{count} - 1)
-            if (!$nextIter && ($self->{count} > 0));
+        $nextIter = $self->{completeModel}->iter_nth_child(undef, $self->{count} - 2)
+            if (!$nextIter && ($self->{count} > 1));
         print "\nDBG == getNextIter 3 ".$self->{completeModel}->get_path($nextIter)->to_string." - ".$self->{completeModel}->get($nextIter,0) if $nextIter;
         #print "\nDBG getNextIter ".$self->{completeModel}->get_path($viewedIter)." ".$self->{completeModel}->get_path($nextIter)->to_string;
-        if ($nextIter && $self->{count} > 1 &&
+        if (0 && $nextIter && $self->{count} > 1 &&
             $viewedString eq $self->{completeModel}->get_path($nextIter)->to_string)
         {
             $nextIter = $self->{completeModel}->iter_nth_child(undef, $self->{count} - 2);
