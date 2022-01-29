@@ -1714,6 +1714,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 {
     package GCMultipleList;
     
+    use Gtk3::SimpleList;
     use Glib::Object::Subclass
                 Gtk3::HBox::
     ;
