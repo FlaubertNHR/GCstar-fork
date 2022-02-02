@@ -124,6 +124,28 @@ use locale;
         return $iter;
     }
 
+    sub testIter
+    {
+        my ($self, $filter, $items, $iter) = @_;
+        my $idx = ($self->{model}->get($iter))[$self->{idxColumn}];
+        my $displayed;
+        if (defined $self->{testCache}->[$idx])
+        {
+            $displayed = $self->{testCache}->[$idx];
+        }
+        else
+        {
+            $displayed = $self->{testCache}->[$idx] = $filter->test($items->[$idx]);
+            # We increment only here to count only unique items
+            $self->{count}++ if $displayed;
+        }
+        $self->{model}->set($iter,
+                            $self->{visibleCol},
+                            $displayed
+                           );
+        return $displayed;
+    }
+
     sub getCurrentItems
     {
         my $self = shift;
@@ -535,28 +557,6 @@ use locale;
         }
     }
 
-    sub testIter
-    {
-        my ($self, $filter, $items, $iter) = @_;
-        my $idx = ($self->{model}->get($iter))[$self->{idxColumn}];
-        my $displayed;
-        if (defined $self->{testCache}->[$idx])
-        {
-            $displayed = $self->{testCache}->[$idx];
-        }
-        else
-        {
-            $displayed = $self->{testCache}->[$idx] = $filter->test($items->[$idx]);
-            # We increment only here to count only unique items
-            $self->{count}++ if $displayed;
-        }
-        $self->{model}->set($iter,
-                            $self->{visibleCol},
-                            $displayed
-                           );
-        return $displayed;
-    }
-
     sub setFilter
     {
         my ($self, $filter, $items, $refresh, $splash) = @_;
@@ -568,7 +568,7 @@ use locale;
         $self->{model}->foreach(sub {
             $splash->setProgressForItemsSort($idx++) if $splash;
             my ($model, $path, $iter) = @_;
-            GCTextList::testIter($self, $filter, $items, $iter);
+            GCBaseTextList::testIter($self, $filter, $items, $iter);
             return 0;
         });
         $self->{filter}->refilter;
@@ -612,31 +612,17 @@ use locale;
     sub getNextIter
     {
         my ($self, $viewedIter, $indexes) = @_;
-        $self->dumpModels("getNextIter");
-        print "\nDBG == getNextIter 1 ".$self->{completeModel}->get_path($viewedIter)->to_string." - ".$self->{completeModel}->get($viewedIter,0);
         my $nextIter = $viewedIter;
-        my $viewedString = $self->{completeModel}->get_path($viewedIter)->to_string;
         $nextIter = undef if (! $self->{completeModel}->iter_next($nextIter));
-        print "\nDBG == getNextIter 2 ".$self->{completeModel}->get_path($nextIter)->to_string." - ".$self->{completeModel}->get($nextIter,0) if $nextIter;
         # If we removed the last one, we are using the previous one.
         $nextIter = $self->{completeModel}->iter_nth_child(undef, $self->{count} - 2)
             if (!$nextIter && ($self->{count} > 1));
-        print "\nDBG == getNextIter 3 ".$self->{completeModel}->get_path($nextIter)->to_string." - ".$self->{completeModel}->get($nextIter,0) if $nextIter;
-        #print "\nDBG getNextIter ".$self->{completeModel}->get_path($viewedIter)." ".$self->{completeModel}->get_path($nextIter)->to_string;
-        if (0 && $nextIter && $self->{count} > 1 &&
-            $viewedString eq $self->{completeModel}->get_path($nextIter)->to_string)
-        {
-            $nextIter = $self->{completeModel}->iter_nth_child(undef, $self->{count} - 2);
-            print "\nDBG == getNextIter 4 ".$self->{completeModel}->get_path($nextIter)->to_string." - ".$self->{completeModel}->get($nextIter,0) if $nextIter;
-        }
 
         my $newIdx = 0;
         if ($nextIter)
         {
             $newIdx = $self->{completeModel}->get_value($nextIter, 1);
-            print "\nDBG == getNextIter 5 ".$self->{completeModel}->get_path($nextIter)->to_string." - ".$self->{completeModel}->get_value($nextIter, 0);
         }
-        print "\nDBG <<<<<<<<<<< getNextIter ".$newIdx." ".$nextIter;
         return ($nextIter, $newIdx);
     }
 
@@ -1552,32 +1538,10 @@ use locale;
         $splash->setProgressForItemsSort(4*$step) if $progressNeeded;
     }
 
-    sub testIter
-    {
-
-        my ($self, $filter, $items, $iter) = @_;
-        my $idx = $self->convertChildIterToIdx($iter);
-        my $displayed;
-        if (exists $self->{testCache}->[$idx])
-        {
-            $displayed = $self->{testCache}->[$idx];
-        }
-        else
-        {
-            $displayed = $self->{testCache}->[$idx] = $filter->test($items->[$idx]);
-            # We increment only here to count only unique items
-            $self->{count}++ if $displayed;
-        }
-        $self->{model}->set($iter,
-                            $self->{visibleCol},
-                            $displayed
-                           );
-        return $displayed;
-    }
-
     sub setFilter
     {
         my ($self, $filter, $items, $refresh, $splash) = @_;
+        $self->{deactivateUpdate} = 1;
         $self->{count} = 0;
         $self->{testCache} = [];
         $self->{tester} = $filter;
@@ -1592,7 +1556,7 @@ use locale;
                 my $childIter = $self->{model}->iter_children($iter);
                 while ($childIter)
                 {
-                    my $displayed = GCDetailedList::testIter($self, $filter, $items, $childIter);
+                    my $displayed = GCBaseTextList::testIter($self, $filter, $items, $childIter);
                     $showParent ||= $displayed;
                     $childIter = 0 if (! $self->{model}->iter_next($childIter));
                 }
@@ -1603,7 +1567,7 @@ use locale;
             }
             else
             {
-                GCDetailedList::testIter($self, $filter, $items, $iter);
+                GCBaseTextList::testIter($self, $filter, $items, $iter);
             }
             $iter = 0 if (! $self->{model}->iter_next($iter));
         }
@@ -1613,6 +1577,7 @@ use locale;
         return $self->convertIterToIdx($currentIter)
             if $currentIter;
         $idx = $self->convertIterToIdx($self->{completeModel}->get_iter_first);
+        $self->{deactivateUpdate} = 0;
         return $idx;
     }
 
@@ -1854,7 +1819,6 @@ use locale;
         {
             $displayed = $self->{tester}->test($info)
                 if $self->{tester};
-            $self->{testCache}->[$idx] = $displayed;
         }
         foreach my $field(@{$self->{fieldsArray}})
         {
@@ -2042,6 +2006,8 @@ use locale;
         my @data = ();
         my $col = 0;
         my $refilterNeeded = 0;
+        my $selected = $self->getCurrentIter;
+        return if ! $selected;
         $self->convertIdxToIter($idx);
         my $currentIter = $self->getCurrentIterFromString;
         return $idx if !$currentIter;
@@ -2066,7 +2032,7 @@ use locale;
         if (! $visible)
         {
             my $nextIter;
-            ($nextIter, $newIdx) = $self->getNextIter($currentIter);
+            ($nextIter, $newIdx) = $self->getNextIter($selected);
             $self->selectIter($nextIter, 1) if $nextIter && $wantSelect;
             $self->{count}--;
         }
@@ -2203,10 +2169,11 @@ use locale;
             }
         }
 
-        $self->convertIdxToIter($idx);
-        my $iter = $self->getCurrentIterFromString();
+        my $iter = $self->getCurrentIter;
+        my $path = $self->{completeModel}->get_path($iter) if $iter;
+        $self->{currentIterString} = $path->to_string if $path;
         $self->{selectedIterString} = $self->{currentIterString};
-        $self->selectIter($iter,1);
+        $self->selectIter($iter,1) if $iter;
         $self->showCurrent;
         $self->{filter}->refilter if $refilterNeeded;
         return $newIdx;
