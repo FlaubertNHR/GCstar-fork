@@ -4111,6 +4111,7 @@ use Gtk3;
             {
                 $self->markAsUpdated;
                 $self->{items}->updateSelectedItemInfoFromPanel(1);
+                $self->setNbItems;
                 $GCGraphicComponent::somethingChanged = 0;
             }
             return 1;
