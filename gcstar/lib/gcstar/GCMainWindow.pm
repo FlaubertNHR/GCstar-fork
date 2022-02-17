@@ -1821,6 +1821,7 @@ use Gtk3;
         my $dialog = $self->getDialog('AdvancedSearch');
         $dialog->initSearch($self->{filterSearch}->getCurrentSearch);
         $dialog->saveSearch;
+        $self->markAsUpdated;
     }
 
     sub editSavedSearches
@@ -1835,6 +1836,7 @@ use Gtk3;
             $self->{model}->deleteUserFilters($dialog->getDeletedFilters);
             $self->{menubar}->createUserFilters($self->{model});
             $self->{toolbar}->createUserFilters($self->{model});
+            $self->markAsUpdated;
         }
     }
 
