@@ -147,6 +147,7 @@ sub listNameToNumber
 sub encodeEntities
 {
     my $value = shift;
+    return undef if ! defined $value;
     $value =~ s/&/&amp;/g;
     $value =~ s/</&lt;/g;
     $value =~ s/>/&gt;/g;
@@ -228,6 +229,7 @@ sub Stock_lookup
     sub singleList
     {
         my $value = shift;
+        return undef if ! defined $value;
         if (ref($value) eq 'ARRAY')
         {
             my $string = '';
