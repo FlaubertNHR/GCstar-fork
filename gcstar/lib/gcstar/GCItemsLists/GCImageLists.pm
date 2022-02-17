@@ -30,23 +30,23 @@ my $timeOutBetweenEnhancements = 50;
 
 {
     package GCBaseImageList;
-    
+
     use File::Basename;
     use GCItemsLists::GCImageListComponents;
     use GCUtils;
     use GCStyle;
     use base "Gtk3::VBox";
     use File::Temp qw/ tempfile /;
-    
+
     sub new
     {
         my ($proto, $container, $columns) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new(0,0);
         bless ($self, $class);
-        
+
         my $parent = $container->{parent};
-        
+
         $self->{preferences} = $parent->{model}->{preferences};
         $self->{imagesDir} = $parent->getImagesDir();
         $self->{coverField} = $parent->{model}->{commonFields}->{cover};
@@ -59,17 +59,17 @@ my $timeOutBetweenEnhancements = 50;
         $self->{fileIdx} = "";
         $self->{selectedIndexes} = {};
         $self->{previousSelectedDisplayed} = 0;
-        $self->{displayedToItemsArray} = {};
+        $self->{displayedToItemsArray} = [];
         $self->{container} = $container;
         $self->{scroll} = $container->{scroll};
         $self->{searchEntry} = $container->{searchEntry};
-        
+
 
         $self->{preferences}->sortOrder(1)
             if ! $self->{preferences}->exists('sortOrder');
-        
+
         $self->{parent} = $container->{parent};
-        
+
         $self->{columns} = $columns;
         $self->{dynamicSize} = ($columns == 0);
         $self->clearCache;
@@ -86,19 +86,19 @@ my $timeOutBetweenEnhancements = 50;
         });
 
         $self->set_can_focus(1);
-        
+
         $self->{imageCache} = new GCImageCache($self->{imagesDir},
                                                $self->{preferences}->listImgSize,
                                                $container->{style},
                                                $self->{parent}->{defaultImage});
-        
+
         return $self;
     }
 
     sub couldExpandAll
     {
         my $self = shift;
-        
+
         return 0;
     }
 
@@ -135,7 +135,7 @@ my $timeOutBetweenEnhancements = 50;
     sub DESTROY
     {
         my $self = shift;
-        
+
         #unlink $self->{style}->{tmpBgPixmap};
         $self->SUPER::DESTROY;
     }
@@ -177,8 +177,7 @@ my $timeOutBetweenEnhancements = 50;
                 }
             }
         }
-        # $self->refresh if ! $self->{initializing};
-        $self->refresh;
+        $self->refresh if ! $self->{initializing};
         $self->{initializing} = 0;
     }
 
@@ -187,16 +186,17 @@ my $timeOutBetweenEnhancements = 50;
         my ($self, $filter, $items, $refresh, $splash) = @_;
         $self->{displayedNumber} = 0;
         $self->{filter} = $filter;
-        $self->{displayedToItemsArray} = {};
+        $self->{displayedToItemsArray} = [];
         my $current = $self->{current};
         $self->restorePrevious;
         my $i = 0;
         foreach (@{$self->{itemsArray}})
         {
+        	my $oldDisplayed = $self->{displayed}->{$_->{idx}};
             $_->{displayed} = $filter->test($items->[$_->{idx}]);
             if ($_->{displayed})
             {
-                $self->{displayedToItemsArray}->{$self->{displayedNumber}} = $i;
+                $self->{displayedToItemsArray}[$self->{displayedNumber}] = $i;
                 $self->{displayedNumber}++;
             }
             $self->{container}->setDisplayed($_->{idx}, $_->{displayed});
@@ -205,23 +205,22 @@ my $timeOutBetweenEnhancements = 50;
         my $newIdx = $self->getFirstVisibleIdx($current);
         my $conversionNeeded = 0;
         $conversionNeeded = 1 if ! exists $self->{boxes}->[$current];
-        
+
         if ($refresh)
         {
             $self->refresh(1, $splash);
-            $self->show_all;
         }
-        
+
         $self->{initializing} = 0;
         return $self->displayedToItemsArrayIdx($newIdx)
             if $conversionNeeded;
-        return $newIdx;
+       return $newIdx;
     }
 
     sub getFirstVisibleIdx
     {
         my ($self, $displayed) = @_;
-        return $displayed if ! exists $self->{boxes}->[$displayed];
+        return $self->{displayedToIdx}->{$displayed-1} if ! exists $self->{boxes}->[$displayed];
         my $currentIdx = $self->{boxes}->[$displayed]->{info}->{idx};
         my $info =  $self->{boxes}->[$displayed]->{info};
 
@@ -273,7 +272,7 @@ my $timeOutBetweenEnhancements = 50;
             $self->{parent}->display($self->select(-1));
             $self->{toBeSelectedLater} = 0;
         }
-        #$self->show_all;
+        $self->show_all;
     }
 
     sub getNbItems
@@ -285,7 +284,7 @@ my $timeOutBetweenEnhancements = 50;
     sub clearCache
     {
         my $self = shift;
-        
+
         if ($self->{cache})
         {
             foreach (@{$self->{cache}})
@@ -302,7 +301,7 @@ my $timeOutBetweenEnhancements = 50;
         my $self = shift;
         #Restore current picture if modified
         $self->restorePrevious;
-        
+
         $self->{itemsArray} = [];
         $self->{boxes} = [];
         $self->{number} = 0;
@@ -335,7 +334,7 @@ my $timeOutBetweenEnhancements = 50;
         }
         $self->{rowContainers} = [];
         $self->{enhanceInformation} = [];
-        
+
         # TODO : This will be different with many lists
         #$self->{scroll}->add_with_viewport($self)
         #    if $parent;
@@ -352,7 +351,7 @@ my $timeOutBetweenEnhancements = 50;
         }
         $self->{initializing} = 0;
     }
-    
+
     sub setColumnsNumber
     {
         my ($self, $columns, $refresh) = @_;
@@ -360,7 +359,6 @@ my $timeOutBetweenEnhancements = 50;
         my $init = $self->{initializing};
         $self->{initializing} = 1;
         $self->refresh($refresh) if $refresh;
-        $self->show_all;
         $self->{initializing} = $init;
     }
 
@@ -369,11 +367,11 @@ my $timeOutBetweenEnhancements = 50;
         my $self = shift;
         return $self->{columns};
     }
-    
+
     sub createImageBox
     {
         my ($self, $info) = @_;
-        
+
         my $imageBox = new GCImageListItem($self, $info);
         return $imageBox;
     }
@@ -389,7 +387,7 @@ my $timeOutBetweenEnhancements = 50;
         }
         return $self->{cache}->[$info->{idx}];
     }
-    
+
     sub findPlace
     {
         my ($self, $item, $sortvalue) = @_;
@@ -406,7 +404,7 @@ my $timeOutBetweenEnhancements = 50;
                 my $testSortValue = uc($followingItem->{sortValue});
                 my $cmp = GCUtils::gccmpe($testSortValue, $refSortValue);
                 $itemsIdx++ if ! ($cmp > 0);
-                
+
                 next if !$followingItem->{displayed};
                 last if ($cmp > 0);
                 $place++;
@@ -417,7 +415,7 @@ my $timeOutBetweenEnhancements = 50;
             foreach my $followingItem(@{$self->{itemsArray}})
             {
                 my $testSortValue = uc($followingItem->{sortValue});
-                my $cmp = GCUtils::gccmpe($refSortValue, $testSortValue);                           
+                my $cmp = GCUtils::gccmpe($refSortValue, $testSortValue);
                 $itemsIdx++ if ! ($cmp > 0);
                 next if !$followingItem->{displayed};
                 last if ($cmp > 0);
@@ -427,7 +425,7 @@ my $timeOutBetweenEnhancements = 50;
         return ($place, $itemsIdx) if wantarray;
         return $place;
     }
-    
+
     sub createItemInfo
     {
         my ($self, $idx, $info) = @_;
@@ -447,13 +445,13 @@ my $timeOutBetweenEnhancements = 50;
                      displayed => 1,
                      autoid => $info->{$self->{idField}}
                    };
-        return $item;        
+        return $item;
     }
 
     sub addItem
     {
         my ($self, $info, $immediate, $idx, $keepConversionTables) = @_;
-        
+
         my $item = $self->createItemInfo($idx, $info);
 
         if ($immediate)
@@ -484,7 +482,7 @@ my $timeOutBetweenEnhancements = 50;
             # Here we know it will be sorted after
             push @{$self->{itemsArray}}, $item;
         }
-        
+
         $self->{count}++;
         $self->{displayedNumber}++;
         $self->{header}->show_all if $self->{header} && $self->{displayedNumber} > 0;
@@ -495,7 +493,7 @@ my $timeOutBetweenEnhancements = 50;
     #         $place: Optional value to indicate where it should be inserted
     sub addDisplayedItem
     {
-        # info is an iternal info generated 
+        # info is an iternal info generated
         my ($self, $info, $place) = @_;
         return if ! $self->{columns};
         my $item = $self->getFromCache($info);
@@ -516,7 +514,7 @@ my $timeOutBetweenEnhancements = 50;
             $self->pack_start($self->{currentRow},0,0,0);
             $self->{currentRow}->show_all if ! $self->{initializing};
         }
-        
+
         if (defined($place))
         {
             # Get the row and col where it should be inserted
@@ -525,21 +523,25 @@ my $timeOutBetweenEnhancements = 50;
             # Insert it at correct place
             $self->{rowContainers}->[$itemLine]->pack_start($imageBox,0,0,0);
             $self->{rowContainers}->[$itemLine]->reorder_child($imageBox, $itemCol);
-            $imageBox->show_all;
             $self->shiftItems($place, 1, 0, scalar @{$self->{boxes}});
             splice @{$self->{boxes}}, $place, 0, $imageBox;
-            $self->initConversionTables;            
+            $self->initConversionTables;
         }
         else
         {
             $self->{currentRow}->pack_start($imageBox,0,0,0);
+
+            
             $self->{idxToDisplayed}->{$i} = $self->{number};
             push @{$self->{boxes}}, $imageBox;
+            $imageBox->show_all;
+            $imageBox->set_sensitive(1);
+            $self->{currentRow}->show_all ;
         }
 
         $self->{number}++;
     }
-    
+
     sub grab_focus
     {
         my $self = shift;
@@ -552,8 +554,8 @@ my $timeOutBetweenEnhancements = 50;
         my ($self, $displayed) = @_;
         return 0 if ! exists $self->{boxes}->[$displayed];
         # If we have nothing, that means we have no filter. So displayed and idx are the same
-        return $displayed if ! exists $self->{displayedToItemsArray}->{$displayed};
-        return $self->{displayedToItemsArray}->{$displayed};
+        return $displayed if ! exists $self->{displayedToItemsArray}[$displayed];
+        return $self->{displayedToItemsArray}[$displayed];
     }
 
     sub shiftItems
@@ -668,7 +670,7 @@ my $timeOutBetweenEnhancements = 50;
             $displayed++;
         }
     }
-    
+
     sub convertIdxToDisplayed
     {
         my ($self, $idx) = @_;
@@ -686,6 +688,13 @@ my $timeOutBetweenEnhancements = 50;
         my ($self, $idx, $justFromView) = @_;
         $self->{count}--;
         $self->{displayedNumber}--;
+        # delete $self->{container}->{displayed}->{$idx}; # DBG to be removed?
+        my $l = keys %{$self->{container}->{displayed}};
+        for (my $i = $idx ; $i < $l-1 ; $i++)
+        {
+        	$self->{container}->{displayed}->{$i} = $self->{container}->{displayed}->{$i+1};
+        }
+        delete $self->{container}->{displayed}->{$l-1};
         # Fix to remove header only when items are grouped
         $self->{header}->hide if $self->{container}->{groupItems} && $self->{displayedNumber} <= 0;
         my $displayed = $self->{idxToDisplayed}->{$idx};
@@ -715,24 +724,31 @@ my $timeOutBetweenEnhancements = 50;
         $self->initConversionTables;
 
         splice @{$self->{itemsArray}}, $itemsArrayIdx, 1;
+        splice @{$self->{displayedToItemsArray}}, $displayed, 1;
+
+        for (my $i = 0; $i < scalar @{$self->{displayedToItemsArray}} ; $i++)
+        {
+        	$self->{displayedToItemsArray}[$i]-- if $self->{displayedToItemsArray}[$i] >= $itemsArrayIdx;
+        }
+
         my $next = $self->{displayedToIdx}->{$displayed};
         if ($displayed >= (scalar(@{$self->{boxes}})))
         {
             $next = $self->{displayedToIdx}->{--$displayed}
         }
         $self->{current} = $displayed;
-        
-        my $last = scalar @{$self->{itemsArray}};
+
+        my $last = (scalar @{$self->{itemsArray}})-1;
         delete $self->{displayedToIdx}->{$last};
         # To be sure we still have consistent data, we re-initialize the other hash by swapping keys and values.
         $self->{idxToDisplayed} = {};
         my ($k,$v);
         $self->{idxToDisplayed}->{$v} = $k while (($k,$v) = each %{$self->{displayedToIdx}});
-		
+
         # Fix to remove items from "displayed" list on delete
         #my $numDisplayed = scalar(keys %{$self->{container}->{displayed}});
         #delete $self->{container}->{displayed}->{$numDisplayed-1};
-		
+
         $self->{number}--;
         return $next;
     }
@@ -740,6 +756,7 @@ my $timeOutBetweenEnhancements = 50;
     sub removeCurrentItems
     {
         my ($self) = @_;
+
         my @indexes = sort {$a <=> $b} keys %{$self->{selectedIndexes}};
         my $nbRemoved = 0;
         $self->restorePrevious;
@@ -761,7 +778,7 @@ my $timeOutBetweenEnhancements = 50;
 
         my $previous = $self->{idxToDisplayed}->{$idx};
         return if ($previous == -1) || (!defined $previous) || (!$self->{boxes}->[$previous]);
-           
+
         $self->{boxes}->[$previous]->unhighlight;
         delete $self->{selectedIndexes}->{$idx};
     }
@@ -792,7 +809,7 @@ my $timeOutBetweenEnhancements = 50;
     sub selectMany
     {
         my ($self, $lastSelected) = @_;
-        
+
         my ($min, $max);
         if ($self->{previousSelectedDisplayed} > $self->{idxToDisplayed}->{$lastSelected})
         {
@@ -808,7 +825,7 @@ my $timeOutBetweenEnhancements = 50;
         {
             $self->select($self->{displayedToIdx}->{$displayed}, 0, 1);
         }
-        
+
     }
 
     sub select
@@ -824,7 +841,7 @@ my $timeOutBetweenEnhancements = 50;
             return $idx;
         }
         my @boxes = @{$self->{boxes}};
-        
+
         return $idx if ! scalar(@boxes);
         my $alreadySelected = 0;
         $alreadySelected = $boxes[$displayed]->{selected}
@@ -841,8 +858,8 @@ my $timeOutBetweenEnhancements = 50;
                 # Special case where user has deselect items, so now only one item is left selected
                 # and menus need to be updated to reflect that
                 $self->updateMenus(1)
-                    if $nbSelected <= 2;    
-                                
+                    if $nbSelected <= 2;
+
                 return $idx;
             }
             $self->{selectedIndexes}->{$idx} = 1;
@@ -852,7 +869,7 @@ my $timeOutBetweenEnhancements = 50;
             $self->restorePrevious;
             $self->{selectedIndexes} = {$idx => 1};
         }
-                   
+
         $self->{current} = $displayed;
 
         $boxes[$displayed]->highlight
@@ -861,7 +878,7 @@ my $timeOutBetweenEnhancements = 50;
         $self->grab_focus;
         $self->{container}->setCurrentList($self)
             if $self->{container};
-        
+
         # Update menu items to reflect number of items selected
         $self->updateMenus(scalar keys %{$self->{selectedIndexes}});
         return $idx;
@@ -883,7 +900,7 @@ my $timeOutBetweenEnhancements = 50;
     sub showPopupMenu
     {
         my ($self, $button, $time) = @_;
-        
+
         $self->{parent}->{context}->popup(undef, undef, undef, undef, $button, $time);
     }
 
@@ -900,7 +917,7 @@ my $timeOutBetweenEnhancements = 50;
     }
 
     sub updateMenus
-    {    
+    {
         # Update menu items to reflect number of items selected
         my ($self, $nbSelected) = @_;
         foreach (
@@ -934,7 +951,7 @@ my $timeOutBetweenEnhancements = 50;
             Glib::Timeout->add(100 ,\&showCurrent, $self);
             return;
         }
- 
+
         my $adj = $self->{scroll}->get_vadjustment;
         my $totalRows = int $self->{number} / $self->{columns};
         my $row = (int $self->{current} / $self->{columns});
@@ -950,7 +967,7 @@ my $timeOutBetweenEnhancements = 50;
         }
         # Add the items before
         $ypos += (($row - 1) * $self->{style}->{vboxHeight});
-        
+
         $adj->set_value($ypos);
         return 0;
     }
@@ -967,6 +984,7 @@ my $timeOutBetweenEnhancements = 50;
         my $forceSelect = 0;
         #To ease comparison, do some modifications.
         #empty borrower is equivalent to 'none'.
+
         $previous->{$self->{borrowerField}} = 'none' if $previous->{$self->{borrowerField}} eq '';
         $new->{$self->{borrowerField}} = 'none' if $new->{$self->{borrowerField}} eq '';
         my $previousDisplayed = $self->{idxToDisplayed}->{$idx};
@@ -1048,16 +1066,19 @@ my $timeOutBetweenEnhancements = 50;
             if ($previouslyVisible && ! $visible)
             {
                 $self->{displayedNumber}--;
+                $self->{container}->{displayed}->{$idx} = $visible;
                 $self->restorePrevious if $wantSelect;
                 my $itemLine = int $newDisplayed / $self->{columns};
-                
+
                 $self->{rowContainers}->[$itemLine]->remove(
                                                             $self->{cache}->[$idx]->{imageBox}
                                                             );
                 my $info = $self->{boxes}->[$newDisplayed]->{info};
                 splice @{$self->{boxes}}, $newDisplayed, 1;
+                splice @{$self->{displayedToItemsArray}}, $newDisplayed, 1;
                 $self->shiftItems($newDisplayed, -1, 0, scalar @{$self->{boxes}});
                 $self->initConversionTables;
+                $self->{header}->hide if $self->{container}->{groupItems} && $self->{displayedNumber} <= 0;    
                 $info->{displayed} = $visible;
                 $idx = $self->getFirstVisibleIdx($newDisplayed);
                 $wantSelect = 0 if ! scalar @{$self->{boxes}}
@@ -1089,7 +1110,7 @@ my $timeOutBetweenEnhancements = 50;
 
     sub hideSearch
     {
-        my $self = shift;        
+        my $self = shift;
         $self->{searchEntry}->set_text('');
         $self->{searchEntry}->hide;
         $self->grab_focus;
@@ -1099,7 +1120,7 @@ my $timeOutBetweenEnhancements = 50;
     sub internalSearch
     {
         my $self = shift;
-        
+
         my $query = $self->{searchEntry}->get_text;
         return if !$query;
         my $newDisplayed = -1;
@@ -1110,7 +1131,7 @@ my $timeOutBetweenEnhancements = 50;
         {
             if (($length > 1) && ($length > length($self->{previousSearch})))
             {
-                $current = $self->{idxToDisplayed}->{$self->{itemsArray}->[$self->{current}]->{idx}};            
+                $current = $self->{idxToDisplayed}->{$self->{itemsArray}->[$self->{current}]->{idx}};
             }
             foreach(@{$self->{itemsArray}}[$current..$self->{count} - 1])
             {
@@ -1146,12 +1167,11 @@ my $timeOutBetweenEnhancements = 50;
         }
         $self->{previousSearch} = $query;
     }
-
 }
 
 {
     package GCImageList;
-    
+
     use base "Gtk3::VBox";
     use File::Temp qw/ tempfile /;
 
@@ -1175,7 +1195,7 @@ my $timeOutBetweenEnhancements = 50;
         $self->{scroll}->set_shadow_type('none');
 
         $self->{searchEntry} = new Gtk3::Entry;
-        
+
         $self->{orderSet} = 0;
         $self->{sortButton} = Gtk3::Button->new;
         $self->setSortButton($self->{preferences}->sortOrder);
@@ -1214,7 +1234,7 @@ my $timeOutBetweenEnhancements = 50;
             $self->setSortOrder(-1);
             $self->setSortButton;
         });
-        
+
         $self->initStyle;
         $self->setGroupingInformation;
         $self->{empty} = 1;
@@ -1222,7 +1242,8 @@ my $timeOutBetweenEnhancements = 50;
         $self->{displayed} = {};
         return $self;
     }
-    
+
+
     sub setSortButton
     {
         my ($self, $order) = @_;
@@ -1238,9 +1259,9 @@ my $timeOutBetweenEnhancements = 50;
         $stockItem->{label} =~ s/_//g;
         $self->{sortButton}->set_label($stockItem->{label});
         $self->{sortButton}->set_image($image);
-        
+
     }
-    
+
     sub show_all
     {
         my $self = shift;
@@ -1270,7 +1291,7 @@ my $timeOutBetweenEnhancements = 50;
             $self->signal_connect('size-allocate' => sub {
                 $self->computeAllocation;
             });
-            $self->computeAllocation;
+            #$self->computeAllocation;
         }
         else
         {
@@ -1308,7 +1329,7 @@ my $timeOutBetweenEnhancements = 50;
                 $self->{columns} = 1;
             }
         }
-        
+
     }
 
     sub initStyle
@@ -1319,13 +1340,13 @@ my $timeOutBetweenEnhancements = 50;
         my $size = $self->{preferences}->listImgSize;
         $self->{style}->{withAnimation} = $self->{preferences}->animateImgList;
         $self->{style}->{withImage} = $self->{preferences}->listBgPicture;
-        $self->{style}->{useOverlays} = ($self->{preferences}->useOverlays) && ($parent->{model}->{collection}->{options}->{overlay}->{image});        
+        $self->{style}->{useOverlays} = ($self->{preferences}->useOverlays) && ($parent->{model}->{collection}->{options}->{overlay}->{image});
         $self->{preferences}->listImgSkin($GCStyle::defaultList) if ! $self->{preferences}->exists('listImgSkin');
         $self->{style}->{skin} = $self->{preferences}->listImgSkin;
         # Reflect setting can be enabled using "withReflect=1" in the listbg style file
         $self->{style}->{withReflect} = 0;
         $self->{preferences}->listImgSize(2) if ! $self->{preferences}->exists('listImgSize');
-        
+
         my $bgdir;
         # Load in extra settings from the style file
         if ($self->{style}->{withImage})
@@ -1341,11 +1362,11 @@ my $timeOutBetweenEnhancements = 50;
                     my $item = $1;
                     (my $value = $2) =~ s/^"(.*?)"$/$1/;
                     $self->{style}->{$item} = $value;
-                }                
+                }
                 close STYLE;
             }
         }
-        
+
         # Sets image width/height (for size = 2), getting value from the collection model or setting to
         # default values of 120, 160 if not specified in model file
         $self->{style}->{imgWidth} = (exists $parent->{model}->{collection}->{options}->{defaults}->{listImageWidth})
@@ -1359,7 +1380,7 @@ my $timeOutBetweenEnhancements = 50;
                         : ($size == 1) ? 0.8
                         : ($size == 3) ? 1.5
                         : ($size == 4) ? 2
-                        :                        1;                        
+                        :                        1;
         $self->{style}->{imgWidth} *= $self->{style}->{factor};
         $self->{style}->{imgHeight} *= $self->{style}->{factor};
         $self->{style}->{offsetX} = 11;
@@ -1374,9 +1395,9 @@ my $timeOutBetweenEnhancements = 50;
         {
             $self->{style}->{offsetX} = 22;
         }
-        
+
         $self->{style}->{vboxWidth} = $self->{style}->{imgWidth} + ($self->{style}->{offsetX} * $self->{style}->{factor});
-        
+
         $self->{style}->{vboxHeight} = $self->{style}->{imgHeight} + (10 * $self->{style}->{factor});
         $self->{style}->{vboxHeight} += (20 * $self->{style}->{factor}) if $self->{style}->{withImage};
         $self->{style}->{vboxHeight} += (30 * $self->{style}->{factor}) if $self->{style}->{withReflect};
@@ -1388,7 +1409,7 @@ my $timeOutBetweenEnhancements = 50;
                         : ($size < 2) ? 'small'
                         : ($size < 3) ? 'med'
                         : ($size < 4) ? 'large'
-                        :                       'xlarge';  
+                        :                       'xlarge';
         $self->{style}->{lendPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($lendImageFile.'.png');
 
         # Pixbuf for favourite icon
@@ -1397,7 +1418,7 @@ my $timeOutBetweenEnhancements = 50;
                        : ($size < 2) ? 'small'
                        : ($size < 3) ? 'med'
                        : ($size < 4) ? 'large'
-                       :                       'xlarge';  
+                       :                       'xlarge';
         $self->{style}->{favPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($favImageFile.'.png');
 
         if ($self->{style}->{useOverlays})
@@ -1407,7 +1428,7 @@ my $timeOutBetweenEnhancements = 50;
             $self->{style}->{overlayPaddingLeft} = $parent->{model}->{collection}->{options}->{overlay}->{paddingLeft};
             $self->{style}->{overlayPaddingRight} = $parent->{model}->{collection}->{options}->{overlay}->{paddingRight};
             $self->{style}->{overlayPaddingTop} = $parent->{model}->{collection}->{options}->{overlay}->{paddingTop};
-            $self->{style}->{overlayPaddingBottom} = $parent->{model}->{collection}->{options}->{overlay}->{paddingBottom}; 
+            $self->{style}->{overlayPaddingBottom} = $parent->{model}->{collection}->{options}->{overlay}->{paddingBottom};
         }
 
         # Default value for align
@@ -1440,18 +1461,18 @@ my $timeOutBetweenEnhancements = 50;
             {
                 $tmpPixbuf->save($self->{style}->{tmpBgPixmapFile}, 'png');
             }
-            
+
             #($self->{style}->{tmpBgPixmap}, $self->{style}->{tmpBgMask}) = $tmpPixbuf->render_pixmap_and_mask(255);
-            
+
             GCUtils::setWidgetPixmap($self->{mainList}->get_parent, $self->{style}->{tmpBgPixmapFile});
-            
+
             $self->{style}->{backgroundPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($self->{style}->{bgPixmap});
             $self->{style}->{backgroundPixbuf} = GCUtils::scaleMaxPixbuf($self->{style}->{backgroundPixbuf},
                                                                 $self->{style}->{vboxWidth},
                                                                 $self->{style}->{vboxHeight},
                                                                 1);
 
-            if ($self->{style}->{withReflect}) 
+            if ($self->{style}->{withReflect})
             {
                 $self->{style}->{foregroundPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($bgdir.'/list_fg.png');
                 $self->{style}->{foregroundPixbuf} = GCUtils::scaleMaxPixbuf($self->{style}->{foregroundPixbuf},
@@ -1459,7 +1480,7 @@ my $timeOutBetweenEnhancements = 50;
                                                                     $self->{style}->{vboxHeight},
                                                                     1);
             }
-            
+
             $self->{groupBgFile} = $bgdir.'/group.png';
         }
         else
@@ -1521,7 +1542,7 @@ my $timeOutBetweenEnhancements = 50;
         my $type = '';
         $type = $self->{parent}->{model}->{fieldsInfo}->{$field}->{type}
             if defined $self->{parent}->{model}->{fieldsInfo}->{$field}->{type};
-        
+
         $value = $self->{parent}->transformValue($value, $field, 1);
 
         if (ref($value) eq 'ARRAY')
@@ -1538,8 +1559,8 @@ my $timeOutBetweenEnhancements = 50;
             my @array = ($value);
             $value = \@array;
         }
-        
-        
+
+
         return $value;
     }
 
@@ -1559,7 +1580,7 @@ my $timeOutBetweenEnhancements = 50;
         {
             @tmpList = sort {GCUtils::gccmpe($a, $b)} @tmpList;
         }
-        
+
         # And now we find back its position
         $self->{orderedLists} = \@tmpList;
         return GCUtils::inArray($group, @tmpList);
@@ -1568,7 +1589,7 @@ my $timeOutBetweenEnhancements = 50;
     sub getNbItems
     {
         my $self = shift;
-        
+
         # We count the number of items in displayed hash where value is 1
         return scalar grep {$_ == 1} values %{$self->{displayed}};
     }
@@ -1580,8 +1601,8 @@ my $timeOutBetweenEnhancements = 50;
         my $fixedTitle = $title;
         $fixedTitle =~ s/&/&amp;/;
         $fixedTitle =~ s/</&lt;/;
-        $fixedTitle =~ s/>/&gt;/;        
-        
+        $fixedTitle =~ s/>/&gt;/;
+
         if ($self->{style}->{withImage})
         {
             my $color = Gtk3::Gdk::RGBA::parse('#000000');
@@ -1627,14 +1648,14 @@ my $timeOutBetweenEnhancements = 50;
 
         push @{$self->{orderedLists}}, $refGroup
             if ($refGroup ne $defaultGroup);
-            
+
         if ($immediate && $self->{groupItems})
         {
             my $place = $self->sortAndFind($refGroup);
             $self->{mainList}->reorder_child($listBox, $place)
                 if ($place);
         }
-            
+
         $listBox->show_all;
         $self->initListStyle($list);
         $self->{lists}->{$refGroup} = $list;
@@ -1676,7 +1697,7 @@ my $timeOutBetweenEnhancements = 50;
     sub couldExpandAll
     {
         my $self = shift;
-        
+
         return $self->{groupItems};
     }
 
@@ -1696,7 +1717,7 @@ my $timeOutBetweenEnhancements = 50;
             next if $_ == $current;
             $_->restorePrevious(1);
         }
-        
+
     }
 
     sub reset
@@ -1748,7 +1769,7 @@ my $timeOutBetweenEnhancements = 50;
             {
                 @tmpList = sort {GCUtils::gccmpe($a, $b)} @{$self->{orderedLists}};
             }
-            
+
             # Clear the current view
             my @children = $self->{mainList}->get_children;
             foreach my $child(@children)
@@ -1762,7 +1783,7 @@ my $timeOutBetweenEnhancements = 50;
                 $self->{mainList}->pack_start($self->{listBoxes}->{$refGroup}, 0, 0, 0);
                 $self->{listBoxes}->{$refGroup}->show_all if $self->{lists}->{$refGroup}->{boxes}[0];
             }
-    
+
             # Save the new order
             $self->{orderedLists} = \@tmpList;
         }
@@ -1799,7 +1820,7 @@ my $timeOutBetweenEnhancements = 50;
         }
         $result = -1 if !defined $result;
         return $result;
-    }        
+    }
 
     sub setDisplayed
     {
@@ -1904,7 +1925,7 @@ my $timeOutBetweenEnhancements = 50;
             $list->shiftIndexes(\@indexes);
             $list->initConversionTables;
         }
-        
+
         # If we removed all the items in the current group, we are looking for the 1st one
         # of the next group (fallback on previous if last one)
         if (!defined $selected)
@@ -1948,13 +1969,14 @@ my $timeOutBetweenEnhancements = 50;
     sub changeCurrent
     {
         my ($self, $previous, $new, $idx, $wantSelect) = @_;
+        
         if ($self->{groupItems})
         {
             # Will be set to a true value if the 1st added item should be selected
             my $shouldBeSelected = 0;
             # Get the list where it was
             my @prevGroups = sort @{$self->getGroups($previous)};
-            
+
             # And the one where it should be
             my @newGroups = sort @{$self->getGroups($new)};
 
@@ -1998,7 +2020,7 @@ my $timeOutBetweenEnhancements = 50;
                     my $list = $self->addGroup($ng, $refGroup, 1);
                     $self->{displayed}->{$ng} = 1;
                 }
-                
+
                 # 2nd parameter means it should be added immediately
                 # 4th one is that we should not change the conversion tables because it's not
                 # a new item

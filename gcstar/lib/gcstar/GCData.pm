@@ -133,7 +133,8 @@ use strict;
     {
         my ($self, $withSelect, $forced) = @_;
         my $selectedChanged = 0;
-        return $selectedChanged if $self->{currentItem} == -1;
+        print "\nDBG >>>>>>>>>>>>>>>>>>> updateSelectedItemInfoFromPanel ".$self->{currentItem};
+        return $selectedChanged if $self->{currentItem} == -1 || ! defined $self->{currentItem};
         return (0,0) if $self->{parent}->{itemsView}->{deactivateUpdate};
         $self->{parent}->{itemsView}->{deactivateUpdate} = 1;
 
@@ -191,6 +192,7 @@ use strict;
                                                                           $self->{currentItem},
                                                                           $withSelect);
                 # If we didn't selected the same, the selection didn't change
+                # print "\nDBG updateSelectedItemInfoFromPanel current ".$current." currentItem ".$self->{currentItem};
                 if ($current != $self->{currentItem})
                 {
                     $self->{currentItem} = $current;
@@ -207,6 +209,7 @@ use strict;
             $self->{parent}->markAsUpdated;
         }
         $self->{parent}->{itemsView}->{deactivateUpdate} = 0;
+        print "\nDBG <<<<<<<<<<<<<<<<<<< updateSelectedItemInfoFromPanel ".$self->{currentItem};
         return ($selectedChanged, $filtered);
     }
 
@@ -286,8 +289,13 @@ use strict;
         else
         {
             $idx = $self->{currentItem} if ! defined $idx;
-            return if ($idx < 0);
+            return if ((! defined $idx) || ($idx < 0));
             $info = ($self->getItemsListFiltered)->[$idx];
+            if (0 && ! defined $info) # DBG to check
+            {
+                $self->{currentItem} = 0;
+                $info = ($self->getItemsListFiltered)->[0];
+            }
         }
         $self->displayDataInPanel($panel, $info);
     }
@@ -295,6 +303,7 @@ use strict;
     sub displayDataInPanel
     {
         my ($self, $panel, $info) = @_;
+        #print "\nDBG displayDataInPanel ".$info->{$self->{model}->{commonFields}->{title}};
         for my $field (@{$self->{model}->{fieldsNotFormatted}})
         {
             $panel->$field($info->{$field});
@@ -330,10 +339,12 @@ use strict;
                 $noUpdate = 1;
             }
             # We want a selection if user clicked on the same one
-            $withSelect = 1;
+            $withSelect = ($number == $self->{currentItem});
+            $withSelect = 0;
         }
         my ($selectedHasChanged, $filtered) = (0, 0);
 
+        #print "\nDBG display currentItem ".$self->{currentItem}." withSelect ".$withSelect;
         if ($withSelect && (!$noUpdate) && ($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
         {
             ($selectedHasChanged, $filtered) = $self->updateSelectedItemInfoFromPanel($withSelect);
@@ -346,6 +357,7 @@ use strict;
         $self->{multipleMode} = $multipleMode;
         $self->{hasBeenDeleted} = 0;
 
+        #print "\nDBG disply number ".$number." selectedHasChanged ".$selectedHasChanged." filtered ".$filtered." multipleMode ".$multipleMode;
         $self->{currentItem} = $number if !$selectedHasChanged && !$multipleMode;
         $self->displayCurrent if !$selectedHasChanged;
         return ($selectedHasChanged || $filtered);
@@ -553,31 +565,31 @@ use strict;
         }
         if (defined $self->{itemArray}->[$idx]->{tags})
         {
-            if (ref $self->{itemArray}->[$idx]->{tags} ne "ARRAY" )
-            {
-                my @ar2 = ( $self->{itemArray}->[$idx]->{tags} );
-                my @ar3 = ( \@ar2 );
-                $self->{itemArray}->[$idx]->{tags} = \@ar3;
-            }
-            foreach my $tag (@{$self->{itemArray}->[$idx]->{tags}})
-            {
-                if ((@{$tag})[0] ne '')
-                {
-                    if ((@{$info->{tags}})[0]->[0] eq '')
-                    {
-                        (@{$info->{tags}})[0]->[0] = (@{$tag})[0] if (@{$tag})[0] ne '';
-                    }
-                    else
-                    {
-                        my $tagExists = 0;
-                        foreach my $infoTag (@{$info->{tags}})
-                        {
-                            $tagExists = 1 if ((@{$tag})[0] eq (@{$infoTag})[0]);
-                        }
-                        push @{$info->{tags}}, $tag if (! $tagExists);
-                    }
-                }
-            }
+	        if (ref $self->{itemArray}->[$idx]->{tags} ne "ARRAY" )
+	        {
+	            my @ar2 = ( $self->{itemArray}->[$idx]->{tags} );
+	            my @ar3 = ( \@ar2 );
+	            $self->{itemArray}->[$idx]->{tags} = \@ar3;
+	        }
+	        foreach my $tag (@{$self->{itemArray}->[$idx]->{tags}})
+	        {
+	            if ((@{$tag})[0] ne '')
+	            {
+	                if ((@{$info->{tags}})[0]->[0] eq '')
+	                {
+	                    (@{$info->{tags}})[0]->[0] = (@{$tag})[0] if (@{$tag})[0] ne '';
+	                }
+	                else
+	                {
+	                    my $tagExists = 0;
+	                    foreach my $infoTag (@{$info->{tags}})
+	                    {
+	                        $tagExists = 1 if ((@{$tag})[0] eq (@{$infoTag})[0]);
+	                    }
+	                    push @{$info->{tags}}, $tag if (! $tagExists);
+	                }
+	            }
+	        }
         }
         undef $info->{tags} if ((@{$info->{tags}})[0]->[0] eq '');
         for my $field (@{$self->{model}->{fieldsNames}})
@@ -1028,7 +1040,8 @@ use strict;
                        .GCUtils::encodeEntities($self->{model}->getDisplayedLabel($field))
                        .$self->{parent}->{lang}->{Separator}
                        ."</b>"
-                       .$value;
+                       .$value
+                if defined $value;
         }
         return $summary;
     }

@@ -56,8 +56,16 @@ use strict;
         $self->refreshInfo($info);
         $self->set_size_request($container->{style}->{vboxWidth}, $container->{style}->{vboxHeight});
         $self->show_all;
-        
+        print "\nDBG GCImageListItem ".$self;
         return $self;
+    }
+    
+    sub set_sensitive
+    {
+    	my ($self, $flag) = @_;
+    	print "\nDDG !!! !!! !!! !!! !!! !!!! set_sensitive ".$self if $self->get_sensitive ne 1;
+    	print "\nDBG ------------------------ set_sensitive ".$self." ".$self->get_sensitive()." >> ".$flag." ------------------";
+    	print Gtk3::Widget::set_sensitive($self,$flag);
     }
     
     sub setInfo
@@ -84,7 +92,7 @@ use strict;
         $self->setInfo($info);
 
         $self->refreshPopup;
-
+print "\nDBG ============== refreshInfo ";
         delete $self->{zoomedPixbufCache};
 
         {
@@ -95,7 +103,9 @@ use strict;
             }
             $self->{previousPixbuf} = $pixbuf->copy;
             ($self->get_children)[0]->set_from_pixbuf($pixbuf);
-        }        
+            print "\nDBG refreshInfo ".$self." ".($self->get_children)[0]." ".$info->{title}." ".$self->get_sensitive;
+        }
+        print "\nDBG ------ refreshInfo";   
         if ($self->{selected})
         {
             $self->{selected} = 0;
@@ -167,11 +177,12 @@ use strict;
         $self->{idx} = $idx;
         $self->{info} = $info;
         
+        print "\nDBG prepareHandlers ".$idx." ".$info->{title};
         $self->signal_handler_disconnect($self->{mouseHandler})
             if $self->{mouseHandler};
         $self->{mouseHandler} = $self->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
-
+print "\nDBG button press ".$widget;
             if (($event->type ne '2button-press') && !(($event->button eq 3) && ($widget->{selected})))
             {
                 my $state = $event->get_state;
@@ -206,6 +217,7 @@ use strict;
                 if $self->{enterHandler};
             $self->{enterHandler} = $self->signal_connect('enter_notify_event' => sub {
                 my ($widget, $event) = @_;
+print "\nDBG enter ".$widget;
                 if (!$widget->{selected})
                 {
                     $widget->startZoomAnimation;
@@ -216,6 +228,7 @@ use strict;
                 if $self->{leaveHandler};
             $self->{leaveHandler} = $self->signal_connect('leave_notify_event' => sub {
                 my ($widget, $event) = @_;
+print "\nDBG button leave ".$widget;
                 if (!$widget->{selected})
                 {
                     $widget->stopZoomAnimation;
@@ -230,8 +243,10 @@ use strict;
 
         $self->{keyHandler} = $self->signal_connect('key-press-event' => sub {
             my ($widget, $event) = @_;
+print "\nDBG button key ".$widget;
             my $displayed = $self->{container}->convertIdxToDisplayed($widget->{idx});
             my $key = Gtk3::Gdk::keyval_name($event->keyval);
+print " ".$key;
             if ($key eq 'Delete')
             {
                 $widget->{container}->{parent}->deleteCurrentItem;
@@ -298,12 +313,15 @@ use strict;
         my ($self, $keepPrevious) = @_;
         return if $self->{selected};
         $self->{selected} = 1;
+        print "\nDBG highlight sensitive ".$self." ".$self->get_sensitive();
+        $self->set_sensitive(1);
         if (! $self->{style}->{withImage})
         {
             $self->override_background_color('normal', $self->{style}->{activeBg});
         }
         # $self->savePicture
         #     unless $keepPrevious;
+        # $self->{info}->{picture} = '';
         my $pixbuf = $self->createPixbuf($self->{info}, 0, 1.1);
         
         $pixbuf->saturate_and_pixelate($pixbuf, 1.5, 0);
@@ -312,6 +330,7 @@ use strict;
                                                     $self->{style}->{activeBgValue}, 
                                                     $self->{style}->{activeBgValue});
         ($self->get_children)[0]->set_from_pixbuf($pixbuf);
+        ($self->get_children)[0]->set_sensitive(1);        
     }
     
     sub unhighlight
@@ -682,13 +701,14 @@ use strict;
                 $fileName = localName($self->getCachedFileName($info));
             }
             $self->{forceUpdate} = 0;
-            
+            print "\nDBG getPixbuf no zoom ".$fileName;
             $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($fileName));
         }
         else
         {
             # When a zoom is requested, we have to generate the picture
             $fileName = $self->getCachedFileName($info);
+            print "\nDBG getPixbuf zoom ".$fileName;
             # Get picture size from cached file to avoid re-computing everything
             my ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(localName($fileName));
             # Then open the original file
@@ -707,7 +727,8 @@ use strict;
             my $newHeight = int($picHeight * $zoom);
             $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $newWidth, $newHeight, 1, 0);            
         }
-            
+        print " DBG !!!!!!!!!!!!!!!!!!!!!!!!!!! getPixbuf " if ! defined $pixbuf;
+        print " DBG -------  " if defined $pixbuf;
         return $pixbuf;
     }
     
