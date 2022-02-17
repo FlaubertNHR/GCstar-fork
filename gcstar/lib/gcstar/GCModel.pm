@@ -2812,7 +2812,7 @@ use Gtk3;
         $optionsTable->attach($commonFieldsLabel, 0, 0, 1, 1);
         $optionsTable->attach($titleFieldLabel, 2, 1, 1, 1);
         $optionsTable->attach($self->{common}->{title}, 3, 1, 1, 1);
-        $optionsTable->attach($coverFieldLabel, 2, 3, 1, 1);
+        $optionsTable->attach($coverFieldLabel, 2, 2, 1, 1);
         $optionsTable->attach($self->{common}->{cover}, 3, 2, 1, 1);
         $optionsTable->attach($idFieldLabel, 2, 3, 1, 1);
         $optionsTable->attach($self->{common}->{id}, 3, 3, 1, 1);
