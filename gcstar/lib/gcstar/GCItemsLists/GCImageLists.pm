@@ -1000,7 +1000,7 @@ my $timeOutBetweenEnhancements = 50;
             $self->{boxes}->[$previousDisplayed]->set_tooltip_text($newTitle);
             my $newItemsArrayIdx;
             ($newDisplayed, $newItemsArrayIdx) = $self->findPlace(undef, $newSort);
-            $self->{itemsArray}[$previousDisplayed]->{sortValue} = $newSort;
+            $self->{itemsArray}[$self->displayedToItemsArrayIdx($previousDisplayed)]->{sortValue} = $newSort;
             # We adjust the index as we'll remove an item
             $newDisplayed-- if $newDisplayed > $previousDisplayed;
             if ($previousDisplayed != $newDisplayed)
