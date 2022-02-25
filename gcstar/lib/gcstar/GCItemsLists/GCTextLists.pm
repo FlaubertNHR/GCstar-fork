@@ -402,6 +402,9 @@ use locale;
                                            \&sortCaseInsensitive,
                                            $self);
         }
+        $self->{sorter}->signal_connect('rows-reordered' => sub {
+            $self->savePreferences($self->{preferences});
+        });
 
         $self->{list}->get_selection->signal_connect ('changed' => sub {
             return if $self->{deactivateUpdate};
@@ -533,6 +536,7 @@ use locale;
                                            $self->{preferences}->sortOrder ? 'ascending' : 'descending');
         $self->{sorter}->set_default_sort_func(undef, undef);
         $splash->setProgressForItemsSort(4*$step) if $progressNeeded;
+        $self->savePreferences($self->{preferences});
     }
 
     sub sortCaseInsensitive
@@ -973,6 +977,7 @@ use locale;
         $self->{sorter}->signal_connect('rows-reordered' => sub {
             my ($fieldId, $order) = $self->{sorter}->get_sort_column_id;
             $self->{list}->set_search_column($fieldId);
+            $self->savePreferences($self->{preferences});
         });
 
         # Initializing sort methods
@@ -1517,7 +1522,7 @@ use locale;
         my $progressNeeded = ($splash && !$willFilter);
         my $realOrder;
         my $field;
-        if ($self->{preferences}->sortOrder && $self->{preferences}->sortField)
+        if (defined $self->{preferences}->sortOrder && $self->{preferences}->sortField)
         {
             ($realOrder, $field) = ($self->{preferences}->sortOrder, $self->{preferences}->sortField);
         }
@@ -1536,6 +1541,7 @@ use locale;
         $self->{list}->set_search_column($self->{fieldToId}->{$field});
         $self->{sorter}->set_default_sort_func(undef, undef);
         $splash->setProgressForItemsSort(4*$step) if $progressNeeded;
+        $self->savePreferences($self->{preferences});
     }
 
     sub setFilter

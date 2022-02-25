@@ -177,6 +177,7 @@ my $timeOutBetweenEnhancements = 50;
                 }
             }
         }
+        $self->{container}->savePreferences($self->{preferences});
         $self->refresh if ! $self->{initializing};
         $self->{initializing} = 0;
     }
@@ -1865,7 +1866,7 @@ my $timeOutBetweenEnhancements = 50;
     {
         my ($self, $preferences) = @_;
         return if !$self->{orderSet};
-        $preferences->sortField($self->{titleField});
+        $preferences->sortField($self->{currentList}->{titleField});
         $preferences->sortOrder($self->{currentOrder});
     }
 
