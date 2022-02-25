@@ -485,7 +485,7 @@ use locale;
     {
         my ($self, $preferences) = @_;
         return if !$self->{orderSet};
-        my ($fieldId, $order) = $self->{sorter}->get_sort_column_id;
+        my ($retval, $fieldId, $order) = $self->{sorter}->get_sort_column_id;
         $preferences->sortField($self->{titleField});
         $preferences->sortOrder(($order eq 'ascending') ? 1 : 0);
     }
@@ -975,7 +975,7 @@ use locale;
         $self->{list}->set_search_column($self->{searchIndex});
 
         $self->{sorter}->signal_connect('rows-reordered' => sub {
-            my ($fieldId, $order) = $self->{sorter}->get_sort_column_id;
+            my ($retval, $fieldId, $order) = $self->{sorter}->get_sort_column_id;
             $self->{list}->set_search_column($fieldId);
             $self->savePreferences($self->{preferences});
         });
@@ -1220,7 +1220,7 @@ use locale;
 
         # We return here if the order has not been set previously
         return if !$self->{orderSet};
-        my ($fieldId, $order) = $self->{sorter}->get_sort_column_id;
+        my ($retval, $fieldId, $order) = $self->{sorter}->get_sort_column_id;
         $preferences->sortField($self->{fieldsArray}->[$fieldId]);
         $preferences->sortOrder(($order eq 'ascending') ? 1 : 0);
 
