@@ -203,7 +203,9 @@ my $timeOutBetweenEnhancements = 50;
             $self->{container}->setDisplayed($_->{idx}, $_->{displayed});
             $i++;
         }
+
         my $newIdx = $self->getFirstVisibleIdx($current);
+        $self->{parent}->{items}->{currentItem} = $newIdx;
         my $conversionNeeded = 0;
         $conversionNeeded = 1 if ! exists $self->{boxes}->[$current];
 
@@ -212,6 +214,7 @@ my $timeOutBetweenEnhancements = 50;
             $self->refresh(1, $splash);
         }
 
+        $self->{current} = $self->{idxToDisplayed}->{$newIdx};
         $self->{initializing} = 0;
         return $self->displayedToItemsArrayIdx($newIdx)
             if $conversionNeeded;
@@ -221,12 +224,13 @@ my $timeOutBetweenEnhancements = 50;
     sub getFirstVisibleIdx
     {
         my ($self, $displayed) = @_;
-        return $self->{displayedToIdx}->{$displayed-1} if ! exists $self->{boxes}->[$displayed];
-        my $currentIdx = $self->{boxes}->[$displayed]->{info}->{idx};
-        my $info =  $self->{boxes}->[$displayed]->{info};
-
-        return $currentIdx if (! exists $self->{boxes}->[$displayed])
-                           || ($self->{boxes}->[$displayed]->{info}->{displayed});
+        my $currentIdx = 0;
+        if (defined $displayed && exists $self->{boxes}->[$displayed])
+        {
+            $currentIdx = $self->{boxes}->[$displayed]->{info}->{idx};
+            my $info =  $self->{boxes}->[$displayed]->{info};
+            return $currentIdx if ($self->{boxes}->[$displayed]->{info}->{displayed});
+        }
         my $previous = -1;
         my $after = 0;
         foreach my $item(@{$self->{itemsArray}})
@@ -250,7 +254,8 @@ my $timeOutBetweenEnhancements = 50;
         return if $self->{columns} == 0;
 
         # Store current item index
-        my $currentIdx = $self->{displayedToIdx}->{$self->{current}};
+        my $currentIdx = $self->{displayedToIdx}->{$self->{current}} if defined $self->{current};
+        $currentIdx = $self->{parent}->{items}->{currentItem} if ! defined $self->{current};
         $self->{boxes} = [];
         $self->{displayedToIdx} = {};
         $self->{idxToDisplayed} = {};
@@ -268,6 +273,7 @@ my $timeOutBetweenEnhancements = 50;
         delete $self->{collectionDir};
         # Determine new current displayed
         $self->{current} = $self->{idxToDisplayed}->{$currentIdx};
+        $self->{current} = 0 if ! defined $currentIdx;
         if ($self->{toBeSelectedLater})
         {
             $self->{parent}->display($self->select(-1));
@@ -532,7 +538,7 @@ my $timeOutBetweenEnhancements = 50;
         {
             $self->{currentRow}->pack_start($imageBox,0,0,0);
 
-            
+
             $self->{idxToDisplayed}->{$i} = $self->{number};
             push @{$self->{boxes}}, $imageBox;
             $imageBox->show_all;
@@ -553,7 +559,6 @@ my $timeOutBetweenEnhancements = 50;
     sub displayedToItemsArrayIdx
     {
         my ($self, $displayed) = @_;
-        return 0 if ! exists $self->{boxes}->[$displayed];
         # If we have nothing, that means we have no filter. So displayed and idx are the same
         return $displayed if ! exists $self->{displayedToItemsArray}[$displayed];
         return $self->{displayedToItemsArray}[$displayed];
@@ -1079,7 +1084,7 @@ my $timeOutBetweenEnhancements = 50;
                 splice @{$self->{displayedToItemsArray}}, $newDisplayed, 1;
                 $self->shiftItems($newDisplayed, -1, 0, scalar @{$self->{boxes}});
                 $self->initConversionTables;
-                $self->{header}->hide if $self->{container}->{groupItems} && $self->{displayedNumber} <= 0;    
+                $self->{header}->hide if $self->{container}->{groupItems} && $self->{displayedNumber} <= 0;
                 $info->{displayed} = $visible;
                 $idx = $self->getFirstVisibleIdx($newDisplayed);
                 $wantSelect = 0 if ! scalar @{$self->{boxes}}
@@ -1970,7 +1975,7 @@ my $timeOutBetweenEnhancements = 50;
     sub changeCurrent
     {
         my ($self, $previous, $new, $idx, $wantSelect) = @_;
-        
+
         if ($self->{groupItems})
         {
             # Will be set to a true value if the 1st added item should be selected
