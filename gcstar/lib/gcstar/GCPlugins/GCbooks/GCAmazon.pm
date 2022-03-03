@@ -131,7 +131,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
 
             # Detection of book description
-            elsif ($self->{isDescription} == 0 && $tagname eq 'script' && $attr->{id} eq "bookDesc_override_CSS")
+            elsif ($tagname eq 'div' && ($attr->{id} eq "bookDescription_feature_div" || $attr->{id} eq "editorialReviews_feature_div"))
             {
                 $self->{isDescription} = 1 ;
             }
@@ -194,6 +194,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
             	$self->{isRating} = 0;
             	# TODO : add rating for Amazon books
             }
+            elsif ($tagname eq 'div' && $attr->{id} =~ m/_feature_div/ )
+            {
+                $self->{isDescription} = 0 ;
+            }
         }
     }
 
@@ -220,7 +224,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
 
             # Finishing description analysis
-            elsif (($self->{isDescription} != 0) && ($tagname eq 'div'))
+            elsif (0 && ($self->{isDescription} != 0) && ($tagname eq 'div'))
             {
                 $self->{isDescription} = 0 ;
             }
@@ -495,7 +499,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 }
 		        else
 		        {
-		           $self->{curInfo}->{description} .= " ".$origtext;
+		           $self->{curInfo}->{description} .= "\n".$origtext;
 		        }
             }
             
