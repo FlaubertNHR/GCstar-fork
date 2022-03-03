@@ -193,7 +193,7 @@ use strict;
                                                                           $withSelect);
                 # If we didn't selected the same, the selection didn't change
                 # print "\nDBG updateSelectedItemInfoFromPanel current ".$current." currentItem ".$self->{currentItem};
-                if ($current != $self->{currentItem})
+                if ($current != $self->{currentItem} || $self->{parent}->{itemsView}->{groupItems})
                 {
                     $self->{currentItem} = $current;
                     $self->displayCurrent if $withSelect;
