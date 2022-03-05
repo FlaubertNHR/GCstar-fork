@@ -59,15 +59,7 @@ use strict;
         print "\nDBG GCImageListItem ".$self;
         return $self;
     }
-    
-    sub set_sensitive
-    {
-    	my ($self, $flag) = @_;
-    	print "\nDDG !!! !!! !!! !!! !!! !!!! set_sensitive ".$self if $self->get_sensitive ne 1;
-    	print "\nDBG ------------------------ set_sensitive ".$self." ".$self->get_sensitive()." >> ".$flag." ------------------";
-    	print Gtk3::Widget::set_sensitive($self,$flag);
-    }
-    
+        
     sub setInfo
     {
         my ($self, $info) = @_;

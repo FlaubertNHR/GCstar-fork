@@ -193,7 +193,7 @@ my $timeOutBetweenEnhancements = 50;
         my $i = 0;
         foreach (@{$self->{itemsArray}})
         {
-        	my $oldDisplayed = $self->{displayed}->{$_->{idx}};
+            my $oldDisplayed = $self->{displayed}->{$_->{idx}};
             $_->{displayed} = $filter->test($items->[$_->{idx}]);
             if ($_->{displayed})
             {
@@ -205,7 +205,7 @@ my $timeOutBetweenEnhancements = 50;
         }
 
         my $newIdx = $self->getFirstVisibleIdx($current);
-        $self->{parent}->{items}->{currentItem} = $newIdx;
+        #$self->{parent}->{items}->{currentItem} = $newIdx;
         my $conversionNeeded = 0;
         $conversionNeeded = 1 if ! exists $self->{boxes}->[$current];
 
@@ -218,7 +218,7 @@ my $timeOutBetweenEnhancements = 50;
         $self->{initializing} = 0;
         return $self->displayedToItemsArrayIdx($newIdx)
             if $conversionNeeded;
-       return $newIdx;
+        return $newIdx;
     }
 
     sub getFirstVisibleIdx
@@ -694,13 +694,6 @@ my $timeOutBetweenEnhancements = 50;
         my ($self, $idx, $justFromView) = @_;
         $self->{count}--;
         $self->{displayedNumber}--;
-        # delete $self->{container}->{displayed}->{$idx}; # DBG to be removed?
-        my $l = keys %{$self->{container}->{displayed}};
-        for (my $i = $idx ; $i < $l-1 ; $i++)
-        {
-        	$self->{container}->{displayed}->{$i} = $self->{container}->{displayed}->{$i+1};
-        }
-        delete $self->{container}->{displayed}->{$l-1};
         # Fix to remove header only when items are grouped
         $self->{header}->hide if $self->{container}->{groupItems} && $self->{displayedNumber} <= 0;
         my $displayed = $self->{idxToDisplayed}->{$idx};
@@ -727,14 +720,14 @@ my $timeOutBetweenEnhancements = 50;
         {
             $self->shiftItems($displayed, -1);
         }
-        $self->initConversionTables;
 
         splice @{$self->{itemsArray}}, $itemsArrayIdx, 1;
         splice @{$self->{displayedToItemsArray}}, $displayed, 1;
+        $self->initConversionTables;
 
         for (my $i = 0; $i < scalar @{$self->{displayedToItemsArray}} ; $i++)
         {
-        	$self->{displayedToItemsArray}[$i]-- if $self->{displayedToItemsArray}[$i] >= $itemsArrayIdx;
+            $self->{displayedToItemsArray}[$i]-- if $self->{displayedToItemsArray}[$i] >= $itemsArrayIdx;
         }
 
         my $next = $self->{displayedToIdx}->{$displayed};
@@ -744,8 +737,8 @@ my $timeOutBetweenEnhancements = 50;
         }
         $self->{current} = $displayed;
 
-        my $last = (scalar @{$self->{itemsArray}})-1;
-        delete $self->{displayedToIdx}->{$last};
+        #my $last = (scalar @{$self->{itemsArray}})-1;
+        #delete $self->{displayedToIdx}->{$last};
         # To be sure we still have consistent data, we re-initialize the other hash by swapping keys and values.
         $self->{idxToDisplayed} = {};
         my ($k,$v);
@@ -1814,7 +1807,8 @@ my $timeOutBetweenEnhancements = 50;
         {
             $list = $self->{lists}->{$_};
             $current = $list->setFilter(@_);
-            $result = $current if $list == $self->{currentList};
+            $result = $current if $list == $self->{currentList} && $current ne -1;
+            $result = $current if $list != $self->{currentList} && $result eq -1;
             if ($list->{displayedNumber})
             {
                 $self->{listBoxes}->{$_}->show_all;
@@ -1904,7 +1898,7 @@ my $timeOutBetweenEnhancements = 50;
                     $nbRemoved++;
                 }
                 #splice @{$list->{cache}}, $idx - $nbRemoved, 1;
-                delete $self->{displayed}->{$idx};
+                #delete $self->{displayed}->{$idx};
             }
         }
         # Adjust the total number of items according to what we removed
@@ -1912,6 +1906,31 @@ my $timeOutBetweenEnhancements = 50;
 
         $selected = $self->{currentList}->removeCurrentItems;
         push @listWhereAlreadyRemoved, $self->{currentList};
+
+        # Delete items from displayed hash list
+        my $i = 0;
+        my $iNumber = 0;
+        my $displayedNumber = keys %{$self->{displayed}};
+        my $nbNumber = $displayedNumber - scalar @indexes;
+        foreach my $number(@indexes)
+        {
+            while ($i < $number && $i < $nbNumber)
+            {
+                $self->{displayed}->{$i} = $self->{displayed}->{$i+$iNumber};
+                $i++;
+            }
+            $iNumber++;
+        }
+        while ($i < $nbNumber)
+        {
+            $self->{displayed}->{$i} = $self->{displayed}->{$i+$iNumber};
+            $i++;
+        }
+        while ($i < $displayedNumber)
+        {
+            delete $self->{displayed}->{$i};
+            $i++;
+        }
 
         # Now we have to adjust all of the indexes in other lists
         foreach my $list(values %{$self->{lists}})
@@ -1978,6 +1997,7 @@ my $timeOutBetweenEnhancements = 50;
 
         if ($self->{groupItems})
         {
+            my $newIdx = $idx;
             # Will be set to a true value if the 1st added item should be selected
             my $shouldBeSelected = 0;
             # Get the list where it was
@@ -2004,9 +2024,10 @@ my $timeOutBetweenEnhancements = 50;
                 # If found, we just change it
                 if ($found)
                 {
-                    $self->{lists}->{$pg}->changeCurrent($previous, $new, $idx, $wantSelect);
+                    my $resultIdx = $self->{lists}->{$pg}->changeCurrent($previous, $new, $idx, $wantSelect);
                     # And we remove it from the list
                     splice @newGroups, $place, 1;
+                    $newIdx = $resultIdx if $resultIdx > -1;
                 }
                 # Otherwise, it means it was removed from this group
                 else
@@ -2038,7 +2059,7 @@ my $timeOutBetweenEnhancements = 50;
                 }
             }
             # TODO It should return something else if filtered
-            return $idx;
+            return $newIdx;
         }
         else
         {
