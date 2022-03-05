@@ -133,7 +133,6 @@ use strict;
     {
         my ($self, $withSelect, $forced) = @_;
         my $selectedChanged = 0;
-        print "\nDBG >>>>>>>>>>>>>>>>>>> updateSelectedItemInfoFromPanel ".$self->{currentItem};
         return $selectedChanged if $self->{currentItem} == -1 || ! defined $self->{currentItem};
         return (0,0) if $self->{parent}->{itemsView}->{deactivateUpdate};
         $self->{parent}->{itemsView}->{deactivateUpdate} = 1;
@@ -192,7 +191,6 @@ use strict;
                                                                           $self->{currentItem},
                                                                           $withSelect);
                 # If we didn't selected the same, the selection didn't change
-                # print "\nDBG updateSelectedItemInfoFromPanel current ".$current." currentItem ".$self->{currentItem};
                 if ($current != $self->{currentItem} || $self->{parent}->{itemsView}->{groupItems})
                 {
                     $self->{currentItem} = $current;
@@ -209,7 +207,6 @@ use strict;
             $self->{parent}->markAsUpdated;
         }
         $self->{parent}->{itemsView}->{deactivateUpdate} = 0;
-        print "\nDBG <<<<<<<<<<<<<<<<<<< updateSelectedItemInfoFromPanel ".$self->{currentItem};
         return ($selectedChanged, $filtered);
     }
 
@@ -291,11 +288,6 @@ use strict;
             $idx = $self->{currentItem} if ! defined $idx;
             return if ((! defined $idx) || ($idx < 0));
             $info = ($self->getItemsListFiltered)->[$idx];
-            if (0 && ! defined $info) # DBG to check
-            {
-                $self->{currentItem} = 0;
-                $info = ($self->getItemsListFiltered)->[0];
-            }
         }
         $self->displayDataInPanel($panel, $info);
     }
@@ -303,7 +295,6 @@ use strict;
     sub displayDataInPanel
     {
         my ($self, $panel, $info) = @_;
-        #print "\nDBG displayDataInPanel ".$info->{$self->{model}->{commonFields}->{title}};
         for my $field (@{$self->{model}->{fieldsNotFormatted}})
         {
             $panel->$field($info->{$field});
@@ -344,7 +335,6 @@ use strict;
         }
         my ($selectedHasChanged, $filtered) = (0, 0);
 
-        #print "\nDBG display currentItem ".$self->{currentItem}." withSelect ".$withSelect;
         if ($withSelect && (!$noUpdate) && ($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
         {
             ($selectedHasChanged, $filtered) = $self->updateSelectedItemInfoFromPanel($withSelect);
@@ -357,7 +347,6 @@ use strict;
         $self->{multipleMode} = $multipleMode;
         $self->{hasBeenDeleted} = 0;
 
-        #print "\nDBG disply number ".$number." selectedHasChanged ".$selectedHasChanged." filtered ".$filtered." multipleMode ".$multipleMode;
         $self->{currentItem} = $number if !$selectedHasChanged && !$multipleMode;
         $self->displayCurrent if !$selectedHasChanged;
         return ($selectedHasChanged || $filtered);
