@@ -1952,26 +1952,34 @@ my $timeOutBetweenEnhancements = 50;
         }
 
         # If we removed all the items in the current group, we are looking for the 1st one
-        # of the next group (fallback on previous if last one)
+        # of the next non empty group (fallback on previous if last one) 
         if (!defined $selected)
         {
             my $nextList;
-            foreach my $i(0 .. $#{$self->{orderedLists}})
+            my $nLists = $#{$self->{orderedLists}};
+            my $i = 0;
+            Found: while ($i <= $nLists)
             {
                 if ($self->{orderedLists}->[$i] eq $self->{currentList}->{refGroup})
                 {
-                    if ($i < $#{$self->{orderedLists}})
+                	for (my $j = $i+1; $j <= $nLists ; $j++ )
                     {
-                        $nextList = $self->{orderedLists}->[$i+1];
-                        last;
+                        if ($self->{lists}->{$self->{orderedLists}->[$j]}->{count} ne 0)
+                        {
+                            $nextList = $self->{orderedLists}->[$j];
+                            last Found;
+                        }
                     }
-                    else
+                    for (my $j = $i-1; $j >= 0 ; $j-- )
                     {
-                        $nextList = $self->{orderedLists}->[$i-1]
-                            if $i > 0;
-                        last;
+                        if ($self->{lists}->{$self->{orderedLists}->[$j]}->{count} ne 0)
+                        {
+                            $nextList = $self->{orderedLists}->[$j];
+                            last Found;
+                        }
                     }
                 }
+                $i++;
             }
             if ($nextList)
             {
