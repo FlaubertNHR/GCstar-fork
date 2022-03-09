@@ -95,6 +95,31 @@ my $timeOutBetweenEnhancements = 50;
         return $self;
     }
 
+    sub dumpModels
+    {
+        my ($self,$text) = @_;
+        my $k; my $v;
+        print "\nDBG -------------------------------------- ".$self->{refGroup}." - ".$text;
+        print "\nDBG --- displayedToIdx \nDBG    ";
+        print " [".$k."] ".$v while (($k,$v) = each %{$self->{displayedToIdx}});
+        print "\nDBG --- idxToDisplayed \nDBG    ";
+        print " [".$k."] ".$v while (($k,$v) = each %{$self->{idxToDisplayed}});
+        print "\nDBG --- container displayed \nDBG    ";
+        print " [".$k."] ".$v while (($k,$v) = each %{$self->{container}->{displayed}});
+        print "\nDBG --- displayedToItemsArray \nDBG    ";
+        for(my $i = 0; $i < scalar @{$self->{displayedToItemsArray}}; $i++)
+        {
+            print " [".$i."] ".$self->{displayedToItemsArray}[$i];
+        }
+        # print " [".$k."] ".$v while (($k,$v) = each %{$self->{displayedToItemsArray}});
+        print "\nDBG --- itemsArray";
+        foreach my $item(@{$self->{itemsArray}})
+        {
+            print "\nDBG     ".$item->{idx}." ".$item->{displayed}." ".$item->{title}." | ".$item->{sortValue};
+        }
+        print "\nDBG --- current ".$self->{current}." count ".$self->{container}->{count}." currentIdx ".$self->{parent}->{items}->{currentItem}." ";
+    }
+
     sub couldExpandAll
     {
         my $self = shift;
@@ -254,7 +279,7 @@ my $timeOutBetweenEnhancements = 50;
         return if $self->{columns} == 0;
 
         # Store current item index
-        my $currentIdx = $self->{displayedToIdx}->{$self->{current}} if defined $self->{current};
+        my $currentIdx = $self->{displayedToIdx}->{$self->{current}} if defined $self->{current} && $self->{container}->{displayed}->{$self->{current}};
         $currentIdx = $self->{parent}->{items}->{currentItem} if ! defined $self->{current};
         $self->{boxes} = [];
         $self->{displayedToIdx} = {};
@@ -656,9 +681,20 @@ my $timeOutBetweenEnhancements = 50;
                 last if $_ > $currentIdx;
                 $nbLower++;
             }
-            $box->{info}->{idx} -= $nbLower;
-            $cache[$box->{info}->{idx}] = $self->{cache}->[$box->{info}->{idx} + $nbLower];
+            $cache[$box->{info}->{idx} - $nbLower] = $self->{cache}->[$box->{info}->{idx}];
         }
+        foreach my $item(@{$self->{itemsArray}})
+        {
+            $nbLower = 0;
+            foreach (@$indexes)
+            {
+                last if $_ > $item->{idx};
+                $nbLower++;
+            }
+            $item->{idx} -= $nbLower;
+        }
+        $nbLower = 0;
+
         $self->{cache} = \@cache;
     }
 
@@ -1888,17 +1924,15 @@ my $timeOutBetweenEnhancements = 50;
         foreach my $list(values %{$self->{lists}})
         {
             next if $list == $self->{currentList};
+            my $nbRemoved = 0;
             foreach my $idx(@indexes)
             {
-                my $nbRemoved = 0;
                 if (exists $list->{idxToDisplayed}->{$idx - $nbRemoved})
                 {
                     $list->removeItem($idx - $nbRemoved);
                     push @listWhereAlreadyRemoved,  0 + $list;
                     $nbRemoved++;
                 }
-                #splice @{$list->{cache}}, $idx - $nbRemoved, 1;
-                #delete $self->{displayed}->{$idx};
             }
         }
         # Adjust the total number of items according to what we removed
@@ -1952,7 +1986,7 @@ my $timeOutBetweenEnhancements = 50;
         }
 
         # If we removed all the items in the current group, we are looking for the 1st one
-        # of the next non empty group (fallback on previous if last one) 
+        # of the next non empty group (fallback on previous if last one)
         if (!defined $selected)
         {
             my $nextList;
@@ -1962,31 +1996,24 @@ my $timeOutBetweenEnhancements = 50;
             {
                 if ($self->{orderedLists}->[$i] eq $self->{currentList}->{refGroup})
                 {
-                	for (my $j = $i+1; $j <= $nLists ; $j++ )
+                    for (my $j = $i+1; $j <= $nLists ; $j++ )
                     {
-                        if ($self->{lists}->{$self->{orderedLists}->[$j]}->{count} ne 0)
-                        {
-                            $nextList = $self->{orderedLists}->[$j];
-                            last Found;
-                        }
+                        $nextList = $self->{lists}->{$self->{orderedLists}->[$j]};
+                        last Found if ($nextList->{count} ne 0 && %{$nextList->{displayedToIdx}});
                     }
                     for (my $j = $i-1; $j >= 0 ; $j-- )
                     {
-                        if ($self->{lists}->{$self->{orderedLists}->[$j]}->{count} ne 0)
-                        {
-                            $nextList = $self->{orderedLists}->[$j];
-                            last Found;
-                        }
+                        $nextList = $self->{lists}->{$self->{orderedLists}->[$j]};
+                        last Found if ($nextList->{count} ne 0 && %{$nextList->{displayedToIdx}});
                     }
                 }
                 $i++;
             }
-            if ($nextList)
+            if (%{$nextList->{displayedToIdx}} ne 0)
             {
-                my $currentList = $self->{lists}->{$nextList};
-                $selected = $currentList->{displayedToIdx}->{0};
-                $currentList->select($selected);
-                $self->{currentList} = $currentList;
+                $selected = $nextList->{displayedToIdx}->{0};
+                $nextList->select($selected);
+                $self->{currentList} = $nextList;
             }
         }
         return $selected;
@@ -2073,6 +2100,17 @@ my $timeOutBetweenEnhancements = 50;
         {
             return $self->{currentList}->changeCurrent($previous, $new, $idx, $wantSelect);
         }
+    }
+
+    sub dumpModels
+    {
+        my ($self,$text) = @_;
+
+        while (my ($group, $list) = each(%{$self->{lists}}))
+        {
+           $list->dumpModels("$text $group");
+        }
+
     }
 
     sub AUTOLOAD
