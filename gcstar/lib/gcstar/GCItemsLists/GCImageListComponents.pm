@@ -26,20 +26,20 @@ use strict;
 
 {
     package GCImageListItem;
-    
+
     use GCStyle;
     use base "Gtk3::EventBox";
     use File::Temp qw/ tempfile /;
-    
+
     @GCImageListItem::ISA = ('Gtk3::EventBox');
-    
+
     sub new
     {
         my ($proto, $container, $info) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new;
         bless ($self, $class);
-        
+
         # Some information that we'll need later
         $self->{info} = $info;
         $self->{container} = $container;
@@ -49,7 +49,7 @@ use strict;
         $self->{model} = $container->{parent}->{model};
         $self->{imageCache} = $container->{imageCache};
         $self->{dataManager} = $container->{parent}->{items};
-        
+
         $self->set_can_focus(1);
         my $image = new Gtk3::Image;
         $self->add($image);
@@ -58,7 +58,7 @@ use strict;
         $self->show_all;
         return $self;
     }
-        
+
     sub setInfo
     {
         my ($self, $info) = @_;
@@ -75,7 +75,7 @@ use strict;
             $self->{info} = $info;
         }
     }
-    
+
     sub refreshInfo
     {
         my ($self, $info, $cacheRefresh) = @_;
@@ -101,7 +101,7 @@ use strict;
             $self->{selected} = 1;
         }
     }
-    
+
     sub refreshPopup
     {
         my $self = shift;
@@ -115,21 +115,21 @@ use strict;
             $self->set_tooltip_text($self->{info}->{title}, '');
         }
     }
-    
+
     sub savePicture
     {
         my $self = shift;
         $self->{previousPixbuf} = ($self->get_children)[0]->get_pixbuf->copy
            if ($self->get_children)[0];
     }
-    
+
     sub restorePicture
     {
         my $self = shift;
         ($self->get_children)[0]->set_from_pixbuf($self->{previousPixbuf})
             if $self->{previousPixbuf} && ($self->get_children)[0];
     }
-    
+
     sub startZoomAnimation
     {
         my $self = shift;
@@ -148,23 +148,23 @@ use strict;
             $widget->get_child->set_from_pixbuf($pixbuf)
                 if $widget->get_child;
             return 1;
-        }, $self);        
+        }, $self);
     }
-    
+
     sub stopZoomAnimation
     {
         my $self = shift;
         Glib::Source->remove($self->{zoomTimeout})
             if $self->{zoomTimeout};
     }
-    
+
     # This method sets all the event callbacks
     sub prepareHandlers
     {
         my ($self, $idx, $info) = @_;
         $self->{idx} = $idx;
         $self->{info} = $info;
-        
+
         $self->signal_handler_disconnect($self->{mouseHandler})
             if $self->{mouseHandler};
         $self->{mouseHandler} = $self->signal_connect('button_press_event' => sub {
@@ -187,11 +187,11 @@ use strict;
                     $widget->{container}->select($widget->{idx});
                 }
                 $widget->{container}->setPreviousSelectedDisplayed($widget->{idx});
-        
+
                 #$self->{parent}->display($widget->{idx}) unless $event->type eq '2button-press';
                 $widget->{container}->displayDetails(0, keys %{$widget->{container}->{selectedIndexes}});
             }
-            
+
             $widget->{container}->displayDetails(1, $widget->{idx}) if $event->type eq '2button-press';
             $widget->{container}->showPopupMenu($event->button, $event->time) if ($event->button eq 3);
             $widget->grab_focus;
@@ -208,7 +208,7 @@ use strict;
                     $widget->startZoomAnimation;
                 }
             });
-            
+
             $self->signal_handler_disconnect($self->{leaveHandler})
                 if $self->{leaveHandler};
             $self->{leaveHandler} = $self->signal_connect('leave_notify_event' => sub {
@@ -220,7 +220,7 @@ use strict;
                 }
             });
         }
-        
+
 
         $self->signal_handler_disconnect($self->{keyHandler})
             if $self->{keyHandler};
@@ -247,10 +247,10 @@ use strict;
             else
             {
                 my $columns = $widget->{container}->getColumnsNumber;
-                
+
                 ($key eq 'Right')      ? $displayed++ :
                 ($key eq 'Left')       ? $displayed-- :
-                ($key eq 'Down')       ? $displayed += $columns : 
+                ($key eq 'Down')       ? $displayed += $columns :
                 ($key eq 'Up')         ? $displayed -= $columns :
                 ($key eq 'Page_Down')  ? $displayed += ($widget->{style}->{pageCount} * $columns):
                 ($key eq 'Page_Up')    ? $displayed -= ($widget->{style}->{pageCount} * $columns):
@@ -259,7 +259,7 @@ use strict;
                                          return 1;
 
                 return 1 if ($displayed < 0) || ($displayed >= $widget->{container}->getNbItems);
-                my $column = $displayed % $columns;                
+                my $column = $displayed % $columns;
                 my $valueIdx = $widget->{container}->convertDisplayedToIdx($displayed);
 #                my $keepPrevious = 0;
                 my $state = $event->get_state;
@@ -285,11 +285,11 @@ use strict;
                                        || (($key eq 'Right') && ($column != 0));
             }
             return 1;
-            
+
         });
-        
+
     }
-    
+
     sub highlight
     {
         my ($self, $keepPrevious) = @_;
@@ -304,16 +304,16 @@ use strict;
         #     unless $keepPrevious;
         # $self->{info}->{picture} = '';
         my $pixbuf = $self->createPixbuf($self->{info}, 0, 1.1);
-        
+
         $pixbuf->saturate_and_pixelate($pixbuf, 1.5, 0);
-        $pixbuf = $pixbuf->composite_color_simple ( $pixbuf->get_width, $pixbuf->get_height, 
-                                                    'nearest',220, 128, 
-                                                    $self->{style}->{activeBgValue}, 
+        $pixbuf = $pixbuf->composite_color_simple ( $pixbuf->get_width, $pixbuf->get_height,
+                                                    'nearest',220, 128,
+                                                    $self->{style}->{activeBgValue},
                                                     $self->{style}->{activeBgValue});
         ($self->get_children)[0]->set_from_pixbuf($pixbuf);
-        ($self->get_children)[0]->set_sensitive(1);        
+        ($self->get_children)[0]->set_sensitive(1);
     }
-    
+
     sub unhighlight
     {
         my ($self) = @_;
@@ -323,23 +323,23 @@ use strict;
         $self->restorePicture;
         $self->{selected} = 0;
     }
-    
+
     sub createPixbuf
     {
         my ($self, $info, $cacheRefresh, $zoom) = @_;
-        
+
         my $displayedImage = $info->{picture};
         my $pixbuf = undef;
-        
+
         my $borrower = $info->{borrower};
         my $favourite = $info->{favourite};
-        
+
         # Item has a picture assigned
         if ($cacheRefresh)
         {
             $self->{imageCache}->forceCacheUpdateForNextUse;
         }
-        
+
         if ($zoom)
         {
             if (! exists $self->{zoomedPixbufCache}->{$zoom})
@@ -369,9 +369,9 @@ use strict;
 
         if ($self->{style}->{useOverlays})
         {
-            # Need to call this to get the overlay padding        
+            # Need to call this to get the overlay padding
             ($imgWidth, $imgHeight, $overlay) = $self->{imageCache}->getDestinationImgSize($pixbuf->get_width,
-                                                                                      $pixbuf->get_height);                    
+                                                                                      $pixbuf->get_height);
         }
         $width = $pixbuf->get_width;
         $height = $pixbuf->get_height;
@@ -393,13 +393,13 @@ use strict;
 
                 # Place cover in pixbuf
                 $pixbuf->composite($tempPixbuf,
-                                      $offsetX + $overlay->{paddingLeft}, $offsetY + $overlay->{paddingTop}, 
+                                      $offsetX + $overlay->{paddingLeft}, $offsetY + $overlay->{paddingTop},
                                       $width , $height,
-                                      $offsetX + $overlay->{paddingLeft}, $offsetY + $overlay->{paddingTop}, 
-                                      1, 1, 
+                                      $offsetX + $overlay->{paddingLeft}, $offsetY + $overlay->{paddingTop},
+                                      1, 1,
                                       'nearest', 255);
                 $pixbuf = $tempPixbuf;
- 
+
                 # Composite overlay picture
                 $self->{style}->{overlayPixbuf}->composite($pixbuf,
                                                   $offsetX, $offsetY,
@@ -407,7 +407,7 @@ use strict;
                                                   $height + $overlay->{paddingTop} + $overlay->{paddingBottom},
                                                   $offsetX, $offsetY,
                                                   ($width + $overlay->{paddingLeft} + $overlay->{paddingRight}) / $self->{style}->{overlayPixbuf}->get_width,
-                                                  ($height + $overlay->{paddingTop} + $overlay->{paddingBottom}) / $self->{style}->{overlayPixbuf}->get_height, 
+                                                  ($height + $overlay->{paddingTop} + $overlay->{paddingBottom}) / $self->{style}->{overlayPixbuf}->get_height,
                                                   'nearest', 255);
 
                 # Overlay borrower image if required
@@ -421,7 +421,7 @@ use strict;
                                                   $self->{style}->{lendPixbuf}->get_width, $self->{style}->{lendPixbuf}->get_height,
                                                   $pixbuf->get_width - $self->{style}->{lendPixbuf}->get_width - $offsetX,
                                                   $offsetY + $height + $overlay->{paddingTop} + $overlay->{paddingBottom} - $self->{style}->{lendPixbuf}->get_height,
-                                                  1, 1, 
+                                                  1, 1,
                                                   'nearest', 255);
                 }
 
@@ -434,7 +434,7 @@ use strict;
                                                   $self->{style}->{favPixbuf}->get_width, $self->{style}->{favPixbuf}->get_height,
                                                   $pixbuf->get_width - $self->{style}->{favPixbuf}->get_width - $offsetX,
                                                   $offsetY,
-                                                  1, 1, 
+                                                  1, 1,
                                                   'nearest', 255);
                 }
 
@@ -470,7 +470,7 @@ use strict;
                                       0,0,
                                       $pixbuf->get_width , $pixbuf->get_height,
                                       0,0,
-                                      1, 1, 
+                                      1, 1,
                                       'nearest', 255);
                 $pixbuf = $bgPixbuf;
 
@@ -482,13 +482,13 @@ use strict;
                                                 $width + $overlay->{paddingLeft} + $overlay->{paddingRight},
                                                 $height + $overlay->{paddingTop} + $overlay->{paddingBottom});
                 $tempPixbuf->fill(0x00000000);
-                            
+
                 # Now, place list image inside empty pixbuf
                 $pixbuf->composite($tempPixbuf,
-                                      $overlay->{paddingLeft}, $overlay->{paddingTop}, 
+                                      $overlay->{paddingLeft}, $overlay->{paddingTop},
                                       $width , $height,
-                                      $overlay->{paddingLeft}, $overlay->{paddingTop}, 
-                                      1, 1, 
+                                      $overlay->{paddingLeft}, $overlay->{paddingTop},
+                                      1, 1,
                                       'nearest', 255 * $alpha);
                 $pixbuf = $tempPixbuf;
 
@@ -499,7 +499,7 @@ use strict;
                                                   $height + $overlay->{paddingTop} + $overlay->{paddingBottom},
                                                   0, 0,
                                                   ($width + $overlay->{paddingLeft} + $overlay->{paddingRight}) / $self->{style}->{overlayPixbuf}->get_width,
-                                                  ($height + $overlay->{paddingTop} + $overlay->{paddingBottom}) / $self->{style}->{overlayPixbuf}->get_height, 
+                                                  ($height + $overlay->{paddingTop} + $overlay->{paddingBottom}) / $self->{style}->{overlayPixbuf}->get_height,
                                                   'nearest', 255 * $alpha);
 
                 # Overlay borrower image if required
@@ -514,7 +514,7 @@ use strict;
                                                   $self->{style}->{lendPixbuf}->get_width, $self->{style}->{lendPixbuf}->get_height,
                                                   $pixbuf->get_width - $self->{style}->{lendPixbuf}->get_width,
                                                   $pixbuf->get_height - $self->{style}->{lendPixbuf}->get_height,
-                                                  1, 1, 
+                                                  1, 1,
                                                   'nearest', 255);
                 }
 
@@ -527,7 +527,7 @@ use strict;
                                                   $self->{style}->{favPixbuf}->get_width, $self->{style}->{favPixbuf}->get_height,
                                                   $pixbuf->get_width - $self->{style}->{favPixbuf}->get_width,
                                                   0,
-                                                  1, 1, 
+                                                  1, 1,
                                                   'nearest', 255);
                 }
 
@@ -548,7 +548,7 @@ use strict;
                                               $self->{style}->{lendPixbuf}->get_width, $self->{style}->{lendPixbuf}->get_height,
                                               $width - $self->{style}->{lendPixbuf}->get_width - $self->{style}->{factor},
                                               $height - $self->{style}->{lendPixbuf}->get_height - $self->{style}->{factor},
-                                              1, 1, 
+                                              1, 1,
                                               'nearest', 255);
             }
 
@@ -561,7 +561,7 @@ use strict;
                                               $self->{style}->{favPixbuf}->get_width, $self->{style}->{favPixbuf}->get_height,
                                               $width - $self->{style}->{favPixbuf}->get_width - $self->{style}->{factor},
                                               $self->{style}->{factor},
-                                              1, 1, 
+                                              1, 1,
                                               'nearest', 255);
             }
 
@@ -575,10 +575,10 @@ use strict;
             {
                 my $bgPixbuf = $self->{style}->{backgroundPixbuf}->copy;
                 $pixbuf->composite($bgPixbuf,
-                                   $offsetX, $offsetY, 
+                                   $offsetX, $offsetY,
                                    $width, $height,
                                    $offsetX, $offsetY,
-                                   1, 1, 
+                                   1, 1,
                                    'nearest', 255);
                 $pixbuf = $bgPixbuf;
             }
@@ -607,20 +607,20 @@ use strict;
         }
         return $pixbuf;
     }
-    
 
-    
+
+
 }
 
 {
     package GCImageCache;
-    
+
     use File::Path;
     use File::Copy;
     use List::Util qw/min/;
-    
+
     use GCUtils qw(localName);
-    
+
     sub new
     {
         my ($proto, $imagesDir, $imageSize, $style, $defaultImage) = @_;
@@ -634,19 +634,19 @@ use strict;
             defaultImage => $defaultImage,
             forceUpdate => 0,
         };
-        
+
         # Make sure destination directory exists
         if ( ! -d localName($self->{cacheDir}))
         {
             mkpath localName($self->{cacheDir});
         }
         bless ($self, $class);
-        
+
         $self->clearOldCache;
-        
+
         return $self;
     }
-    
+
     # This method removes images cached by previous versions
     sub clearOldCache
     {
@@ -661,64 +661,61 @@ use strict;
             }
         }
     }
-    
+
     sub forceCacheUpdateForNextUse
     {
         my ($self) = @_;
         $self->{forceUpdate} = 1;
     }
-    
+
     sub getPixbuf
     {
         my ($self, $info, $zoom) = @_;
-        my $fileName;
+        my $fileName = localName($self->getCachedFileName($info));
         my $pixbuf = undef;
+        if ($self->{forceUpdate} || (! -r localName($fileName)))
+        {
+            $self->createImageCache($info);
+        }
         if (!$zoom)
         {
-            $fileName = $self->getCachedFileName($info);
-            if ($self->{forceUpdate} || (! -r localName($fileName)))
-            {
-                $self->createImageCache($info);
-                $fileName = localName($self->getCachedFileName($info));
-            }
             $self->{forceUpdate} = 0;
-            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($fileName));
+            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file($fileName);
         }
         else
         {
             # When a zoom is requested, we have to generate the picture
-            $fileName = $self->getCachedFileName($info);
             # Get picture size from cached file to avoid re-computing everything
-            my ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(localName($fileName));
-            # Then open the original file
+            my ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info($fileName);
             my $origFileName = localName($info->{picture});
+            # Then open the original file
             if (! $origFileName || (! -f $origFileName) || (! -r $origFileName))
-            { 
-                $origFileName = $self->{defaultImage};
+            {
+                $origFileName = localName($self->{defaultImage});
             }
             if (!$self->{style}->{useOverlays})
             {
                 $zoom -= 0.01;
             }
-            
-            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($origFileName));
+
+            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file($origFileName);
             my $newWidth = int($picWidth * $zoom);
             my $newHeight = int($picHeight * $zoom);
-            $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $newWidth, $newHeight, 1, 0);            
+            $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $newWidth, $newHeight, 1, 0);
         }
         return $pixbuf;
     }
-    
+
     sub getCachedFileName
     {
         my ($self, $info, $size) = @_;
-        
+
         my $gcsautoid = $info->{autoid};
         my $title = $info->{title};
-        
+
         $title =~ s/[^a-zA-Z0-9]*//g;
         # limit length of filename for portability
-        $title = substr $title, 0, 120 ; 
+        $title = substr $title, 0, 120 ;
         my $cacheFilename = $self->{cacheDir};
         if ($info->{picture})
         {
@@ -736,7 +733,7 @@ use strict;
 
         return $cacheFilename;
     }
-    
+
     # Resizes artwork to required sizes and saves copies of the images, for fast loading
     sub createImageCache
     {
@@ -751,7 +748,7 @@ use strict;
 
         # Load in the original source image
         my $origPixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($srcImage));
-        
+
         my $gcsautoid = $info->{autoid};
         #my $title = $info->{title};
         #$title =~ s/[^a-zA-Z0-9]*//g;
@@ -763,23 +760,23 @@ use strict;
             my $imgWidth;
             my $imgHeight;
             my $overlay;
-            
+
             my $cacheFilename = $self->getCachedFileName($info, $size);
 
             # Get size for cached image
             ($imgWidth, $imgHeight, $overlay) = $self->getDestinationImgSize($picWidth,
                                                                              $picHeight,
                                                                              $size);
-            
+
             # Scale pixbuf and save
             my $scaledPixbuf = GCUtils::scaleMaxPixbuf($origPixbuf, $imgWidth, $imgHeight, 0, 0);
             #GTK if ($picFormat->{name} eq 'jpeg')
             #GTK {
-            #GTK     $scaledPixbuf->save (localName($cacheFilename), 'jpeg', quality => '99');     
+            #GTK     $scaledPixbuf->save (localName($cacheFilename), 'jpeg', quality => '99');
             #GTK }
             #GTK else
             #GTK {
-                $scaledPixbuf->save (localName($cacheFilename), 'png');                    
+                $scaledPixbuf->save (localName($cacheFilename), 'png');
             #GTK }
         }
     }
@@ -788,22 +785,22 @@ use strict;
     sub getDestinationImgSize
     {
         my ($self, $origWidth, $origHeight, $size) = @_;
-        
+
         $size = $self->{imageSize}
             if (!defined $size);
-        
+
         my $imgWidth;
         my $imgHeight;
         my $overlay;
-        
+
         # No overlays
         $imgWidth = $self->{style}->{imgWidth} / $self->{style}->{factor};
         $imgHeight = $self->{style}->{imgHeight} / $self->{style}->{factor};
-                               
+
         if ($self->{style}->{useOverlays})
         {
             # Overlays
-            
+
             # Calculate size of list image with proportional size of overlay padding added
             my $pixbufTempHeight = (($self->{style}->{overlayPaddingTop} + $self->{style}->{overlayPaddingBottom})/$self->{style}->{overlayPixbuf}->get_height + 1) * $origHeight;
             my $pixbufTempWidth = (($self->{style}->{overlayPaddingLeft} + $self->{style}->{overlayPaddingRight})/$self->{style}->{overlayPixbuf}->get_width + 1) * $origWidth;
@@ -846,13 +843,13 @@ use strict;
                         : ($size == 1) ? 0.8
                         : ($size == 3) ? 1.5
                         : ($size == 4) ? 2
-                        : 1;                        
+                        : 1;
         $imgWidth *= $factor;
         $imgHeight *= $factor;
-        
+
         return ($imgWidth, $imgHeight, $overlay);
     }
-    
+
 }
 
 1;
