@@ -25,7 +25,7 @@
 use strict;
 use utf8;
 
-use open ":std", ":encoding(UTF-8)";
+#use open ":std", ":encoding(UTF-8)";
 
 my $initTime;
 $ENV{GCS_PROFILING} = 0 if ! exists $ENV{GCS_PROFILING};
