@@ -114,8 +114,8 @@ use Gtk3;
         my ($width, $height) = $self->get_size;
         $self->{options}->file('')
             if $self->{options}->noautoload;
-        $self->{options}->set_width($width);
-        $self->{options}->set_height($height);
+        $self->{options}->width($width);
+        $self->{options}->height($height);
         $self->{options}->split($self->{pane}->get_position) if ($self->{pane});
         $self->{options}->listPaneSplit($self->{listPane}->get_position) if ($self->{listPane});
 
