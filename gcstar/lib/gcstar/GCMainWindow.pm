@@ -3464,7 +3464,7 @@ use Gtk3;
 
         if (! $options->exists('style'))
         {
-            $options->style('Gtk')    if ($^O !~ /win32/i);
+            $options->style('Default')    if ($^O !~ /win32/i);
             $options->style('GCstar') if ($^O =~ /win32/i);
         }
         GCStyle::initStyles;
