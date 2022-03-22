@@ -2063,6 +2063,7 @@ my $timeOutBetweenEnhancements = 50;
                     # And we remove it from the list
                     splice @newGroups, $place, 1;
                     $newIdx = $resultIdx if $resultIdx > -1;
+                    $newIdx = $self->{lists}->{$pg}->getFirstVisibleIdx($newIdx) if $resultIdx eq -1;
                 }
                 # Otherwise, it means it was removed from this group
                 else
@@ -2093,7 +2094,17 @@ my $timeOutBetweenEnhancements = 50;
                     $shouldBeSelected = 0;
                 }
             }
-            # TODO It should return something else if filtered
+            # find the first displayed item in all groups
+            if ($newIdx eq -1)
+            {
+                while (my ($group, $list) = each(%{$self->{lists}}))
+                {
+                    my $resultIdx = $list->getFirstVisibleIdx(0);
+                    $newIdx = $resultIdx if $resultIdx ne -1;
+                    $self->{currentList} = $list if $resultIdx ne -1;
+                }
+            }
+            $self->dumpModels("changeCurrent end 0");
             return $newIdx;
         }
         else
@@ -2110,7 +2121,6 @@ my $timeOutBetweenEnhancements = 50;
         {
            $list->dumpModels("$text $group");
         }
-
     }
 
     sub AUTOLOAD
