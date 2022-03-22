@@ -195,6 +195,7 @@ use strict;
                 {
                     $self->{currentItem} = $current;
                     $self->displayCurrent if $withSelect;
+                    $self->select($current) if $withSelect;
                     $selectedChanged = 1;
                 }
                 if ($selectedChanged)
