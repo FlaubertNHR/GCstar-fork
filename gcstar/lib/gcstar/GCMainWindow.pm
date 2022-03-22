@@ -111,6 +111,7 @@ use Gtk3;
 
         return if !$self->checkAndSave;
 
+        $self->unmaximize;
         my ($width, $height) = $self->get_size;
         $self->{options}->file('')
             if $self->{options}->noautoload;
