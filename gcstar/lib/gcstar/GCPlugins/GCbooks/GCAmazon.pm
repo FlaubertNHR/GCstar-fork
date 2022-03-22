@@ -61,7 +61,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isSponsored} = 0;            	
             }
-            elsif (($tagname eq 'li') && ($attr->{id} =~ /result_[0-9]+/ ))
+            elsif (($tagname eq 'li') && $attr->{id} && ($attr->{id} =~ /result_[0-9]+/ ))
             {
                 $self->{isUrl} = 1 ;
                 $self->{isAuthor} = 0 ;
@@ -100,7 +100,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
         else
         {
             # Detection of book themes
-            if ($self->{isTheme} == 0 && $tagname eq 'li' && $attr->{class} eq "zg_hrsr_item")
+            if ($self->{isTheme} == 0 && $tagname eq 'li' && $attr->{class} && $attr->{class} eq "zg_hrsr_item")
             {
                 $self->{isTheme} = 1 ;
             }
@@ -112,7 +112,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
 
             # Detection of authors
-            elsif ($tagname eq 'span' && $attr->{class} =~ m/author/i)
+            elsif ($tagname eq 'span' && $attr->{class} && $attr->{class}=~ m/author/i)
             {
                 $self->{isAuthor} = 1;
                 $self->{isBrand} = 0;
@@ -124,14 +124,14 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
 
             # Capture of image
-            elsif ($tagname eq 'img' && ($attr->{id} =~ m/imgBlkFront/i || $attr->{id} =~ m/landingImage/i || $attr->{id} =~ m/main\-image/i))
+            elsif ($tagname eq 'img' && $attr->{id} && ($attr->{id} =~ m/imgBlkFront/i || $attr->{id} =~ m/landingImage/i || $attr->{id} =~ m/main\-image/i))
             {
                 $self->{curInfo}->{cover} = $attr->{src};
                 $self->{curInfo}->{image} = $attr->{src};
             }
 
             # Detection of book description
-            elsif ($tagname eq 'div' && ($attr->{id} eq "bookDescription_feature_div" || $attr->{id} eq "editorialReviews_feature_div"))
+            elsif ($tagname eq 'div' && $attr->{id} && ($attr->{id} eq "bookDescription_feature_div" || $attr->{id} eq "editorialReviews_feature_div"))
             {
                 $self->{isDescription} = 1 ;
             }
@@ -139,23 +139,23 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isDescription} = 2 ;
 	        }
-	        elsif ($tagname eq 'div' && $attr->{id} eq 'productDescription')
+	        elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} eq 'productDescription')
 	        {
 	        	$self->{isDescription} = 2;
 	        }
-	        elsif ($self->{isDescription} eq 2 && $tagname eq 'br')
+	        elsif ($self->{isDescription} eq 2 && $tagname eq 'br' && $self->{curInfo}->{description})
 	        {
 	        	$self->{curInfo}->{description} .= "\n";
 	        }
 	        
             # Detection title
-            elsif (($tagname eq 'span') && ($attr->{id} =~ m/productTitle/i))
+            elsif (($tagname eq 'span') && $attr->{id} && ($attr->{id} =~ m/productTitle/i))
             {
                 $self->{isTitle} = 1 ;
             }
             
             # Detection of details
-            elsif ($tagname eq 'div' && $attr->{id} eq 'detail-bullets_feature_div')
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} eq 'detail-bullets_feature_div')
             {
             	$self->{isDetails} = 1;
             }
@@ -176,7 +176,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{curInfo}->{characteristics} .= " : ";
             }
-            elsif ($tagname eq 'div' && $attr->{id} eq 'feature-bullets')
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} eq 'feature-bullets')
            	{
             	$self->{isDetails} = 1;
             } 
@@ -188,13 +188,13 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
             	$self->{isDetails} = 2;
             }
-            elsif ($self->{isEdition} && $tagname eq 'div' && $attr->{id} =~  m/averageCustomerReviews/)
+            elsif ($self->{isEdition} && $tagname eq 'div' && $attr->{id} && $attr->{id} =~  m/averageCustomerReviews/)
             { 
             	$self->{isEdition} = 0;
             	$self->{isRating} = 0;
             	# TODO : add rating for Amazon books
             }
-            elsif ($tagname eq 'div' && $attr->{id} =~ m/_feature_div/ )
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ m/_feature_div/ )
             {
                 $self->{isDescription} = 0 ;
             }
@@ -306,6 +306,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
 	    }
         else
         {
+        	return if $origtext eq '';
             # Capture of title
             if ($self->{isTitle} == 1)
             {
@@ -493,6 +494,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
 	        # Capture of description
 	        elsif ($self->{isDescription} == 2)
 	        {
+            print "\nDBG [$origtext]";
                 if ($self->{curInfo}->{description} eq '')
                 {
                    $self->{curInfo}->{description} = $origtext;
