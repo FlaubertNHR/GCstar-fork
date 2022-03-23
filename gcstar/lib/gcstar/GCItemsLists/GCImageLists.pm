@@ -2104,7 +2104,6 @@ my $timeOutBetweenEnhancements = 50;
                     $self->{currentList} = $list if $resultIdx ne -1;
                 }
             }
-            $self->dumpModels("changeCurrent end 0");
             return $newIdx;
         }
         else
