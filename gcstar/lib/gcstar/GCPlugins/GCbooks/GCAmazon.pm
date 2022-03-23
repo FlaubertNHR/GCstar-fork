@@ -49,15 +49,15 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
         if ($self->{parsingList})
         {
-            if ($tagname eq 'div' && $attr->{class}  eq 's-item-container')
+            if ($tagname eq 'div' && $attr->{class} && $attr->{class}  eq 's-item-container')
             {
                 $self->{isSponsored} = 0;
             }
-            elsif ($tagname eq 'div' && $attr->{class}  =~ /s-result-list/)
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class}  =~ /s-result-list/)
             {
                 $self->{isSponsored} = 0;
             }
-            elsif ($tagname eq 'div' && $attr->{class}  =~ /sg-col-inner/)
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class}  =~ /sg-col-inner/)
             {
                 $self->{isSponsored} = 0;            	
             }
@@ -269,6 +269,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{url};
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{authors} = '';
                 $self->{isTitle} = 0 ;
                 $self->{isPublication} = 1;
                 $self->{isAuthor} = 0;
@@ -494,7 +495,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
 	        # Capture of description
 	        elsif ($self->{isDescription} == 2)
 	        {
-            print "\nDBG [$origtext]";
                 if ($self->{curInfo}->{description} eq '')
                 {
                    $self->{curInfo}->{description} = $origtext;
