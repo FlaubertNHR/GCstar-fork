@@ -1554,10 +1554,12 @@ $hasAboutDialog = 0 if $@;
     sub new
     {
         my ($proto, $parent, $message) = @_;
+
+        print "\nDBG Dialog CriticalErrorDialog ".$parent." ".$message;
+
         my $class = ref($proto) || $proto;
-	print "\nDBG Dialog CriticalErrorDialog ".$parent." ".$message." ".$class;
-        #GTK bug in customized error dialog
-        my $self  = $class->SUPER::new($parent,
+
+        my $self = Gtk3::MessageDialog->new($parent,
                                        [qw/modal destroy-with-parent/],
                                        'error',
                                        'ok',
