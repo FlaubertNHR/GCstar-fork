@@ -1454,8 +1454,19 @@ use Gtk3;
         my ($self, $filename) = @_;
         $filename = localName($filename);
 
-        return if ! -r localName($filename);
         return if !$self->checkAndSave;
+        if (! -r localName($filename))
+        {
+            my $dialog = Gtk3::MessageDialog->new($self,
+                                          [qw/modal destroy-with-parent/],
+                                          'error',
+                                          'cancel',
+                                          $self->{lang}->{UpdateFileNotFound});
+            $dialog->set_position('center-on-parent');
+            $dialog->run();
+            $dialog->destroy;
+            return;
+        }
         my ($success, $error) = (1, undef);
         $self->initProgress($self->{lang}->{StatusLoad});
         $self->{openingFile} = 1;
