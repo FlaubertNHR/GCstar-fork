@@ -1901,7 +1901,7 @@ my $timeOutBetweenEnhancements = 50;
         my ($self, $preferences) = @_;
         return if !$self->{orderSet};
         $preferences->sortField($self->{currentList}->{titleField});
-        $preferences->sortOrder($self->{currentOrder});
+        $preferences->sortOrder($self->{currentList}->{currentOrder});
     }
 
     sub getCurrentIdx
