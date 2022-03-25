@@ -136,11 +136,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $word) = @_;
         if ($self->{searchField} eq 'isbn')
         {
-           return "http://api.douban.com/book/subject/isbn/" .$word;
+           return "https://api.douban.com/v2/book/subject/isbn/" .$word;
         }
         else
         {
-           return "http://api.douban.com/book/subjects?q=" .$word;
+           return "https://api.douban.com/v2/book/subjects?q=" .$word;
         }
 
     }

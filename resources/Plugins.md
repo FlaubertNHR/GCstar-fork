@@ -21,7 +21,6 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Bdphile              | FR   | Jonas/jojotux-Kerenoc | ok     | |
 | Bokkilden            | NO   | Tian                  | ok     | |
 | Chapitre             | FR   | TPF-Kerenoc           | ok     | |
-| Doubanbook 豆瓣               | ZH   | BW                    | ok     | |
 | Google Books (MW)    | EN   | MW                    | ok     | to fix (covers) | 
 | Le-Livre             | FR   | Varkolak              | ok     | |
 | NooSFere             | FR   | Varkolak              | ok     | |
@@ -32,6 +31,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Bol                  | IT   | TPF-UnclePetros       | nok    | to fix (moved to Mondadori) |
 | Buscape              | PT   | TPF                   | nok    | to fix | 
 | Casadelibro          | ES   | PPF                   | nok    | to fix | 
+| Doubanbook 豆瓣      | ZH   | BW                    | nok    | API v2 requires a key|
 | Fnac (FR)            | FR   | TPF - Kerenoc         | nok    | to fix : protection system |
 | Fnac (PT)            | PT   | TPF                   | nok    | to fix |
 | InternetBookshop IBS | IT   | TPF                   | nok    | to fix (moved to IBS.it) |
@@ -83,7 +83,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | AnimatorEN      | EN   | zserghei                    | ok         | to improve, minimum English version |
 | Animeka.com     | FR   | MeV                         | ok         | |
 | CSFD            | CZ   | Petr Gajduek                | ok         | |
-| Douban 豆瓣             | ZH   | BW                          | ok         | moved to API v2 |
+| Douban 豆瓣     | ZH   | BW                          | nok        | API v2 requires a key |
 | DVDEmpire       | EN   | FiXx                        | to improve | lots of missing fields |
 | DVDfr           | FR   | MeV                         | ok         | |
 | DVDPost         | FR   | MeV - Kerenoc               | ok         | |
