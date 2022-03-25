@@ -910,7 +910,6 @@ my $timeOutBetweenEnhancements = 50;
         $boxes[$displayed]->highlight
             if exists $boxes[$displayed];
 
-        $self->grab_focus;
         $self->{container}->setCurrentList($self)
             if $self->{container};
 
