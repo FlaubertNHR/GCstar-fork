@@ -346,7 +346,7 @@ use strict;
             {
                 $self->{zoomedPixbufCache}->{$zoom} = $self->{imageCache}->getPixbuf($info, $zoom);
             }
-            $pixbuf = $self->{zoomedPixbufCache}->{$zoom};
+            $pixbuf = $self->{zoomedPixbufCache}->{$zoom}->copy;
         }
         else
         {
