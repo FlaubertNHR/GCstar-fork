@@ -43,7 +43,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
         if ($self->{parsingList})
         {
-            if ($tagname eq 'a' && $attr->{class} =~ m/a-link-normal a-text-normal/)
+            if ($tagname eq 'a' && $self->{isGame} eq 0 && $attr->{class} =~ m/a-link-normal/ && $attr->{class} =~ m/a-text-normal/)
             {
             	if ($self->{isSponsored} eq 1)
             	{ 
@@ -205,6 +205,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
         elsif ($tagname eq 'script' || $tagname eq 'style')
         {
         	$self->{isScriptOrStyle} = 0;
+        }
+        elsif ($tagname eq 'h2' && $self->{isGame} > 0)
+        {
+            $self->{isGame} = 0;
         }
     }
 
