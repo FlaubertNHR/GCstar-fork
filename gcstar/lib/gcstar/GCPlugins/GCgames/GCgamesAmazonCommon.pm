@@ -3,6 +3,7 @@ package GCPlugins::GCgames::GCgamesAmazonCommon;
 ###################################################
 #
 #  Copyright 2005-2010 Tian
+#  Copyright 2017-2022 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -43,7 +44,12 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
         if ($self->{parsingList})
         {
-            if ($tagname eq 'a' && $self->{isGame} eq 0 && $attr->{class} =~ m/a-link-normal/ && $attr->{class} =~ m/a-text-normal/)
+        	if ($tagname eq "div" && $attr->{class} =~ m/s-result-item/)
+        	{
+        		$self->{isGame} = 0;
+        		$self->{isSponsored} = 0;
+        	}
+            elsif ($tagname eq 'a' && $self->{isGame} eq 0 && $attr->{class} =~ m/a-link-normal/ && $attr->{class} =~ m/a-text-normal/)
             {
             	if ($self->{isSponsored} eq 1)
             	{ 
@@ -60,8 +66,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
                     if ($attr->{href} =~/^\//);
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 
-                #$self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title};
-                #$self->{itemsList}[$self->{itemIdx}]->{name} = $attr->{title};
                 $self->{isGame} = 1;
                 $self->{isName} = 1;
                 $self->{isPlatform} = 1;
@@ -76,11 +80,11 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isGame} = 1 ;
                 $self->{isUrl} = 1 ;
             }
-            elsif ( ($tagname eq 'span') && ($attr->{class} =~ m/a-size-medium a-color-base/) && ($self->{isGame} eq 1) )
+            elsif ( ($tagname eq 'span') && ($attr->{class} =~ m/a-size-medium/) && ($attr->{class}=~ m/a-color-base/) && ($self->{isGame} eq 1) )
             {
                 $self->{isName} = 1 ;
             }
-            elsif ( ($tagname eq 'a') && ($attr->{class}=~ m/a-link-normal a-text-bold/) && ($self->{isPlatform}) )
+            elsif ( ($tagname eq 'a') && ($attr->{class}=~ m/a-link-normal/) && ($attr->{class}=~ m/a-text-bold/) && ($self->{isPlatform}) )
             {
                 $self->{isPlatform} = 2;
             }
@@ -88,18 +92,9 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isGame} = 0 ;
             }
-            elsif ( ($tagname eq 'div') && ($attr->{class} eq 'usedPrice') )
+            elsif ( ($tagname eq 'div') && ($attr->{class} eq 'a-section') )
             {
                 $self->{isGame} = 0 ;
-            }
-            elsif ( ($tagname eq 'input') && ($attr->{name} eq 'sdp-sai-asin') )
-            {
-                $self->{isCodeEAN} = 1 ;
-            }
-            elsif ( ($tagname eq 'a') && ($self->{isCodeEAN}))
-            {
-                $self->{SaveUrl} = $attr->{href};
-                $self->{isCodeEAN} = 0 ;
             }
         }
         elsif ($self->{parsingTips})
@@ -142,29 +137,9 @@ use GCPlugins::GCstar::GCAmazonCommon;
                    $self->{curInfo}->{ean} = $self->{ean};
                 }
             }
-            elsif ($tagname eq 'tpfdateparution')
+            elsif ($tagname eq $self->{translations}->{publication})
             {
                 $self->{isDate} = 1 ;
-            }
-            elsif ($tagname eq 'tpfplateforme')
-            {
-                $self->{isPlatform} = 1 ;
-            }
-            elsif ($tagname eq 'tpfcouverture')
-            {
-                $self->{curInfo}->{boxpic} = $self->extractImage($attr);
-            }
-            elsif ($tagname eq 'tpfscreenshot1')
-            {
-                $self->{curInfo}->{screenshot1} = $self->extractImage($attr);
-            }
-            elsif ($tagname eq 'tpfscreenshot2')
-            {
-                $self->{curInfo}->{screenshot2} = $self->extractImage($attr);
-            }
-            elsif (($tagname eq 'tpfdescription') )
-            {
-                $self->{isDesc} = 1;
             }
             elsif ($tagname eq 'div' && $attr->{id} eq 'feature-bullets')
             {
@@ -175,6 +150,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isDesc} = 0;                
             }
             elsif ( ($tagname eq 'div') && ($attr->{class} eq 'bucket') && ($self->{isDesc} eq 1))
+            {
+                $self->{isDesc} = 0;
+            }
+            elsif ( ($attr->{class} =~ m/bucketDivider/) && ($self->{isDesc} eq 1))
             {
                 $self->{isDesc} = 0;
             }
@@ -198,15 +177,11 @@ use GCPlugins::GCstar::GCAmazonCommon;
 	    my ($self, $tagname) = @_;
 		
         $self->{inside}->{$tagname}--;
-        if (($tagname eq 'tpfdescription') )
-        {
-            $self->{isDesc} = 0;
-        }
-        elsif ($tagname eq 'script' || $tagname eq 'style')
+        if ($tagname eq 'script' || $tagname eq 'style')
         {
         	$self->{isScriptOrStyle} = 0;
         }
-        elsif ($tagname eq 'h2' && $self->{isGame} > 0)
+        elsif (0 && $tagname eq 'h2' && $self->{isGame} > 0)
         {
             $self->{isGame} = 0;
         }
@@ -216,10 +191,13 @@ use GCPlugins::GCstar::GCAmazonCommon;
     {
         my ($self, $origtext) = @_;
 
-        $origtext =~ s/^\s*//;
-        $origtext =~ s/\s*$//;
-        $origtext =~ s/\n*$//s;
-        
+        # Enleve les blancs en debut de chaine
+        $origtext =~ s/^\s+//;
+        # Enleve les blancs en fin de chaine
+        $origtext =~ s/\s+$//;
+        $origtext =~ s/\n//g;
+        return if ($origtext eq '');
+         
         if ($self->{parsingList})
         {
             if ($self->{isPlatform} eq 2 && ! $self->{isSponsored})
@@ -229,7 +207,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($self->{isName} && ! $self->{isSponsored})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext 
+                    if ! $self->{itemsList}[$self->{itemIdx}]->{name};
                 $self->{isName} = 0;
             }
             elsif ($origtext eq $self->{translations}->{sponsored})           
@@ -242,12 +221,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
         }
         else
         {
-            # Enleve les blancs en debut de chaine
-            $origtext =~ s/^\s+//;
-            # Enleve les blancs en fin de chaine
-            $origtext =~ s/\s+$//;
-            $origtext =~ s/\n//g;
-            return if ($origtext eq '');
             return if ($self->{isScriptOrStyle});
 
             if ($self->{isName})
@@ -272,19 +245,28 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($self->{isDesc})
             {
-            	if ($origtext =~ m/^(Frequently bought|Sponsored products|Customers who|Customer question|Customer reviews|What other items)/i)
+            	if ($origtext =~ m/^$self->{translations}->{end}/i)
             	{
             		$self->{isDesc} = 0;
             	}
             	else
             	{
-                    $self->{curInfo}->{description} .= $origtext ."\n" 
-                        if $origtext ne 'View larger' && $origtext ne 'Read more' && $origtext ne 'See more';
+                    $self->{curInfo}->{description} .= $origtext . "\n" 
+                        if ($origtext !~ m/^(View larger|Read more|See more|Mehr)$/);
             	}
             }
             elsif ($self->{isEditor})
             {
             	$origtext =~ s/^by\s*//;
+            	$origtext =~ s/^Visit the\s\s*//;
+                $origtext =~ s/^Visiter la boutique\s\s*//;
+                $origtext =~ s/^Besuche den\s\s*//;  
+                $origtext =~ s/^Besuchen Sie den\s\s*//;         
+            	$origtext =~ s/\s\s*store$//;
+                $origtext =~ s/-Store$//;
+            	$origtext =~ s/^Brand:\s*//;
+                $origtext =~ s/^Marque\s*:\s*//;
+                $origtext =~ s/^ブランド:\s*//;
                 $self->{curInfo}->{editor} = $origtext;
                 $self->{isEditor} = 0;
             }
@@ -292,12 +274,17 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $origtext =~ s/\s.*//;
                 $origtext =~ s/,/./;
-                $self->{curInfo}->{ratingpress} = $origtext;
+                $self->{curInfo}->{ratingpress} = $origtext * 2;
                 $self->{isRating} = 2;
             }
-            elsif ($origtext =~ m/^(Product information|Product description)/)
-            { 
+            elsif ($origtext =~ m/^$self->{translations}->{product}/)
+             { 
             	$self->{isDesc} = 1;
+            	$self->{curInfo}->{description} .= $origtext . "\n";
+            }
+            elsif ($origtext =~ m/$self->{translations}->{platform}/)
+            {
+                $self->{isPlatform} = 1;
             }
         }
     } 
@@ -343,48 +330,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
         $self->initVariables;
 
-        if ($self->{parsingList})
+        if (! $self->{parsingList})
         {
-            $html =~ s/.*s-search-results"/<span /s;
-            $html =~ s/<div class="s-result-list-placeholder.*//s;
-        }
-        else
-        {
-        	$html =~ s/.*<div id="titleLayer"/<div /s;
-            $html =~ s/Product [dD]escription/><tpfdescription>/;
-            $html =~ s/About the product/><tpfdescription>/;
-            # Le descriptif pouvant contenir des balises html je le repere maintenant
-            my $found = index($html,"<tpfdescription>");
-            if ( $found >= 0 )
-            {
-               my $html2 = substr($html, $found,length($html)- $found);
-               #my $foundEnd = index($html,'<style type="text/css">', $found);
-               my $foundEnd = index($html,'<div id="sponsoredProduct', $found);
-               my $foundEnd1 = index($html,'<div id="sponsoredProduct', $found);
-               my $foundProduct = index($html,'<div id="product-details', $found);
-               #$html2 = substr($html, $found, $foundEnd-$found) if ($foundEnd > 0);
-
-               $html2 =~ s|</li>||gi;
-               $html2 =~ s|<p>|\n\n|gi;
-               $html2 =~ s|</p>||gi;
-               $html2 =~ s|<ul>|\n|gi;
-               $html2 =~ s|</ul>|\n\n|gi;
-               $html2 =~ s|<strong>||gi;
-               $html2 =~ s|</strong>||gi;
-               $html2 =~ s|<em>||gi;
-               $html2 =~ s|</em>||gi;
-               $html2 =~ s|\n\s*\n[\s\n]*|\n\n|g;
-
-               $html = substr($html, 0, $found) . $html2."<\/tpfdescription>";
-            }
-
-            $html =~ s/Release [dD]ate[^<]*</<tpfdateparution></gi;
-            $html =~ s/<b>Platform:<\/b> &nbsp;</<tpfplateforme><\/tpfplateforme></gi;
-            $html =~ s/<b>Platform:<\/b>/<tpfplateforme><\/tpfplateforme>/gi;
-            $html =~ s/\s*Platform\s*:\s*/<tpfplateforme><\/tpfplateforme>/gi;
-            $html =~ s/registerImage\("original_image",/<\/script><tpfcouverture src=/gi;
-            $html =~ s/registerImage\("alt_image_1",/<\/script><tpfscreenshot1 src=/gi;
-            $html =~ s/registerImage\("alt_image_2",/<\/script><tpfscreenshot2 src=/gi;
             $html =~ s|<b>||gi;
             $html =~ s|</b>||gi;
             $html =~ s|<i>||gi;
@@ -417,7 +364,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             series        => "Series",
             pages         => "pages",
             by            => "by",
-            product       => "(Product information|Product details)",
+            product       => "(Product information|Product details|Product [Dd]escription|About the product)",
             details       => "Technical Details",
             additional    => "Additional Information",
             end           => "Feedback",
@@ -425,7 +372,9 @@ use GCPlugins::GCstar::GCAmazonCommon;
             description   => "Description",
             author        => "Author",
             translator    => "Translator",
-            artist        => "Illustrator"
+            artist        => "Illustrator",
+            platform      => "Platform :",
+            end           => "(Frequently bought|Sponsored products|Customers who|Customer question|Customer reviews|What other items)",
         };
     }
 
@@ -433,10 +382,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
     {
         my $self = shift;
         
-        $self->{isCodeEAN} = 0;
-        $self->{SaveUrl} = '';
         $self->{isName} = 0;
-        $self->{isGame} = 0;
+        $self->{isGame} = -1;
         $self->{isUrl} = 0;
         $self->{isPlatform} = 0;
         $self->{isDate} = 0;

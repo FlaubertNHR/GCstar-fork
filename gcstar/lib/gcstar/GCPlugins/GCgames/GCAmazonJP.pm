@@ -3,6 +3,7 @@
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2022 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -46,64 +47,31 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
         return $self;
     }
 
-    sub preProcess
+    sub initTranslations
     {
-        my ($self, $html) = @_;
+        my $self = shift;
 
-        $self->initVariables;
-
-        if ($self->{parsingList})
-        {
-            $html =~ s/.*s-search-results"/<span /s;
-            $html =~ s/<div class="s-result-list-placeholder.*//s;
-        }
-        else
-        {
-            $html =~ s/>商品の説明</><tpfdescription></;
-            # Le descriptif pouvant contenir des balises html je le repere maintenant
-            my $found = index($html,"<tpfdescription>");
-            if ( $found >= 0 )
-            {
-               my $html2 = substr($html, $found,length($html)- $found);
-               my $foundEnd = index($html,'<style type="text/css">', $found);
-               $html2 = substr($html, $found, $foundEnd-$found) if ($foundEnd > 0);
-
-               $html2 =~ s|</li>||gi;
-               $html2 =~ s|<p>|\n\n|gi;
-               $html2 =~ s|</p>||gi;
-               $html2 =~ s|<ul>|\n|gi;
-               $html2 =~ s|</ul>|\n\n|gi;
-               $html2 =~ s|<strong>||gi;
-               $html2 =~ s|</strong>||gi;
-               $html2 =~ s|<em>||gi;
-               $html2 =~ s|</em>||gi;
-
-               $html = substr($html, 0, $found) . $html2."</tpfdescription>" ;
-            }
-
-            $html =~ s/発売日&nbsp;:</<tpfdateparution></gi;
-            $html =~ s/発売日：</<tpfdateparution></gi;
-            $html =~ s/<b>プラットフォーム:<\/b> &nbsp;</<tpfplateforme><\/tpfplateforme></gi;
-            $html =~ s/<b>プラットフォーム:<\/b>/<tpfplateforme><\/tpfplateforme>/gi;
-            $html =~ s/registerImage\("original_image",/<\/script><tpfcouverture src=/gi;
-            $html =~ s/registerImage\("alt_image_1",/<\/script><tpfscreenshot1 src=/gi;
-            $html =~ s/registerImage\("alt_image_2",/<\/script><tpfscreenshot2 src=/gi;
-            $html =~ s|<b>||gi;
-            $html =~ s|</b>||gi;
-            $html =~ s|<i>||gi;
-            $html =~ s|</i>||gi;
-            $html =~ s|<li>|*|gi;
-            $html =~ s|<br>|\n|gi;
-            $html =~ s|<br />|\n|gi;
-            $html =~ s|\x{92}|'|gi;
-            $html =~ s|&#146;|'|gi;
-            $html =~ s|&#149;|*|gi;
-            $html =~ s|&#133;|...|gi;
-            $html =~ s|\x{85}|...|gi;
-            $html =~ s|\x{8C}|OE|gi;
-            $html =~ s|\x{9C}|oe|gi;
-        }
-        return $html;
+        $self->{translations} = {
+            publisher     => "Publisher",
+            publication   => "Release date",
+            language      => "Language:",
+            isbn          => "isbn",
+            dimensions    => "Product Dimensions",
+            series        => "Series",
+            pages         => "pages",
+            by            => "by",
+            product       => "(登録情報|商品の説明|Product [Dd]escription)",
+            details       => "Technical Details",
+            additional    => "Additional Information",
+            end           => "Feedback",
+            sponsored     => "Sponsored",
+            description   => "Description",
+            author        => "Author",
+            translator    => "Translator",
+            artist        => "Illustrator",
+            platform      => "プラットフォーム :",
+            end           => "(Frequently bought|Sponsored products|Customers who|Customer question|Customer reviews|What other items)",
+        };
     }
 
     sub getName

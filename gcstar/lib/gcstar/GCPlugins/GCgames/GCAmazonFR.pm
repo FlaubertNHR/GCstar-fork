@@ -3,6 +3,7 @@ package GCPlugins::GCgames::GCAmazonFR;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2022 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -59,7 +60,7 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
             series        => "Collection",
             pages         => "pages",
             by            => "de",
-            product       => "Informations sur le produit",
+            product       => "(Informations sur le produit|Description du produit|Description du fabricant|Détails sur le produit)",
             details       => "Descriptif technique",
             additional    => "Informations complémentaires",
             end           => "Votre avis",
@@ -67,73 +68,10 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
             description   => "Description",
             author        => "Auteur",
             translator    => "Traduction",
-            artist        => "Illustration"
+            artist        => "Illustration",
+            platform      => "Plate-forme",
+            end           => "(Questions et r|Produits li|Commentaires clients),"
         };
-    }
-
-    sub preProcess
-    {
-        my ($self, $html) = @_;
-
-        $self->initVariables;
-
-        if ($self->{parsingList})
-        {
-            $html =~ s/.*s-search-results"/<span /s;
-            $html =~ s/<div class="s-result-list-placeholder.*//s;
-        }
-        else
-        {
-            $html =~ s/Description du produit/<tpfdescription>/;
-            $html =~ s/Descriptions du produit/<tpfdescription>/;
-            # Le descriptif pouvant contenir des balises html je le repere maintenant
-            my $found = index($html,"<tpfdescription>");
-            if ( $found >= 0 )
-            {
-               my $html2 = substr($html, $found, length($html)-$found);
-               my $foundEnd = index($html,'<style type="text/css">', $found);
-               $html2 = substr($html, $found, $foundEnd-$found) if ($foundEnd > 0);
-
-               $html2 =~ s|</li>||gi;
-               $html2 =~ s|<p>|\n\n|gi;
-               $html2 =~ s|</p>||gi;
-               $html2 =~ s|<ul>|\n|gi;
-               $html2 =~ s|</ul>|\n\n|gi;
-               $html2 =~ s|<strong>||gi;
-               $html2 =~ s|</strong>||gi;
-               $html2 =~ s|<em>||gi;
-               $html2 =~ s|</em>||gi;
-
-               $html = substr($html, 0, $found) . $html2."</tpfdescription>" ;
-            }
-
-            $html =~ s/Date de parution&nbsp;:</<tpfdateparution></gi;
-            $html =~ s/Date de parution:</<tpfdateparution></gi;
-            $html =~ s/<b>Plate-forme:<\/b> &nbsp;</<tpfplateforme><\/tpfplateforme></gi;
-            $html =~ s/<b>Plate-forme:<\/b>/<tpfplateforme><\/tpfplateforme>/gi;
-            $html =~ s/registerImage\("original_image",/<\/script><tpfcouverture src=/gi;
-            $html =~ s/registerImage\("alt_image_1",/<\/script><tpfscreenshot1 src=/gi;
-            $html =~ s/registerImage\("alt_image_2",/<\/script><tpfscreenshot2 src=/gi;
-            $html =~ s|<b>||gi;
-            $html =~ s|</b>||gi;
-            $html =~ s|<i>||gi;
-            $html =~ s|</i>||gi;
-            $html =~ s|<li>|*|gi;
-            $html =~ s|<br>|\n|gi;
-            $html =~ s|<br />|\n|gi;
-            $html =~ s|\x{92}|'|gi;
-            $html =~ s|&#146;|'|gi;
-            $html =~ s|&#149;|*|gi;
-            $html =~ s|&#156;|oe|gi;
-            $html =~ s|&#133;|...|gi;
-            $html =~ s|\x{85}|...|gi;
-            $html =~ s|\x{8C}|OE|gi;
-            $html =~ s|\x{9C}|oe|gi;
-            # Bug sur Shadow of Memories pour PS2
-            $html =~ s|Actio\)n|Action|gi;
-
-        }
-        return $html;
     }
 
     sub getName
