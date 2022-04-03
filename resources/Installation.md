@@ -60,10 +60,12 @@ Time::Piece
 
 ## Windows 
 
-Windows installers for GCstar are available starting from [1.7.3](https://gitlab.com/Kerenoc/GCstar/-/tags/v1.7.3git stat) version. GCstar used to be installed from the source code using the following instructions but some external libraries are no longer available.
+Windows installers for GCstar are available for [1.7.2](https://gitlab.com/Kerenoc/GCstar/-/tags/v1.7.2) and [1.7.3](https://gitlab.com/Kerenoc/GCstar/-/tags/v1.7.3) versions. GCstar used to be installed from the source code using the following instructions but some external libraries are no longer available.
 
 
-### Manual installation using *ActivePerl*
+### Manual installation using *ActivePerl* 
+
+*Warning: the repository www.sisyphusion.tk is currently unavailable!*
 
 - Install Perl from the ActivePerl website
 - Add a package repository: ````ppm repo add http://www.sisyphusion.tk/ppm/````
@@ -79,7 +81,7 @@ Windows installers for GCstar are available starting from [1.7.3](https://gitlab
 ### Updating after installation ###
 
 - Install GCstar using the installer
-- Download the [latest source code](https://gitlab.com/Kerenoc/GCstar/-/archive/main/GCstar-main.zip) from Gitlab
+- Download the [latest source code](https://gitlab.com/Kerenoc/GCstar/-/archive/main/GCstar-main.zip for the Gtk3 version) from Gitlab
 - Unzip the archive in a temporary folder
 - Copy the sub-folder **gcstar/lib/gcstar** under this folder to the sub-folder **lib** under the folder where you installed GCstar (for example "c:\Program Files\GCstar\lib")
 - Run GCstar to benefit from the updates and latest plugins
