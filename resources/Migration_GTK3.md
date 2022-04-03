@@ -1,12 +1,12 @@
 # Migration from GTK2 to GTK3
-As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to keep GCstar up-to-date. 
+As Gtk2 is no longer supported on Debian and Ubuntu, the migration was initiated to keep GCstar up-to-date. 
 
 ## Process
 
-- Try to rapidly achieve a version with the major screens and dialog
-- Commenting out some non essential code with #GTK to come back later to fix it
-- Identify systematic refactoring (from the docs)
-- Test on Windows, Linux, MacOS
+- [x] Try to rapidly achieve a version with the major screens and dialog
+- [x] Commenting out some non essential code with #GTK to come back later to fix it
+- [x] Identify systematic refactoring (from the docs)
+- [ ] Test on Windows, Linux, MacOS
 
 ## Status
 
@@ -31,6 +31,7 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - changes for get_selected_rows
 - image list displayed
 - popup menu displayed
+- Table widget replaced by Grid
 - restore acceleration map ok (with substitute to Gtk::Stock)
 - workaround in AllMovie to Gtk3::SimpleList being more strict with columns
 - compact and read only mode (deprecated hide_all)
@@ -41,20 +42,25 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - history text fields working
 - workaround a bug in FileFilter::add_custom (seg fault on Linux)
 - size of popup for images
+- adapt to Gtk3 evolutions for stock resources (Gtk3::Stock)
+- migrate themes when possible (deprecated Gtk3::RcStyle)
+- fix CriticalDialog not opening when pb with files
+- fix dynamic resizing of images list
 
 ## To check and solve
 
 - append_page_menu, append_page
 - ->window->set_cursor
 - importation dialog not closing
-- replace deprecated Gtk3::RcStyle
-- replace deprecated Gtk3::Stock
 - CriticalDialog doesn't open when pb with files
-- warnings from Gtk3.pm and Glib/Object/Introspection.pm
-- Table deprecated, to be replaced by Grid
-- images list : column not recalculated when reducing the width
-- images list : undue scrolling when selecting an item
+- residual warnings from Gtk3.pm and Glib/Object/Introspection.pm
 - displayInWindow method call inconsistent and {itemWindow} fields not used
+- inactive up key in search results list (
+
+## Gtk3 design choices ##
+
+- a popup menu opens with the current selection close to the mouse position (lot of blank space in some menus)
+
 
 
 

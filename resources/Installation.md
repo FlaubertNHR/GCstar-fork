@@ -60,7 +60,7 @@ Time::Piece
 
 ## Windows 
 
-Windows installers for GCstar rely on outdated versions (1.7.0 and 1.7.1). GCstar can be installed from the source code using the following instructions.
+Windows installers for GCstar are available starting from [1.7.3](https://gitlab.com/Kerenoc/GCstar/-/tags/v1.7.3git stat) version. GCstar used to be installed from the source code using the following instructions but some external libraries are no longer available.
 
 
 ### Manual installation using *ActivePerl*
@@ -76,4 +76,12 @@ Windows installers for GCstar rely on outdated versions (1.7.0 and 1.7.1). GCsta
 
 - Follow the first part of the instructions available on GitHub ````https://github.com/tothi/gcstar-win32````
  
+### Updating after installation ###
+
+- Install GCstar using the installer
+- Download the [latest source code](https://gitlab.com/Kerenoc/GCstar/-/archive/main/GCstar-main.zip) from Gitlab
+- Unzip the archive in a temporary folder
+- Copy the sub-folder **gcstar/lib/gcstar** under this folder to the sub-folder **lib** under the folder where you installed GCstar (for example "c:\Program Files\GCstar\lib")
+- Run GCstar to benefit from the updates and latest plugins
+
 
