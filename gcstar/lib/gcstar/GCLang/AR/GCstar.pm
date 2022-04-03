@@ -229,6 +229,7 @@
         'AboutVersion' => 'إصدار',
         'AboutTeam' => 'فريق',
         'AboutWho' => 'مدير المشروع، مبرمج: Christian Jodar (Tian)
+مدير المشروع، مبرمج: Kerenoc
 مبرمج: Nyall Dawson (Zombiepig)
 مبرمج: TPF
 مبرمج: Adolfo González

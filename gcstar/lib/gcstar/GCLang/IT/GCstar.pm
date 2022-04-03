@@ -223,7 +223,8 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
         'AboutDesc' => 'Manager di collezioni',
         'AboutVersion' => 'Versione',
         'AboutTeam' => 'Team',
-        'AboutWho' => 'Christian Jodar (Tian) : Project Manager, Programmatore
+        'AboutWho' => 'Christian Jodar (Tian) : Project Manager, programmatore
+Kerenoc : Manutenzione di progetto, programmatore
 Nyall Dawson (Zombiepig) : Programmatore
 TPF : Programmatore
 Adolfo González : Programmatore

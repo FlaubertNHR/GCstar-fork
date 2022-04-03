@@ -200,6 +200,7 @@
         'AboutVersion' => '版本',
         'AboutTeam' => '团队',
         'AboutWho' => 'Christian Jodar (Tian): 项目管理, 程序员
+Kerenoc: 项目维护者, 程序员
 Nyall Dawson (Zombiepig): 程序员
 TPF: 程序员
 Adolfo González: 程序员

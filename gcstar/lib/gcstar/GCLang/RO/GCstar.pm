@@ -219,6 +219,7 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         'AboutVersion' => 'Versiune',
         'AboutTeam' => 'Echipa',
         'AboutWho' => 'Christian Jodar (Tian): Manager de proiect, programator
+Kerenoc: Menținător de proiect, programator
 Nyall Dawson (Zombiepig) : Programator
 TPF : Programator
 Adolfo González : Programator

@@ -219,6 +219,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'AboutVersion' => 'Verze',
         'AboutTeam' => 'Tým',
         'AboutWho' => 'Christian Jodar (Tian): Project manager, Programmer
+Kerenoc: Správce projektu, Programmer
 Nyall Dawson (Zombiepig): Programmer
 TPF: Programmer
 Adolfo González: Programmer

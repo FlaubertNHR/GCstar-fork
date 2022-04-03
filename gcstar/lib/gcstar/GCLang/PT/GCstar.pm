@@ -219,6 +219,7 @@ pode usar o <b>botão abaixo dos detalhes do item</b>.',
         'AboutVersion' => 'Versão',
         'AboutTeam' => 'Equipe',
         'AboutWho' => 'Christian Jodar (Tian) : Gerente de projeto, Programador
+Kerenoc: Mantenedor do projeto, Programador
 Nyall Dawson (Zombiepig) : Programador
 TPF : Programador
 Adolfo González : Programador

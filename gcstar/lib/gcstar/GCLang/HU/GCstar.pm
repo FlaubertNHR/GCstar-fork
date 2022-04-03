@@ -218,7 +218,8 @@ hogy melyik oldalról valók az információk.',
         'AboutDesc' => 'Személyes gyűjteménykezelő',
         'AboutVersion' => 'Verzió',
         'AboutTeam' => 'Csapat',
-        'AboutWho' => 'Christian Jodar (Tian): Project menedzser, Programozó
+        'AboutWho' => 'Christian Jodar (Tian): Project menedzser, programozó
+Kerenoc: Project karbantartás, programozó
 Nyall Dawson (Zombiepig): Programozó
 TPF: Programozó
 Adolfo González: Programozó

@@ -218,6 +218,7 @@ kunt u gebruik maken van de <b>onderstaande knop item details</b>.',
         'AboutVersion' => 'Versie',
         'AboutTeam' => 'Team',
         'AboutWho' => 'Christian Jodar (Tian): projectbeheerder, programmeur
+Kerenoc: projectbeheerder, programmeur
 Nyall Dawson (Zombiepig): programmeur
 TPF: programmeur
 Adolfo González: programmeur

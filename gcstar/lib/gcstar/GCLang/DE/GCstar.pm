@@ -219,6 +219,7 @@ Webseite, von der die Informationen stammen.',
         'AboutVersion' => 'Version',
         'AboutTeam' => 'Team',
         'AboutWho' => 'Christian Jodar (Tian) : Projektmanager, Programmierer
+Kerenoc : Projektbetreuer , Programmierer
 Nyall Dawson (Zombiepig) : Programmierer
 TPF : Programmierer
 Adolfo González : Programmierer

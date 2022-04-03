@@ -218,7 +218,8 @@ may use the <b>button below item details</b>.',
         'AboutDesc' => 'Collection manager',
         'AboutVersion' => 'Versi',
         'AboutTeam' => 'Tim',
-        'AboutWho' => 'Christian Jodar (Tian): Manajer Proyek, Programmer
+        'AboutWho' => 'Christian Jodar (Tian): Manajer proyek, programmer
+Kerenoc: Pemeliharaan proyek, programmer
 Nyall Dawson (Zombiepig): Programmer
 TPF: Programmer
 Adolfo González: Programmer

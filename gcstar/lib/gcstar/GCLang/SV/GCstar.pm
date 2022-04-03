@@ -216,6 +216,7 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'AboutVersion' => 'Version',
         'AboutTeam' => 'Team',
         'AboutWho' => 'Christian Jodar (Tian): Projektföreståndare, Programmerare
+Kerenoc : Projektunderhållare, Programmerare
 Nyall Dawson (Zombiepig): Programmerare
 TPF: Programmerare
 Adolfo González: Programmerare

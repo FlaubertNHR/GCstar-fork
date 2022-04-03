@@ -200,6 +200,7 @@
         'AboutVersion' => '版本',
         'AboutTeam' => '團隊',
         'AboutWho' => 'Christian Jodar (Tian): Project manager, Programmer
+Kerenoc: Project manager, Programmer
 Nyall Dawson (Zombiepig): Programmer
 TPF: Programmer
 Adolfo González: Programmer

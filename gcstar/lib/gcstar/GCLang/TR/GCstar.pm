@@ -223,6 +223,7 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'AboutVersion' => 'Sürüm',
         'AboutTeam' => 'Takım',
         'AboutWho' => 'Christian Jodar (Tian): Proje Yöneticisi, Programcı
+Kerenoc: Proje yürütücüsü, Programcı
 Nyall Dawson (Zombiepig): Programcı
 TPF: Programcı
 Adolfo González: Programcı

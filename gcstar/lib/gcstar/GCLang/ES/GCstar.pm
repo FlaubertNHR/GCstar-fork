@@ -219,7 +219,8 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'AboutDesc' => 'Gestión de Colecciones',
         'AboutVersion' => 'Versión',
         'AboutTeam' => 'Equipo',
-        'AboutWho' => 'Christian Jodar (Tian) : Gestión del proyecto, Programación
+        'AboutWho' => 'Christian Jodar (Tian) : Creador del proyecto, programación
+Kerenoc : Mantenimiento del proyecto, programación
 Nyall Dawson (Zombiepig) : Programación
 TPF : Programación
 Adolfo González Blázquez : Programación

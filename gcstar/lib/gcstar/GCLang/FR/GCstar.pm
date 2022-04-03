@@ -230,7 +230,8 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'AboutDesc' => 'Gestionnaire de collections personnelles',
         'AboutVersion' => 'Version',
         'AboutTeam' => 'Équipe',
-        'AboutWho' => 'Christian Jodar (Tian) : Gestionnaire du projet, Programmeur
+        'AboutWho' => 'Christian Jodar (Tian) : Créateur du projet, programmeur
+Kerenoc : Mainteneur du projet, programmeur
 Nyall Dawson (Zombiepig) : Programmeur
 TPF : Programmeur
 Adolfo González : Programmeur

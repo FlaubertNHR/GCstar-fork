@@ -219,7 +219,8 @@ may use the <b>button below item details</b>.',
         'AboutDesc' => 'Personal collections manager',
         'AboutVersion' => 'Version',
         'AboutTeam' => 'Team',
-        'AboutWho' => 'Christian Jodar (Tian): Project manager, Programmer
+        'AboutWho' => 'Christian Jodar (Tian): Project creator, programmer
+Kerenoc: Project maintainer, programmer
 Nyall Dawson (Zombiepig): Programmer
 TPF: Programmer
 Adolfo González: Programmer

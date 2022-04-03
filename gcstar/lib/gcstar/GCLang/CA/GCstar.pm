@@ -220,6 +220,7 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         'AboutVersion' => 'Versió',
         'AboutTeam' => 'Equip',
         'AboutWho' => 'Christian Jodar (Tian): Gestió del projecte, Programació
+Kerenoc: Mantenidor del projecte, Programació
 Nyall Dawson (Zombiepig): Programació
 TPF: Programació
 Adolfo González: Programació

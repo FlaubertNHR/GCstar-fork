@@ -219,6 +219,7 @@
         'AboutVersion' => 'Версия',
         'AboutTeam' => 'Команда',
         'AboutWho' => 'Christian Jodar (Tian): Руководитель проекта, Программист
+Kerenoc: Сопровождающий проекта, Программист
 Nyall Dawson (Zombiepig): Программист
 TPF: Программист
 Adolfo González: Программист

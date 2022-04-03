@@ -218,7 +218,8 @@
         'AboutDesc' => 'Менеджер колекцій',
         'AboutVersion' => 'Версія',
         'AboutTeam' => 'Команда',
-        'AboutWho' => 'Tian: Керівник проекту, програміст
+        'AboutWho' => 'Tian: керівник проекту, програміст
+Kerenoc: супроводжувач проекту, програміст
 Nyall Dawson (Zombiepig): програміст
 TPF: програміст        
 Adolfo González : програміст

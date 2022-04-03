@@ -220,6 +220,7 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
         'AboutVersion' => 'Versión',
         'AboutTeam' => 'Equipo',
         'AboutWho' => 'Christian Jodar (Tian): Gestión do proxecto, Programador
+Kerenoc : Mantemento do proxecto, programador
 Nyall Dawson (Zombiepig): Programador
 TPF: Programador
 Adolfo González: Programador

@@ -220,6 +220,7 @@ search plugins) προορίζονται για <b>προσωπική χρήση
         'AboutVersion' => 'Έκδοση',
         'AboutTeam' => 'Ομάδα',
         'AboutWho' => 'Christian Jodar (Tian): Υπεύθυνος του project, Προγραμματιστής
+Kerenoc: Συντηρητής του project, Προγραμματιστής
 Nyall Dawson (Zombiepig): Προγραμματιστής
 TPF: Προγραμματιστής
 Adolfo González: Προγραμματιστής
