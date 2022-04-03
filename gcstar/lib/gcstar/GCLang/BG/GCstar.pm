@@ -216,7 +216,7 @@
         'RandomOkTip'=> 'Приемане на този филм',
         
         'AboutTitle' => 'Относно GCstar',
-        'AboutDesc' => 'Gtk3 каталог на филми',
+        'AboutDesc' => 'каталог на филми',
         'AboutVersion' => 'Версия',
         'AboutTeam' => 'Екип',
         'AboutWho' => 'Christian Jodar (Tian): Мениджър на проекта, Програмист

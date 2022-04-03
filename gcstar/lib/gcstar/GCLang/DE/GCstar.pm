@@ -215,7 +215,7 @@ Webseite, von der die Informationen stammen.',
         'RandomOkTip'=> 'Diesen Vorschlag akzeptieren',
         
         'AboutTitle' => 'Über GCstar',
-        'AboutDesc' => 'Gtk3 Sammlungs Manager',
+        'AboutDesc' => 'Sammlungs Manager',
         'AboutVersion' => 'Version',
         'AboutTeam' => 'Team',
         'AboutWho' => 'Christian Jodar (Tian) : Projektmanager, Programmierer
