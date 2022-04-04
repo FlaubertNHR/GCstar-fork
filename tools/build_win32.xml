@@ -80,7 +80,7 @@
             <fileset dir="${src}">
                 <include name="LICENSE"/>
                 <include name="lib/**"/>
-                <include name="bin/gcstar.pl"/>
+                <include name="bin/gcstar"/>
                 <include name="share/gcstar/**"/>
             </fileset>
         </copy>

@@ -1,5 +1,5 @@
 
-"%PERL%\site\bin\pp.bat" -o gcstar.exe -B gcstar.pl ^
+"%PERL%\site\bin\pp.bat" -o gcstar.exe -B gcstar ^
  -gui ^
  -M locale ^
  -M filetest ^
