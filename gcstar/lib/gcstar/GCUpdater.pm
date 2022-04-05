@@ -75,8 +75,22 @@ my $INDEX_FILE = 'list_file_digests.txt';
             my $key = $_;
             $key =~ s|.*/lib/gcstar/||;
             open (my $fh, '<', $_);
-            $digests->{$key} = [-s $_, Digest::MD5->new->addfile($fh)->hexdigest];
+            my $digest = Digest::MD5->new->addfile($fh)->hexdigest;
+            $digests->{$key} = [-s $_, $digest];
             close $fh;
+            open (my $fh1, '<', $_);
+            binmode($fh1);
+            my $md5 = Digest::MD5->new;
+            my $nb0 = 0;
+            my $nb1 = 0;
+            while (<$fh1>) {
+            	$nb0 += (length $_);
+            	$_ =~ s/\r//g;
+            	$nb1 += (length $_);
+                $md5->add($_);
+            }
+            print "$key ".$md5->hexdigest." ".$digest." $nb0 $nb1 \n";
+            close($fh1);
         }
         print "\nFiles: ".scalar @{$files}."\n";
         open (my $fh, ">" , localName($fileName));
