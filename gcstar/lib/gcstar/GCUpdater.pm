@@ -73,10 +73,12 @@ my $INDEX_FILE = 'list_modified_files.txt';
 
         foreach (@{$files})
         {
-        	print "\n".$_;
+        	open (my $fh, '<', $_);
+        	print "\n".$_."|".(-s $_)."|".Digest::MD5->new->addfile($fh)->hexdigest;
+        	close $fh;
         }
-        print scalar @{$files};       
-        print $self->{baseInstallation};
+        print "\nFiles: ".scalar @{$files};       
+        print "\nDirectory: ".$self->{baseInstallation}."\n";
     }
     sub abort
     {
