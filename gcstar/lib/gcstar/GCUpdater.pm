@@ -28,8 +28,9 @@ use strict;
 
 use LWP;
 use Digest::MD5 qw(md5 md5_hex md5_base64);
+use File::Find;
 
-my $BASE_URL = 'http://gitlab.com/Kerenoc/GCstar/raw/v';
+my $BASE_URL = 'http://gitlab.com/Kerenoc/GCstar/gcstar/lib/gcstar';
 my $INDEX_FILE = 'list_modified_files.txt';
 
 {
@@ -44,6 +45,7 @@ my $INDEX_FILE = 'list_modified_files.txt';
     {
         my ($proto, $lang, $baseDir, $toBeUpdated, $version) = @_;
         my $class = ref($proto) || $proto;
+        
         my $self  = {
             lang => $lang,
             baseUrl => $BASE_URL.$version.'_U/gcstar/lib/gcstar/',
@@ -58,10 +60,29 @@ my $INDEX_FILE = 'list_modified_files.txt';
         return $self;
     }
 
+    sub computeHashes
+    {
+    	my ($self) = @_;
+    	
+    	print "Computing hash codes of files\n";
+    	print $self->{baseInstallation};
+    	
+
+        my $files = [];
+        File::Find::find( sub { push @{$files}, $File::Find::name if (-r $_ && $_ =~ m/.pm$/);  }, $self->{baseInstallation});
+
+        foreach (@{$files})
+        {
+        	print "\n".$_;
+        }
+        print scalar @{$files};       
+        print $self->{baseInstallation};
+    }
     sub abort
     {
         my ($self, $msg) = @_;
         print "$msg\n";
+        $self->computeHashes();
         exit 1;
     }
 
