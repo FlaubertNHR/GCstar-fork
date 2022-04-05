@@ -30,8 +30,8 @@ use LWP;
 use Digest::MD5 qw(md5 md5_hex md5_base64);
 use File::Find;
 
-my $BASE_URL = 'http://gitlab.com/Kerenoc/GCstar/gcstar/lib/gcstar';
-my $INDEX_FILE = 'list_modified_files.txt';
+my $BASE_URL = 'http://gitlab.com/Kerenoc/GCstar/-/raw/main/gcstar/lib/gcstar/';
+my $INDEX_FILE = 'list_file_digests.txt';
 
 {
     package GCRealUpdater;
@@ -45,10 +45,10 @@ my $INDEX_FILE = 'list_modified_files.txt';
     {
         my ($proto, $lang, $baseDir, $toBeUpdated, $version) = @_;
         my $class = ref($proto) || $proto;
-        
+
         my $self  = {
             lang => $lang,
-            baseUrl => $BASE_URL.$version.'_U/gcstar/lib/gcstar/',
+            baseUrl => $BASE_URL,
             baseInstallation => $baseDir.'/',
             toBeUpdated => $toBeUpdated
         };
@@ -60,31 +60,38 @@ my $INDEX_FILE = 'list_modified_files.txt';
         return $self;
     }
 
-    sub computeHashes
+    sub computeDigests
     {
-    	my ($self) = @_;
-    	
-    	print "Computing hash codes of files\n";
-    	print $self->{baseInstallation};
-    	
+        my ($self, $fileName) = @_;
+
+        print "Building index file with hashes $fileName \n";
 
         my $files = [];
         File::Find::find( sub { push @{$files}, $File::Find::name if (-r $_ && $_ =~ m/.pm$/);  }, $self->{baseInstallation});
 
+        my $digests = {};
         foreach (@{$files})
         {
-        	open (my $fh, '<', $_);
-        	print "\n".$_."|".(-s $_)."|".Digest::MD5->new->addfile($fh)->hexdigest;
-        	close $fh;
+            my $key = $_;
+            $key =~ s|.*/lib/gcstar/||;
+            open (my $fh, '<', $_);
+            $digests->{$key} = [-s $_, Digest::MD5->new->addfile($fh)->hexdigest];
+            close $fh;
         }
-        print "\nFiles: ".scalar @{$files};       
+        print "\nFiles: ".scalar @{$files}."\n";
+        open (my $fh, ">" , localName($fileName));
+        while (my ($k,$v) = each %{$digests})
+        {
+            print $fh "\n".$k."|".@{$v}[0]."|".@{$v}[1];
+        }
+        close $fh;
         print "\nDirectory: ".$self->{baseInstallation}."\n";
     }
+
     sub abort
     {
         my ($self, $msg) = @_;
         print "$msg\n";
-        $self->computeHashes();
         exit 1;
     }
 
@@ -115,18 +122,47 @@ my $INDEX_FILE = 'list_modified_files.txt';
         return 0;
     }
 
-    sub updateNext
+    sub updateFiles
     {
         my $self = shift;
 
-        my $file = $self->{filesList}->[$self->{next}];
-        print "Saving in ",$self->{baseInstallation}.$file,"\n";
-        mkpath(localName(dirname($self->{baseInstallation}.$file)));
-        my $response = $self->{browser}->get($self->{baseUrl}.$file, ':content_file' => $self->{baseInstallation}.$file);
+        # update file if sizes are different or digests are different
+        foreach my $item(@{$self->{filesList}})
+        {
+            my ($f, $s, $d) = split /\|/, $item;
+            my $fileName = localName($self->{baseInstallation}.$f);
+            if (defined $f && -r $fileName)
+            {
+                my $fileSize = -s $fileName;
+                if ($s ne $fileSize)
+                {
+                    # different sizes => update
+                    $self->updateFile($fileName);
+                }
+                else
+                {
+                    open (my $fh, '<', $fileName);
+                    my $fileDigest = Digest::MD5->new->addfile($fh)->hexdigest;
+                    close $fh;
+                    # different digests => update
+                    $self->updateFile($fileName) if ($d ne $fileDigest);
+                }
+            }
+        }
+    }
+
+    sub updateFile
+    {
+        my ($self, $fileName) = @_;
+
+        print "Updating ",$fileName,"\n";
+        mkpath($fileName) if ! -r $fileName;
+        my $file = $fileName;
+        $file =~ s|.*/lib/gcstar/||;
+        my $response = $self->{browser}->get($self->{baseUrl}.$file, ':content_file' => $fileName."new");
         if (!$response->is_success)
         {
             print $response->message, "\n";
-            #print $self->{lang}->{UpdateFileNotFound},"\n";
         }
         $self->{next}++;
     }
@@ -134,10 +170,20 @@ my $INDEX_FILE = 'list_modified_files.txt';
     sub getIndex
     {
         my $self = shift;
+
+        # download a file containing all the digests for the source files
         print "Getting index file ".$self->{baseUrl}.$INDEX_FILE."\n";
         my $response = $self->{browser}->get($self->{baseUrl}.$INDEX_FILE, ':content_file' => $self->{baseInstallation}.$INDEX_FILE);
-        $self->abort("!!! ".$self->{lang}->{UpdateNone}) if !$response->is_success;
-        print "Saving in ".$self->{baseInstallation}.$INDEX_FILE."\n";
+        if (!$response->is_success)
+        {
+            if (! -r $self->{baseInstallation}.$INDEX_FILE)
+            {
+                $self->computeDigests($self->{baseInstallation}.$INDEX_FILE);
+                $self->abort("!!! ".$self->{lang}->{UpdateNone});
+                return;
+            }
+        }
+        print "Using ".$self->{baseInstallation}.$INDEX_FILE."\n";
         open INDEX, localName($self->{baseInstallation}.$INDEX_FILE);
         $self->{filesList} = [];
         while (<INDEX>)
@@ -156,7 +202,6 @@ my $INDEX_FILE = 'list_modified_files.txt';
         $self->getIndex if ( !defined $self->{total});
         return $self->{total};
     }
-
 }
 
 {
@@ -215,14 +260,10 @@ my $INDEX_FILE = 'list_modified_files.txt';
 
         my $count = $self->{updater}->total;
         print $self->{lang}->{UpdateNone},"\n" if !$count;
-        for (my $i = 0; $i < $count; $i++)
-        {
-            print $i+1," / $count : ",$self->{updater}->getNextFile,"\n";
-            $self->{updater}->updateNext;
-        }
+        print "Updating ".$count." files\n";
+        $self->{updater}->updateFiles();
+        print "Updating ended\n";
     }
 }
-
-
 
 1;
