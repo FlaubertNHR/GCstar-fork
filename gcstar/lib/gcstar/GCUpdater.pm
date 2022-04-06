@@ -150,7 +150,7 @@ my $INDEX_FILE = 'list_file_digests.txt';
                 return;
             }
         }
-        print "Using ".$self->{baseInstallation}.$self->{indexFile}."\n";
+        print "Using index file ".$self->{baseInstallation}.$self->{indexFile}."\n";
         open INDEX, localName($self->{baseInstallation}.$self->{indexFile});
         $self->{filesList} = [];
         while (<INDEX>)
@@ -227,7 +227,7 @@ my $INDEX_FILE = 'list_file_digests.txt';
 
         my $count = $self->{updater}->total;
         print $self->{lang}->{UpdateNone},"\n" if !$count;
-        print "Updating ".$count." files\n";
+        print "Checking ".$count." files\n";
         $self->{updater}->updateFiles();
         print "Updating ended\n";
     }
