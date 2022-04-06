@@ -3,16 +3,27 @@ image: alpine:3.7
 #image: inikolaev/jdk-ant
 
 stages: 
-    - build_packages
+    - build
     
 .prepareDebian:
     stage: prepare
     script:
         - echo "Prepare Start"
         - apt install rpm perl-base libgtk3-perl
+compute_digests:
+    stage: build
+    script:
+        - echo "Computing digests"
+        - cd gcstar/lib/gcstar
+        - sh ../../../tools/computeDigests.sh
+        - ls -l list_file_digests.txt
+    artifacts:
+        paths:
+        - gcstar/lib/gcstar/list_file_digests.txt
+        name: "digests"
 
 build_packages:
-    stage: build_packages
+    stage: build
     when : manual
     script:
         - echo "Start building packages"
