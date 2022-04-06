@@ -30,7 +30,9 @@ use LWP;
 use Digest::MD5 qw(md5 md5_hex md5_base64);
 use File::Find;
 
-my $BASE_URL = 'http://gitlab.com/Kerenoc/GCstar/-/raw/main/gcstar/lib/gcstar/';
+my $REPO_URL = 'http://gitlab.com/Kerenoc/GCstar/-/';
+my $BASE_URL = $REPO_URL.'raw/main/gcstar/lib/gcstar/';
+my $INDEX_URL = $REPO_URL.'jobs/artifacts/main/raw/list_file_digests.txt?job=compute_digests';
 my $INDEX_FILE = 'list_file_digests.txt';
 
 {
@@ -49,6 +51,8 @@ my $INDEX_FILE = 'list_file_digests.txt';
         my $self  = {
             lang => $lang,
             baseUrl => $BASE_URL,
+			indexUrl => $INDEX_URL,
+			indexFile => $INDEX_FILE,
             baseInstallation => $baseDir.'/',
             toBeUpdated => $toBeUpdated
         };
@@ -67,7 +71,8 @@ my $INDEX_FILE = 'list_file_digests.txt';
         print "Building index file with hashes $fileName \n";
 
         my $files = [];
-        File::Find::find( sub { push @{$files}, $File::Find::name if (-r $_ && $_ =~ m/.pm$/);  }, $self->{baseInstallation});
+        File::Find::find( sub { push @{$files}, $File::Find::name if (-r $_ && $_ =~ m/.pm$/); },
+						  $self->{baseInstallation});
 
         my $digests = {};
         foreach (@{$files})
@@ -164,7 +169,7 @@ my $INDEX_FILE = 'list_file_digests.txt';
         mkpath($fileName) if ! -r $fileName;
         my $file = $fileName;
         $file =~ s|.*/lib/gcstar/||;
-        my $response = $self->{browser}->get($self->{baseUrl}.$file, ':content_file' => $fileName."new");
+        my $response = $self->{browser}->get($self->{baseUrl}.$file, ':content_file' => $fileName);
         if (!$response->is_success)
         {
             print $response->message, "\n";
@@ -177,20 +182,20 @@ my $INDEX_FILE = 'list_file_digests.txt';
         my $self = shift;
 
         # download a file containing all the digests for the source files from Gitlab CI
-        print "Getting index file from Gitlab repository"\n";
-        my $digestsURL = "https://gitlab.com/Kerenoc/GCstar/-/jobs/artifacts/main/raw/list_file_digests.txt?job=compute_digests";
-        my $response = $self->{browser}->get($digestsURL, ':content_file' => $self->{baseInstallation}.$INDEX_FILE);
+        print "Getting index file from Gitlab repository\n";
+        my $response = $self->{browser}->get($self->{indexUrl},
+									         ':content_file' => $self->{baseInstallation}.$self->{indexFile});
         if (!$response->is_success)
         {
-            if (! -r $self->{baseInstallation}.$INDEX_FILE)
+            if (! -r $self->{baseInstallation}.$self->{indexFile})
             {
-                $self->computeDigests($self->{baseInstallation}.$INDEX_FILE);
+                $self->computeDigests($self->{baseInstallation}.$self->{indexFile});
                 $self->abort("!!! ".$self->{lang}->{UpdateNone});
                 return;
             }
         }
-        print "Using ".$self->{baseInstallation}.$INDEX_FILE."\n";
-        open INDEX, localName($self->{baseInstallation}.$INDEX_FILE);
+        print "Using ".$self->{baseInstallation}.$self->{indexFile}."\n";
+        open INDEX, localName($self->{baseInstallation}.$self->{indexFile});
         $self->{filesList} = [];
         while (<INDEX>)
         {
