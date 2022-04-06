@@ -51,8 +51,8 @@ my $INDEX_FILE = 'list_file_digests.txt';
         my $self  = {
             lang => $lang,
             baseUrl => $BASE_URL,
-			indexUrl => $INDEX_URL,
-			indexFile => $INDEX_FILE,
+            indexUrl => $INDEX_URL,
+            indexFile => $INDEX_FILE,
             baseInstallation => $baseDir.'/',
             toBeUpdated => $toBeUpdated
         };
@@ -62,49 +62,6 @@ my $INDEX_FILE = 'list_file_digests.txt';
         $self->{total} = undef;
 
         return $self;
-    }
-
-    sub computeDigests
-    {
-        my ($self, $fileName) = @_;
-
-        print "Building index file with hashes $fileName \n";
-
-        my $files = [];
-        File::Find::find( sub { push @{$files}, $File::Find::name if (-r $_ && $_ =~ m/.pm$/); },
-						  $self->{baseInstallation});
-
-        my $digests = {};
-        foreach (@{$files})
-        {
-            my $key = $_;
-            $key =~ s|.*/lib/gcstar/||;
-            open (my $fh, '<', $_);
-            my $digest = Digest::MD5->new->addfile($fh)->hexdigest;
-            $digests->{$key} = $digest;
-            close $fh;
-            open (my $fh1, '<', $_);
-            binmode($fh1);
-            my $md5 = Digest::MD5->new;
-            my $nb0 = 0;
-            my $nb1 = 0;
-            while (<$fh1>) {
-            	$nb0 += (length $_);
-            	$_ =~ s/\r//g;
-            	$nb1 += (length $_);
-                $md5->add($_);
-            }
-            print "$key ".$md5->hexdigest." ".$digest." $nb0 $nb1 \n";
-            close($fh1);
-        }
-        print "\nFiles: ".scalar @{$files}."\n";
-        open (my $fh, ">" , localName($fileName));
-        while (my ($k,$v) = each %{$digests})
-        {
-            print $fh "\n".$k."|".$v;
-        }
-        close $fh;
-        print "\nDirectory: ".$self->{baseInstallation}."\n";
     }
 
     sub abort
@@ -184,12 +141,11 @@ my $INDEX_FILE = 'list_file_digests.txt';
         # download a file containing all the digests for the source files from Gitlab CI
         print "Getting index file from Gitlab repository\n";
         my $response = $self->{browser}->get($self->{indexUrl},
-									         ':content_file' => $self->{baseInstallation}.$self->{indexFile});
+                                             ':content_file' => $self->{baseInstallation}.$self->{indexFile});
         if (!$response->is_success)
         {
             if (! -r $self->{baseInstallation}.$self->{indexFile})
             {
-                $self->computeDigests($self->{baseInstallation}.$self->{indexFile});
                 $self->abort("!!! ".$self->{lang}->{UpdateNone});
                 return;
             }
