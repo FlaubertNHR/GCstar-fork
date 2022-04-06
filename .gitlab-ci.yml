@@ -4,27 +4,23 @@ image: alpine:3.7
 
 stages: 
     - build
-    
-.prepareDebian:
-    stage: prepare
-    script:
-        - echo "Prepare Start"
-        - apt install rpm perl-base libgtk3-perl
+
 compute_digests:
     stage: build
+    when: manual
     script:
         - echo "Computing digests"
         - cd gcstar/lib/gcstar
         - sh ../../../tools/computeDigests.sh
-        - ls -l list_file_digests.txt
+        - mv list_file_digests.txt ../../..
     artifacts:
-        paths:
-        - gcstar/lib/gcstar/list_file_digests.txt
         name: "digests"
+        paths:
+        - list_file_digests.txt
 
 build_packages:
     stage: build
-    when : manual
+    when: manual
     script:
         - echo "Start building packages"
         - apk -U update
