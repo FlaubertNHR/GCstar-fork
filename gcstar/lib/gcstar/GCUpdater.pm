@@ -76,7 +76,7 @@ my $INDEX_FILE = 'list_file_digests.txt';
             $key =~ s|.*/lib/gcstar/||;
             open (my $fh, '<', $_);
             my $digest = Digest::MD5->new->addfile($fh)->hexdigest;
-            $digests->{$key} = [-s $_, $digest];
+            $digests->{$key} = $digest;
             close $fh;
             open (my $fh1, '<', $_);
             binmode($fh1);
@@ -96,7 +96,7 @@ my $INDEX_FILE = 'list_file_digests.txt';
         open (my $fh, ">" , localName($fileName));
         while (my ($k,$v) = each %{$digests})
         {
-            print $fh "\n".$k."|".@{$v}[0]."|".@{$v}[1];
+            print $fh "\n".$k."|".$v;
         }
         close $fh;
         print "\nDirectory: ".$self->{baseInstallation}."\n";
@@ -143,24 +143,15 @@ my $INDEX_FILE = 'list_file_digests.txt';
         # update file if sizes are different or digests are different
         foreach my $item(@{$self->{filesList}})
         {
-            my ($f, $s, $d) = split /\|/, $item;
+            my ($f, $d) = split /\|/, $item;
             my $fileName = localName($self->{baseInstallation}.$f);
             if (defined $f && -r $fileName)
             {
-                my $fileSize = -s $fileName;
-                if ($s ne $fileSize)
-                {
-                    # different sizes => update
-                    $self->updateFile($fileName);
-                }
-                else
-                {
-                    open (my $fh, '<', $fileName);
-                    my $fileDigest = Digest::MD5->new->addfile($fh)->hexdigest;
-                    close $fh;
-                    # different digests => update
-                    $self->updateFile($fileName) if ($d ne $fileDigest);
-                }
+                open (my $fh, '<', $fileName);
+                my $fileDigest = Digest::MD5->new->addfile($fh)->hexdigest;
+                close $fh;
+                # different digests => update
+                $self->updateFile($fileName) if ($d ne $fileDigest);
             }
         }
     }
