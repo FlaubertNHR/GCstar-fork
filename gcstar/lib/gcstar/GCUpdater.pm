@@ -176,9 +176,10 @@ my $INDEX_FILE = 'list_file_digests.txt';
     {
         my $self = shift;
 
-        # download a file containing all the digests for the source files
-        print "Getting index file ".$self->{baseUrl}.$INDEX_FILE."\n";
-        my $response = $self->{browser}->get($self->{baseUrl}.$INDEX_FILE, ':content_file' => $self->{baseInstallation}.$INDEX_FILE);
+        # download a file containing all the digests for the source files from Gitlab CI
+        print "Getting index file from Gitlab repository"\n";
+        my $digestsURL = "https://gitlab.com/Kerenoc/GCstar/-/jobs/artifacts/main/raw/list_file_digests.txt?job=compute_digests";
+        my $response = $self->{browser}->get($digestsURL, ':content_file' => $self->{baseInstallation}.$INDEX_FILE);
         if (!$response->is_success)
         {
             if (! -r $self->{baseInstallation}.$INDEX_FILE)
