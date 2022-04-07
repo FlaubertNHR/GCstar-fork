@@ -52,7 +52,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isGame} = 1;
             }
-            elsif (($tagname eq 'li') && ($attr->{class} eq 'media') && $self->{isGame} eq 1)
+            elsif (($tagname eq 'li') && ($attr->{class} =~ m/media/) && $self->{isGame} eq 1)
             {
                 $self->{isGame} = 2;
             }
@@ -153,9 +153,12 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{curInfo}->{boxpic} =~ s/https:/http:/;
                 $self->{isBox} = 0;
             }
-            elsif ($tagname eq 'div' && $attr->{class} eq 'gameObject')
+            elsif ($tagname eq 'div' && ($attr->{class} eq 'gameObject' || $attr->{class} =~ m/game-module/))
             {
                 $self->{isGame} = 1;
+                $self->{isDeveloper} = 0;
+                $self->{isEditor} = 0;
+                $self->{isGenre} = 0;
             }
             elsif ($tagname eq 'dl' && $attr->{class} eq 'pod-objectStats-additional')
             {
@@ -189,7 +192,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isBox} = 1;
             }
-            elsif (($tagname eq 'li') && ($attr->{class} eq 'pod-objectStats__item') && ($self->{isGame}))
+            elsif (($tagname eq 'div') && ($attr->{class} =~  m/pod-object-stats/) && ($self->{isGame}))
             {
                 $self->{isEditor} = 0;
                 $self->{isDeveloper} = 0;
@@ -199,7 +202,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{curInfo}->{description} = $attr->{content};
             }
-            elsif (($tagname eq 'div') && ($attr->{class} eq 'gs-score__cell'))
+            elsif (($tagname eq 'div') && ($attr->{class} =~  'average-score__score'))
             {
                 $self->{isRating} = 1 if ! $self->{curInfo}->{ratingpress};
             }
@@ -244,6 +247,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         $origtext =~ s/^\s+//;
         # Enleve les blancs en fin de chaine
         $origtext =~ s/\s+$//;
+        return if $origtext eq '';
         if ($self->{parsingList})
         {
             if ($self->{isName} eq 1)
@@ -380,11 +384,11 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isEditor} = 1;
             }
-            elsif (($origtext eq 'Developed by:')&& ($self->{isGame}))
+            elsif (($origtext eq 'Developed by:') && ($self->{isGame}))
             {
                 $self->{isDeveloper} = 1;
             }
-            elsif (($origtext eq 'Genre(s):')&& ($self->{isGame}))
+            elsif (($origtext eq 'Genre(s):') && ($self->{isGame}))
             {
                 $self->{isGenre} = 1;
             }
@@ -414,7 +418,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{curInfo}->{released} = $date;
                 $self->{isReleased} = 0;         
             }
-            elsif ($origtext =~ m/First Released/i)
+            elsif ($origtext =~ m/First Released/i && $self->{isGame} eq 1)
             {
                 $self->{isReleased} = 1;
             }
@@ -513,10 +517,6 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         if ($self->{parsingTips})
         {
-
-            ## It takes too much time
-            # $html =~ s|<li class="guideAct"><a href="(.+)">Go to Online Walkthrough|'<tpfdebuttpf>' . $self->RecupSolution($1) . '<tpffintpf>'|ge;
-
             if ($self->{curInfo}->{exclusive} ne 1)
             {
                 if ($html =~ m|<a href="#(.+?)" data-toggle="tab" rel="nofollow">$self->{curInfo}->{platform}</a>|i)
