@@ -11,7 +11,7 @@
 <style type="text/css">
 
 body {
-	color:black;
+	color : black;
 	background-color : white;
 	font-family : arial, sans-serif;
 	font-size : 12px;
@@ -24,10 +24,10 @@ td {
 }
 
 h1 {
-	font-size:130%;
-	font-weight:bold;
+	font-size : 130%;
+	font-weight : bold;
 	border-bottom : solid black 1px;
-	margin:0px;
+	margin : 0px;
 }
 
 .borrowed1 {
@@ -35,7 +35,7 @@ h1 {
 
 #footer {
 	border-top : solid black 1px;	
-	font-size:small;
+	font-size : small;
 	color : #666;
 }
 a {
@@ -47,8 +47,8 @@ a:hover {
 	text-decoration : underline;
 }
 #total {
-	float: right;
-	font-weight: bold;
+	float : right;
+	font-weight : bold;
 }
 .title {
  	font-size : 110%;
