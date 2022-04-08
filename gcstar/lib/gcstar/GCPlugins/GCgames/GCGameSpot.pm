@@ -192,7 +192,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isBox} = 1;
             }
-            elsif (($tagname eq 'div') && ($attr->{class} =~  m/pod-object-stats/) && ($self->{isGame}))
+            elsif (($attr->{class} =~  m/pod-object-stats/ || $attr->{class} =~ m/pod-videos/) && ($self->{isGame}))
             {
                 $self->{isEditor} = 0;
                 $self->{isDeveloper} = 0;
