@@ -353,7 +353,7 @@ use GCExport::GCExportBase;
         }
         else
         {
-            $template =~ s/ /_/;
+            $template =~ s/ /_/g;
             if ($self->{isGeneric}->{$template})
             {
                 $file = $self->{genericModelsDir}.'/'.$template;
