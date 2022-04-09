@@ -587,7 +587,9 @@ use LWP::Protocol::https;
 sub downloadFile
 {
     my ($url, $dest, $settings) = @_;
-        my $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE};
+        my $debugPhase = 0;
+        $debugPhase = 3 if $settings->{options}->cacheWeb;
+        $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE} if ($debugPhase eq 0);
         my $debugFile;
         $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url)
             if ($debugPhase > 0);
@@ -635,6 +637,7 @@ sub downloadFile
         else
         {
             local $/;
+            print "\nPage in cache ".$debugFile." ";
             open DEBUG_FILE, "<:raw", "$debugFile";
             $result = <DEBUG_FILE>;
             close DEBUG_FILE;

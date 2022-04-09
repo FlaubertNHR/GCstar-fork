@@ -390,7 +390,7 @@ mbnoimi@gmail.com',
         'OptionsArticles' => 'مقطع التعريف (كل مقطع مفصول عن الآخر بفاصلة)',
         'OptionsSearchStop' => 'السماح بإحباط عملية البحث',
         'OptionsBigPics' => 'إستعمال الصور بقياس كبير في حال توفرهم',
-
+        'OptionsCacheWeb' => 'Locally cache web pages in folder',
         'OptionsAlwaysOriginal' => 'استعمل العنوان الرئيسي كعنوان أصلي إن لم يتم تخصيصه',
         'OptionsRestoreAccelerators' => 'إستعادة الإختصارات الإفتراضية',
         'OptionsHistory' => 'حجم المحفوظات',

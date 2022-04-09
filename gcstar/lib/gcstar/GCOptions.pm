@@ -177,6 +177,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 cdDevice         => '/dev/cd',
                 useStars         => 1,
                 bigPics          => 0,
+                cacheWeb         => 0,
                 listPaneSplit    => 10000,  # Big value to make sure it's hidden by default
                 displayMenuBar   => 1
             ); 
@@ -529,6 +530,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{askImport}->set_active($self->{options}->askImport);
         $self->{searchStop}->set_active($self->{options}->searchStop);
         $self->{bigPics}->set_active($self->{options}->bigPics);
+        $self->{cacheWeb}->set_active($self->{options}->cacheWeb);
         
         $self->{langOption}->setValue($self->{options}->lang);
         $self->{styleOption}->setValue($self->{options}->style);
@@ -560,11 +562,11 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         $self->{historysize}->set_value($self->{options}->historysize);
 
-         # Picture size for detailed mode
+        # Picture size for detailed mode
         $self->{options}->detailImgSize($self->{options}->listImgSize)
             if ! $self->{options}->exists('detailImgSize');
 
-       $self->{model}->{preferences}->details($self->{model}->{commonFields}->{title})
+        $self->{model}->{preferences}->details($self->{model}->{commonFields}->{title})
             if ! $self->{model}->{preferences}->exists('details');
         $self->{details} = $self->{model}->{preferences}->details;
         
@@ -637,6 +639,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{options}->askImport(($self->{askImport}->get_active) ? 1 : 0);
         $self->{options}->searchStop(($self->{searchStop}->get_active) ? 1 : 0);
         $self->{options}->bigPics(($self->{bigPics}->get_active) ? 1 : 0);
+        $self->{options}->cacheWeb(($self->{cacheWeb}->get_active) ? 1 : 0);
+        
         #$self->{options}->alwaysOriginal(($self->{alwaysOriginal}->get_active) ? 1 : 0);
 
         $self->{options}->mailer($self->{mailerOption}->getValue);
@@ -674,6 +678,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{askImport}->set_sensitive($value);
         $self->{searchStop}->set_sensitive($value);
         $self->{bigPics}->set_sensitive($value);
+        $self->{cacheWeb}->set_sensitive($value);
     }
     
     sub show_all
@@ -1149,8 +1154,10 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tableInternet->attach($self->{askImport}, 2, 2, 3, 1); 
         $self->{bigPics} = new Gtk3::CheckButton($parent->{lang}->{OptionsBigPics});
         $tableInternet->attach($self->{bigPics}, 2, 3, 3, 1);
+        $self->{cacheWeb} = new Gtk3::CheckButton($parent->{lang}->{OptionsCacheWeb}.' '.File::Spec->tmpdir);
+        $tableInternet->attach($self->{cacheWeb}, 2, 4, 3, 1);
         $self->{searchStop} = new Gtk3::CheckButton($parent->{lang}->{OptionsSearchStop});
-        $tableInternet->attach($self->{searchStop}, 2, 4, 3, 1) if ($^O !~ /win32/i);
+        $tableInternet->attach($self->{searchStop}, 2, 5, 3, 1) if ($^O !~ /win32/i);
 
         my $settingsGroupLabel = new GCHeaderLabel($parent->{lang}->{OptionsInternetSettingsGroup});
         $tableInternet->attach($settingsGroupLabel, 0, 6, 5, 1); 

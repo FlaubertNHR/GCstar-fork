@@ -434,6 +434,7 @@ use Gtk3;
                 # Prepare the plugin with required information
                 $plugin->setProxy($self->{options}->proxy);
                 $plugin->setCookieJar($self->{options}->cookieJar);
+                $plugin->setCacheWeb($self->{options}->cacheWeb);
                 # Title to search
                 $plugin->{title} = $query;
                 $plugin->{pass} = $pass;
@@ -3977,7 +3978,13 @@ use Gtk3;
     {
         my $self= shift;
         $self->{plugin}->setCookieJar($self->{options}->cookieJar) if ($self->{plugin});
-     }
+    }
+    
+    sub checkCacheWeb
+    {
+        my $self= shift;
+        $self->{plugin}->setCacheWeb($self->{options}->cacheWeb) if ($self->{plugin});
+    }
 
     sub checkPlugin
     {
@@ -3987,6 +3994,7 @@ use Gtk3;
 
         $self->checkProxy;
         $self->checkCookieJar;
+        $self->checkCacheWeb;
     }
 
     sub checkBorrowers

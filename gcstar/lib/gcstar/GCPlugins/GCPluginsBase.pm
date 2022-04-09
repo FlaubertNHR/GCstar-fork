@@ -80,6 +80,7 @@ use utf8;
         
         $self->checkProxy;
         $self->checkCookieJar;
+        $self->checkCacheWeb;
          
         # reset list if in a new pass for multi-pass plugin
         if (! $self->{nextUrl} || $self->{pass} ne $self->{oldPass})
@@ -146,7 +147,9 @@ use utf8;
         # local: dummy URL when URL for item is unnecessary
         return $url if ($url =~ m|^local://|);
         
-        my $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE};
+        my $debugPhase = 0;
+        $debugPhase = 3 if $self->{cacheWeb};
+        $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE} if ($debugPhase eq 0);
         my $debugFile;
         $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url,File::Spec->tmpdir)
             if ($debugPhase > 0);
@@ -279,7 +282,7 @@ use utf8;
     # needsLanguageTest is true.
     sub testURL
     {
-        my ($self, $url) = @_;    
+        my ($self, $url) = @_;
         return 1
     }
     
@@ -386,6 +389,7 @@ use utf8;
         my ($self, $url) = @_;
         $self->checkProxy;
         $self->checkCookieJar;
+        $self->checkCacheWeb;
         my $realUrl = $self->changeUrl($url);
         my $html = $self->loadPage($realUrl);
         $self->{parsingList} = 0;
@@ -429,7 +433,7 @@ use utf8;
     sub setProxy
     {
         my ($self, $proxy) = @_;
-        if ($proxy =~ m/^#/) 
+        if ($proxy =~ m/^#/)
         {
             $self->{proxy} = '' 
         } else {
@@ -446,7 +450,7 @@ use utf8;
     sub setCookieJar
     {
         my ($self, $cookieJar) = @_;
-        $self->{cookieJar} = $cookieJar;  
+        $self->{cookieJar} = $cookieJar;
     }
 
     sub checkCookieJar
@@ -455,6 +459,18 @@ use utf8;
         $ua->cookie_jar(HTTP::Cookies::Netscape->new(
           'file' => "$self->{cookieJar}",
           'autosave' => 1,));
+    }
+
+    sub setCacheWeb
+    {
+        my ($self, $cacheWeb) = @_;
+        $self->{cacheWeb} = $cacheWeb;
+    }
+
+    sub checkCacheWeb
+    {
+        my $self = shift;
+        
     }
 
     # Used to set the number of passes the plugin requires

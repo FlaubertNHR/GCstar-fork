@@ -376,6 +376,7 @@ Adolfo González: Програмист
         'OptionsArticles' => 'Статии (Разделени със запетая)',
         'OptionsSearchStop' => 'Позволяване прекъсване на търсенето',
         'OptionsBigPics' => 'Use big pictures when available',
+        'OptionsCacheWeb' => 'Locally cache web pages in folder',
         'OptionsAlwaysOriginal' => 'Използване на основното заглавие ако оригиналното не е представено',
         'OptionsRestoreAccelerators' => 'Restore accelerators',
         'OptionsHistory' => 'Размер на историята',

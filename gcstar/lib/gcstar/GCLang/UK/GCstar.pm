@@ -374,6 +374,7 @@ Adolfo González : програміст
         'OptionsArticles' => 'Артиклі (Розділені комами)',
         'OptionsSearchStop' => 'Дозволяти переривання пошуку',
         'OptionsBigPics' => 'Use big pictures when available',
+        'OptionsCacheWeb' => 'Locally cache web pages in folder',
         'OptionsAlwaysOriginal' => 'Використовувати головний заголовок як оригінальний, якщо останній відсутній',
         'OptionsRestoreAccelerators' => 'Відновити акселератори',
         'OptionsHistory' => 'Розмір історії',
