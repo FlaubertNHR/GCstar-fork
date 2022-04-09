@@ -1213,14 +1213,15 @@ my $timeOutBetweenEnhancements = 50;
 
     sub new
     {
-        my ($proto, $parent, $columns) = @_;
+        my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new(0,0);
         bless ($self, $class);
 
         $self->{preferences} = $parent->{model}->{preferences};
         $self->{parent} = $parent;
-        $self->{columns} = $columns;
+        $self->{columns} = $self->{preferences}->columns;
+        $self->{columns} = 0 if $self->{preferences}->resizeImgList;
 
         $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
 

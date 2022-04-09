@@ -3149,9 +3149,7 @@ use Gtk3;
         my ($self, $init, $doNotSavePreferences) = @_;
 
         my $view = $self->{options}->view;
-        my $columns = $self->{options}->columns;
-        $columns = 0 if $self->{options}->resizeImgList;
-
+        
         my $current = -1;
         if ($self->{itemsView})
         {
@@ -3167,7 +3165,7 @@ use Gtk3;
         }
         elsif ($view == 1)
         {
-            $self->{itemsView} = new GCImageList($self, $columns);
+            $self->{itemsView} = new GCImageList($self);
         }
         else
         {
