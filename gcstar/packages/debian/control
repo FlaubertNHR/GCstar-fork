@@ -11,9 +11,12 @@ Package: gcstar
 Architecture: all
 Depends: libgtk3-perl, libwww-perl, libarchive-tar-perl, libxml-simple-perl, libxml-parser-perl, libarchive-zip-perl, libmp3-tag-perl, libogg-vorbis-header-pureperl-perl, libgd-gd2-perl, libgd-graph-perl, libgd-text-perl, libdate-calc-perl, ${perl:Depends}
 Recommends: libgtk3-spell-perl, libdatetime-format-strptime-perl, libmp3-info-perl, libcddb-perl, libnet-freedb-perl
+<<<<<<< Updated upstream
 Provides: gcfilms  
 Replaces: gcfilms 
 Conflicts: gcfilms (<= 6.4)
+=======
+>>>>>>> Stashed changes
 Description: Manage your collections of movies, games, books, music and more
  GCstar is an application for managing your collections. It supports 
  many types of collections, including movies, books, games, comics, 
