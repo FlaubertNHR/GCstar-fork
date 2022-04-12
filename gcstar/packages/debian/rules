@@ -101,7 +101,7 @@ binary-indep: build install patch
 patch: patch-stamp
 patch-stamp:
 	dpatch apply-all
-	#dpatch call-all -a=pkg-info >patch-stamp #I don't understand this one.
+        #dpatch call-all -a=pkg-info >patch-stamp #I don't understand this one.
 	echo patched > patch-stamp
 
 unpatch:
