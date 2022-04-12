@@ -28,10 +28,6 @@ use utf8;
 
 our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
 
-my $hasAboutDialog = 1;
-eval 'Gtk3::AboutDialog->set_email_hook(undef, undef)';
-$hasAboutDialog = 0 if $@;
-
 {
     package GCModalDialog;
     use base "Gtk3::Dialog";
@@ -68,7 +64,6 @@ $hasAboutDialog = 0 if $@;
                 ($tmpWidget->get_children)[1]->set_label($label);
             }
         }
-
     }
 
     sub setCancelLabel
@@ -176,28 +171,15 @@ $hasAboutDialog = 0 if $@;
 
     use GCUtils 'localName';
 
-    if (!$hasAboutDialog)
-    {
-        use base "Gtk3::Dialog";
-    }
+    use base "Gtk3::Dialog";
 
     sub show
     {
         my $self = shift;
 
-        if ($hasAboutDialog)
-        {
-            $self->{about}->set_position('center-on-parent');
-            $self->{about}->run;
-            $self->{about}->hide;
-        }
-        else
-        {
-            $self->SUPER::show();
-            $self->show_all;
-            my $code = $self->run;
-            $self->hide;
-        }
+        $self->{about}->set_position('center-on-parent');
+        $self->{about}->run;
+        $self->{about}->hide;
     }
 
     sub changeStyle
@@ -216,108 +198,45 @@ $hasAboutDialog = 0 if $@;
 
         my $logoFile = $parent->{logosDir}.'about.png';
 
-        if ($hasAboutDialog)
+        $self = {
+            about => new Gtk3::AboutDialog,
+               parent => $parent
+        };
+        bless ($self, $class);
+
+        open LICENSE, "<".localName($ENV{GCS_SHARE_DIR}.'/LICENSE');
+        my $license = do {local $/; <LICENSE>};
+        close LICENSE;
+        my @authors = split m/\n/, $parent->{lang}->{AboutWho};
+
+        $self->{about}->set_transient_for($parent);
+        $self->{about}->signal_connect ('activate-link' => sub {
+            my ($object, $uri) = @_;
+            $self->{parent}->launch($uri, 'url');
+            return 1;
+        });
+        if (-f $logoFile)
         {
-            $self = {
-                about => new Gtk3::AboutDialog,
-                parent => $parent
-            };
-            bless ($self, $class);
-
-            open LICENSE, "<".localName($ENV{GCS_SHARE_DIR}.'/LICENSE');
-            my $license = do {local $/; <LICENSE>};
-            close LICENSE;
-            my @authors = split m/\n/, $parent->{lang}->{AboutWho};
-
-            $self->{about}->set_transient_for($parent);
-            $self->{about}->set_url_hook( sub {
-                my ($widget, $url) = @_;
-                $self->{parent}->launch($url, 'url');
-            });
-
-            if (-f $logoFile)
-            {
-                my $logo = Gtk3::Gdk::Pixbuf->new_from_file($logoFile);
-                $self->{about}->set_logo($logo);
-            }
-            $self->{about}->set_program_name('GCstar');
-            $self->{about}->set_comments($parent->{lang}->{AboutDesc});
-            $self->{about}->set_version($version);
-            $self->{about}->set_authors('', @authors);
-            $self->{about}->set_documenters(("",'Christian Jodar (Tian)','http://wiki.gcstar.org/'));
-            $self->{about}->set_artists("",$parent->{lang}->{AboutDesign});
-            $self->{about}->set_copyright($parent->{lang}->{AboutLicense});
-            $self->{about}->set_license($license);
-            $self->{about}->set_translator_credits("\n".$parent->{lang}->{AboutTranslation});
-            $self->{about}->set_website("http://www.gcstar.org/");
-            $self->{vbox} = ($self->{about}->get_children)[0];
-            $self->{border} = $self->{vbox}->get_border_width;
-            if ($self->{about}->signal_query('style_set'))
-            {
-                $self->{about}->signal_connect('style_set' => sub {$self->changeStyle });
-            }
-            $self->changeStyle;
+            my $logo = Gtk3::Gdk::Pixbuf->new_from_file($logoFile);
+            $self->{about}->set_logo($logo);
         }
-        else
+        $self->{about}->set_program_name('GCstar');
+        $self->{about}->set_comments($parent->{lang}->{AboutDesc});
+        $self->{about}->set_version($version);
+        $self->{about}->set_authors(\@authors);
+        $self->{about}->set_documenters(['Christian Jodar (Tian)','http://wiki.gcstar.org/']);
+        $self->{about}->set_artists([$parent->{lang}->{AboutDesign}]);
+        $self->{about}->set_copyright($parent->{lang}->{AboutLicense});
+        $self->{about}->set_license($license);
+        $self->{about}->set_translator_credits("\n".$parent->{lang}->{AboutTranslation});
+        $self->{about}->set_website("http://www.gcstar.org/");
+        $self->{vbox} = ($self->{about}->get_children)[0];
+        $self->{border} = $self->{vbox}->get_border_width;
+        if ($self->{about}->signal_query('style_set'))
         {
-            $self  = $class->SUPER::new($parent->{lang}->{AboutTitle},
-                                           $parent,
-                                           [qw/modal destroy-with-parent/],
-                                           'gtk-ok' => 'ok'
-                                          );
-            bless ($self, $class);
-            my $labelDesc = Gtk3::Label->new($parent->{lang}->{AboutDesc});
-            my $labelVersion = Gtk3::Label->new($parent->{lang}->{AboutVersion}.' '.$version);
-            #my $labelTeam = Gtk3::Label->new($parent->{lang}->{AboutTeam});
-
-            my $who = new Gtk3::Label($parent->{lang}->{AboutWho});
-
-            my $labelTranslation = Gtk3::Label->new($parent->{lang}->{AboutTranslation});
-            my $labelLicense = Gtk3::Label->new($parent->{lang}->{AboutLicense});
-            $labelLicense->set_justify('center');
-            my $button = Gtk3::Button->new_with_mnemonic('_http://www.gcstar.org/');
-            ($button->get_children)[0]->set_padding(10,0);
-            $button->signal_connect('clicked', sub {
-                my ($widget, $parent) = @_;
-                (my $url = $widget->get_label) =~ s/^_//;
-                $parent->launch($url, 'url');
-            }, $parent);
-               my $labelDesign = Gtk3::Label->new($parent->{lang}->{AboutDesign});
-
-            $self->get_content_area->set_homogeneous(0);
-            if (-f $logoFile)
-            {
-                my $image = Gtk3::Image->new_from_file($logoFile);
-                $self->get_content_area->pack_start($image, 0, 0, 0);
-            }
-            $self->get_content_area->pack_start($labelDesc, 1, 1, 4);
-            $self->get_content_area->pack_start($labelVersion, 1, 1, 4);
-            $self->get_content_area->pack_start($labelLicense, 1, 1, 4);
-            $self->get_content_area->pack_start(Gtk3::HSeparator->new, 1, 1, 4);
-            my $hbox = new Gtk3::HBox(0,0);
-            $hbox->pack_start($button, 1, 0, 10);
-            $self->get_content_area->pack_start($hbox, 0, 0, 4);
-            my $hboxDesign = new Gtk3::HBox(0,0);
-            $self->get_content_area->pack_start($labelDesign, 1, 1, 4);
-            $self->get_content_area->pack_start($hboxDesign, 0, 0, 4);
-
-            my $teamButton = Gtk3::Button->new($parent->{lang}->{AboutTeam});
-            $teamButton->signal_connect('clicked' => sub {
-                            my $dialog = Gtk3::MessageDialog->new($self,
-                               [qw/modal destroy-with-parent/],
-                               'info',
-                               'ok',
-                               $parent->{lang}->{AboutWho});
-               $dialog->run;
-               $dialog->destroy;
-            });
-            $self->get_action_area->pack_start($teamButton,0,0,0);
-            $self->get_action_area->reorder_child($teamButton,0);
-
-            #$self->get_content_area->set_size_request(400,-1);
-            $self->set_resizable(0);
-            $self->set_position('center-always');
+            $self->{about}->signal_connect('style_set' => sub {$self->changeStyle });
         }
+        $self->changeStyle;
 
         return $self;
     }
@@ -576,7 +495,6 @@ $hasAboutDialog = 0 if $@;
                 $label2->set_markup("<span color='green' weight='bold'>".$self->{parent}->{lang}->{InstallOK}."</span>");
                 push @oks, [$label1, $label2];
             }
-
         }
 
         my $labelOpt = new Gtk3::Label;
@@ -1142,7 +1060,6 @@ $hasAboutDialog = 0 if $@;
 
         return $self;
     }
-
 }
 
 
@@ -1502,7 +1419,6 @@ $hasAboutDialog = 0 if $@;
         my ($self, $title) = @_;
         $self->set_title($title.' - GCstar');
     }
-
 }
 
 {
