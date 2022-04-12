@@ -1,9 +1,10 @@
 --------------------------------------------------------------------------------
 1.8.0 (Candidate)
 
-    * Release for packaging, to merge with master branch
+    * Release based Gtk3 as the default version (main Gitlab branch)
 
-        * New features for users
+    * New features for users
+	        - Option to cache the web pages used by plugins
             - Option to create a backup of a collection when saving
               (.gcs_backup extension)
             - Better support of accentuated filenames in Windows
@@ -24,21 +25,21 @@
             - Items in collections can be grouped by web site
             - Display the number of items when a list is expanded
 
-        * New collections:
+    * New collections:
             - Gadgets : for devices and pieces of equipment, with searches on
               Amazon sites
             - MusicCourses : contribution by lesagnic (forum)
 
-        * New plugins
+    * New plugins
             - Bdphile (Comics) : sharing code with book plugin
             - Numista (Coins) : thanks to Michel_P
             - AnimatorEN (Films) : access to the English version of the site
             - Amazon (Gadgets) : sharing code with books
-	    - AmazonBR (Books) : access to Amazon Brazil (thanks to Knight Rider)
+	        - AmazonBR (Books) : access to Amazon Brazil (thanks to Knight Rider)
             - UPCitemDB (Gagdets) : test API, limit on calls per day
             - Alfred (MusicCources) : contribution by lesagnic / FiXx
 
-        * Plugins evolutions
+    * Plugins evolutions
             - Douban (Films) : moved to API v2
             - DVDPost (Films) : reactivated
             - IMDB (Films) : site changes
@@ -48,24 +49,26 @@
             - Amazon (Books, Films, Games) : various improvements and fixes
             - MangaSanctuary (Comics) : site changes
             
-        * Plugins unavailable
+    * Plugins unavailable
             - TheLegacy (VideoGames) : closed because of the enforcement of GDPR
             - ComicBookDb (Comics) : unavailable from Europe (GDPR), may require a 
               proxy or VPN
             - ReservoirJeux (BoardGames) : closed site
             - FNAC (FR) : protection system based on Javascript
 
-        * New features for developers
+    * New features for developers
+            - main branch is the Gtk3 version, master branch is the original version (1.7.1)
             - Small changes in builders (Windows)
             - Use of URL local:// for plugins with a common pass for lists and 
               items (Gadgets UPCitemDB) 
-            - Use of GitLab CI/CD to generate some packages
+            - Use of GitLab CI/CD to generate some packages (tar.gz, RPM) 
+            - Use of Gitlab CI/CD to generate hash digests of files for the updater
             - Tool to generate files to check translatios : tools/checkLang.sh
 
-        * Packaging       
+    * Packaging
             - Dependency on JSON library for GBooks, Douban and MusicBrainz plugin
                 
-        * Bugs fixed
+    * Bugs fixed
             - Workaround to avoid a bug in Perl/GTk for scanner support on Windows
             - Change dependency for Liberation font (pb of licensing for Debian)
             - Change source for updates : Gitlab instead of SVN
@@ -79,12 +82,15 @@
             - Problem in titles with articles for some languages
             - Fix duration for extracted music
 
-
 --------------------------------------------------------------------------------
 
 1.7.3
 
-        * Version to test the migration to Gtk3
+	* Migration from Gtk2 to Gtk3
+	* Same features as 1.7.2
+
+	* User interfaces changes
+	    - local Gtk3 themes were not migrated to Gtk3
 
 --------------------------------------------------------------------------------
 
@@ -92,6 +98,7 @@
 
         * First version without Tian : thanks for all the work done on GCstar!
         * Version without packaging for specific operating systems
+        * Version based on Gtk2 with synchronisation of features with 1.7.3 (backports)
 
         * New features for users
             - Support for series in book collections
