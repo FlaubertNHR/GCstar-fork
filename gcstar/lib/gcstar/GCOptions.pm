@@ -33,26 +33,23 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
     package GCOptionLoader;
 
     my $DEFAULT_LANG='EN';
-    #my $DEFAULT_IMG_DIR=$ENV{GCS_DATA_HOME}.'/images/';
 
     use IO::File;
     use POSIX (':errno_h');
     use GCLang;
     use GCUtils 'localName';
-    
+
     sub new
     {
         # fallbackOptions has been added in 1.7.0. Previous versions stored some collection
         # specific settings at global level. This has been moved to collection level, but to
         # let users keep their previous settings, it will try to find it at global level if not found
         # at collection level.
-        
+
         my ($proto, $file, $main, $fallbackOptions) = @_;
         my $class = ref($proto) || $proto;
         my $self  = {created => 0, fallbackOptions => $fallbackOptions};
-        
-        #GCLang::loadLangs;
-        
+
         bless ($self, $class);
         $self->load($file, $main) if $file;
         return $self;
@@ -77,8 +74,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
     {
         my $self = shift;
 
-        my $result = '<collectionInlinePreferences>
-';
+        my $result = "<collectionInlinePreferences>\n";
         while (my ($key,$value) = each(%{$self->{options}}))
         {
             $result .= "  <$key>".GCUtils::encodeEntities($value)."</$key>\n";
@@ -110,7 +106,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
     sub load
     {
         my ( $self, $file, $main ) = @_;
-        
+
         my %defaults;
         if ( $main )
         {
@@ -123,7 +119,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             {
                 $lang = $DEFAULT_LANG;
             }; # if
-            
+
             %defaults = (
                 images           => $GCOptions::DEFAULT_IMG_DIR,
                 autosave         => 1,
@@ -142,7 +138,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 lang             => $lang,
                 status           => 1,
                 splash           => 1,
-                tearoffMenus     => 0, 
+                tearoffMenus     => 0,
                 toolbar          => 3,
                 toolbarPosition  => 0,
                 transform        => 1,
@@ -180,7 +176,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 cacheWeb         => 0,
                 listPaneSplit    => 10000,  # Big value to make sure it's hidden by default
                 displayMenuBar   => 1
-            ); 
+            );
         }; # if
 
         $self->{file} = $file;
@@ -202,7 +198,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 else
                 {
                     # TODO: Report an error in config file.
-                } # if    
+                } # if
             } # while
             # Close file, check errors.
             my $rc = $handle->close();
@@ -268,18 +264,18 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                     $handle->print( "$key=$value\n" );
                 } # if
             } # while
-            $handle->close() or $self->error('save', $!); 
+            $handle->close() or $self->error('save', $!);
         }
         else
         {
             $self->error( 'save', $! );
-        }; # if    
+        }; # if
     }
 
     sub exists
     {
         my ($self, $name) = @_;
-        
+
         return exists $self->{options}->{$name};
     }
 
@@ -303,11 +299,11 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             return $self->{options}->{$name};
         }
     }
-    
+
     sub checkPreviousGCfilms
     {
         my ($self, $parent) = @_;
-        
+
         $self->{modelsFactory} = $parent->{modelsFactory};
         my $gcfilmsconf = $ENV{XDG_CONFIG_HOME}.'/gcfilms/gcfilms.conf';
 
@@ -318,7 +314,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                         'question',
                         'ok-cancel',
                         $parent->{lang}->{GCfilmsImportQuestion});
-            
+
             my $withOptionsCb = new Gtk3::CheckButton($parent->{lang}->{GCfilmsImportOptions});
             my $withDataCb = new Gtk3::CheckButton($parent->{lang}->{GCfilmsImportData});
             $dialog->get_content_area->pack_start($withOptionsCb, 0, 0, 0);
@@ -332,14 +328,14 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             return if $response ne 'ok';
             my $gcfilmsOptions = GCOptionLoader->new($gcfilmsconf, 0);
             $self->importGCfilmsOptions($gcfilmsOptions) if $withOptions;
-            $self->importGCfilmsData($gcfilmsOptions) if $withData;            
+            $self->importGCfilmsData($gcfilmsOptions) if $withData;
         }
     }
-    
+
     sub importGCfilmsOptions
     {
         my ($self, $options) = @_;
-        
+
         my @commonOptions = (
                                 'listImgSize',
                                 'historysize',
@@ -379,7 +375,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                                 'emails',
                                 'splash'
                             );
-                            
+
         my @specificOptions = (
                                 'sortOrder',
                                 'details',
@@ -387,7 +383,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                                 'plugin',
                                 'multisite',
                               );
-                              
+
         foreach (@commonOptions)
         {
             (my $gcfilmsOption = $_) =~ s/item/movie/;
@@ -400,7 +396,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         {
             $newOptions->$_($options->$_);
         }
-        
+
         # Special processing for order -> layout
         my $layout = 'form';
         my $order = $options->order;
@@ -410,7 +406,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         $newOptions->save;
     }
-    
+
     sub importGCfilmsData
     {
         my ($self, $options) = @_;
@@ -428,7 +424,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
     use Glib::Object::Subclass
                 Gtk3::Dialog::
     ;
-    
+
     @GCOptionsDialog::ISA = ('GCModalDialog');
 
     use GCPlugins;
@@ -522,7 +518,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         $self->{options}->view(0) if ! $self->{options}->exists('view');
         $self->{viewOption}->setValue($self->{options}->view);
-       
+
         $self->{model}->{preferences}->plugin('ask')
             if ! $self->{model}->{preferences}->exists('plugin');
         $self->{pluginOption}->setValue($self->{model}->{preferences}->plugin);
@@ -531,7 +527,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{searchStop}->set_active($self->{options}->searchStop);
         $self->{bigPics}->set_active($self->{options}->bigPics);
         $self->{cacheWeb}->set_active($self->{options}->cacheWeb);
-        
+
         $self->{langOption}->setValue($self->{options}->lang);
         $self->{styleOption}->setValue($self->{options}->style);
 
@@ -542,7 +538,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{mailerOption}->setValue($self->{options}->mailer);
 
         $self->{from}->set_text($self->{options}->from);
-        
+
         # Picture size for image mode
         $self->{options}->listImgSize(2) if ! $self->{options}->exists('listImgSize');
         $self->{listImgSize} = $self->{options}->listImgSize;
@@ -554,7 +550,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{mlfg} = $self->{options}->listFgColor;
         $self->{useOverlays} = $self->{options}->useOverlays;
         $self->{listBgPicture} = $self->{options}->listBgPicture;
-                
+
         $self->{proxyurl}->set_editable(0) if ! $self->{proxycb}->get_active;
         $self->{proxyurl}->set_editable(1) if $self->{proxycb}->get_active;
         $self->{cookieJarPath}->lock(1) if ! $self->{cookieJarcb}->get_active;
@@ -569,14 +565,14 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{model}->{preferences}->details($self->{model}->{commonFields}->{title})
             if ! $self->{model}->{preferences}->exists('details');
         $self->{details} = $self->{model}->{preferences}->details;
-        
+
         $self->{detailImgSize} = $self->{options}->detailImgSize;
         $self->{groupBy} = $self->{model}->{preferences}->groupBy;
         $self->{secondarySort} = $self->{model}->{preferences}->secondarySort;
         $self->{groupedFirst} = $self->{model}->{preferences}->groupedFirst;
         $self->{addCount} = $self->{model}->{preferences}->addCount;
     }
-    
+
     sub saveValues
     {
         my $self = shift;
@@ -626,7 +622,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             if $self->{dateFormat};
         my $currentView = $self->{options}->view;
         $self->{options}->view($self->{viewOption}->getValue);
-        
+
         if (($currentView != $self->{options}->view)
          || ($self->{viewOptionsChanged}))
         {
@@ -635,12 +631,12 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         }
 
         $self->{model}->{preferences}->plugin($self->{pluginOption}->getValue);
-   
+
         $self->{options}->askImport(($self->{askImport}->get_active) ? 1 : 0);
         $self->{options}->searchStop(($self->{searchStop}->get_active) ? 1 : 0);
         $self->{options}->bigPics(($self->{bigPics}->get_active) ? 1 : 0);
         $self->{options}->cacheWeb(($self->{cacheWeb}->get_active) ? 1 : 0);
-        
+
         #$self->{options}->alwaysOriginal(($self->{alwaysOriginal}->get_active) ? 1 : 0);
 
         $self->{options}->mailer($self->{mailerOption}->getValue);
@@ -652,25 +648,25 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         #GTK $self->{parent}->{menubar}->{menuHistoryItem}->remove_submenu();
         $self->{parent}->{menubar}->{menuHistory} = Gtk3::Menu->new();
         $self->{parent}->{menubar}->addHistoryMenu();
-        
+
         #$self->{model}->{preferences}->details($self->{details});
-        
+
         $self->{options}->save;
     }
-    
+
     sub checkValues
     {
         my $self = shift;
-        
+
         return $self->{parent}->{lang}->{OptionsPicturesWorkingDirError}
             if $self->{images}->getValue =~ /.%WORKING_DIR%/;
         return undef;
     }
-    
+
     sub activateInternetOptions
     {
         my ($self, $value) = @_;
-        
+
         $self->{dataGroupLabel}->set_sensitive($value);
         $self->{pluginLabel}->set_sensitive($value);
         $self->{pluginOption}->set_sensitive($value);
@@ -680,7 +676,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{bigPics}->set_sensitive($value);
         $self->{cacheWeb}->set_sensitive($value);
     }
-    
+
     sub show_all
     {
         my $self = shift;
@@ -790,8 +786,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         my $fieldsDialog = new GCDetailedOptionsDialog($self,
                                                        \@tmpOptionsArray);
-        
-        
+
+
         $fieldsDialog->show;
         $fieldsDialog->destroy;
     }
@@ -846,7 +842,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         $options = $parent->{options} if !$options;
         $self->{options} = $options;
-        
+
         $self->{parent} = $parent;
 
         $self->{lang} = $parent->{lang};
@@ -859,7 +855,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tableMain->set_row_spacing($GCUtils::halfMargin);
         $tableMain->set_column_spacing($GCUtils::margin);
         $tableMain->set_border_width($GCUtils::margin);
-        
+
         my $labelLang = new GCLabel($parent->{lang}->{OptionsLang});
         $self->{langOption} = new GCMenuList;
         my @langValues;
@@ -878,7 +874,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{styleOption}->setValues(\@styleValues);
         $tableMain->attach($labelStyle, 0, 2, 1, 1);
         $tableMain->attach($self->{styleOption}, 1, 2, 1, 1);
-	
+
         $self->{tearoffMenus} = new Gtk3::CheckButton($parent->{lang}->{OptionsTearoffMenus});
         $self->{tearoffMenus}->set_active($options->tearoffMenus);
         $self->{tearoffMenus}->set_active(1) if (! $options->exists('tearoffMenus'));
@@ -889,7 +885,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $labelWarning->set_use_underline(1);
         $labelWarning->set_line_wrap(1);
         $labelWarning->set_justify('center');
-        
+
         my $vboxMain = new Gtk3::VBox(0,0);
         $vboxMain->set_border_width(20);
         $vboxMain->pack_start($tableMain,1,1,0);
@@ -903,7 +899,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tableDisplay->set_row_spacing($GCUtils::halfMargin);
         $tableDisplay->set_column_spacing($GCUtils::margin);
         $tableDisplay->set_border_width($GCUtils::margin);
-        
+
         my $labelDisplayInformationGroup = new GCHeaderLabel($parent->{lang}->{OptionsDisplayInformationGroup});
         $tableDisplay->attach($labelDisplayInformationGroup, 0, 0, 6, 1);
 
@@ -1025,9 +1021,9 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{transform} = new Gtk3::CheckButton($parent->{lang}->{OptionsTransform});
         $tableDisplay->attach($self->{transform}, 2, 8, 4, 1);
         my $labelArticles = new GCLabel($parent->{lang}->{OptionsArticles});
-        $tableDisplay->attach($labelArticles, 2, 9, 2, 1); 
-		$self->{articles} = new Gtk3::Entry;
-		$self->{articles}->set_width_chars(10);
+        $tableDisplay->attach($labelArticles, 2, 9, 2, 1);
+        $self->{articles} = new Gtk3::Entry;
+        $self->{articles}->set_width_chars(10);
         $tableDisplay->attach($self->{articles}, 4, 9, 2, 1);
         $options->articles('le,la,les,l,un,une,des,a,the') if (! $options->exists('articles'));
 
@@ -1049,7 +1045,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         my $labelProgramsGroup = new GCHeaderLabel($parent->{lang}->{OptionsPathProgramsGroup});
         $pathRow++;
         $tablePath->attach($labelProgramsGroup, 0, $pathRow, 4, 1);
-        
+
         $self->{systemPrograms} = Gtk3::RadioButton->new_with_label_from_widget(undef, $parent->{lang}->{OptionsProgramsSystem});
         $pathRow++;
         $tablePath->attach($self->{systemPrograms}, 2, $pathRow, 2, 1);
@@ -1090,7 +1086,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                                      $GCOptions::DEFAULT_IMG_DIR);
         $self->{images}->setWidth(40);
         $tablePath->attach($self->{images}, 3, $pathRow, 1, 1);
-	
+
         $self->{labelPicturesWorkingDir} = new GCLabel($parent->{lang}->{OptionsPicturesWorkingDir});
         $pathRow++;
         $tablePath->attach($self->{labelPicturesWorkingDir}, 2, $pathRow, 2, 1);
@@ -1123,21 +1119,21 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tableInternet->set_row_spacing($GCUtils::halfMargin);
         $tableInternet->set_column_spacing($GCUtils::margin);
         $tableInternet->set_border_width($GCUtils::margin);
-	
+
         $self->{dataGroupLabel} = new GCHeaderLabel($parent->{lang}->{OptionsInternetDataGroup});
-        $tableInternet->attach($self->{dataGroupLabel}, 0, 0, 5, 1); 
-	    
+        $tableInternet->attach($self->{dataGroupLabel}, 0, 0, 5, 1);
+
         $self->{pluginLabel} = new GCLabel($parent->{lang}->{OptionsPlugins});
         $self->{pluginOption} = new GCMenuList;
         $self->{pluginList} = new Gtk3::Button($parent->{lang}->{OptionsPluginsList});
         $self->{pluginList}->signal_connect('clicked' => sub {
-            $parent->getDialog('MultiSite')->show if (($self->{pluginOption}->getValue eq 'multi') 
+            $parent->getDialog('MultiSite')->show if (($self->{pluginOption}->getValue eq 'multi')
              || ($self->{pluginOption}->getValue eq 'multiask'));
             $parent->getDialog('MultiSitePerField')->show if (($self->{pluginOption}->getValue eq 'multiperfield'));
         });
         $self->{pluginOption}->signal_connect('changed' => sub {
-            if (($self->{pluginOption}->getValue eq 'multi') 
-             || ($self->{pluginOption}->getValue eq 'multiask') 
+            if (($self->{pluginOption}->getValue eq 'multi')
+             || ($self->{pluginOption}->getValue eq 'multiask')
              || ($self->{pluginOption}->getValue eq 'multiperfield'))
             {
                 $self->{pluginList}->show;
@@ -1146,12 +1142,12 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             {
                 $self->{pluginList}->hide;
             }
-        });		
+        });
         $self->{askImport} = new Gtk3::CheckButton($parent->{lang}->{OptionsAskImport});
-        $tableInternet->attach($self->{pluginLabel}, 2, 1, 1, 1); 
-        $tableInternet->attach($self->{pluginOption}, 3, 1, 1, 1); 
+        $tableInternet->attach($self->{pluginLabel}, 2, 1, 1, 1);
+        $tableInternet->attach($self->{pluginOption}, 3, 1, 1, 1);
         $tableInternet->attach($self->{pluginList}, 4, 1, 1, 1);
-        $tableInternet->attach($self->{askImport}, 2, 2, 3, 1); 
+        $tableInternet->attach($self->{askImport}, 2, 2, 3, 1);
         $self->{bigPics} = new Gtk3::CheckButton($parent->{lang}->{OptionsBigPics});
         $tableInternet->attach($self->{bigPics}, 2, 3, 3, 1);
         $self->{cacheWeb} = new Gtk3::CheckButton($parent->{lang}->{OptionsCacheWeb}.' '.File::Spec->tmpdir);
@@ -1160,8 +1156,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tableInternet->attach($self->{searchStop}, 2, 5, 3, 1) if ($^O !~ /win32/i);
 
         my $settingsGroupLabel = new GCHeaderLabel($parent->{lang}->{OptionsInternetSettingsGroup});
-        $tableInternet->attach($settingsGroupLabel, 0, 6, 5, 1); 
-	
+        $tableInternet->attach($settingsGroupLabel, 0, 6, 5, 1);
+
         $self->{proxycb} = new Gtk3::CheckButton($parent->{lang}->{OptionsProxy});
         $self->{proxycb}->set_active($options->proxy);
         $self->{proxyurl} = new Gtk3::Entry;
@@ -1181,7 +1177,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         });
         $tableInternet->attach($self->{proxycb}, 2, 7, 1, 1);
         $tableInternet->attach($self->{proxyurl}, 3, 7, 1, 1);
-        
+
         $self->{cookieJarcb} = new Gtk3::CheckButton($parent->{lang}->{OptionsCookieJar});
         $self->{cookieJarcb}->set_active($options->cookieJar);
         $self->{cookieJarcb}->signal_connect('clicked' => sub {
@@ -1211,7 +1207,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->initMailerOption;
         $tableInternet->attach($self->{mailerLabel}, 2, 10, 1, 1);
         $tableInternet->attach($self->{mailerOption}, 3, 10, 1, 1);
-        
+
         $self->{hboxSMTP} = new Gtk3::HBox(0,0);
         my $SMTPLabel = new GCLabel($parent->{lang}->{OptionsSMTP});
         $self->{smtp} = new Gtk3::Entry;
@@ -1231,7 +1227,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 $self->{hboxSMTP}->hide;
             }
         });
-        
+
         my $mailersButton = new GCButton($parent->{lang}->{OptionsConfigureMailers});
         $self->{hboxMua} = new Gtk3::HBox(0,0);
         $self->{hboxMua}->pack_start($mailersButton,0,0,0);
@@ -1293,7 +1289,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         my $fileHistoryLabelText = $parent->{lang}->{MenuHistory};
         $fileHistoryLabelText =~ s/_//g;
         $self->{fileHistoryLabel} = new GCHeaderLabel($fileHistoryLabelText);
-        $tableFeature->attach($self->{fileHistoryLabel}, 0, 9, 4, 1);        
+        $tableFeature->attach($self->{fileHistoryLabel}, 0, 9, 4, 1);
 
         $self->{labelHistorysize} = new GCLabel($parent->{lang}->{OptionsHistory});
         my $adjHistory = Gtk3::Adjustment->new(0, 1, 20, 1, 1, 0) ;
@@ -1329,7 +1325,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                                                       $parent->{lang}->{OptionsInternet});
         $conveniencesButton = GCImageBox->new_from_stock('gtk-properties',
                                                           $parent->{lang}->{OptionsConveniences});
-        
+
         $tabs->append_page_menu($vboxMain, $mainButton, Gtk3::Label->new($parent->{lang}->{OptionsMain}));
         $tabs->append_page_menu($vboxDisplay, $displayButton, Gtk3::Label->new($parent->{lang}->{OptionsDisplay}));
         $tabs->append_page_menu($vboxPath, $pathButton, Gtk3::Label->new($parent->{lang}->{OptionsPaths}));
@@ -1364,7 +1360,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         $self->{panel}->setOptionsManager($self->{parent}->{model}->{preferences});
         $self->{panel}->initValues;
-        
+
         $self->show_all;
         my $code = $self->run;
         if ($code eq 'ok')
@@ -1374,12 +1370,12 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         }
         $self->hide;
     }
-    
+
     sub new
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        
+
         my $self  = $class->SUPER::new($parent,
                                        $parent->{lang}->{ImagesOptionsTitle},
                                       );
@@ -1405,7 +1401,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         my $self = shift;
 
         $self->{panel}->initValues;
-        
+
         $self->show_all;
         my $code = $self->run;
         if ($code eq 'ok')
@@ -1415,12 +1411,12 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         }
         $self->hide;
     }
-    
+
     sub new
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        
+
         my $self  = $class->SUPER::new($parent,
                                        $parent->{lang}->{DetailedOptionsTitle},
                                       );
@@ -1439,34 +1435,35 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 {
     # Class used to let user select program to run
     package GCProgramsOptionsDialog;
+
     use base "GCModalDialog";
-    
+
     sub initValues
     {
         my $self = shift;
-        
+
         foreach (@{$self->{programs}})
         {
             $self->{paths}->{$_}->setValue($self->{parent}->{$_});
         }
     }
-    
+
     sub saveValues
     {
         my $self = shift;
-        
+
         foreach (@{$self->{programs}})
         {
             $self->{parent}->{$_} = $self->{paths}->{$_}->getValue;
         }
     }
-    
+
     sub show
     {
         my $self = shift;
 
         $self->initValues;
-        
+
         $self->show_all;
         my $code = $self->run;
         if ($code eq 'ok')
@@ -1475,7 +1472,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         }
         $self->hide;
     }
-    
+
     sub new
     {
         my ($proto, $parent) = @_;
@@ -1518,14 +1515,15 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 {
     # Class used to let user select information to be displayed
     package GCDisplayOptionsDialog;
+
     use base "Gtk3::Dialog";
-    
+
     sub show
     {
         my $self = shift;
 
         $self->initValues;
-        
+
         $self->show_all;
         my $code = $self->run;
         if ($code eq 'ok')
@@ -1534,12 +1532,12 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         }
         $self->hide;
     }
-    
+
     sub new
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        
+
         my $self  = $class->SUPER::new($parent->{lang}->{DisplayOptionsTitle},
                               $parent,
                               [qw/modal destroy-with-parent/],
@@ -1556,7 +1554,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->set_default_size(-1,480);
         return $self;
     }
-    
+
     sub createContent
     {
         my ($self, $model) = @_;
@@ -1583,7 +1581,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->createComponents;
         $self->initValues;
     }
-    
+
     sub initValues
     {
         my $self = shift;
@@ -1600,12 +1598,12 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 if exists $self->{$_};
         }
     }
-    
+
     sub saveValues
     {
         my $self = shift;
         $self->{show} = {};
-        
+
         my $hidden = '|';
         foreach (@{$self->{fields}})
         {
@@ -1617,17 +1615,17 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{options}->hidden($hidden);
         $self->{options}->save;
     }
-    
+
     sub selectAll
     {
         my $self = shift;
-        
+
         foreach (@{$self->{fields}})
         {
             $self->{$_}->set_active(1);
         }
     }
-    
+
     sub initBox
     {
         my ($self, $box, $values) = @_;
@@ -1638,11 +1636,11 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             $box->pack_start($self->{$_->{id}}, 0,0,5);
         }
     }
-    
+
     sub createComponents
     {
         my $self = shift;
-        
+
         $self->{tabs} = Gtk3::Notebook->new();
         $self->{tabs}->set_border_width(12);
         foreach (@{$self->{fieldsInfo}})
@@ -1661,15 +1659,15 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             ($scroll->get_children)[0]->set_shadow_type('none');
             $self->{tabs}->append_page($frame, Gtk3::Label->new($_->{title}));
         }
-		
-		$self->{hboxActions} = new Gtk3::HBox(0,0);
-		my $allButton = new Gtk3::Button($self->{lang}->{DisplayOptionsAll});
-		$allButton->signal_connect( clicked => sub {
-		  $self->selectAll;
-		});
-		$self->{hboxActions}->pack_end($allButton,1,0,20);
-		
-		$self->get_content_area->pack_start($self->{tabs}, 1, 1, 2);
+
+        $self->{hboxActions} = new Gtk3::HBox(0,0);
+        my $allButton = new Gtk3::Button($self->{lang}->{DisplayOptionsAll});
+        $allButton->signal_connect( clicked => sub {
+          $self->selectAll;
+        });
+        $self->{hboxActions}->pack_end($allButton,1,0,20);
+
+        $self->get_content_area->pack_start($self->{tabs}, 1, 1, 2);
         $self->get_content_area->pack_start($self->{hboxActions}, 0, 0, 10);
     }
 }
