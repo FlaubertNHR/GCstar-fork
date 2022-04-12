@@ -48,27 +48,27 @@
             - MobyGames (Games) : site changers
             - Amazon (Books, Films, Games) : various improvements and fixes
             - MangaSanctuary (Comics) : site changes
-            
-    * Plugins unavailable
+
+        * Plugins unavailable
             - TheLegacy (VideoGames) : closed because of the enforcement of GDPR
-            - ComicBookDb (Comics) : unavailable from Europe (GDPR), may require a 
+            - ComicBookDb (Comics) : unavailable from Europe (GDPR), may require a
               proxy or VPN
             - ReservoirJeux (BoardGames) : closed site
             - FNAC (FR) : protection system based on Javascript
 
-    * New features for developers
+        * New features for developers
             - main branch is the Gtk3 version, master branch is the original version (1.7.1)
             - Small changes in builders (Windows)
-            - Use of URL local:// for plugins with a common pass for lists and 
-              items (Gadgets UPCitemDB) 
-            - Use of GitLab CI/CD to generate some packages (tar.gz, RPM) 
+            - Use of URL local:// for plugins with a common pass for lists and
+              items (Gadgets UPCitemDB)
+            - Use of GitLab CI/CD to generate some packages (tar.gz, RPM)
             - Use of Gitlab CI/CD to generate hash digests of files for the updater
             - Tool to generate files to check translatios : tools/checkLang.sh
 
-    * Packaging
+        * Packaging
             - Dependency on JSON library for GBooks, Douban and MusicBrainz plugin
-                
-    * Bugs fixed
+
+        * Bugs fixed
             - Workaround to avoid a bug in Perl/GTk for scanner support on Windows
             - Change dependency for Liberation font (pb of licensing for Debian)
             - Change source for updates : Gitlab instead of SVN
@@ -180,11 +180,11 @@
                 - When generating statistics, they can be grouped per dates.
                 - Export to GCstar Viewer generates a collection that loads faster in
                   image mode (requires GCstar Viewer 2.10 or above)
-        
+
         * User interface changes
                 - Display totals for numeric fields when the list is displayed in
                   detailed mode.
-        
+
         * Updated languages
                 - Catalan
                 - Czech
@@ -223,7 +223,7 @@
                   list. It contains an option to use fullscreen mode.
                 - Slight animations have been added in image mode.
                 - A popup is displayed in image mode to show a summary of the item.
-                
+
         * Bugs fixed
                 - There was a bug when saving an item which date is the current one.
                 - The list of saved searches in toolbar was not reset when displaying
@@ -243,7 +243,7 @@
             jeuxvideo.com
             MobyGames
             Saraiva
-            
+
 -------------------------------------------------------------------
 
 1.6.2
@@ -266,7 +266,7 @@
                 - Music:
                         Douban (ZH) provided by BW.
     * Bugs fixed
-        - Set focus to the title field automatically after adding an item  
+        - Set focus to the title field automatically after adding an item
         - Correctly handle foreign characters in external filenames under Windows
         - Correctly sort numeric fields used for grouping in image lists
         - It was not possible to delete a unique item in image mode
@@ -300,7 +300,7 @@
                         collections of tv shows.
                         Computer Software collection, written by Qoolman
                 - Video games collection:
-                        New fields: Region, Serial Number.                        
+                        New fields: Region, Serial Number.
         * New plugins to fetch information from websites
                 - TV shows (series):
                         Thetvdb
@@ -402,7 +402,7 @@
                   (e.g. subtitles in movies collections).
                 - Tonight window works as expected after changing collections.
                 - Menus were not updated on Windows systems.
-                - Some urls where misinterpreted as collections when drag and dropped 
+                - Some urls where misinterpreted as collections when drag and dropped
                   onto main window
                 - Bug fixed in some website plugins:
                     - Massive amount of plugin fixes provided by Tenbaht, including:
@@ -416,13 +416,13 @@
                         Onet
                         Mediadis
         * Removed plugins:
-                - dvdspot.com was shut down Oct. 2008, removed the GCfilm 
+                - dvdspot.com was shut down Oct. 2008, removed the GCfilm
                   plugin GCDVDSpot.pm
                 - movieclub.be shut down, removed GCfilm plugins
                   GCMovieClubFR.pm and GCMovieClubNL.pm
 
 -------------------------------------------------------------------
-          
+
 1.5.0
 
         * User interface changes
@@ -485,7 +485,7 @@
                         Parse filename to retrieve infos and test for subtitle file.
                         Remove custom regular expression from filename.
                         More options when no or many results.
-                
+
         * Default collections changes
                 - New default collections:
                         Stamps (by Bigoud)
@@ -566,7 +566,7 @@
                         Amazon (Movies - FR)
                         Discogs (Music - EN)
                         FilmAffinity (Movies - EN and ES)
-                        GameSpot (Video Games - EN) 
+                        GameSpot (Video Games - EN)
 
 -------------------------------------------------------------------
 
@@ -776,7 +776,7 @@
 -------------------------------------------------------------------
 
 1.3.2
-        
+
         * Galician translation added thanks to Daniel Espineira.
 
         * New plugin to fetch information from websites:
@@ -818,7 +818,7 @@
                         Ludus (IT) provided by TPF
                 - Books:
                         ISBNdb (EN), Buscape (PT) and LiberOnWeb (IT) provided by TPF.
-                        
+
         * Bugs fixed
                 - When modifying the cover picture from a window, it was not updated
                   in the main panel.
@@ -881,7 +881,7 @@
                 - In detailed mode, another field could be used to sort items grouped
                   in a parent item.
                 - Small reorganization in preferences window
-                  
+
         * Advanced search improvements
                 - The fields for entering values are changed according to the expected
                   data. As an example, fields will have their histories when one
@@ -943,7 +943,7 @@
 
         * Bug fixed when filtering soon after startup a collection
           displayed in picture mode.
-          
+
         * In picture mode, if modification on an item changed its
           place in the list, it was not selected after clicking on
           it.
@@ -994,14 +994,14 @@
 
         * Some missing translations have been added to
           DE, ES and SV versions.
- 
+
 --------------------------------------------------------------------
 
 1.2.0.beta3
 
         * Correct number of displayed items is used in status
           bar when filtering in image mode.
-        
+
         * An error is displayed when trying to export from
           command line to HTML with a non existing model.
 
@@ -1029,7 +1029,7 @@
                 Cinemotions (Movies - FR)
                 Dicshop (Movies - SV)
                 Merlin (Books - PL)
-                
+
         * Some missing translations have been added to
           FR, SV, PL and CA versions.
 
@@ -1059,7 +1059,7 @@
 --------------------------------------------------------------------
 
 1.2.0.beta1
-        
+
         * Swedish translation added thanks to Ramon Radnoci.
 
         * Indonesian translation added thanks to Nugrahadi.
@@ -1067,7 +1067,7 @@
         * Brazilian Protuguese translation added thanks to Daniel Valença.
 
         * Wine collections added thanks to Yves Martin.
-        
+
         * New plugin to fetch information from websites:
                 Movies:
                         DVDSpot (EN)
@@ -1150,7 +1150,7 @@
 
         * Bug fixed when performing an update (gcstar -u) if
           a new directory should be created.
-        
+
         * Bug fixed with plugin to import a collection
           generated from Ant Movie Catalog that contains
           some semicolons.
@@ -1167,9 +1167,9 @@
 
         * Updated bug report URL in man page and when using
           -h or --help on command line.
-        
+
         * Reduced time for startup and to load a collection
-        
+
 --------------------------------------------------------------------
 
 1.1.1
@@ -1179,7 +1179,7 @@
 
         * FilmWeb plugin was not working anymore because of website
           changes.
-          
+
         * Better layout for Paths tab in preferences.
 
 --------------------------------------------------------------------
@@ -1239,13 +1239,13 @@
 
         * In dialog for date selection, double-clicking on a date
           validate it.
-        
+
         * When importing from GCfilms, it's possible to reuse unique
           identifiers instead of generating them.
-          
+
         * Image was not updated in images list when downloading
           information.
-          
+
         * Bug fixed when dropping a picture dragged from a web page.
 
         * Number of items was not updated when an item was removed.
@@ -1271,14 +1271,14 @@ https://gna.org/projects/gcstar/
         * Plugin for music collection using MusicBrainz website.
 
         * Import and export music collections from and to Tellico.
-        
+
         * Information about an album could be extracted from a
           playlist.
 
         * New plugin for video games using MobyGames (EN) made by TPF.
 
         * New plugin for books using Alapage (FR) made by TPF.
-        
+
         * New plugin for movies using MovieCovers.com (FR) made by
           Patrick Fratczak.
 
@@ -1307,11 +1307,11 @@ https://gna.org/projects/gcstar/
           provided by Florent.
 
         * --verbose option added to installation program.
-        
+
         * All Amazon plugins changed because of website changes.
-        
+
         * Patch from tiwek to get original titles from FilmWeb.
-        
+
         * Added in search dialog some information about the kind of
           comparison that will be performed.
 
@@ -1339,7 +1339,7 @@ https://gna.org/projects/gcstar/
         * Bookmarks management (Menu "My Collections").
           It could be used to organize your collections and have
           a quicker access to them from GCstar.
-          
+
         * New "Advanced" search where the user could define the filter
           to use.
 
@@ -1362,9 +1362,9 @@ https://gna.org/projects/gcstar/
         * New plugins for books using Amazon.uk (EN) website.
 
         * German translation updated by Frenkx.
-        
+
         * New item in "Help" menu to report a bug.
-        
+
         * ISBN field could contain an 'X' character.
 
         * Bugs fixed with import plugins when inserting items in current
@@ -1404,12 +1404,12 @@ https://gna.org/projects/gcstar/
 0.4
 
         * Added books collection management.
-        
+
         * 2 plugins for books: Amazon.com (EN) and Amazon.fr (FR).
-        
+
         * Import book collections from Tellico and Alexandria.
           Export book collections to Tellico.
-        
+
         * If grouping is done using a value that is a list, it will
           be splitted. So an item will appear many times, for each
           value.
@@ -1438,20 +1438,20 @@ https://gna.org/projects/gcstar/
 
         * For user-defined collections, a read-only layout is also
           generated.
-          
+
         * HTML export is also possible for user-defined collections.
 
         * Saving is faster and gives more feedback to user.
 
         * When importing data from Internet, if the preview for an
           image is used, it won't be downloaded only once.
-          
+
         * Some templates used by HTML export have been made valid
           XHTML 1.0 Strict: Shelf, Tabs, Tian, Tian-Mario
-          
+
         * New option in preferences to set if the previous
           collection should be loaded on startup.
-          
+
         * Locked status is stored in the collection itself and not
           globally.
 
@@ -1480,11 +1480,11 @@ https://gna.org/projects/gcstar/
 
         * Installer failed when an unsupported locale was used.
                 (bug #6324)
-                
+
         * CSV import didn't correcty set the charset to UTF-8.
 
         * Added an update shortcut in Start menu for Windows users.
-                
+
         * HTML templates was not listed on Windows systems.
                 (bug #6366)
 
@@ -1496,7 +1496,7 @@ https://gna.org/projects/gcstar/
 0.2
 
         * Added Video games management: GCgames.
-        
+
         * 2 plugins for video games to import from websites:
           GameSpot.com (EN) and JeuxVideo.fr (FR). They also
           import screenshots and the tips that could be found.
