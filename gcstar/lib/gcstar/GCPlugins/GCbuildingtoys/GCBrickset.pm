@@ -67,7 +67,7 @@ use GCPlugins::GCPluginsBase;
             $self->{curInfo}->{mainpic} = $item->{image}->{imageURL};
             $self->{curInfo}->{reference} = $item->{number};
             $self->{curInfo}->{released} = $item->{year};
-            $self->{curInfo}->{rating} = $item->{rating};
+            $self->{curInfo}->{ratingpress} = 2.0 * $item->{rating};
             $self->{curInfo}->{theme} = $item->{theme};
             $self->{curInfo}->{theme} .= " - ".$item->{subtheme}
                 if $item->{subtheme};

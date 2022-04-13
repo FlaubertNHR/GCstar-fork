@@ -40,7 +40,7 @@ name="GCbuildingtoys">
 		</fields>
 
 		<overlay>
-            <image>subtle.png</image>
+			<image>subtle.png</image>
 			<paddingLeft>12</paddingLeft>
 			<paddingRight>11</paddingRight>
 			<paddingTop>12</paddingTop>
@@ -53,7 +53,7 @@ name="GCbuildingtoys">
 		</values>
 	</options>
 
-	
+
 	<groups>
 		<group id="info" label="SetDescription"/>
 		<group id="details" label="Details"/>
@@ -140,6 +140,14 @@ name="GCbuildingtoys">
 				max="10"
 				group="details"
 				imported="false"/>
+		<field value="ratingpress"
+				type="number"
+				displayas="graphical"
+				label="PanelPressRating"
+				init="0"
+				max="10"
+				group="details"
+				imported="true"/>
 		<field value="box"
 				type="yesno"
 				label="Box"
@@ -272,32 +280,32 @@ name="GCbuildingtoys">
 				</item>
 				<item type="tab" value="details" title="Details">
 					<item type="table" rows="7" cols="6">
-						<item type="line" row="0" col="0" colspan="10">
-						    <item type="value" for="box" />
+						<item type="line" row="0" col="0" colspan="6">
+							<item type="value" for="box" />
 							<item type="value" for="sealed" />
-						    <item type="value" for="manual" />
-					    </item>
+							<item type="value" for="manual" />
+						</item>
 						<item type="label" for="rating" row="1" col="0"/>
 						<item type="value" for="rating" row="1" col="1" colspan="1"/>
-						<item type="label" for="nbowned" row="1" col="4"/>
-						<item type="value" for="nbowned" row="1" col="5" colspan="1"/>
+						<item type="label" for="ratingpress" row="1" col="4"/>
+						<item type="value" for="ratingpress" row="1" col="5" colspan="1"/>
+						<item type="label" for="nbowned" row="2" col="4"/>
+						<item type="value" for="nbowned" row="2" col="5" colspan="1"/>
 						<item type="label" for="added" row="2" col="0"/>
-						<item type="value" for="added" row="2" col="1" colspan="1"/>			
+						<item type="value" for="added" row="2" col="1" colspan="1"/>
 						<item type="label" for="location" row="3" col="0"/>
 						<item type="value" for="location" row="3" col="1" colspan="1"/>
-						<item type="label" for="paid" row="2" col="4"/>
-						<item type="value" for="paid" row="2" col="5" colspan="1"/>			
-						<item type="label" for="estimate" row="3" col="4"/>
-						<item type="value" for="estimate" row="3" col="5" colspan="1"/>
+						<item type="label" for="paid" row="3" col="4"/>
+						<item type="value" for="paid" row="3" col="5" colspan="1"/>
+						<item type="label" for="estimate" row="4" col="4"/>
+						<item type="value" for="estimate" row="4" col="5" colspan="1"/>
 						<item type="label" for="instructions" row="4" col="0"/>
-						<item type="line" row="4" col="1" colspan="1">						
-    						<item type="value" for="instructions" nomargin="true" expand="true"/>						
-    					    <item type="launcher" for="instructions" nomargin="true"/>
-					    </item>
-					</item>
-					<item type="line">
-						<item type="label" for="comments" row="1" col="0" colspan="2"/>
-						<item type="value" for="comments" row="2" col="0" colspan="2" expand="true"/>
+						<item type="line" row="4" col="1" colspan="1">
+							<item type="value" for="instructions" nomargin="true" expand="true"/>
+							<item type="launcher" for="instructions" nomargin="true"/>
+						</item>
+						<item type="label" for="comments" row="5" col="0" colspan="1"/>
+						<item type="value" for="comments" row="6" col="0" colspan="6" expand="true"/>
 					</item>
 				</item>
 				<item type="tab" value="minifigures" title="Minifigures">
