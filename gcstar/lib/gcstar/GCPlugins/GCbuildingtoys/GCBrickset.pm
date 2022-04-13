@@ -3,6 +3,7 @@ package GCPlugins::GCbuildingtoys::GCBrickset;
 ###################################################
 #
 #  Copyright 2005-2016 Tian
+#  Copyright 2022 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -25,103 +26,77 @@ package GCPlugins::GCbuildingtoys::GCBrickset;
 use strict;
 use utf8;
 
-use XML::Simple;
 use GCPlugins::GCPluginsBase;
 
 {
     package GCPlugins::GCbuildingtoys::GCPluginBrickset;
 
     use base qw(GCPluginParser);
-    
-    my %fieldMapping = (
-        setid => 'internalId',
-        brickseturl => 'web',
-        number => 'reference',
-        name => 'name',
-	usdateaddedtosah => 'released',
-        theme => 'theme',
-        pieces => 'nbpieces',
-        imageurl => 'mainpic',
-        minifigs => 'nbfigs',
-        description => 'description',
-    );
 
-#Cookie:
-#setsListFormat=CSV; setsPageLength=200; setsSortOrder=YearFromDesc;
+    use JSON qw( decode_json );
 
-
-    sub start
+    sub parse
     {
-        my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-        $self->{inside}->{$tagname}++;
-        if ($tagname eq 'sets')
-        {
-            $self->{itemIdx}++ if $self->{parsingList};
-         }
-        else
-        {
-            $self->{currentAttr} = $fieldMapping{$tagname};
-        }
-    }
-
-    sub end
-    {
-        my ($self, $tagname) = @_;
-		
-        $self->{inside}->{$tagname}--;
-        $self->{currentAttr} = '';
-    }
-
-    sub text
-    {
-        my ($self, $origtext) = @_;
+        my ($self, $html) = @_;
 
         if ($self->{parsingList})
         {
-            $self->{itemsList}[$self->{itemIdx}]->{$self->{currentAttr}} = $origtext
-                if $self->{currentAttr};
-            if ($self->{currentAttr} eq 'internalId')
+            $self->{result} = decode_json($html);
+            for my $item (@{$self->{result}->{sets}})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{url} = 'https://brickset.com/api/v2.asmx/getSet?apiKey=UthW-nzee-P8f6&userHash=&setID='.$origtext;
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{reference} = $item->{number};
+                $self->{itemsList}[$self->{itemIdx}]->{name} = $item->{name};
+                $self->{itemsList}[$self->{itemIdx}]->{released} = $item->{year};
+                $self->{itemsList}[$self->{itemIdx}]->{nbpieces} = $item->{pieces};
+                $self->{itemsList}[$self->{itemIdx}]->{theme} = $item->{theme};
+                $self->{itemsList}[$self->{itemIdx}]->{mainpic} = $item->{image}->{imageURL};
+                $self->{itemsList}[$self->{itemIdx}]->{brand} = 'Lego';
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $item->{bricksetURL};
+                $self->{index}->{$item->{bricksetURL}} = $self->{itemIdx};
             }
         }
         else
         {
-            $self->{curInfo}->{$self->{currentAttr}} = $origtext
-                if $self->{currentAttr};
-            if ($self->{currentAttr} eq 'web')
-            {
-                #Store the lego ID in a fake parameter to retrieve it later to display the webpage
-                $self->{curInfo}->{web} = $origtext.'?internalID='.$self->{curInfo}->{internalId};
-            }
-	    elsif ($self->{currentAttr} eq 'released')
-	    {
-		$self->{curInfo}->{$self->{currentAttr}} = GCUtils::strToTime($origtext, "%Y-%m-%d");
-	    }
+            # JSON already parsed
+            return if (! $html =~ m|local://(\d+)|);
+            $html =~ s|.*local://||;
+            my $index = $self->{index}->{$html};
+            my $item = $self->{result}->{sets}[$index];
+            $self->{curInfo}->{name} = $item->{name};
+            $self->{curInfo}->{mainpic} = $item->{image}->{imageURL};
+            $self->{curInfo}->{reference} = $item->{number};
+            $self->{curInfo}->{released} = $item->{year};
+            $self->{curInfo}->{rating} = $item->{rating};
+            $self->{curInfo}->{theme} = $item->{theme};
+            $self->{curInfo}->{theme} .= " - ".$item->{subtheme}
+                if $item->{subtheme};
+            $self->{curInfo}->{ean} = $item->{barcode}->{EAN};
+            $self->{curInfo}->{brand} = 'Lego';
+            $self->{curInfo}->{nbpieces} = $item->{pieces};
+            $self->{curInfo}->{nbfigs} = $item->{minifigs};
+            $self->{curInfo}->{setID} = $item->{setID};
+            $self->{curInfo}->{web} = $html;
         }
-    } 
+        return $html;
+    }
 
     sub getAdditionalImages
     {
         my $self = shift;
-        my $url = 'https://brickset.com/api/v2.asmx/getAdditionalImages?apiKey=UthW-nzee-P8f6&setID='.$self->{curInfo}->{internalId};
+        my $url = 'https://brickset.com/api/v3.asmx/getAdditionalImages?apiKey=3-rYND-tcJG-7jsvi&setID='.$self->{curInfo}->{setID};
         $self->{parsingTips} = 1;
-        my $xml = $self->loadPage($url, 0, 1);
-        my $xs = XML::Simple->new;
-        my $addImages = $xs->XMLin($xml,
-                                   SuppressEmpty => '',
-                                   ForceArray => 1);
-	my $currentBox = $self->{curInfo}->{mainpic};
-	delete $self->{curInfo}->{mainpic};
-        for my $img(@{$addImages->{additionalImages}})
+        my $content = $self->loadPage($url, 0, 1);
+        $self->{result} = decode_json($content);
+        for my $item (@{$self->{result}->{additionalImages}})
         {
-	    if (! exists $self->{curInfo}->{mainpic})
-	    {
-		$self->{curInfo}->{mainpic} = $img->{imageURL}->[0];
-		$img->{imageURL}->[0] = $currentBox;
-	    }
-	    push @{$self->{curInfo}->{images}}, $img->{imageURL};
+            push @{$self->{curInfo}->{images}}, $item->{thumbnailURL};
+            if (! exists $self->{curInfo}->{mainpic})
+            {
+                $self->{curInfo}->{mainpic} = $item->{imageURL};
+            }
         }
+        return;
     }
 
     sub getSearchFieldsArray
@@ -136,10 +111,11 @@ use GCPlugins::GCPluginsBase;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
 
+        $self->{index} = {};
         $self->{hasField} = {
             reference => 1,
             name => 1,
-            mainpic => 1,
+            mainpic => 0,
             nbpieces => 1,
             theme => 1,
             released => 1
@@ -151,37 +127,22 @@ use GCPlugins::GCPluginsBase;
     sub preProcess
     {
         my ($self, $html) = @_;
-        if ($self->{parsingList})
-        {
-        }
-        else
-        {
-            $html =~ s|&lt;li&gt;|- |gm;
-            $html =~ s|&lt;p&gt;||gm;
-            $html =~ s|&lt;/p&gt;|\n|gm;
-            $html =~ s|&lt;ul&gt;||gm;
-            $html =~ s|&lt;/ul&gt;|\n|gm;
-            $html =~ s|&lt;/li&gt;|\n|gm;
-            $html =~ s|\t*||gm;
-            $html =~ s|&reg;||gm;
-            $html =~ s|&trade;||gm;
-            $html =~ s|&#39;|'|gm;
-            $html =~ s|&rsquo;|'|gm;
-            $html =~ s|&amp;|&|gm;
-            $html =~ s|&lt;i&gt;||gm;
-            $html =~ s|&lt;/i&gt;||gm;
-            $self->{curInfo}->{brand} = 'LEGO';
-        }
+
         return $html;
     }
-        
+
+    sub decodeEntitiesWanted
+    {
+        return 0;
+    }
+
     sub getItemInfo
     {
         my $self = shift;
 
         $self->SUPER::getItemInfo;
         $self->getAdditionalImages;
-        
+
         return $self->{curInfo};
     }
 
@@ -189,41 +150,26 @@ use GCPlugins::GCPluginsBase;
     {
         my ($self, $word) = @_;
         $word =~ s/\+/ /g;
-        return 'https://brickset.com/api/v2.asmx/getSets?apiKey=UthW-nzee-P8f6&userHash=&theme=&subtheme=&year=&owned=&wanted=&orderby=YearFromDESC&pageSize=200&pageNumber=&userName=&setNumber=&query='.$word;
-	
-        #return 'http://brickset.com/sets?query='.$word;
+        return "https://brickset.com/api/v3.asmx/getSets?apiKey=3-rYND-tcJG-7jsvi&userHash=&params={\"query\":\"$word\"}";
     }
-    
+
     sub getItemUrl
     {
-        my ($self, $url) = @_;
+        my ($self, $word) = @_;
 
-        if ($url)
-        {
-            if ($url =~ /internalID=(\d*)/)
-            {
-                return 'https://brickset.com/api/v2.asmx/getSet?apiKey=UthW-nzee-P8f6&userHash=&setID='.$1;
-            }
-        }
-        else
-        {
-            return 'http://brickset.com/';
-        }
-
-        return $url if $url;
-        return 'http://brickset.com/';
+        return 'local://'.$word;
     }
 
     sub getName
     {
         return 'Brickset';
     }
-    
+
     sub getAuthor
     {
-        return 'Tian';
+        return 'Tian - Kerenoc';
     }
-    
+
     sub getLang
     {
         return 'EN';

@@ -40,7 +40,7 @@ name="GCbuildingtoys">
 		</fields>
 
 		<overlay>
-                        <image>subtle.png</image>
+            <image>subtle.png</image>
 			<paddingLeft>12</paddingLeft>
 			<paddingRight>11</paddingRight>
 			<paddingTop>12</paddingTop>
@@ -224,7 +224,6 @@ name="GCbuildingtoys">
 				imported="false"/>
 	</fields>
 
-	
 	<filters>
 		<group label="SetDescription">
 			<filter field="name" comparison="contain"/>

@@ -1330,12 +1330,12 @@ use Gtk3;
         }
         else
         {
-            $pictures = [[$pictureUrl]];
+            $pictures = [$pictureUrl];
         }
         my @result;
         for my $picInfo(@$pictures)
         {
-            my $picUrl = $picInfo->[0];
+            my $picUrl = $picInfo;
             my $cleanPicUrl = $picUrl;
             $cleanPicUrl =~ s/\?.*//;
             my ($name,$path,$suffix) = fileparse($cleanPicUrl, "\.gif", "\.jpg", "\.jpeg", "\.png");
