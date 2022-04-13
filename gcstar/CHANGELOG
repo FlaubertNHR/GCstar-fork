@@ -4,172 +4,181 @@
     * Release based Gtk3 as the default version (main Gitlab branch)
 
     * New features for users
-	        - Option to cache the web pages used by plugins
-            - Option to create a backup of a collection when saving
-              (.gcs_backup extension)
-            - Better support of accentuated filenames in Windows
-            - Support of MKV for film extractions (thanks to ignace72)
-            - Support of backpics in Tellico import and export
-            - Improvement of Coins model (thanks to Michel_P)
-            - CSV exports : allow vertical bar separator
-            - Improved imports from Alexandria and DataCrow
-            - Option to import CSV with quoted fields
-            - Option to overwrite items when importing (from GCstar collection or
-              scanner) : can be used to eliminate duplicates
-            - Option to set location and tags when importing using the scanner
-            - Plugins produce normalized dates : the display format can be set
-              in the preferences and sort/statistics functions are more
-              consistent
-            - Support for the import of multiple files in command line mode :
-              allows to merge collections
-            - Items in collections can be grouped by web site
-            - Display the number of items when a list is expanded
+        - Option to cache the web pages used by plugins
+        - Flat_Colors HTML template for games
+        - Option to create a backup of a collection when saving
+          (.gcs_backup extension)
+        - Better support of accentuated filenames in Windows
+        - Feedback of succesful scans (beep and title) with GC Scan NG
+        - Support of MKV for film extractions (thanks to ignace72)
+        - Support of backpics in Tellico import and export
+        - Improvement of Coins model (thanks to Michel_P)
+        - CSV exports : allow vertical bar separator
+        - Improved imports from Alexandria and DataCrow
+        - Option to import CSV with quoted fields
+        - Option to overwrite items when importing (from GCstar collection or
+          scanner) : can be used to eliminate duplicates
+        - Option to set location and tags when importing using the scanner
+        - Plugins produce normalized dates : the display format can be set
+          in the preferences and sort/statistics functions are more
+          consistent
+        - Support for the import of multiple files in command line mode :
+          allows to merge collections
+        - Items in collections can be grouped by web site
+        - Display the number of items when a list is expanded
+        - Update items list when the panel is edited
 
     * New collections:
-            - Gadgets : for devices and pieces of equipment, with searches on
-              Amazon sites
-            - MusicCourses : contribution by lesagnic (forum)
+        - Postcards : contribution by Lao-collectibles (forum)
+        - Gadgets : for devices and pieces of equipment, with searches on
+          Amazon sites
+        - MusicCourses : contribution by lesagnic (forum)
 
     * New plugins
-            - Bdphile (Comics) : sharing code with book plugin
-            - Numista (Coins) : thanks to Michel_P
-            - AnimatorEN (Films) : access to the English version of the site
-            - Amazon (Gadgets) : sharing code with books
-	        - AmazonBR (Books) : access to Amazon Brazil (thanks to Knight Rider)
-            - UPCitemDB (Gagdets) : test API, limit on calls per day
-            - Alfred (MusicCources) : contribution by lesagnic / FiXx
+        - Bdphile (Comics) : sharing code with book plugin
+        - Numista (Coins) : thanks to Michel_P
+        - AnimatorEN (Films) : access to the English version of the site
+        - Amazon (Gadgets) : sharing code with books
+        - AmazonBR (Books) : access to Amazon Brazil (thanks to Knight Rider)
+        - UPCitemDB (Gagdets) : test API, limit on calls per day
+        - Alfred (MusicCources) : contribution by lesagnic / FiXx
 
     * Plugins evolutions
-            - Douban (Films) : moved to API v2
-            - DVDPost (Films) : reactivated
-            - IMDB (Films) : site changes
-            - BoardGameGeek (BoardGames) : fix images
-            - BDphile (Books) : search by title or writer
-            - MobyGames (Games) : site changers
-            - Amazon (Books, Films, Games) : various improvements and fixes
-            - MangaSanctuary (Comics) : site changes
+        - DVDPost (Films) : reactivated
+        - IMDB (Films) : site changes
+        - BoardGameGeek (BoardGames) : fix images
+        - BDphile (Books) : search by title or writer
+        - MobyGames (Games) : site changes
+        - Amazon (Books, Films, Games) : various improvements and fixes
+        - MangaSanctuary (Comics) : site changes
+        - Numista : evolution of web site (thanks to Michel_P)
+        - Noosfere : site changes (thanks to BMHD)
+        - Discogs : support for subtracks, fixes, evolutions (thanks to Ilpiero)
+        - Brikset : evolutions (thanks to Tian)
 
-        * Plugins unavailable
-            - TheLegacy (VideoGames) : closed because of the enforcement of GDPR
-            - ComicBookDb (Comics) : unavailable from Europe (GDPR), may require a
-              proxy or VPN
-            - ReservoirJeux (BoardGames) : closed site
-            - FNAC (FR) : protection system based on Javascript
+    * Plugins unavailable
+        - Douban (Films) : moved to API v2 but a key is now required
+        - TheLegacy (VideoGames) : closed because of the enforcement of GDPR
+        - ComicBookDb (Comics) : unavailable from Europe (GDPR) then closed
+        - ReservoirJeux (BoardGames) : closed site
+        - FNAC (FR) : protection system based on Javascript
 
-        * New features for developers
-            - main branch is the Gtk3 version, master branch is the original version (1.7.1)
-            - Small changes in builders (Windows)
-            - Use of URL local:// for plugins with a common pass for lists and
-              items (Gadgets UPCitemDB)
-            - Use of GitLab CI/CD to generate some packages (tar.gz, RPM)
-            - Use of Gitlab CI/CD to generate hash digests of files for the updater
-            - Tool to generate files to check translatios : tools/checkLang.sh
+    * New features for developers
+        - main branch is the Gtk3 version, master branch is the original version (1.7.1)
+        - Small changes in builders (Windows)
+        - Use of URL local:// for plugins with a common pass for lists and
+          items (Gadgets UPCitemDB)
+        - Update for Debian packaging (thanks to Varkolak)
+        - Use of GitLab CI/CD to generate some packages (tar.gz, RPM)
+        - Use of Gitlab CI/CD to generate hash digests of files for the updater
+        - Tool to generate files to check translatios : tools/checkLang.sh
 
-        * Packaging
-            - Dependency on JSON library for GBooks, Douban and MusicBrainz plugin
+    * Packaging
+        - Dependency on JSON library for GBooks, Douban and MusicBrainz plugin
 
-        * Bugs fixed
-            - Workaround to avoid a bug in Perl/GTk for scanner support on Windows
-            - Change dependency for Liberation font (pb of licensing for Debian)
-            - Change source for updates : Gitlab instead of SVN
-            - Small bugs fixes in models XML/GCM and XSD (revision 5)
-            - Update XSD link in GCM models
-            - Missing name for "file size unit" field (problem in import/export)
-            - Missing images in CSV imports
-            - Support of double or multiple lists in CSV imports (actors for example)
-            - Default min and max values for numbers
-            - Bug in image list : sorting, columns, selections
-            - Problem in titles with articles for some languages
-            - Fix duration for extracted music
+    * Bugs fixed
+        - Workaround to avoid a bug in Perl/GTk for scanner support on Windows
+        - Change dependency for Liberation font (pb of licensing for Debian)
+        - Change source for updates : Gitlab instead of SVN
+        - Small bugs fixes in models XML/GCM and XSD (revision 5)
+        - Update XSD link in GCM models
+        - Missing name for "file size unit" field (problem in import/export)
+        - Missing images in CSV imports
+        - Support of double or multiple lists in CSV imports (actors for example)
+        - Default min and max values for numbers
+        - Bug in image list : sorting, columns, selections
+        - Problem in titles with articles for some languages
+        - Fix duration for extracted music
+        - Inconsistencies in images list view
+        - Remember windows size when GCstar closes
 
 --------------------------------------------------------------------------------
 
 1.7.3
 
-	* Migration from Gtk2 to Gtk3
-	* Same features as 1.7.2
+    * Migration from Gtk2 to Gtk3
+    * Same features as 1.7.2
 
-	* User interfaces changes
-	    - local Gtk3 themes were not migrated to Gtk3
+    * User interfaces changes
+        - local Gtk3 themes were not migrated to Gtk3
 
 --------------------------------------------------------------------------------
 
 1.7.2
 
-        * First version without Tian : thanks for all the work done on GCstar!
-        * Version without packaging for specific operating systems
-        * Version based on Gtk2 with synchronisation of features with 1.7.3 (backports)
+    * First version without Tian : thanks for all the work done on GCstar!
+    * Version based on Gtk2 with synchronisation with 1.7.3 (features backports)
 
-        * New features for users
-            - Support for series in book collections
-            - Support of original title for books
-            - Identification of broken plugins (ZZZ...)
-            - Max number in comics series increased to 9999999
-            - Installation procedures on Gitlab to complement GCstar site
-            - Additionnal artist roles for comics (inker, letterer...)
-            - Possible use of Amazon for book scanning
-            - Support for TS video files (DVB recordings)
-            - Memory of previous proxy setting
-            - Improved default location for choosing files
-            - Replacing an empty string for field will set the field if empty
-              for all items of a collections (for example tags)
-            - New plugins
-                    BDphile (books)
-                    GBooks
+    * New features for users
+        - Support for series in book collections
+        - Support of original title for books
+        - Identification of broken plugins (ZZZ...)
+        - Max number in comics series increased to 9999999
+        - Installation procedures on Gitlab to complement GCstar site
+        - Additionnal artist roles for comics (inker, letterer...)
+        - Possible use of Amazon for book scanning
+        - Support for TS video files (DVB recordings)
+        - Memory of previous proxy setting
+        - Improved default location for choosing files
+        - Replacing an empty string for field will set the field if empty
+          for all items of a collections (for example tags)
+        - New plugins
+                BDphile (books)
+                GBooks
 
-        * New features for developers
-            - Migration from SVN to Git
-            - Support for multipass plugins both for building the search list
-              and for scrapping pages on items
-            - Better support for HTTPS and proxies
-            - Cache behaviour for plugin debugging (GCS_PLUGIN_DEBUG=3)
-            - Cache of images when debugging
-            - Script for partially testing plugins in command line mode
-            - Script to simulate a scanner
-            - Function to help normalize dates (in GCUtils)
+    * New features for developers
+        - Migration from SVN to Git
+        - Support for multipass plugins both for building the search list
+          and for scrapping pages on items
+        - Better support for HTTPS and proxies
+        - Cache behaviour for plugin debugging (GCS_PLUGIN_DEBUG=3)
+        - Cache of images when debugging
+        - Script for partially testing plugins in command line mode
+        - Script to simulate a scanner
+        - Function to help normalize dates (in GCUtils)
 
-        * User interfaces changes
-            - Small changes in some panel layouts
+    * User interfaces changes
+        - Small changes in some panel layouts
 
-        * Bugs fixed
-            - Range for advanced search
-            - Exportation of miniatures (jpeg, png)
-            - Actors support and imags support in Tellico export
-            - File extension for exporting
-            - Better support of default values for fields in GCS files
-            - Scanning (Windows)
-            - Accentuated filenames (Windows)
-            - Some bugs fixed in website plugins:
-                Allmovie
-                Allocine
-                Amazon Books, Films, Games
-                Bedetheque
-                BibliotekaNarodowa
-                BoardGameGeek
-                Bokkilden
-                Brickset
-                Chapitre
-                DVDFr
-                FilmAffinity
-                FilmWeb
-                Fnac
-                GameSpot
-                Imdb
-                InternetBookShop (IBS)
-                JeuxVideoCom
-                LeLivre
-                MovieCovers
-                MovieMeter
-                MusicBrainz
-                NooSFere
-                OFDb
-                ReservoirJeux
-                TricTrac (to check????)
-            - Deprecation of plugins
-                Alapage
-                InternetBokHandeln
-                LiberOnWeb
-                Mareno
+    * Bugs fixed
+        - Range for advanced search
+        - Exportation of miniatures (jpeg, png)
+        - Actors support and imags support in Tellico export
+        - File extension for exporting
+        - Better support of default values for fields in GCS files
+        - Scanning (Windows)
+        - Accentuated filenames (Windows)
+        - Some bugs fixed in website plugins:
+            Allmovie
+            Allocine
+            Amazon Books, Films, Games
+            Bedetheque
+            BibliotekaNarodowa
+            BoardGameGeek
+            Bokkilden
+            Brickset
+            Chapitre
+            DVDFr
+            FilmAffinity
+            FilmWeb
+            Fnac
+            GameSpot
+            Imdb
+            InternetBookShop (IBS)
+            JeuxVideoCom
+            LeLivre
+            MovieCovers
+            MovieMeter
+            MusicBrainz
+            NooSFere
+            OFDb
+            ReservoirJeux
+            TricTrac (to check????)
+        - Deprecation of plugins
+            Alapage
+            InternetBokHandeln
+            LiberOnWeb
+            Mareno
 
 
 -------------------------------------------------------------------
