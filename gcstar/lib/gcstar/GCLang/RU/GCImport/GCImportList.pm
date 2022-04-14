@@ -1,4 +1,4 @@
-﻿{
+{
     package GCLang::RU::GCImport::GCImportList;
 
     use utf8;

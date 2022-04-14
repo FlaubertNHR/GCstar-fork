@@ -1,4 +1,4 @@
-﻿{
+{
     package GCLang::RU::GCModels::GCgames;
 
     use utf8;

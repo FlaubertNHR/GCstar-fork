@@ -1,4 +1,4 @@
-﻿{
+{
     package GCLang::AR::GCModels::GCbooks;
 
     use utf8;

@@ -1,4 +1,4 @@
-﻿package GCPlugins::GCgames::GCAmazonJP;
+package GCPlugins::GCgames::GCAmazonJP;
 
 ###################################################
 #

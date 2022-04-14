@@ -1,4 +1,4 @@
-﻿{
+{
     package GCLang::RU::GCModels::GCmusics;
 
     use utf8;

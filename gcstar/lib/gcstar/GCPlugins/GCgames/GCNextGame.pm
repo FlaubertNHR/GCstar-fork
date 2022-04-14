@@ -1,4 +1,4 @@
-﻿package GCPlugins::GCgames::GCNextGame;
+package GCPlugins::GCgames::GCNextGame;
 
 ###################################################
 #

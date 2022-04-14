@@ -1,4 +1,4 @@
-﻿{
+{
     package GCLang::RU::GCImport::GCImportTellico;
 
     use utf8;

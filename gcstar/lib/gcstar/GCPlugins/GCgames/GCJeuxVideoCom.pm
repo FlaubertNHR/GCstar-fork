@@ -1,4 +1,4 @@
-﻿package GCPlugins::GCgames::GCJeuxVideoCom;
+package GCPlugins::GCgames::GCJeuxVideoCom;
 
 ###################################################
 #

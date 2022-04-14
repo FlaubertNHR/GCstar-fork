@@ -1,4 +1,4 @@
-﻿{
+{
     package GCLang::AR::GCModels::GCfilms;
 
     use utf8;

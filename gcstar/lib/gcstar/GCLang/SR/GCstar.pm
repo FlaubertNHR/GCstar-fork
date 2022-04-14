@@ -1,4 +1,4 @@
-﻿{
+{
     package GCLang::SR;
 
     use utf8;

@@ -1,4 +1,4 @@
-﻿package GCPlugins::GCbooks::GCBDGest;
+package GCPlugins::GCbooks::GCBDGest;
 
 ###################################################
 #

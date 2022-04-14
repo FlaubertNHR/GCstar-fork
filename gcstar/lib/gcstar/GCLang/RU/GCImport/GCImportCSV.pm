@@ -1,4 +1,4 @@
-﻿{
+{
     package GCLang::RU::GCImport::GCImportCSV;
 
     use utf8;

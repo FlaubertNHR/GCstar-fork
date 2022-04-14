@@ -1,4 +1,4 @@
-﻿{
+{
     package GCLang::RU::GCModels::GCbooks;
 
     use utf8;

@@ -1,4 +1,4 @@
-﻿{
+{
     package GCLang::AR;
 
     use utf8;
