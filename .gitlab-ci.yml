@@ -51,11 +51,12 @@ packages:
         - ant
         - ls -l ../RPM/BUILD/gcstar
         - mv ../dist/* ..
+        - mv ../gcstar.tar.gz ../GCstar.tar.gz
         - echo "End building packages"
     artifacts:
         name: "packages"
         paths:
-        - gcstar.tar.gz
+        - GCstar.tar.gz
         - gcstar-*.rpm
         - gcstar-*.run
         - gcstar-*.tar.gz
