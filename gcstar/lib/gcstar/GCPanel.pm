@@ -368,7 +368,7 @@ use strict;
         my ($self, $expander, $init) = @_;
 
         my $count = 0;
-        my $label;
+        my $label = "";
         $label = $self->formatLabel($expander->{collapsedTemplate}) if $expander->{collapsedTemplate};
         $count = (scalar (split /,/, $label)) if $expander->{collapsedTemplate};
         $count = 0 if ($label =~ m/\]\s*$/);
