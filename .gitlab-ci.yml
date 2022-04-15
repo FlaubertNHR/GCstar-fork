@@ -50,7 +50,7 @@ packages:
         - cd tools
         - ant
         - ls -l ../RPM/BUILD/gcstar
-        - mv dist/* ..
+        - mv ../dist/* ..
         - echo "End building packages"
     artifacts:
         name: "packages"
