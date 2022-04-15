@@ -5,7 +5,7 @@ image: alpine:3.7
 stages: 
     - build
 
-compute_digests:
+digests:
     stage: build
     rules:
         - if: $CI_PIPELINE_SOURCE == "schedule"
@@ -19,7 +19,7 @@ compute_digests:
         paths:
         - list_file_digests.txt
 
-build_packages:
+packages:
     stage: build
     when: manual
     script:
@@ -50,10 +50,15 @@ build_packages:
         - cd tools
         - ant
         - ls -l ../RPM/BUILD/gcstar
+        - mv dist/* ..
         - echo "End building packages"
     artifacts:
+        name: "packages"
         paths:
-        - dist
+        - gcstar.tar.gz
+        - gcstar-*.rpm
+        - gcstar-*.run
+        - gcstar-*.tar.gz
     after_script:
         - ls -l dist
     
