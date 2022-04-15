@@ -3,6 +3,7 @@ package GCPlugins::GCgames::GCJeuxVideoCom;
 ###################################################
 #
 #  Copyright 2005-2020 Tian - TPF
+#  Copyrigth 2022 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -25,12 +26,10 @@ package GCPlugins::GCgames::GCJeuxVideoCom;
 use strict;
 use utf8;
 
-use GCPlugins::GCgames::GCgamesCommon;
-
 {
     package GCPlugins::GCgames::GCPluginJeuxVideoCom;
 
-    use base 'GCPlugins::GCgames::GCgamesPluginsBase';
+    use base qw(GCPluginParser);
 
     use GCUtils;
 
@@ -188,10 +187,9 @@ use GCPlugins::GCgames::GCgamesCommon;
             return if $self->{ending};
             if ($tagname eq 'span')
             {
-                if (($attr->{class} =~ /JvCare\s+([0-9A-F]*)\s+lien-jv/) && ($attr->{title} ne ""))
+                if (($attr->{class} =~ m/JvCare\s+([0-9A-F]*)\s+.*card__link/))
                 {
                     my $url = $self->decryptUrl($1);
-                    print $url, $origtext;
                     if (! exists $self->{urls}->{$url})
                     {
                         if ($url =~ /\/$/)
@@ -213,10 +211,9 @@ use GCPlugins::GCgames::GCgamesCommon;
                             {
                                 if (!($array[$#array] =~ /date/i))
                                 {
-                            $self->{itemsList}[$self->{itemIdx}]->{released} = $array[$#array];
+                                    $self->{itemsList}[$self->{itemIdx}]->{released} = $array[$#array];
                                 }
                             }
-
                             $self->{urls}->{$url} = 1;
                         }
                     }
@@ -234,31 +231,61 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         elsif ($self->{parsingTips})
         {
-            if ($attr->{class} eq 'rubrique-asl')
+            if ($tagname eq 'a' && $self->{isTip} > 0 && $attr->{href} =~ m/wikis-soluce/)
             {
-                $self->{isTip} = 1;
+                my $newUrl = $attr->{href};
+                $newUrl = "https://www.jeuxvideo.com".$attr->{href} if ($attr->{href} =~ m/^\//);
+                push @{$self->{nextUrlArray}}, $newUrl
+                  if (($newUrl =~ m/com\/wikis-soluce/)
+                      && (! (grep  { $_ eq  $newUrl } @{$self->{nextUrlArray}}))
+                      && (! (grep  { $_ eq  $newUrl } @{$self->{doneUrlArray}})));
             }
-            elsif (($tagname eq 'tpfdebuttpf') && ($self->{isTip} eq 2))
+            elsif ($attr->{class} && $attr->{class} =~ m/corps-wiki/)
+            {
+                $self->{isTip} = 4;
+            }
+            elsif ($attr->{class} && $attr->{class} =~ m/articleHeader__typeName/)
             {
                 $self->{isTip} = 3;
             }
             elsif ( (($tagname eq 'p') || ($tagname eq 'h2') || ($tagname eq 'h3') || ($tagname eq 'pre')) && (($self->{isTip} eq 3) || ($self->{isTip} eq 4)) )
             {
-                $self->{curInfo}->{secrets} .= "\n" if $self->{curInfo}->{secrets};
-            }
-            elsif (($tagname eq 'tpffintpf') && ($self->{isTip} ne 0))
-            {
-                $self->{isTip} = 2;
+                $self->{curInfo}->{secrets} .= "\n\n" if $self->{curInfo}->{secrets};
             }
             elsif ($tagname eq 'head')
             {
                 $self->{isTip} = 0;
                 $self->{urlTips} = '';
             }
+            elsif ($tagname eq 'li' && $self->{isTip} > 0)
+            {
+                $self->{curInfo}->{secrets} .= "\n - ";
+            }
+            elsif ($tagname eq 'div' && $attr->{class} eq 'titre-bloc')
+            {
+                $self->{curInfo}->{secrets} .= "\n\n";
+            }
+            elsif ($tagname eq 'time')
+            {
+                $self->{isTip} = 2;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} =~ m/_shareLinks/)
+            {
+                $self->{isTip} = 2;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} =~ m/view-counter/)
+            {
+                $self->{isTip} = 2;
+            }
         }
         else
         {
-            if ($tagname eq 'span')
+            if ($tagname eq 'article')
+            {
+                $self->{isTip} = 4;
+                $self->{parsingTips} = 1;
+            }
+            elsif ($tagname eq 'span')
             {
                 if ($attr->{class} =~ m/platformLink--active/)
                 {
@@ -268,7 +295,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     $self->{is} = 'backpic'; # A REVOIR => pour l instant le verso des jaquettes n a plus l air d etre sur le site
                 }
-                elsif (($attr->{'data-modal'} eq 'image') && $self->{is})
+                elsif ($attr->{'data-modal'} && ($attr->{'data-modal'} eq 'image') && $self->{is})
                 {
                     $self->{curInfo}->{$self->{is}} = 'http:'.$attr->{'data-selector'};
                     $self->{is} = '';
@@ -346,7 +373,9 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif (($tagname eq 'a') && ($attr->{class} =~ /icon-menu-tips/))
             {
-                $self->{urlTips} = "http://www.jeuxvideo.com" . $attr->{href};
+                my $newUrl = "http://www.jeuxvideo.com" . $attr->{href};
+                $self->{curInfo}->{nextUrl} = $newUrl;
+
             }
         }
     }
@@ -357,11 +386,32 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         $self->{inside}->{$tagname}--;
         $self->{is} = '' if ($tagname eq 'li');
+        if ($tagname eq 'article')
+        {
+            $self->{isTip} = 0;
+            $self->{curInfo}->{secrets} .= "\n\n--------------------------------------------------------";
+            $self->{curInfo}->{nextUrl} = shift @{$self->{nextUrlArray}};
+            push @{$self->{doneUrlArray}}, $self->{curInfo}->{nextUrl};
+        }
+        elsif ($tagname eq 'div' && $self->{isTip} eq 2)
+        {
+            $self->{isTip} = 4;
+        }
+        elsif ($tagname eq 'time')
+        {
+            $self->{isTip} = 3;
+        }
     }
 
     sub text
     {
         my ($self, $origtext) = @_;
+
+        # Enleve les blancs en debut de chaine
+        $origtext =~ s/^\s+//;
+        # Enleve les blancs en fin de chaine
+        $origtext =~ s/\s+$//;
+        return if $origtext eq '';
 
         if ($self->{parsingList})
         {
@@ -378,23 +428,12 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif ($self->{isName})
             {
-                # Enleve les blancs en debut de chaine
-                $origtext =~ s/^\s+//;
-                # Enleve les blancs en fin de chaine
-                $origtext =~ s/\s+$//;
                 $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
                 $self->{isName} = 0;
             }
         }
         elsif ($self->{parsingTips})
         {
-            # Enleve les blancs en debut de chaine
-            $origtext =~ s/^\s+//;
-            # Enleve les blancs en fin de chaine
-            #$origtext =~ s/\s+$//;
-            # There are problems with some texts if ended blanks are removed
-            return if $origtext eq '';
-
             if ($self->{isTip} eq 1)
             {
                 # name must match with getPlatformName list in order to link them
@@ -414,24 +453,22 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif ($self->{isTip} eq 4)
             {
-                $self->{curInfo}->{secrets} .= $origtext;
+                $self->{curInfo}->{secrets} .= $origtext." ";
             }
             elsif ($self->{isTip} eq 3)
             {
                 chomp($origtext);
+                return if ($origtext eq 'Page Wiki');
                 if ( ($self->{curInfo}->{secrets}) && ($origtext ne "") )
                 {
-                   $self->{curInfo}->{secrets} .= "\n\n"
+                   $self->{curInfo}->{secrets} .= "\n"
                 }
-                $self->{curInfo}->{secrets} .= $origtext;
-                $self->{isTip} = 4;
+                $self->{curInfo}->{secrets} .= $origtext." ";
             }
         }
         else
         {
-            $origtext =~ s/^\s*//;
-            $origtext =~ s/[\s\n]*$//;
-            return if $origtext eq '';
+            #$origtext =~ s/[\s\n]*$//;
 
             if ($self->{is} && $origtext ne 'Haut')
             {
@@ -462,7 +499,6 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{is} = ''          if $self->{is} ne 'editor';
                 # register the next element as 'developer'
                 $self->{is} = 'developer' if $self->{is} eq 'editor';
-
             }
             else
             {
@@ -518,12 +554,6 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
     }
 
-    sub getTipsUrl
-    {
-        my $self = shift;
-        return $self->{urlTips};
-    }
-
     sub new
     {
         my $proto = shift;
@@ -536,6 +566,8 @@ use GCPlugins::GCgames::GCgamesCommon;
             platform => 1,
             released => 1
         };
+        $self->{nextUrlArray} = [];
+        $self->{doneUrlArray} = [];
 
         return $self;
     }
@@ -560,20 +592,6 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         elsif ($self->{parsingTips})
         {
-            my $found = index($html,"<div class=\"titre-bloc\">");
-            if ( $found >= 0 )
-            {
-                $html = substr($html, $found +length('<div class="titre-bloc">'),length($html)- $found -length('<div class="titre-bloc">'));
-                $found = index($html,"<div class=\"bloc-lien-revision\">");
-                if ( $found >= 0 )
-                {
-                    $html = substr($html, 0, $found);
-                }
-            }
-            $html =~ s|<a href="(.+?)">|$self->RecupTips("http://www.jeuxvideo.com" . $1)|ge;
-            $html =~ s|Chargement du lecteur vid(.)o...|<p>"Une video est disponible"</p>|gi;
-            $html =~ s|Partager sur :||gi;
-            $html =~ s|<img src="//www.jeuxvideo.com/img/keys/(.+?).gif" alt="(.+?)" />|$2|gi;
         }
         else
         {
@@ -581,25 +599,6 @@ use GCPlugins::GCgames::GCgamesCommon;
             $self->{curInfo}->{exclusive} = 1;
         }
         return $html;
-    }
-
-    sub RecupTips
-    {
-        my ($self, $url) = @_;
-
-        my $html = $self->loadPage($url);
-
-        my $found = index($html,"<h2 class=\"titre-bloc\">");
-        if ( $found >= 0 )
-        {
-            $html = substr($html, $found +length('<h2 class="titre-bloc">'),length($html)- $found -length('<h2 class="titre-bloc">'));
-            $found = index($html,"<div class=\"bloc-lien-revision\">");
-            if ( $found >= 0 )
-            {
-                $html = substr($html, 0, $found);
-            }
-        }
-        return "<tpfdebuttpf>" . $html . "<tpffintpf>";
     }
 
     sub getSearchUrl
@@ -615,6 +614,11 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         return $url if $url;
         return 'http://www.jeuxvideo.com/';
+    }
+
+    sub getSearchFieldsArray
+    {
+        return ['name'];
     }
 
     sub getName
