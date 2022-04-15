@@ -32,7 +32,7 @@ use File::Find;
 
 my $REPO_URL = 'http://gitlab.com/Kerenoc/GCstar/-/';
 my $BASE_URL = $REPO_URL.'raw/main/gcstar/lib/gcstar/';
-my $INDEX_URL = $REPO_URL.'jobs/artifacts/main/raw/list_file_digests.txt?job=compute_digests';
+my $INDEX_URL = $REPO_URL.'jobs/artifacts/main/raw/list_file_digests.txt?job=digests';
 my $INDEX_FILE = 'list_file_digests.txt';
 
 {
