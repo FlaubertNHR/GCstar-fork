@@ -82,7 +82,7 @@ my $INDEX_FILE = 'list_file_digests.txt';
     {
         my ($self, $proxy) = @_;
 
-        $self->{browser} = LWP::UserAgent->new;
+        $self->{browser} = LWP::UserAgent->new( cookie_jar => {});
         $self->{browser}->proxy(['http'], $proxy) if $proxy;
     }
 
@@ -139,7 +139,7 @@ my $INDEX_FILE = 'list_file_digests.txt';
         my $self = shift;
 
         # download a file containing all the digests for the source files from Gitlab CI
-        print "Getting index file from Gitlab repository\n";
+        print "Getting index file from Gitlab repository : $self->{indexUrl}\n";
         my $response = $self->{browser}->get($self->{indexUrl},
                                              ':content_file' => $self->{baseInstallation}.$self->{indexFile});
         if (!$response->is_success)
