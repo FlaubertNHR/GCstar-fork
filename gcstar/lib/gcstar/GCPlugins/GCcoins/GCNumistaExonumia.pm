@@ -34,6 +34,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
 
 {
     package GCPlugins::GCcoins::GCPluginNumistaExonumia;
+    
     use base qw(GCPlugins::GCcoins::GCPluginNumista);
     use URI::Escape;
 
@@ -45,7 +46,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
     # getName
     sub getName
     {
-        return "fr.numista.exonumia";
+        return "Exonumia (FR)";
     }
 }
 

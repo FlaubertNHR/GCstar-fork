@@ -50,6 +50,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         # q=50 permet d'avoir 50 résultats dans la page
         # les valeurs possibles : 10, 20, 50 ou 100
 
+        my $rootUrl = "https://".(lc $self->getLang()).".numista.com/catalogue/index.php";
+        
         if ($self->{searchField} eq 'name')
         {
             # recherche simplifiée sur le nom de la monnaie
@@ -60,13 +62,13 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             $word =~ s/\s*$//;
             # on remplace les espaces internes par des plus
             $word =~ s/ /\+/gi;
-            $url = "https://fr.numista.com/catalogue/index.php?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y";
+            $url = $rootUrl."?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y";
             $url .= "&ct=" . $self->getSearchType() . "&q=100&r=$word";
         }
         elsif ($self->{searchField} eq 'country')
         {
             # recherche sur le pays (&r=pays:nom traduit en &r=pays%3Anom)
-            $url = "https://fr.numista.com/catalogue/index.php?ca=3&no=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&mode=simplifie&p=1&e=&d=&i=&v=&m=&a=&t=&dg=&w=&g=&f=";
+            $url = $rootUrl."?ca=3&no=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&mode=simplifie&p=1&e=&d=&i=&v=&m=&a=&t=&dg=&w=&g=&f=";
             $url .= "&ct=" . $self->getSearchType() . "&q=100&r=pays:".$word;
         }
         elsif ($self->{searchField} eq 'number1')
@@ -75,7 +77,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             # todo : ne marche pas si séparateur espace
             # KM# 757 ne fonctionne pas, il faut envoyer KM#757
             $word =~ s/ //;
-            $url = "https://fr.numista.com/catalogue/index.php?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y";
+            $url = $rootUrl."?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y";
             $url .= "&ct=" . $self->getSearchType() . "&q=100&r=".$word;
         }
         return $url;
@@ -86,7 +88,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
     {
         my ($self, $url) = @_;
         my $absUrl;
-        $absUrl = "https://fr.numista.com" . $url;
+        $absUrl = "https://".(lc $self->getLang()).".numista.com" . $url;
         return $absUrl;
     }
 
@@ -100,7 +102,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
     # getName
     sub getName
     {
-        return "fr.numista";
+        return "Numista (FR)";
     }
 
     # getAuthor
@@ -1230,7 +1232,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         mint => 1,
         metal => 1,
         };
-
+        
         bless ($self, $class);
 
         return $self;
@@ -1253,6 +1255,51 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         };
     }
 
+    sub initTranslations
+    {
+        my $self = shift;
+        
+        $self->{translations} = {
+    	        Country    => "Emetteur",
+                Autorit    => "Autorit",
+                Period     => "P..?riode",
+                Type       => "Type",
+                Calend     => "Calendrier",
+                Value      => "Valeur",
+                Currency   => "Devise",
+                Metal      => "Composition",
+                Weight     => "Poids",
+                Diameter   => "Diam..?tre",
+                Depth      => "Epaisseur",
+                Form       => "Forme",
+                Axis       => "Orientation",
+                Demon      => "D..?mon..?tis..?e",
+                Ref        => "R..?f..?rences",
+                #              TODO : au 31/07/2021, il y a une ligne Numéro en plus
+                Num        => "Num..?ro",
+                #              TODO : au 25/07/2020, il y a confusion avec le mot "Date" sans S dans le tableau des tirages
+                #              en cas d'année unique, par exemple les commémoratives (cf rattrapage)
+                Year       => "Dates?",
+                   
+                Commemo    => "Pi..?ce comm..?morative",
+                Avers      => "Avers",
+                Revers     => "Revers",
+                Tranche    => "Tranche",
+                Atelier    => "(Ateliers mon..?taires|Atelier mon..?taire)",
+                Comment    => "Commentaires",
+                Voir       => "(Voir aussi|Obtenir cette)",
+                EndRevers  => "Gestion", # zone Gestion de ma collection
+                EndAvers   => "Gestion", # zone Gestion de ma collection
+
+                coin       => "Pi..?ce courante",
+                token      => "Jeton",
+                medal      => "M..?daille",
+                an_coin    => "Pi..?ce circulante comm..?morative",
+                nc_coin    => "Pi..?ce non circulante",
+                
+                }
+    }
+    
     # preProcess
     sub preProcess
     {
