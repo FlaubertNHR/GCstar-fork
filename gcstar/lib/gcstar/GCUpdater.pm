@@ -115,6 +115,10 @@ my $INDEX_FILE = 'list_file_digests.txt';
                 # different digests => update
                 $self->updateFile($fileName) if ($d ne $fileDigest);
             }
+            else
+            {
+            	$self->updateFile($fileName);
+            }
         }
     }
 
