@@ -40,6 +40,7 @@ my $INDEX_FILE = 'list_file_digests.txt';
 
     use File::Basename;
     use File::Path;
+    use File::Copy;
 
     use GCUtils 'localName';
 
@@ -52,11 +53,14 @@ my $INDEX_FILE = 'list_file_digests.txt';
             lang => $lang,
             baseUrl => $BASE_URL,
             indexUrl => $INDEX_URL,
-            indexFile => $INDEX_FILE,
+            indexFile => $baseDir.'/'.$INDEX_FILE,
             baseInstallation => $baseDir.'/',
             toBeUpdated => $toBeUpdated
         };
         bless ($self, $class);
+
+        $self->{filesList} = {};
+        $self->{backupList} = {};
         $self->abort($self->{lang}->{UpdateNoPermission}.$baseDir) if (! -w localName($baseDir));
         $self->{next} = 0;
         $self->{total} = undef;
@@ -103,21 +107,25 @@ my $INDEX_FILE = 'list_file_digests.txt';
         my $self = shift;
 
         # update file if sizes are different or digests are different
-        foreach my $item(@{$self->{filesList}})
+        while (my ($f, $d) = each(%{$self->{filesList}}))
         {
-            my ($f, $d) = split /\|/, $item;
             my $fileName = localName($self->{baseInstallation}.$f);
-            if (defined $f && -r $fileName)
+            print "$fileName \n";
+            if (-r $fileName)
             {
-                open (my $fh, '<', $fileName);
-                my $fileDigest = Digest::MD5->new->addfile($fh)->hexdigest;
-                close $fh;
+                my $fileDigest = $self->{backupList}->{$f};
+                if (! $fileDigest)
+                {
+                    open (my $fh, '<', $fileName);
+                    $fileDigest = Digest::MD5->new->addfile($fh)->hexdigest;
+                    close $fh;
+                }
                 # different digests => update
                 $self->updateFile($fileName) if ($d ne $fileDigest);
             }
             else
             {
-            	$self->updateFile($fileName);
+                $self->updateFile($fileName);
             }
         }
     }
@@ -127,7 +135,7 @@ my $INDEX_FILE = 'list_file_digests.txt';
         my ($self, $fileName) = @_;
 
         print "Updating ",$fileName,"\n";
-        mkpath($fileName) if ! -r $fileName;
+        mkpath(basename($fileName)) if ! -r $fileName;
         my $file = $fileName;
         $file =~ s|.*/lib/gcstar/||;
         my $response = $self->{browser}->get($self->{baseUrl}.$file, ':content_file' => $fileName);
@@ -138,39 +146,51 @@ my $INDEX_FILE = 'list_file_digests.txt';
         $self->{next}++;
     }
 
-    sub getIndex
+    sub createIndex
     {
         my $self = shift;
 
+        if (-r $self->{indexFile})
+        {
+            copy($self->{indexFile}, $self->{indexFile}."_backup");
+            $self->readIndex($self->{indexFile}."_backup",$self->{backupList});
+        }
         # download a file containing all the digests for the source files from Gitlab CI
         print "Getting index file from Gitlab repository : $self->{indexUrl}\n";
         my $response = $self->{browser}->get($self->{indexUrl},
-                                             ':content_file' => $self->{baseInstallation}.$self->{indexFile});
+                                             ':content_file' => $self->{indexFile});
         if (!$response->is_success)
         {
-            if (! -r $self->{baseInstallation}.$self->{indexFile})
+            if (! -r $self->{indexFile})
             {
                 $self->abort("!!! ".$self->{lang}->{UpdateNone});
                 return;
             }
         }
-        print "Using index file ".$self->{baseInstallation}.$self->{indexFile}."\n";
-        open INDEX, localName($self->{baseInstallation}.$self->{indexFile});
-        $self->{filesList} = [];
+        print "Using index file ".$self->{indexFile}."\n";
+        $self->readIndex($self->{indexFile},$self->{filesList});
+        $self->{total} = scalar %{$self->{filesList}};
+    }
+
+    sub readIndex
+    {
+        my ($self, $fileName, $index) = @_;
+
+        open INDEX, localName($fileName);
         while (<INDEX>)
         {
             chomp;
-            push @{$self->{filesList}}, $_
-                if $self->checkFile($_);
+            my ($f, $d) = split /\|/, $_;
+            $index->{$f} = $d
+                if (defined $f && $self->checkFile($f));
         }
         close INDEX;
-        $self->{total} = scalar @{$self->{filesList}};
     }
 
     sub total
     {
         my $self = shift;
-        $self->getIndex if ( !defined $self->{total});
+        $self->createIndex if ( !defined $self->{total});
         return $self->{total};
     }
 }
