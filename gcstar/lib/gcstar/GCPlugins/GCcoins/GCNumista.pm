@@ -1090,7 +1090,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                         $origtext =~ s/^Traduction/ \nTraduction/;
                         # on insère un saut de ligne avant le mot "graveur :"
                         $origtext =~ s/^Graveur/ \nGraveur/;
-                        $self->{curInfo}->{head} .= $origtext;
+                        $self->{curInfo}->{head} .= $origtext." ";
 
                         if (($self->{curInfo}->{head}  =~ /Graveur :(.*), né/) || ($self->{curInfo}->{head}  =~ /Graveur :(.*)/))
                         {
@@ -1110,7 +1110,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                         $origtext =~ s/^Traduction/ \nTraduction/;
                         # on insère un saut de ligne avant le mot "graveur :"
                         $origtext =~ s/^Graveur/ \nGraveur/;
-                        $self->{curInfo}->{tail} .= $origtext;
+                        $self->{curInfo}->{tail} .= $origtext." ";
 
                         if (($self->{curInfo}->{tail} =~ /Graveur :(.*), né/) || ($self->{curInfo}->{tail} =~ /Graveur :(.*)/))
                         {
@@ -1130,16 +1130,17 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                         $origtext =~ s/^Traduction/ \nTraduction/;
                         # on insère un saut de ligne avant le mot "graveur :"
                         $origtext =~ s/^Graveur/ \nGraveur/;
-                        $self->{curInfo}->{edge} .= $origtext;
+                        $self->{curInfo}->{edge} .= $origtext." ";
                         
                         # enlever le point de fin de ligne pour le type de tranche seulement
                         # todo : ne marche pas avec les phrases complètes
-                        $origtext =~ /(.*)\.$/;
-                        $self->{curInfo}->{edge_type} .= $1;
-                        # si vide on prend tout
-                        if ($1 eq "")
+                        $origtext =~ /([^:]*)\s*:\s/;
+                        if (! $self->{curInfo}->{edge_type})
                         {
-                            $self->{curInfo}->{edge_type} .= $origtext;
+                            $self->{curInfo}->{edge_type} = $1;
+                            # si vide on prend tout
+                            $self->{curInfo}->{edge_type} .= $origtext
+                                if ($1 eq "");
                         }
                     }
                 }
