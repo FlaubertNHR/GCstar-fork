@@ -27,6 +27,7 @@
         - Items in collections can be grouped by web site
         - Display the number of items when a list is expanded
         - Update items list when the panel is edited
+        - Improve consistency of image lists
 
     * New collections:
         - Postcards : contribution by Lao-collectibles (forum)
@@ -36,7 +37,7 @@
 
     * New plugins
         - Bdphile (Comics) : sharing code with book plugin
-        - Numista (Coins) : thanks to Michel_P
+        - Numista and Exonumia (Coins, FR and EN) : thanks to Michel_P
         - AnimatorEN (Films) : access to the English version of the site
         - Amazon (Gadgets) : sharing code with books
         - AmazonBR (Books) : access to Amazon Brazil (thanks to Knight Rider)
@@ -44,6 +45,7 @@
         - Alfred (MusicCources) : contribution by lesagnic / FiXx
 
     * Plugins evolutions
+        - JeuxVideo (Games) : site changes, simplification
         - DVDPost (Films) : reactivated
         - IMDB (Films) : site changes
         - BoardGameGeek (BoardGames) : fix images

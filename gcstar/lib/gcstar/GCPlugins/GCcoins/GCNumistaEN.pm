@@ -48,38 +48,45 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         my $self = shift;
         
         $self->{translations} = {
-                Country    => "Issuer",
-                Autorit    => "Autorit",
-                Period     => "Period",
-                Type       => "Type",
-                Calend     => "Calendar",
-                Value      => "Value",
-                Currency   => "Currency",
-                Metal      => "Composition",
-                Weight     => "Weight",
-                Diameter   => "Diameter",
-                Depth      => "Thickness",
-                Form       => "Shape",
-                Axis       => "Orientation",
-                Demon      => "Demonetized",
-                Ref        => "References",
-                #              TODO : au 31/07/2021, il y a une ligne Numéro en plus
-                Num        => "Number",
-                #              TODO : au 25/07/2020, il y a confusion avec le mot "Date" sans S dans le tableau des tirages
-                #              en cas d'année unique, par exemple les commémoratives (cf rattrapage)
-                Year       => "Years",
+            Country    => "Issuer",
+            Autorit    => "Autorit",
+            Period     => "Period",
+            Type       => "Type",
+            Calend     => "Calendar",
+            Value      => "Value",
+            Currency   => "Currency",
+            Metal      => "Composition",
+            Weight     => "Weight",
+            Diameter   => "Diameter",
+            Depth      => "Thickness",
+            Form       => "Shape",
+            Axis       => "Orientation",
+            Demon      => "Demonetized",
+            Ref        => "References",
+            #              TODO : au 31/07/2021, il y a une ligne Numéro en plus
+            Num        => "Number",
+            #              TODO : au 25/07/2020, il y a confusion avec le mot "Date" sans S dans le tableau des tirages
+            #              en cas d'année unique, par exemple les commémoratives (cf rattrapage)
+            Year       => "Years",
                    
-                Commemo    => "Commemorative issue",
-                Avers      => "Obsverse",
-                Revers     => "Reverse",
-                Tranche    => "Edge",
-                Atelier    => "Mint",
-                Comment    => "Commentaires",
-                Voir       => "SeeAlso",
-                Voir       => "Get this coin",
-                Revers     => "Gestion", # zone Gestion de ma collection
-                Avers      => "Gestion", # zone Gestion de ma collection
-                }
+            Commemo    => "Commemorative issue",
+            Avers      => "Obsverse",
+            Revers     => "Reverse",
+            Tranche    => "Edge",
+            Atelier    => "Mint",
+            Comment    => "Commentaires",
+            Voir       => "(SeeAlso|Get this coin)",
+            Revers     => "Gestion", # zone Gestion de ma collection
+            Avers      => "Gestion", # zone Gestion de ma collection
+
+            coin       => "Standard circulation coin",
+            token      => "Jeton",
+            medal      => "Medal",
+            an_coin    => "Pi..?ce circulante comm..?morative",
+            nc_coin    => "Non-circulating coin",
+            pattern    => "Pattern", # pattern strike
+            fantasy    => "Fantasy item",
+        }
     }
     
     sub getLang
