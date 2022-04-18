@@ -51,7 +51,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         # les valeurs possibles : 10, 20, 50 ou 100
 
         my $rootUrl = "https://".(lc $self->getLang()).".numista.com/catalogue/index.php";
-        
+
         if ($self->{searchField} eq 'name')
         {
             # recherche simplifiée sur le nom de la monnaie
@@ -203,7 +203,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 {
                     # TODO : au 25/07/2020, problème des balise BR qui empêchent le remplissage référence, valeur, atelier et métal
                     # TODO : ne fonctionne pas si ligne supplémentaire concernant la commémorative (une balise BR en plus)
-                    # par exemple 100 shillings 2017 (Elephant) 
+                    # par exemple 100 shillings 2017 (Elephant)
                     # métal
                     $self->{isCoin} = 8;
                 }
@@ -211,7 +211,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 {
                     # TODO : au 25/07/2020, problème des balise BR qui empêchent le remplissage référence, valeur, atelier et métal
                     # TODO : ne fonctionne pas si ligne supplémentaire concernant la commémorative (une balise BR en plus)
-                    # par exemple 100 shillings 2017 (Elephant) 
+                    # par exemple 100 shillings 2017 (Elephant)
                     # référence
                     $self->{isCoin} = 9;
                 }
@@ -230,7 +230,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{insideSerie} = 1;
             }
             elsif (($tagname eq "span") && ($self->{insideSerie} eq 1))
-            {
                 # attention : il n'y a pas forcément de balise <span> dans la balise <h1>
                 $self->{insideSerie} = 2;
             }
@@ -238,75 +237,13 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             ### les infos techniques
             if (($tagname eq "section") && ($attr->{id} eq "fiche_caracteristiques"))
             {
-                $self->{insideTech} = 1;
-                $self->{insideSerie} = 0;
-                $self->{insidePicture} = 0;
-                $self->{insideCollec} = 0;
-                $self->{insideDesc} = 0;
-                $self->{insideEch} = 0;
-                $self->{isVoir} = 0 ;
+                $self->{insideTech} = $self->resetAndSet();
             }
             elsif ($tagname eq "td")
             {
-                if ($self->{isCountry} eq 1)
-                {
-                    $self->{isCountry} = 1 ;
-                }
-                elsif ($self->{isAutorit} eq 1)
-                {
-                    $self->{isAutorit} = 1 ;
-                }
-                elsif ($self->{isPeriod} eq 1)
-                {
-                    $self->{isPeriod} = 1 ;
-                }
-                elsif ($self->{isType} eq 1)
-                {
-                    $self->{isType} = 1 ;
-                }
-                elsif ($self->{isYear} eq 1)
-                {
-                    $self->{isYear} = 1 ;
-                }
-                elsif ($self->{isCalend} eq 1)
-                {
-                    $self->{isCalend} = 1 ;
-                }
-                elsif ($self->{isValue} eq 1)
-                {
-                    $self->{isValue} = 1 ;
-                }
-                elsif ($self->{isCurrency} eq 4)
+                if ($self->{isCurrency} eq 4)
                 {
                     $self->{isCurrency} = 1 ;
-                }
-                elsif ($self->{isMetal} eq 1)
-                {
-                    $self->{isMetal} = 1 ;
-                }
-                elsif ($self->{isWeight} eq 1)
-                {
-                    $self->{isWeight} = 1 ;
-                }
-                elsif ($self->{isDiameter} eq 1)
-                {
-                    $self->{isDiameter} = 1 ;
-                }
-                elsif ($self->{isDepth} eq 1)
-                {
-                    $self->{isDepth} = 1 ;
-                }
-                elsif ($self->{isForm} eq 1)
-                {
-                    $self->{isForm} = 1 ;
-                }
-                elsif ($self->{isAxis} eq 1)
-                {
-                    $self->{isAxis} = 1 ;
-                }
-                elsif ($self->{isDemon} eq 1)
-                {
-                    $self->{isDemon} = 1 ;
                 }
                 elsif ($self->{isNum} eq 1)
                 {
@@ -331,10 +268,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # pays émetteur
                 $self->{insideTech} = 3;
             }
-            elsif (($tagname eq "a") && ($self->{isCountry} eq 1))
-            {
-                $self->{isCountry} = 1 ;
-            }
             elsif (($tagname eq "a") && ($self->{isNum} eq 2))
             {
                 $self->{isNum} = 3 ;
@@ -348,19 +281,13 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             # attention les photos sont maintenant avant les caractéristiques
             if (($tagname eq "div") && ($attr->{id} eq "fiche_photo"))
             {
-                $self->{insidePicture} = 1;
-                $self->{insideTech} = 0;
-                $self->{insideSerie} = 0;
-                $self->{insideCollec} = 0;
-                $self->{insideDesc} = 0;
-                $self->{insideEch} = 0;
-                $self->{isVoir} = 0 ;
+                $self->{insidePicture} = $self->resetAndSet();
             }
             elsif (($tagname eq "a") && ($self->{insidePicture} eq 1))
             {
                 # image de l'avers
                 my $src1 = $attr->{href};
-                
+
                 # le https met la pagaille (pb de certificat ?, bug de GCstar ?)
                 if (($src1 =~ /https:/)) {
                     $src1 =~ s/https\:/http\:/;
@@ -382,7 +309,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 # image du revers
                 my $src2 = $attr->{href};
-                
+
                 # le https met la pagaille (pb de certificat ?)
                 if (($src2 =~ /https:/)) {
                     $src2 =~ s/https\:/http\:/;
@@ -404,100 +331,38 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             ### la description
             if (($tagname eq "section") && ($attr->{id} eq "fiche_descriptions"))
             {
-                $self->{insideDesc} = 1 ;
-                $self->{insidePicture} = 0 ;
-                $self->{insideTech} = 0 ;
-                $self->{insideSerie} = 0 ;
-                $self->{insideCollec} = 0 ;
-                $self->{insideEch} = 0 ;
-                $self->{isVoir} = 0 ;
+                $self->{insideDesc} = $self->resetAndSet() ;
             }
             elsif (($tagname eq "p") or ($tagname eq "span"))
             {
                 if ($self->{isCommemo} eq 1)
                 {
-                    $self->{isCommemo} = 2 ;
-                    $self->{isAtelier} = 0 ;
-                    $self->{isAvers} = 0 ;
-                    $self->{isRevers} = 0 ;
-                    $self->{isTranche} = 0 ;
-                    $self->{isComment} = 0 ;
-                    $self->{insideCollec} = 0 ;
-                    $self->{insideEch} = 0 ;
-                    $self->{isVoir} = 0 ;
+                    $self->{isCommemo} = $self->resetAndSet() + 1;
                 }
                 elsif ($self->{isAvers} eq 1)
                 {
-                    $self->{isAvers} = 2 ;
-                    $self->{isAtelier} = 0 ;
-                    $self->{isCommemo} = 0 ;
-                    $self->{isRevers} = 0 ;
-                    $self->{isTranche} = 0 ;
-                    $self->{isComment} = 0 ;
-                    $self->{insideCollec} = 0 ;
-                    $self->{insideEch} = 0 ;
-                    $self->{isVoir} = 0 ;
+                    $self->{isAvers} = $self->resetAndSet() + 1 ;
                 }
                 elsif ($self->{isRevers} eq 1)
                 {
-                    $self->{isRevers} = 2 ;
-                    $self->{isAtelier} = 0 ;
-                    $self->{isCommemo} = 0 ;
-                    $self->{isAvers} = 0 ;
-                    $self->{isTranche} = 0 ;
-                    $self->{isComment} = 0 ;
-                    $self->{insideCollec} = 0 ;
-                    $self->{insideEch} = 0 ;
-                    $self->{isVoir} = 0 ;
+                    $self->{isRevers} = $self->resetAndSet() + 1 ;
                 }
                 elsif ($self->{isTranche} eq 1)
                 {
-                    $self->{isTranche} = 2 ;
-                    $self->{isAtelier} = 0 ;
-                    $self->{isCommemo} = 0 ;
-                    $self->{isAvers} = 0 ;
-                    $self->{isRevers} = 0 ;
-                    $self->{isComment} = 0 ;
-                    $self->{insideCollec} = 0 ;
-                    $self->{insideEch} = 0 ;
-                    $self->{isVoir} = 0 ;
+                    $self->{isTranche} = $self->resetAndSet() + 1 ;
                 }
                 elsif ($self->{isAtelier} eq 1)
                 {
-                    $self->{isAtelier} = 2 ;
-                    $self->{isTranche} = 0 ;
-                    $self->{isCommemo} = 0 ;
-                    $self->{isAvers} = 0 ;
-                    $self->{isRevers} = 0 ;
-                    $self->{isComment} = 0 ;
-                    $self->{insideCollec} = 0 ;
-                    $self->{insideEch} = 0 ;
-                    $self->{isVoir} = 0 ;
+                    $self->{isAtelier} = $self->resetAndSet() + 1 ;
+
                 }
                 elsif ($self->{isComment} eq 1)
                 {
-                    $self->{isComment} = 2 ;
-                    $self->{isTranche} = 0 ;
-                    $self->{isAtelier} = 0 ;
-                    $self->{isCommemo} = 0 ;
-                    $self->{isAvers} = 0 ;
-                    $self->{isRevers} = 0 ;
-                    $self->{insideCollec} = 0 ;
-                    $self->{insideEch} = 0 ;
-                    $self->{isVoir} = 0 ;
+                    $self->{isComment} = $self->resetAndSet() + 1 ;
                 }
                 elsif ($self->{isVoir} eq 1)
                 {
-                    $self->{isVoir} = 2 ;
-                    $self->{isComment} = 0 ;
-                    $self->{isTranche} = 0 ;
-                    $self->{isAtelier} = 0 ;
-                    $self->{isCommemo} = 0 ;
-                    $self->{isAvers} = 0 ;
-                    $self->{isRevers} = 0 ;
-                    $self->{insideCollec} = 0 ;
-                    $self->{insideEch} = 0 ;
-                    $self->{insideDesc} = 0 ;
+                    $self->{isVoir} = $self->resetAndSet() + 1 ;
                 }
             }
             elsif (($tagname eq "a") && ($self->{isTranche} eq 2))
@@ -530,19 +395,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             ### la collection
             if (($tagname eq "table") && ($attr->{class} eq "collection"))
             {
-                $self->{insideCollec} = 1 ;
-                $self->{insidePicture} = 0 ;
-                $self->{insideTech} = 0 ;
-                $self->{insideSerie} = 0 ;
-                $self->{insideDesc} = 0 ;
-                $self->{insideEch} = 0 ;
-                $self->{isVoir} = 0 ;
-                $self->{isTranche} = 0 ;
-                $self->{isAtelier} = 0 ;
-                $self->{isCommemo} = 0 ;
-                $self->{isAvers} = 0 ;
-                $self->{isRevers} = 0 ;
-                $self->{isComment} = 0 ;
+                $self->{insideCollec} = $self->resetAndSet() ;
             }
             elsif (($tagname eq "td") && ($attr->{class} eq "date"))
             {
@@ -553,24 +406,13 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{insideCollec} = 3 ;
             }
 
-           ### les échanges
-           # on arrête de remplir les autres champs
-           # todo : attention, le site a été refondu complètement dans cette partie
+            ### les échanges
+            # on arrête de remplir les autres champs
+            # todo : attention, le site a été refondu complètement dans cette partie
             if (($tagname eq "section") && ($attr->{id} eq "fiche_echanges"))
             {
-                $self->{insideEch} = 1 ;
-                $self->{insidePicture} = 0 ;
-                $self->{insideTech} = 0 ;
-                $self->{insideSerie} = 0 ;
-                $self->{insideCollec} = 0 ;
-                $self->{insideDesc} = 0 ;
-                $self->{isVoir} = 0 ;
-                $self->{isTranche} = 0 ;
-                $self->{isAtelier} = 0 ;
-                $self->{isCommemo} = 0 ;
-                $self->{isAvers} = 0 ;
-                $self->{isRevers} = 0 ;
-                $self->{isComment} = 0 ;
+                ;
+                $self->{insideEch} = $self->resetAndSet() ;
             }
         }
     }
@@ -598,14 +440,14 @@ use GCPlugins::GCcoins::GCcoinsCommon;
     sub text
     {
         my ($self, $origtext) = @_;
-        
+
         # Enlève les blancs en début de chaine
         $origtext =~ s/^\s*//;
         # Enlève les blancs en fin de chaine
         $origtext =~ s/\s*$//;
         return if $origtext eq '';
         $origtext =~ s/\xa0/ /gi; # &nbsp;
-        
+
         if ($self->{parsingList})
         {
             # au 04/06/2020 la liste de résultat ne s'affiche plus (modification de l'intitulé pièce en résultat)
@@ -620,7 +462,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 # nom
                 $self->{itemsList}[ $self->{itemIdx} ]->{name} .= $origtext;
-                
+
                 # valeur (marche pas)
                 if ($origtext =~ /^([0-9]{1,10})/)
                 {
@@ -629,7 +471,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # série
                 $self->{itemsList}[ $self->{itemIdx} ]->{series} .= $origtext;
             }
-             elsif ($self->{isCoin} eq 7)
+            elsif ($self->{isCoin} eq 7)
             {
                 # année
                 if ($origtext =~ /([0-9]{1,4}-[0-9]{1,4})/)
@@ -640,11 +482,11 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 {
                     $self->{itemsList}[ $self->{itemIdx} ]->{year} .= $1;
                 }
-             }
-              elsif ($self->{isCoin} eq 8)
+            }
+            elsif ($self->{isCoin} eq 8)
             {
                 # TODO : au 25/07/2020, si commémorative, décalage d'une balise BR
-                
+
                 # métal
                 # remplir la colonne métal dans le résultat de la recherche
                 # todo : trouver un autre moyen de détection du métal
@@ -652,7 +494,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 {
                     $self->{itemsList}[ $self->{itemIdx} ]->{metal} .= $origtext;
                 }
-                
+
                 # rattrapage si vide : commémorative ou essai (on prend tout)
                 if ($self->{itemsList}[ $self->{itemIdx} ]->{metal} eq "")
                 {
@@ -689,17 +531,16 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 }
                 else
                 {
-                	$self->{itemsList}[ $self->{itemIdx} ]->{number1} if ! defined $self->{itemsList}[ $self->{itemIdx} ]->{number1};
+                    $self->{itemsList}[ $self->{itemIdx} ]->{number1} if ! defined $self->{itemsList}[ $self->{itemIdx} ]->{number1};
                 }
                 # on vire la virgule de fin
                 $self->{itemsList}[ $self->{itemIdx} ]->{number1} =~ s/,//gi;
-                
+
                 # en cas d'absence de référence kreuze (antique par exemple)
                 if ($self->{itemsList}[ $self->{itemIdx} ]->{number1} eq "")
                 {
                      $self->{itemsList}[ $self->{itemIdx} ]->{number1} .= $origtext;
                 }
-
             }
             elsif ($self->{isCoin} eq 10)
             {
@@ -725,36 +566,15 @@ use GCPlugins::GCcoins::GCcoinsCommon;
 
             if ($self->{isAnalyse} eq 1)
             {
+                # TODO : au 25/07/2020, il y a confusion avec le mot "Date" sans S dans le tableau des tirages
+                # en cas d'année unique, par exemple les commémoratives (cf rattrapage)
+                # TODO : au 31/07/2021, il y a une ligne Numéro en plus
                 foreach my $item( ( 'Country','Autorit','Period','Type','Year','Calend','Value',
                                     'Currency','Metal','Weight','Diameter','Depth','Form',
                                     'Axis','Demon','Num','Ref' ) )
                 {
                     $self->{"is$item"} = 1 if ($origtext =~ m/$self->{translations}->{$item}/);
                 }
-            	$self->{isAnalyse} = 0 ;
-            	return;
-                $self->{isCountry} = 1 if ($origtext =~ m/Emetteur/i);
-                $self->{isAutorit} = 1 if ($origtext =~ m/Autorit/i);
-                $self->{isPeriod} = 1 if ($origtext =~ m/P..?riode/i);
-                $self->{isType} = 1 if ($origtext =~ m/Type/i);
-                # TODO : au 25/07/2020, il y a confusion avec le mot "Date" sans S dans le tableau des tirages
-                # en cas d'année unique, par exemple les commémoratives (cf rattrapage)
-                #$self->{isYear} = 1 if (($origtext =~ m/^Dates/i) || ($origtext =~ m/^Date/i));
-                $self->{isYear} = 1 if ($origtext =~ m/Dates/i);
-                $self->{isCalend} = 1 if ($origtext =~ m/Calendrier/i);
-                $self->{isValue} = 1 if ($origtext =~ m/Valeur/i);
-                $self->{isCurrency} = 1 if ($origtext =~ m/Devise/i);
-                $self->{isMetal} = 1 if ($origtext =~ m/Composition/i);
-                $self->{isWeight} = 1 if ($origtext =~ m/Poids/i);
-                $self->{isDiameter} = 1 if ($origtext =~ m/Diam..?tre/i);
-                $self->{isDepth} = 1 if ($origtext =~ m/Epaisseur/i);
-                $self->{isForm} = 1 if ($origtext =~ m/Forme/i);
-                $self->{isAxis} = 1 if ($origtext =~ m/Orientation/i);
-                $self->{isDemon} = 1 if ($origtext =~ m/D..?mon..?tis..?e/i);
-                # TODO : au 31/07/2021, il y a une ligne Numéro en plus
-                $self->{isNum} = 1 if ($origtext =~ m/Num..?ro/i);
-                $self->{isRef} = 1 if ($origtext =~ m/R..?f..?rences/i);
-
                 $self->{isAnalyse} = 0 ;
             }
             elsif ($self->{isCountry} eq 1)
@@ -779,21 +599,11 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isType} eq 1)
             {
                 $origtext =~ s/,/\./g;
-                print "\nDBG analysing ".$origtext;
                 foreach my $item( ( 'coin','token','medal','an_coin','nc_coin' ) )
                 {
-                    print "\n item ".$item;
-                    print " ======================= " if ($origtext =~ m/$self->{translations}->{$item}/);
                     $self->{curInfo}->{type} = $item if ($origtext =~ m/$self->{translations}->{$item}/);
                 }
                 $self->{isType} = 0;
-                return;
-                $origtext = 'coin' if ($origtext =~ m/Pi..?ce courante/i);
-                $origtext = 'token' if ($origtext =~ m/Jeton/i);
-                $origtext = 'medal' if ($origtext =~ m/M..?daille/i);
-                $origtext = 'an_coin' if ($origtext =~ m/Pi..?ce circulante comm..?morative/i);
-                $origtext = 'nc_coin' if ($origtext =~ m/Pi..?ce non circulante/i);
-                $self->{curInfo}->{type} = $origtext;
             }
             elsif ($self->{isYear} eq 1)
             {
@@ -829,8 +639,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $origtext =~ s/\t/ /g;
                 if ($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3}) /)
                 {
-                   # on se trouve sur un format de nombre avec des espaces
-                   # exemple : 1 000 000 Francs CFA (Éléphant d'Afrique)
+                    # on se trouve sur un format de nombre avec des espaces
+                    # exemple : 1 000 000 Francs CFA (Éléphant d'Afrique)
                     $self->{curInfo}->{value} = $1;
                 }
                 elsif ($origtext =~ /^(\d+) |^(\d+\.?\d*) /)
@@ -851,7 +661,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     $val =~ s/1\/16/0\.0625/;
                     $self->{curInfo}->{value} = $val;
                 }
-                
+
                 if ($origtext =~ /^[0-9]{1,3} [0-9]{3} [0-9]{3} (\w+ \w+)|^[0-9]{1,3} [0-9]{3} [0-9]{3} (\w+)/)
                 {
                     # on se trouve sur un format de nombre avec des espaces
@@ -901,7 +711,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $origtext =~ s/&#8240;/‰/gi;
                 $origtext =~ s/&permil;/‰/gi;
                 $origtext =~ s/‰/‰/g;
-                
+
                 # uniformiser les métaux
                 $origtext =~ s/Cupronickel/Cupro-nickel/gi;
                 $origtext =~ s/Bimétallique/Bi-métallique/gi;
@@ -1037,36 +847,24 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 elsif ($origtext =~ /(\d+\D?\.?\d*\D?\d*)|([A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(\d+\D?\.?\d*\D?\d*)\,|([A-Z]{0,2}\d+\D?\.?\d*\D?\d*)\,/)
                 {
                     $self->{curInfo}->{number1} .= $1;
-                    # on vire la virgule 
+                    # on vire la virgule
                     $self->{curInfo}->{number1} =~ s/,//gi;
                     # on vire l'espace dedans pour faciliter la recherche par référence
                     $self->{curInfo}->{number1} =~ s/ //;
                     $self->{isRef} = 0 ;
                 }
-                 
+
             }
 
                 if ($self->{isAnalyse2} eq 1)
                 {
-                	foreach my $item(('Commemo','Avers','Revers','Tranche','Atelier','Comment','Voir'))
-                	{
+                    foreach my $item(('Commemo','Avers','Revers','Tranche','Atelier','Comment','Voir'))
+                    {
                         $self->{"is$item"} = 1 if ($origtext =~ m/$self->{translations}->{$item}/);
-            	    }
-            	    $self->{isAvers} = 0 if ($origtext =~ m/$self->{translations}->{EndAvers}/);
+                    }
+                    $self->{isAvers} = 0 if ($origtext =~ m/$self->{translations}->{EndAvers}/);
                     $self->{isRevers} = 0 if ($origtext =~ m/$self->{translations}->{EndRevers}/);
                     $self->{isAnalyse2} = 0 ;
-                    return;
-                    $self->{isCommemo} = 1 if ($origtext =~ m/Pi..?ce comm..?morative/i);
-                    $self->{isAvers} = 1 if ($origtext =~ m/Avers/i);
-                    $self->{isRevers} = 1 if ($origtext =~ m/Revers/i);
-                    $self->{isTranche} = 1 if ($origtext =~ m/Tranche/i);
-                    $self->{isAtelier} = 1 if (($origtext =~ m/Ateliers mon..?taires/i) || ($origtext =~ m/Atelier mon..?taire/i));
-                    $self->{isComment} = 1 if ($origtext =~ m/Commentaires/i);
-                    $self->{isVoir} = 1 if ($origtext =~ m/Voir aussi/i);
-                    $self->{isVoir} = 1 if ($origtext =~ m/Obtenir cette/i);
-                    $self->{isRevers} = 0 if ($origtext =~ m/Gestion/i); # zone Gestion de ma collection
-                    $self->{isAvers} = 0 if ($origtext =~ m/Gestion/i); # zone Gestion de ma collection
-
                 }
                 elsif ($self->{isCommemo} eq 2)
                 {
@@ -1131,7 +929,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                         # on insère un saut de ligne avant le mot "graveur :"
                         $origtext =~ s/^Graveur/ \nGraveur/;
                         $self->{curInfo}->{edge} .= $origtext." ";
-                        
+
                         # enlever le point de fin de ligne pour le type de tranche seulement
                         # todo : ne marche pas avec les phrases complètes
                         $origtext =~ /([^:]*)\s*:\s/;
@@ -1172,7 +970,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     #        voir tableau année/tirage
                     # actuellement, c'est la première quantité qui est sélectionnée
                     # l'année recherchée devrait se trouver dans $self->{curInfo}->{year}
-                    if (($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3} [0-9]{3})/) || ($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3})/) 
+                    if (($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3} [0-9]{3})/) || ($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3})/)
                          || ($origtext =~ /^([0-9]{1,3} [0-9]{3})/) || ($origtext =~ /^([0-9]{1,3})/))
                     {
                         $self->{curInfo}->{quantity} = $1;
@@ -1210,7 +1008,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                                  $self->{curInfo}->{city_letter} = $1;
                             }
                         }
-                        else 
+                        else
                         {
                             $self->{isAnnee} = 0;
                         }
@@ -1237,7 +1035,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         mint => 1,
         metal => 1,
         };
-        
+
         bless ($self, $class);
 
         $self->initTranslations;
@@ -1265,9 +1063,9 @@ use GCPlugins::GCcoins::GCcoinsCommon;
     sub initTranslations
     {
         my $self = shift;
-        
+
         $self->{translations} = {
-    	    Country    => "Emetteur",
+            Country    => "Emetteur",
             Autorit    => "Autorit",
             Period     => "P..?riode",
             Type       => "Type",
@@ -1287,7 +1085,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             #              TODO : au 25/07/2020, il y a confusion avec le mot "Date" sans S dans le tableau des tirages
             #              en cas d'année unique, par exemple les commémoratives (cf rattrapage)
             Year       => "Dates?",
-              
+
             Commemo    => "Pi..?ce comm..?morative",
             Avers      => "Avers",
             Revers     => "Revers",
@@ -1297,18 +1095,40 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             Voir       => "(Voir aussi|Obtenir cette)",
             EndRevers  => "Gestion", # zone Gestion de ma collection
             EndAvers   => "Gestion", # zone Gestion de ma collection
-            
+
             coin       => "Pi..?ce courante",
             token      => "Jeton",
             medal      => "M..?daille",
             an_coin    => "Pi..?ce circulante comm..?morative",
             nc_coin    => "Pi..?ce non circulante",
             pattern    => "Essai",
-            fantasy    => "Objets de fantaisie",  
+            fantasy    => "Objets de fantaisie",
         }
-            
+
     }
-    
+
+    # clear all flags and set one
+    sub resetAndSet
+    {
+        my $self = shift;
+
+        $self->{isCommemo} = 0 ;
+        $self->{isAtelier} = 0 ;
+        $self->{isTranche} = 0 ;
+        $self->{isComment} = 0 ;
+        $self->{isAvers} = 0 ;
+        $self->{isRevers} = 0 ;
+        $self->{isVoir} = 0 ;
+
+        $self->{insideEch} = 0 ;
+        $self->{insidePicture} = 0 ;
+        $self->{insideTech} = 0 ;
+        $self->{insideSerie} = 0 ;
+        $self->{insideCollec} = 0 ;
+        $self->{insideDesc} = 0 ;
+        return 1;
+    }
+
     # preProcess
     sub preProcess
     {
@@ -1319,14 +1139,11 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isCoin} = 0;
 
         # remise à zéro pour recherche suivante
+
+        $self->resetAndSet();
+
         $self->{insideResults} = 0;
-        $self->{insideSerie} = 0;
-        $self->{insideTech} = 0;
-        $self->{insidePicture} = 0;
-        $self->{insideCollec} = 0;
-        $self->{insideDesc} = 0;
-        $self->{insideEch} = 0;
-        
+
         $self->{isWeight} = 0;
         $self->{isValue} = 0;
         $self->{isMetal} = 0;
@@ -1340,10 +1157,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isCountry} = 0;
         $self->{isAnalyse} = 0;
         $self->{isAnalyse2} = 0;
-        $self->{isCommemo} = 0;
-        $self->{isAvers} = 0;
-        $self->{isRevers} = 0;
-        $self->{isTranche} = 0;
         $self->{isAnnee} = 0;
         $self->{isComment} = 0;
         $self->{isVoir} = 0;
@@ -1351,12 +1164,13 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isType} = 0;
         $self->{isPeriod} = 0;
         $self->{isCurrency} = 0;
-        $self->{isAtelier} = 0;
         $self->{isAutorit} = 0;
         $self->{isNum} = 0;
 
-
         return $html;
+
+        # if the following substitutions are required, they should be done to the target field
+        # and not the whole web page
         $html =~ s/&ndash;/ /gi;
         $html =~ s/&nbsp;/ /gi;
 
@@ -1373,7 +1187,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $html =~ s/&#x85;/.../gi;
         $html =~ s/&#x8C;/OE/gi;
         $html =~ s/&#x9C;/oe/gi;
-        
+
         # attention le champ de la valeur n'accepte pas le 1/2 ou 1/4
         $html =~ s|&frac14;|0\.25|gi;
         $html =~ s|&frac12;|0\.50|gi;
@@ -1398,11 +1212,11 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         # surtout les "pour mille" : ‰
         $html =~ s/&#8240;/‰/gi;
         $html =~ s/&permil;/‰/gi;
-        
+
         # on remplace les flêches de l'orientation
         $html =~ s/&uarr;/A/gi;
         $html =~ s/&darr;/V/gi;
-        
+
         if ($self->{parsingList})
         {
 
