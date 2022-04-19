@@ -240,34 +240,25 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 $self->{insideTech} = $self->clearAndSet();
             }
-            elsif (0 && $tagname eq "td")
-            {
-                if ($self->{isNum} eq 1)
-                {
-                    $self->{isNum} = 2 ;
-                }
-                elsif ($self->{isRef} eq 1)
-                {
-                    $self->{isRef} = 2 ;
-                }
-            }
             elsif ($tagname eq 'th')
             {
                 $self->{insideTech} = 2 if $self->{insideTech} eq 1;
+                $self->clearAndSet();
             }
             elsif ($tagname eq 'h3')
             {
                 $self->{insideDesc} = 2 if $self->{insideDesc} eq 1;
             }
-            elsif (($tagname eq "a") && ($self->{isNum} eq 2))
+            elsif (($tagname eq "a") && ($self->{isRef} eq 1))
             {
-                $self->{isNum} = 3 ;
-            }
-            elsif (($tagname eq "a") && ($self->{isRef} eq 2))
-            {
+            	$self->{curInfo}->{comments} .= "\nRéférences:";
                 $self->{isRef} = 3 ;
             }
-
+            elsif (($tagname eq "div") && $attr->{class} =~ m/tooltip/)
+            {
+            	# don't process the descriptions of references
+            	$self->{isRef} = 5 if $self->{isRef} > 0;
+            }
             ### les photos
             # attention les photos sont maintenant avant les caractéristiques
             elsif (($tagname eq "div") && ($attr->{id} eq "fiche_photo"))
@@ -393,6 +384,10 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             	$self->{insideTech} = 0;
             	$self->{insideDesc} = 0;
             	$self->clearAndSet();
+            }
+            elsif ($tagname eq 'div')
+            { 
+            	$self->{isRef} = 3 if $self->{isRef} eq 5;
             }
         }
     }
@@ -526,7 +521,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{insideSerie} = 0;
             }
 
-            if ($self->{insideTech} eq 2)
+            elsif ($self->{insideTech} eq 2)
             {
                 # TODO : au 25/07/2020, il y a confusion avec le mot "Date" sans S dans le tableau des tirages
                 # en cas d'année unique, par exemple les commémoratives (cf rattrapage)
@@ -740,7 +735,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 {
                     $self->{curInfo}->{axis} = "monetary";
                 }
-                if ($origtext =~ /Frappe médaille/)
+                elsif ($origtext =~ /Frappe médaille/)
                 {
                     $self->{curInfo}->{axis} = "medal";
                 }
@@ -752,35 +747,25 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{curInfo}->{comments} .= "Démonétisée : ".$origtext."\n";
                 $self->{isDemon} = 0 ;
             }
-            elsif ($self->{isNum} eq 2)
+            elsif ($self->{isNum} eq 1)
             {
-                # test niveau 1
-                # rien ?
-            }
-            elsif ($self->{isNum} eq 3)
-            {
-                if ($origtext =~ /^(N)/)
+                if ($origtext =~ /^(N)$/)
                 {
                     # TODO pour mise au point
                     $self->{curInfo}->{comments} .= "Numéro : ".$origtext;
                 }
-                $self->{isNum} = 4 ;
-            }
-            elsif ($self->{isNum} eq 4)
-            {
-                if ($origtext =~ /(\# )/)
+                elsif ($origtext =~ /(\#)/)
                 {
                     # TODO pour mise au point
                     $self->{curInfo}->{comments} .= $1;
                 }
-                elsif ($origtext =~ / (\d+)/)
+                elsif ($origtext =~ /(\d+)/)
                 {
                     # TODO pour mise au point
                     $self->{curInfo}->{comments} .= $1."\n";
-                    $self->{isNum} = 0 ;
-                }
+                 }
             }
-            elsif ($self->{isRef} eq 2)
+            elsif ($self->{isRef} eq 1)
             {
                 # test niveau 1
                 # rien ?
@@ -791,31 +776,35 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # avant le 04/10/2019 le contenu de la balise <abbr> (KM) + la valeur (#757)
                 # modification après le 04/10/2019 : KM dans la balise <abbr> et la valeur (#757) en dehors
                 # modification après 31/07/2021 : plus de balise <abbr>, maintenant c'est dans un lien <a>
-                if ($origtext =~ /^(KM|Y|C|X)/)
-                {
-                    $self->{curInfo}->{number1} .= $1;
-                    $self->{curInfo}->{catalogue1} = "World Coins";
-                    $self->{isRef} = 4 ;
-                }
+                $self->{curInfo}->{comments} .= "\n  ".$origtext;
+                $self->{processedNumber} = "X";
+                $self->{processedNumber} = "2" if ! defined $self->{curInfo}->{number2};
+                $self->{processedNumber} = "1" if ! defined $self->{curInfo}->{number1};                
+                $self->{curInfo}->{"number$self->{processedNumber}"} .= $origtext;
+                $self->{curInfo}->{"catalogue$self->{processedNumber}"} = $origtext;
+                $self->{curInfo}->{"catalogue$self->{processedNumber}"} = "World Coins" 
+                    if ($origtext =~ /^(KM|Y|C|X)$/);
+                $self->{isRef} = 4 ;
             }
             elsif ($self->{isRef} eq 4)
             {
                 # la suite de la balise <td> ? (entre a et div) :
-                if ($origtext =~ /(\# )/)
+                $self->{curInfo}->{comments} .= $origtext;
+                if ($origtext =~ /(\#)/)
                 {
-                    $self->{curInfo}->{number1} .= $1;
+                    $self->{curInfo}->{"number$self->{processedNumber}"} .= $1;
                 }
                 elsif ($origtext =~ /(\d+\D?\.?\d*\D?\d*)|([A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(\d+\D?\.?\d*\D?\d*)\,|([A-Z]{0,2}\d+\D?\.?\d*\D?\d*)\,/)
                 {
-                    $self->{curInfo}->{number1} .= $1;
+                    $self->{curInfo}->{"number$self->{processedNumber}"} .= $1;
                     # on vire la virgule
-                    $self->{curInfo}->{number1} =~ s/,//gi;
+                    $self->{curInfo}->{"number$self->{processedNumber}"} =~ s/,//gi;
                     # on vire l'espace dedans pour faciliter la recherche par référence
-                    $self->{curInfo}->{number1} =~ s/ //;
-                    $self->{isRef} = 0 ;
+                    $self->{curInfo}->{"number$self->{processedNumber}"} =~ s/ //;
                 }
+                $self->{isRef} = 3 if ($origtext =~ m/,$/);
             }
-            if ($self->{insideDesc} eq 2)
+            elsif ($self->{insideDesc} eq 2)
                 {
                     foreach my $item(('Commemo','Avers','Revers','Tranche','Atelier','Comment','Voir'))
                     {
@@ -828,11 +817,11 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     if ($self->{inside}->{p})
                     {
                         # permet de prendre l'information des pièces commémoratives
-                        $self->{curInfo}->{comments} .= $origtext."\n";
+                        $self->{curInfo}->{comments} .= "\n".$origtext."\n";
                     }
                     elsif ($self->{inside}->{span})
                     {
-                        $self->{curInfo}->{comments} .= $origtext."\n";
+                        $self->{curInfo}->{comments} .= "\n".$origtext."\n";
                     }
                 }
                 elsif ($self->{isAvers} eq 1)
@@ -1114,7 +1103,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isAxis} = 0;
         $self->{isCalend} = 0;
         $self->{isDemon} = 0;
-        $self->{isRef} = 0;
         $self->{isCountry} = 0;
         $self->{isAnnee} = 0;
         $self->{isComment} = 0;
@@ -1124,7 +1112,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isPeriod} = 0;
         $self->{isCurrency} = 0;
         $self->{isAutorit} = 0;
-        $self->{isNum} = 0;
+
 
         return $html;
 
