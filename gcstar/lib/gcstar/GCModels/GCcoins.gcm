@@ -396,19 +396,19 @@ name="GCcoins">
             init="" 
             label="Catalogue2" 
             type="history text"
-            imported="false" />
+            imported="true" />
         <field value="number2" 
             group="Other" 
             init="" 
             label="Number2" 
             type="history text"
-            imported="false" />
+            imported="true" />
         <field value="estimate2" 
             group="Other" 
             init="" 
             label="Estimate" 
             type="number"
-            imported="false" />
+            imported="true" />
         <field value="website" 
             group="Other" 
             init="" 
@@ -539,13 +539,13 @@ name="GCcoins">
                 <item expand="true" title="Description" type="tab" value="description">
                     <item cols="2" rows="4" type="table">
                         <item col="0" row="0" for="head"     type="label" />
-                        <item col="1" row="0" for="head"     type="value" expand="true" />
+                        <item col="1" row="0" for="head"     type="value" height="100" expand="true" />
                         <item row="1" col="0" for="tail"     type="label" />
-                        <item row="1" col="1" for="tail"     type="value" expand="true" />
+                        <item row="1" col="1" for="tail"     type="value" height="100" expand="true" />
                         <item row="2" col="0" for="edge"     type="label" />
-                        <item row="2" col="1" for="edge"     type="value" expand="true" />
+                        <item row="2" col="1" for="edge"     type="value" height="100" expand="true" />
                         <item row="3" col="0" for="comments" type="label" />
-                        <item row="3" col="1" for="comments" type="value" expand="true" />
+                        <item row="3" col="1" for="comments" type="value" height="200" expand="true" />
                     </item>
                 </item>
                 <item expand="true" title="Other" type="tab" value="other">
