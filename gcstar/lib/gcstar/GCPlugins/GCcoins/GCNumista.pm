@@ -251,13 +251,13 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif (($tagname eq "a") && ($self->{isRef} eq 1))
             {
-            	$self->{curInfo}->{comments} .= "\nRéférences:";
+                $self->{curInfo}->{comments} .= "\nRéférences:";
                 $self->{isRef} = 3 ;
             }
             elsif (($tagname eq "div") && $attr->{class} =~ m/tooltip/)
             {
-            	# don't process the descriptions of references
-            	$self->{isRef} = 5 if $self->{isRef} > 0;
+                # don't process the descriptions of references
+                $self->{isRef} = 5 if $self->{isRef} > 0;
             }
             ### les photos
             # attention les photos sont maintenant avant les caractéristiques
@@ -381,13 +381,17 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             $self->{curInfo}->{name} = $self->{curInfo}->{value} ." ". $self->{curInfo}->{currency} ." ". $self->{curInfo}->{year} ." ". $self->{curInfo}->{series};
             if ($tagname eq 'section')
             {
-            	$self->{insideTech} = 0;
-            	$self->{insideDesc} = 0;
-            	$self->clearAndSet();
+                $self->{insideTech} = 0;
+                $self->{insideDesc} = 0;
+                $self->clearAndSet();
             }
             elsif ($tagname eq 'div')
-            { 
-            	$self->{isRef} = 3 if $self->{isRef} eq 5;
+            {
+                $self->{isRef} = 3 if $self->{isRef} eq 5;
+            }
+            elsif ($tagname eq 'tr')
+            {
+                $self->{curInfo}->{mint} .= " - " if $self->{isAtelier} eq 1;
             }
         }
     }
@@ -779,10 +783,10 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{curInfo}->{comments} .= "\n  ".$origtext;
                 $self->{processedNumber} = "X";
                 $self->{processedNumber} = "2" if ! defined $self->{curInfo}->{number2};
-                $self->{processedNumber} = "1" if ! defined $self->{curInfo}->{number1};                
+                $self->{processedNumber} = "1" if ! defined $self->{curInfo}->{number1};
                 $self->{curInfo}->{"number$self->{processedNumber}"} .= $origtext;
                 $self->{curInfo}->{"catalogue$self->{processedNumber}"} = $origtext;
-                $self->{curInfo}->{"catalogue$self->{processedNumber}"} = "World Coins" 
+                $self->{curInfo}->{"catalogue$self->{processedNumber}"} = "World Coins"
                     if ($origtext =~ /^(KM|Y|C|X)$/);
                 $self->{isRef} = 4 ;
             }
@@ -836,12 +840,18 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                         $origtext =~ s/^($self->{translations}->{engraver})/ \n$1/;
                         $self->{curInfo}->{head} .= $origtext." ";
 
-                        if (($self->{curInfo}->{head}  =~ /Graveur :\s*(.*), né/) || ($self->{curInfo}->{head}  =~ /Graveur :\s*(.*)/))
+                        if ($self->{isMintmaster} eq 1)
                         {
-                        	my $foo = $1;
-                            # todo : ne pas prendre tout le texte derrière le nom du graveur
-                            $self->{curInfo}->{mintmaster} .= $1 if (! ($self->{curInfo}->{mintmaster} =~ m/$foo/));
-                            $self->{isMintmaster} = 0 ;
+                            $self->{curInfo}->{mintmaster} .= ", "
+                               if $self->{curInfo}->{mintmaster};
+                            $self->{curInfo}->{mintmaster} .= $origtext
+                               if (! ($self->{curInfo}->{mintmaster} =~ m/$origtext/));
+                            $self->{isMintmaster} = 0;
+
+                        }
+                        elsif ($origtext =~ m/Graveur :\s*/)
+                        {
+                            $self->{isMintmaster} = 1;
                         }
                     #}
                 }
@@ -857,13 +867,19 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                         $origtext =~ s/^Graveur/ \nGraveur/;
                         $self->{curInfo}->{tail} .= $origtext." ";
 
-                        if (($self->{curInfo}->{tail} =~ /Graveur :(.*), né/) || ($self->{curInfo}->{tail} =~ /Graveur :(.*)/))
+                        if ($self->{isMintmaster} eq 1)
                         {
-                        	my $foo = $1;
-                            # todo : ne pas prendre tout le texte derrière le nom du graveur
-                            $self->{curInfo}->{mintmaster} .= " ".$1 if (! $self->{curInfo}->{mintmaster} =~ m/$1/);
+                            $self->{curInfo}->{mintmaster} .= ", "
+                               if $self->{curInfo}->{mintmaster};
+                            $self->{curInfo}->{mintmaster} .= $origtext
+                               if (! ($self->{curInfo}->{mintmaster} =~ m/$origtext/));
                             $self->{isMintmaster} = 0 ;
                         }
+                        elsif ($origtext =~ m/Graveur :\s*/)
+                        {
+                            $self->{isMintmaster} = 1;
+                        }
+
                     #}
                 }
                 elsif ($self->{isTranche} eq 1)
@@ -893,7 +909,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 elsif ($self->{isAtelier} eq 1)
                 {
                     # todo : voir à prendre le contenu d'un tableau (actuellement ne fonctionne pas avec l'allemagne)
-                    $self->{curInfo}->{mint} .= $origtext."\n";
+                    $self->{curInfo}->{mint} .= "".$origtext." ";
                 }
                 elsif ($self->{isComment} eq 2)
                 {
@@ -908,7 +924,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     # rien a prendre (fin de la page)
                     $self->{isVoir} = 0 ;
                 }
-
             elsif (($self->{insideCollec} eq 3))
             {
                 if ($self->{inside}->{td})
@@ -1050,7 +1065,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             nc_coin    => "Pi..?ce non circulante",
             pattern    => "Essai",
             fantasy    => "Objets de fantaisie",
-            
+
             translation => "Traduction",
             engraver    => "Graveur",
             letterring  => "Inscription",
@@ -1072,6 +1087,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isVoir} = 0 ;
         $self->{isNum} = 0;
         $self->{isRef} = 0;
+        $self->{isMintmaster} = 0;
 
         $self->{insidePicture} = 0 ;
         $self->{insideSerie} = 0 ;
@@ -1107,7 +1123,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isAnnee} = 0;
         $self->{isComment} = 0;
         $self->{isVoir} = 0;
-        $self->{isMintmaster} = 0;
         $self->{isType} = 0;
         $self->{isPeriod} = 0;
         $self->{isCurrency} = 0;
