@@ -514,8 +514,9 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setHeight
     {
         my ($self, $height) = @_;
-        
-        # TODO Change height
+
+        $self->set_size_request(-1, $height);
+        # TODO Change height : checking values
     }
 }
 
