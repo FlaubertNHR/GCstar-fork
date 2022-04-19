@@ -230,22 +230,19 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{insideSerie} = 1;
             }
             elsif (($tagname eq "span") && ($self->{insideSerie} eq 1))
+            {
                 # attention : il n'y a pas forcément de balise <span> dans la balise <h1>
                 $self->{insideSerie} = 2;
             }
 
             ### les infos techniques
-            if (($tagname eq "section") && ($attr->{id} eq "fiche_caracteristiques"))
+            elsif (($tagname eq "section") && ($attr->{id} eq "fiche_caracteristiques"))
             {
-                $self->{insideTech} = $self->resetAndSet();
+                $self->{insideTech} = $self->clearAndSet();
             }
-            elsif ($tagname eq "td")
+            elsif (0 && $tagname eq "td")
             {
-                if ($self->{isCurrency} eq 4)
-                {
-                    $self->{isCurrency} = 1 ;
-                }
-                elsif ($self->{isNum} eq 1)
+                if ($self->{isNum} eq 1)
                 {
                     $self->{isNum} = 2 ;
                 }
@@ -256,17 +253,11 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif ($tagname eq 'th')
             {
-                $self->{isAnalyse} = 1 ;
+                $self->{insideTech} = 2 if $self->{insideTech} eq 1;
             }
-            elsif (($tagname eq "td") && ($self->{insideTech} eq 1))
+            elsif ($tagname eq 'h3')
             {
-                # source
-                $self->{insideTech} = 2;
-            }
-            elsif (($tagname eq "td") && ($self->{insideTech} eq 2))
-            {
-                # pays émetteur
-                $self->{insideTech} = 3;
+                $self->{insideDesc} = 2 if $self->{insideDesc} eq 1;
             }
             elsif (($tagname eq "a") && ($self->{isNum} eq 2))
             {
@@ -279,9 +270,9 @@ use GCPlugins::GCcoins::GCcoinsCommon;
 
             ### les photos
             # attention les photos sont maintenant avant les caractéristiques
-            if (($tagname eq "div") && ($attr->{id} eq "fiche_photo"))
+            elsif (($tagname eq "div") && ($attr->{id} eq "fiche_photo"))
             {
-                $self->{insidePicture} = $self->resetAndSet();
+                $self->{insidePicture} = $self->clearAndSet();
             }
             elsif (($tagname eq "a") && ($self->{insidePicture} eq 1))
             {
@@ -329,43 +320,22 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
 
             ### la description
-            if (($tagname eq "section") && ($attr->{id} eq "fiche_descriptions"))
+            elsif (($tagname eq "section") && ($attr->{id} eq "fiche_descriptions"))
             {
-                $self->{insideDesc} = $self->resetAndSet() ;
+                $self->{insideDesc} = $self->clearAndSet() ;
             }
             elsif (($tagname eq "p") or ($tagname eq "span"))
             {
-                if ($self->{isCommemo} eq 1)
+                if ($self->{isComment} eq 1)
                 {
-                    $self->{isCommemo} = $self->resetAndSet() + 1;
-                }
-                elsif ($self->{isAvers} eq 1)
-                {
-                    $self->{isAvers} = $self->resetAndSet() + 1 ;
-                }
-                elsif ($self->{isRevers} eq 1)
-                {
-                    $self->{isRevers} = $self->resetAndSet() + 1 ;
-                }
-                elsif ($self->{isTranche} eq 1)
-                {
-                    $self->{isTranche} = $self->resetAndSet() + 1 ;
-                }
-                elsif ($self->{isAtelier} eq 1)
-                {
-                    $self->{isAtelier} = $self->resetAndSet() + 1 ;
-
-                }
-                elsif ($self->{isComment} eq 1)
-                {
-                    $self->{isComment} = $self->resetAndSet() + 1 ;
+                    $self->{isComment} = $self->clearAndSet() + 1 ;
                 }
                 elsif ($self->{isVoir} eq 1)
                 {
-                    $self->{isVoir} = $self->resetAndSet() + 1 ;
+                    $self->{isVoir} = $self->clearAndSet() + 1 ;
                 }
             }
-            elsif (($tagname eq "a") && ($self->{isTranche} eq 2))
+            elsif (($tagname eq "a") && ($self->{isTranche} eq 1)) #2
             {
                 # grande image de la tranche
                 my $src3 = $attr->{href};
@@ -375,27 +345,22 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     $src3 =~ s/https\:/http\:/;
                 }
                 $self->{curInfo}->{edge1} = $src3;
-                $self->{isTranche} = 3;
+                #$self->{isTranche} = 3;
             }
-            elsif (($tagname eq "img") && ($self->{isTranche} eq 3) && ($attr->{class} =~ /haut/))
+            elsif (($tagname eq "img") && ($self->{isTranche} eq 1) && ($attr->{class} =~ /haut/)) #3
             {
                 if ($self->{curInfo}->{edge1} eq "")
                 {
                     # petit image de la tranche
                     my $srcp3 = $attr->{src};
                     $self->{curInfo}->{edge1} = $srcp3;
-                    $self->{isTranche} = 4;
+                    #$self->{isTranche} = 4;
                 }
             }
-            elsif ($tagname eq "h3")
-            {
-                $self->{isAnalyse2} = 1 ;
-            }
-
             ### la collection
-            if (($tagname eq "table") && ($attr->{class} eq "collection"))
+            elsif (($tagname eq "table") && ($attr->{class} eq "collection"))
             {
-                $self->{insideCollec} = $self->resetAndSet() ;
+                $self->{insideCollec} = $self->clearAndSet() ;
             }
             elsif (($tagname eq "td") && ($attr->{class} eq "date"))
             {
@@ -404,15 +369,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif (($tagname eq "td") && ($attr->{class} eq "tirage") && ($self->{isAnnee} eq 1))
             {
                 $self->{insideCollec} = 3 ;
-            }
-
-            ### les échanges
-            # on arrête de remplir les autres champs
-            # todo : attention, le site a été refondu complètement dans cette partie
-            if (($tagname eq "section") && ($attr->{id} eq "fiche_echanges"))
-            {
-                ;
-                $self->{insideEch} = $self->resetAndSet() ;
             }
         }
     }
@@ -432,6 +388,12 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             # doit correspondre à l'ordre de création du nom dans le modèle GCCoins
             $self->{curInfo}->{name} if ! defined $self->{curInfo}->{name};
             $self->{curInfo}->{name} = $self->{curInfo}->{value} ." ". $self->{curInfo}->{currency} ." ". $self->{curInfo}->{year} ." ". $self->{curInfo}->{series};
+            if ($tagname eq 'section')
+            {
+            	$self->{insideTech} = 0;
+            	$self->{insideDesc} = 0;
+            	$self->clearAndSet();
+            }
         }
     }
 
@@ -564,18 +526,18 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{insideSerie} = 0;
             }
 
-            if ($self->{isAnalyse} eq 1)
+            if ($self->{insideTech} eq 2)
             {
                 # TODO : au 25/07/2020, il y a confusion avec le mot "Date" sans S dans le tableau des tirages
                 # en cas d'année unique, par exemple les commémoratives (cf rattrapage)
                 # TODO : au 31/07/2021, il y a une ligne Numéro en plus
                 foreach my $item( ( 'Country','Autorit','Period','Type','Year','Calend','Value',
-                                    'Currency','Metal','Weight','Diameter','Depth','Form',
+                                    'Metal','Weight','Diameter','Depth','Form',
                                     'Axis','Demon','Num','Ref' ) )
                 {
                     $self->{"is$item"} = 1 if ($origtext =~ m/$self->{translations}->{$item}/);
                 }
-                $self->{isAnalyse} = 0 ;
+                $self->{insideTech} = 1 ;
             }
             elsif ($self->{isCountry} eq 1)
             {
@@ -749,7 +711,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 foreach my $char (split('', $origtext)) {
                     print "$char ".sprintf("%02x",ord($char))." ";
                 }
-                print "\n=======================";
                 if ($origtext =~ /(\d+\.?\d*) mm/)
                 {
                     $self->{curInfo}->{diameter} = $1;
@@ -853,20 +814,16 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     $self->{curInfo}->{number1} =~ s/ //;
                     $self->{isRef} = 0 ;
                 }
-
             }
-
-                if ($self->{isAnalyse2} eq 1)
+            if ($self->{insideDesc} eq 2)
                 {
                     foreach my $item(('Commemo','Avers','Revers','Tranche','Atelier','Comment','Voir'))
                     {
-                        $self->{"is$item"} = 1 if ($origtext =~ m/$self->{translations}->{$item}/);
+                        $self->{"is$item"} = $self->clearAndSet() if ($origtext =~ m/$self->{translations}->{$item}/);
                     }
-                    $self->{isAvers} = 0 if ($origtext =~ m/$self->{translations}->{EndAvers}/);
-                    $self->{isRevers} = 0 if ($origtext =~ m/$self->{translations}->{EndRevers}/);
-                    $self->{isAnalyse2} = 0 ;
+                    $self->{insideDesc} = 1 ;
                 }
-                elsif ($self->{isCommemo} eq 2)
+                elsif ($self->{isCommemo} eq 1)
                 {
                     if ($self->{inside}->{p})
                     {
@@ -878,30 +835,31 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                         $self->{curInfo}->{comments} .= $origtext."\n";
                     }
                 }
-                elsif ($self->{isAvers} eq 2)
+                elsif ($self->{isAvers} eq 1)
                 {
-                    if ($self->{inside}->{p})
-                    {
+                    #if ($self->{inside}->{p})
+                    #{
                         # on insère un saut de ligne avant le mot "inscription :"
                         $origtext =~ s/^Inscription/ \nInscription/;
                         # on insère un saut de ligne avant le mot "traduction :"
                         $origtext =~ s/^Traduction/ \nTraduction/;
                         # on insère un saut de ligne avant le mot "graveur :"
-                        $origtext =~ s/^Graveur/ \nGraveur/;
+                        $origtext =~ s/^($self->{translations}->{engraver})/ \n$1/;
                         $self->{curInfo}->{head} .= $origtext." ";
 
-                        if (($self->{curInfo}->{head}  =~ /Graveur :(.*), né/) || ($self->{curInfo}->{head}  =~ /Graveur :(.*)/))
+                        if (($self->{curInfo}->{head}  =~ /Graveur :\s*(.*), né/) || ($self->{curInfo}->{head}  =~ /Graveur :\s*(.*)/))
                         {
+                        	my $foo = $1;
                             # todo : ne pas prendre tout le texte derrière le nom du graveur
-                            $self->{curInfo}->{mintmaster} .= $1;
+                            $self->{curInfo}->{mintmaster} .= $1 if (! ($self->{curInfo}->{mintmaster} =~ m/$foo/));
                             $self->{isMintmaster} = 0 ;
                         }
-                    }
+                    #}
                 }
-                elsif ($self->{isRevers} eq 2)
+                elsif ($self->{isRevers} eq 1)
                 {
-                    if ($self->{inside}->{p})
-                    {
+                    #if ($self->{inside}->{p})
+                    #{
                         # on insère un saut de ligne avant le mot "inscription :"
                         $origtext =~ s/^Inscription/ \nInscription/;
                         # on insère un saut de ligne avant le mot "traduction :"
@@ -912,16 +870,17 @@ use GCPlugins::GCcoins::GCcoinsCommon;
 
                         if (($self->{curInfo}->{tail} =~ /Graveur :(.*), né/) || ($self->{curInfo}->{tail} =~ /Graveur :(.*)/))
                         {
+                        	my $foo = $1;
                             # todo : ne pas prendre tout le texte derrière le nom du graveur
-                            $self->{curInfo}->{mintmaster} .= " ".$1;
+                            $self->{curInfo}->{mintmaster} .= " ".$1 if (! $self->{curInfo}->{mintmaster} =~ m/$1/);
                             $self->{isMintmaster} = 0 ;
                         }
-                    }
+                    #}
                 }
-                elsif ($self->{isTranche} eq 2)
+                elsif ($self->{isTranche} eq 1)
                 {
-                    if ($self->{inside}->{p})
-                    {
+                    #if ($self->{inside}->{p})
+                    #{
                         # on insère un saut de ligne avant le mot "inscription :"
                         $origtext =~ s/^Inscription/ \nInscription/;
                         # on insère un saut de ligne avant le mot "traduction :"
@@ -940,21 +899,20 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                             $self->{curInfo}->{edge_type} .= $origtext
                                 if ($1 eq "");
                         }
-                    }
+                    #}
                 }
-                elsif ($self->{isAtelier} eq 2)
+                elsif ($self->{isAtelier} eq 1)
                 {
                     # todo : voir à prendre le contenu d'un tableau (actuellement ne fonctionne pas avec l'allemagne)
-                    $self->{curInfo}->{comments} .= $origtext."\n";
-                    $self->{isAtelier} = 0 ;
+                    $self->{curInfo}->{mint} .= $origtext."\n";
                 }
                 elsif ($self->{isComment} eq 2)
                 {
-                    if ($self->{inside}->{p})
-                    {
+                    #if ($self->{inside}->{p})
+                    #{
                         $self->{curInfo}->{comments} .= $origtext."\n";
                         $self->{isComment} = 0 ;
-                    }
+                    #}
                 }
                 elsif ($self->{isVoir} eq 2)
                 {
@@ -962,7 +920,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     $self->{isVoir} = 0 ;
                 }
 
-            if (($self->{insideCollec} eq 3))
+            elsif (($self->{insideCollec} eq 3))
             {
                 if ($self->{inside}->{td})
                 {
@@ -1090,7 +1048,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             Avers      => "Avers",
             Revers     => "Revers",
             Tranche    => "Tranche",
-            Atelier    => "(Ateliers mon..?taires|Atelier mon..?taire)",
+            Atelier    => "Atelier",
             Comment    => "Commentaires",
             Voir       => "(Voir aussi|Obtenir cette)",
             EndRevers  => "Gestion", # zone Gestion de ma collection
@@ -1103,12 +1061,16 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             nc_coin    => "Pi..?ce non circulante",
             pattern    => "Essai",
             fantasy    => "Objets de fantaisie",
+            
+            translation => "Traduction",
+            engraver    => "Graveur",
+            letterring  => "Inscription",
         }
 
     }
 
     # clear all flags and set one
-    sub resetAndSet
+    sub clearAndSet
     {
         my $self = shift;
 
@@ -1119,13 +1081,12 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isAvers} = 0 ;
         $self->{isRevers} = 0 ;
         $self->{isVoir} = 0 ;
+        $self->{isNum} = 0;
+        $self->{isRef} = 0;
 
-        $self->{insideEch} = 0 ;
         $self->{insidePicture} = 0 ;
-        $self->{insideTech} = 0 ;
         $self->{insideSerie} = 0 ;
         $self->{insideCollec} = 0 ;
-        $self->{insideDesc} = 0 ;
         return 1;
     }
 
@@ -1140,7 +1101,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
 
         # remise à zéro pour recherche suivante
 
-        $self->resetAndSet();
+        $self->clearAndSet();
 
         $self->{insideResults} = 0;
 
@@ -1155,8 +1116,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isDemon} = 0;
         $self->{isRef} = 0;
         $self->{isCountry} = 0;
-        $self->{isAnalyse} = 0;
-        $self->{isAnalyse2} = 0;
         $self->{isAnnee} = 0;
         $self->{isComment} = 0;
         $self->{isVoir} = 0;
