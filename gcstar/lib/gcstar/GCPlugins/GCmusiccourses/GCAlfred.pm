@@ -117,10 +117,13 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
             {
                 $self->{insideLevel} = 1;
             }
-			elsif ($tagname eq 'img' || $attr->{id} =~ /_imgProduct$/)
+			elsif ($tagname eq 'img')
             {
                     my $src = $attr->{src};
-					$self->{curInfo}->{image} = $src if length($src) > 0;
+					$self->{curInfo}->{image} = $src
+					   if (length($src) > 0
+					       && $src =~ m/static.alfred.com/
+					       && ! $self->{curInfo}->{image});
             }
         }
 
@@ -156,7 +159,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
         $origtext =~ s/\s*$//;
 		return if ($origtext eq '');
 		
-        if ( $self->{parsingList} ) 
+        if ( $self->{parsingList} )
 		{
             if ($self->{insideTitle})
             {
