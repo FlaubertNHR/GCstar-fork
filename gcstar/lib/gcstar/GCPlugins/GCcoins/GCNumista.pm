@@ -156,13 +156,9 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         if ($self->{parsingList})
         {
             # exploitation de la liste des résultats de la recherche
-            if (($tagname eq "div") && $attr->{id} && ($attr->{id} eq "resultats_recherche"))
-            {
-                $self->{insideResults} = 1;
-            }
             if ($self->{insideResults} eq 1)
             {
-                if (($tagname eq "div") && ($attr->{class} eq "resultat_recherche") && ($attr->{class} ne "resultat_recherche_ad") && ($self->{isCoin} eq 0))
+                if (($tagname eq "div") && ($attr->{class} eq "resultat_recherche") && ($attr->{class} ne "resultat_recherche_ad"))
                 {
                     $self->{isCoin} = 1;
                     $self->{itemIdx}++;
@@ -206,6 +202,11 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     # par exemple 100 shillings 2017 (Elephant)
                     # métal
                     $self->{isCoin} = 8;
+                }
+                elsif ($self->{isCoin} eq 8 && $tagname eq 'em')
+                {
+                    # skip commemorative description
+                    $self->{isCoin} = 7;
                 }
                 elsif ($self->{isCoin} eq 8)
                 {
@@ -440,9 +441,9 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # métal
                 # remplir la colonne métal dans le résultat de la recherche
                 # todo : trouver un autre moyen de détection du métal
-                if ($origtext =~ /Argent |Or |Cuivre|Bronze|Cupro|Bi-m|Alu|Nickel|Zinc|Laiton|Fer |Acier|Alliage|Billon|Maille|Etain/)
+                if ($origtext =~ /Argent |Or |Cuivre|Bronze|Cupro|Bi-m|Alu|Nickel|Zinc|Laiton|Fer |Acier|Alliage|Billon|Maille|Etain/i)
                 {
-                    $self->{itemsList}[ $self->{itemIdx} ]->{metal} .= $origtext;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{metal} .= $self->cleanMetalText($origtext);
                 }
 
                 # rattrapage si vide : commémorative ou essai (on prend tout)
@@ -455,7 +456,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 # référence
                 # il faut récupérer la première référence Krause (KM) seulement
-                if ($origtext =~ /(KM\# \d+\D?\.?\d*\D?\d*)|(KM\# \d+\D?\.?\d*\D?\d*)|(KM\#\d+\D?\.?\d*\D?\d*)|(KM\#\d+\D?\.?\d*\D?\d*)\,/)
+                if ($origtext =~ /(KM\#\s*\d+\D?\.?\d*\D?\d*)|(KM\#\s*\d+\D?\.?\d*\D?\d*)|(KM\#\d+\D?\.?\d*\D?\d*)|(KM\#\d+\D?\.?\d*\D?\d*)\,/)
                 {
                     $self->{itemsList}[ $self->{itemIdx} ]->{number1} = $1;
                 }
@@ -1065,6 +1066,14 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         return 1;
     }
 
+    sub cleanMetalText
+    {
+        my ($self, $text) = @_;
+
+        $text =~ s/⌀/diam/;
+
+        return $text;
+    }
     # preProcess
     sub preProcess
     {
