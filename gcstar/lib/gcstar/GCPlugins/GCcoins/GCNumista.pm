@@ -222,7 +222,12 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         else
         {
             # le titre de la page
-            if ($tagname eq "h1")
+            return if $self->{insideScript};
+            if ($tagname eq "script")
+            { 
+            	$self->{insideScript} = 1;
+            }
+            elsif ($tagname eq "h1")
             {
                 $self->{insideSerie} = 1;
             }
@@ -241,10 +246,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 $self->{insideTech} = 2 if $self->{insideTech} eq 1;
                 $self->clearAndSet();
-            }
-            elsif ($tagname eq 'h3')
-            {
-                $self->{insideDesc} = 2 if $self->{insideDesc} eq 1;
             }
             elsif (($tagname eq "a") && ($self->{isRef} eq 1))
             {
@@ -312,6 +313,10 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 $self->{insideDesc} = $self->clearAndSet() ;
             }
+            elsif ($tagname eq 'h3')
+            {
+                $self->{insideDesc} = $self->clearAndSet() + 1 if $self->{insideDesc} eq 1;
+            }
             elsif (($tagname eq "a") && ($self->{isTranche} eq 1)) #2
             {
                 # grande image de la tranche
@@ -370,6 +375,10 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{insideTech} = 0;
                 $self->{insideDesc} = 0;
                 $self->clearAndSet();
+            }
+            elsif ($tagname eq 'script')
+            {
+            	$self->{insideScript} = 0;
             }
             elsif ($tagname eq 'div')
             {
@@ -1084,8 +1093,10 @@ use GCPlugins::GCcoins::GCcoinsCommon;
 
         $self->clearAndSet();
 
+        $self->{insideScript} = 0;
         $self->{isWeight} = 0;
         $self->{isValue} = 0;
+        $self->{isYear} = 0;
         $self->{isMetal} = 0;
         $self->{isDiameter} = 0;
         $self->{isDepth} = 0;
