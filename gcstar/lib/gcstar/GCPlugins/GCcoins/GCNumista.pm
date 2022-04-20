@@ -155,72 +155,68 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{inside}->{$tagname}++;
         if ($self->{parsingList})
         {
-            # exploitation de la liste des résultats de la recherche
-            if ($self->{insideResults} eq 1)
+            if (($tagname eq "div") && ($attr->{class} eq "resultat_recherche") && ($attr->{class} ne "resultat_recherche_ad"))
             {
-                if (($tagname eq "div") && ($attr->{class} eq "resultat_recherche") && ($attr->{class} ne "resultat_recherche_ad"))
-                {
-                    $self->{isCoin} = 1;
-                    $self->{itemIdx}++;
-                    $self->{isInfo} = 0;
-                }
-                elsif (($tagname eq "div") && ($attr->{class} eq "photo_avers") && ($self->{isCoin} eq 1))
-                {
-                    $self->{isCoin} = 2;
-                }
-                elsif (($tagname eq "div") && ($attr->{class} eq "photo_revers") && ($self->{isCoin} eq 2))
-                {
-                    $self->{isCoin} = 3;
-                }
-                elsif (($tagname eq "div") && ($attr->{class} eq "description_piece") && ($self->{isCoin} eq 3))
-                {
-                    $self->{isCoin} = 4;
-                }
-                elsif (($tagname eq "span") && ($attr->{class} =~ /^sprite/) && ($self->{isCoin} eq 4))
-                {
-                    $self->{isCoin} = 5;
-                    $self->{itemsList}[ $self->{itemIdx} ]->{country} = $attr->{title};
-                }
-                elsif (($tagname eq "a") && ($attr->{href} =~ /(pieces|exonumia)(\d+)\.html/) && ($self->{isCoin} eq 5))
-                {
-                    my $url = $attr->{href};
-                    $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
-                    # nom/série
-                    $self->{isCoin} = 6;
-                    $self->{isInfo} = 1;
-                }
-                elsif ($self->{isCoin} eq 6)
-                {
-                    # TODO : au 25/07/2020, les ND (non daté) ne renvoi pas la date entre parenthèse
-                    # année
-                    $self->{isCoin} = 7;
-                }
-                elsif ($self->{isCoin} eq 7)
-                {
-                    # TODO : au 25/07/2020, problème des balise BR qui empêchent le remplissage référence, valeur, atelier et métal
-                    # TODO : ne fonctionne pas si ligne supplémentaire concernant la commémorative (une balise BR en plus)
-                    # par exemple 100 shillings 2017 (Elephant)
-                    # métal
-                    $self->{isCoin} = 8;
-                }
-                elsif ($self->{isCoin} eq 8 && $tagname eq 'em')
-                {
-                    # skip commemorative description
-                    $self->{isCoin} = 7;
-                }
-                elsif ($self->{isCoin} eq 8)
-                {
-                    # TODO : au 25/07/2020, problème des balise BR qui empêchent le remplissage référence, valeur, atelier et métal
-                    # TODO : ne fonctionne pas si ligne supplémentaire concernant la commémorative (une balise BR en plus)
-                    # par exemple 100 shillings 2017 (Elephant)
-                    # référence
-                    $self->{isCoin} = 9;
-                }
-                elsif ($self->{isCoin} eq 9)
-                {
-                    # pièce suivante
-                    $self->{isCoin} = 10;
-                }
+                $self->{isCoin} = 1;
+                $self->{itemIdx}++;
+                $self->{isInfo} = 0;
+            }
+            elsif (($tagname eq "div") && ($attr->{class} eq "photo_avers") && ($self->{isCoin} eq 1))
+            {
+                $self->{isCoin} = 2;
+            }
+            elsif (($tagname eq "div") && ($attr->{class} eq "photo_revers") && ($self->{isCoin} eq 2))
+            {
+                $self->{isCoin} = 3;
+            }
+            elsif (($tagname eq "div") && ($attr->{class} eq "description_piece") && ($self->{isCoin} eq 3))
+            {
+                $self->{isCoin} = 4;
+            }
+            elsif (($tagname eq "span") && ($attr->{class} =~ /^sprite/) && ($self->{isCoin} eq 4))
+            {
+                $self->{isCoin} = 5;
+                $self->{itemsList}[ $self->{itemIdx} ]->{country} = $attr->{title};
+            }
+            elsif (($tagname eq "a") && ($attr->{href} =~ /(pieces|exonumia)(\d+)\.html/) && ($self->{isCoin} eq 5))
+            {
+                my $url = $attr->{href};
+                $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
+                # nom/série
+                $self->{isCoin} = 6;
+                $self->{isInfo} = 1;
+            }
+            elsif ($self->{isCoin} eq 6)
+            {
+                # TODO : au 25/07/2020, les ND (non daté) ne renvoi pas la date entre parenthèse
+                # année
+                $self->{isCoin} = 7;
+            }
+            elsif ($self->{isCoin} eq 7)
+            {
+                # TODO : au 25/07/2020, problème des balise BR qui empêchent le remplissage référence, valeur, atelier et métal
+                # TODO : ne fonctionne pas si ligne supplémentaire concernant la commémorative (une balise BR en plus)
+                # par exemple 100 shillings 2017 (Elephant)
+                # métal
+                $self->{isCoin} = 8;
+            }
+            elsif ($self->{isCoin} eq 8 && $tagname eq 'em')
+            {
+                # skip commemorative description
+                $self->{isCoin} = 7;
+            }
+            elsif ($self->{isCoin} eq 8)
+            {
+                # TODO : au 25/07/2020, problème des balise BR qui empêchent le remplissage référence, valeur, atelier et métal
+                # TODO : ne fonctionne pas si ligne supplémentaire concernant la commémorative (une balise BR en plus)
+                # par exemple 100 shillings 2017 (Elephant)
+                # référence
+                $self->{isCoin} = 9;
+            }
+            elsif ($self->{isCoin} eq 9)
+            {
+                # pièce suivante
+                $self->{isCoin} = 10;
             }
         }
         else
@@ -252,7 +248,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif (($tagname eq "a") && ($self->{isRef} eq 1))
             {
-                $self->{curInfo}->{comments} .= "\nRéférences:";
+                $self->{curInfo}->{comments} .= "\n".$self->{translations}->{references}.":";
                 $self->{isRef} = 3 ;
             }
             elsif (($tagname eq "div") && $attr->{class} =~ m/tooltip/)
@@ -405,11 +401,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             # au 25/07/2020 la liste ne renvoi plus le bon nombre de pièces, détection fin de pièce cassé (class resultat_recherche_ad en trop google)
             # au 31/07/2021 les jetons ne sont plus trouvés (cf CT=exonumia <> coin)
             # TODO : la liste des résultats ne se remplie plus correctement, pb de balise BR
-            if ((($origtext =~ /(\d+) résultat trouvé/) || ($origtext =~ /(\d+) résultats trouvés/) || ($origtext =~ /(\d+) r..?sultats trouv..?s/) || ($origtext =~ /(\d+) r..?sultat trouv..?/)) && ($1 > 0))
-            {
-                $self->{insideResults} = 1;
-            }
-            elsif ($self->{isCoin} eq 6)
+            #if ((($origtext =~ /(\d+) résultat trouvé/) || ($origtext =~ /(\d+) résultats trouvés/) || ($origtext =~ /(\d+) r..?sultats trouv..?s/) || ($origtext =~ /(\d+) r..?sultat trouv..?/)) && ($1 > 0))
+            if ($self->{isCoin} eq 6)
             {
                 # nom
                 $self->{itemsList}[ $self->{itemIdx} ]->{name} .= $origtext;
@@ -544,7 +537,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isPeriod} eq 1)
             {
                 # en attendant mieux, on colle en commentaire
-                $self->{curInfo}->{comments} .= "Période : ".$origtext."\n";
+                $self->{curInfo}->{comments} .= "$self->{translations}->{periodlabel} : ".$origtext."\n";
                 $self->{isPeriod} = 0 ;
             }
             elsif ($self->{isType} eq 1)
@@ -738,7 +731,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isDemon} eq 1)
             {
                 # todo : mettre un champs démonétisée dans le modèle de collection GCCoins ?
-                $self->{curInfo}->{comments} .= "Démonétisée : ".$origtext."\n";
+                $self->{curInfo}->{comments} .= $self->{translations}->{Demon}.": ".$origtext."\n";
                 $self->{isDemon} = 0 ;
             }
             elsif ($self->{isNum} eq 1)
@@ -746,7 +739,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 if ($origtext =~ /^(N)$/)
                 {
                     # TODO pour mise au point
-                    $self->{curInfo}->{comments} .= "Numéro : ".$origtext;
+                    $self->{curInfo}->{comments} .= $self->{translations}->{number}.": ".$origtext;
                 }
                 elsif ($origtext =~ /(\#)/)
                 {
@@ -820,12 +813,12 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif ($self->{isAvers} eq 1)
             {
-                # on insère un saut de ligne avant le mot "inscription :"
-                $origtext =~ s/^Inscription/ \nInscription/;
+                # on insère un saut de ligne avant le mot "lettering :"
+                $origtext =~ s/^$self->{translations}->{lettering}/\n$self->{translations}->{lettering}/;
                 # on insère un saut de ligne avant le mot "traduction :"
-                $origtext =~ s/^Traduction/ \nTraduction/;
+                $origtext =~ s/^$self->{translations}->{translation}/\n$self->{translations}->{translation}/;
                 # on insère un saut de ligne avant le mot "graveur :"
-                $origtext =~ s/^($self->{translations}->{engraver})/ \n$1/;
+                $origtext =~ s/^($self->{translations}->{engraver})/\n$1/;
                 $self->{curInfo}->{head} .= $origtext." ";
 
                 if ($self->{isMintmaster} eq 1)
@@ -837,19 +830,19 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     $self->{isMintmaster} = 0;
 
                 }
-                elsif ($origtext =~ m/Graveur :\s*/)
+                elsif ($origtext =~ m/$self->{translations}->{engraver}\s?:\s*/)
                 {
                     $self->{isMintmaster} = 1;
                 }
             }
             elsif ($self->{isRevers} eq 1)
             {
-                # on insère un saut de ligne avant le mot "inscription :"
-                $origtext =~ s/^Inscription/ \nInscription/;
+                # on insère un saut de ligne avant le mot "lettering :"
+                $origtext =~ s/^$self->{translations}->{lettering}/\n$self->{translations}->{lettering}/;
                 # on insère un saut de ligne avant le mot "traduction :"
-                $origtext =~ s/^Traduction/ \nTraduction/;
+                $origtext =~ s/^$self->{translations}->{translation}/\n$self->{translations}->{translation}/;
                 # on insère un saut de ligne avant le mot "graveur :"
-                $origtext =~ s/^Graveur/ \nGraveur/;
+                $origtext =~ s/^$self->{translations}->{engraver}/\n$self->{translations}->{engraver}/;
                 $self->{curInfo}->{tail} .= $origtext." ";
 
                 if ($self->{isMintmaster} eq 1)
@@ -860,19 +853,19 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                         if (! ($self->{curInfo}->{mintmaster} =~ m/$origtext/));
                     $self->{isMintmaster} = 0 ;
                 }
-                elsif ($origtext =~ m/Graveur :\s*/)
+                elsif ($origtext =~ m/$self->{translations}->{engraver}\s?:\s*/)
                 {
                     $self->{isMintmaster} = 1;
                 }
             }
             elsif ($self->{isTranche} eq 1)
             {
-                # on insère un saut de ligne avant le mot "inscription :"
-                $origtext =~ s/^Inscription/ \nInscription/;
+                # on insère un saut de ligne avant le mot "lettering :"
+                $origtext =~ s/^$self->{translations}->{lettering}/\n$self->{translations}->{lettering}/;
                 # on insère un saut de ligne avant le mot "traduction :"
-                $origtext =~ s/^Traduction/ \nTraduction/;
+                $origtext =~ s/^$self->{translations}->{translation}/\n$self->{translations}->{translation}/;
                 # on insère un saut de ligne avant le mot "graveur :"
-                $origtext =~ s/^Graveur/ \nGraveur/;
+                $origtext =~ s/^$self->{translations}->{engraver}/\n$self->{translations}->{engraver}/;
                 $self->{curInfo}->{edge} .= $origtext." ";
 
                 # enlever le point de fin de ligne pour le type de tranche seulement
@@ -1012,7 +1005,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             Depth      => "Epaisseur",
             Form       => "Forme",
             Axis       => "Orientation",
-            Demon      => "D..?mon..?tis..?e",
+            Demon      => "Démonétisée ",
             Ref        => "R..?f..?rences",
             #              TODO : au 31/07/2021, il y a une ligne Numéro en plus
             Num        => "Num..?ro",
@@ -1029,7 +1022,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             Voir       => "(Voir aussi|Obtenir cette)",
             EndRevers  => "Gestion", # zone Gestion de ma collection
             EndAvers   => "Gestion", # zone Gestion de ma collection
-
+            
             coin       => "Pi..?ce courante",
             token      => "Jeton",
             medal      => "M..?daille",
@@ -1040,9 +1033,13 @@ use GCPlugins::GCcoins::GCcoinsCommon;
 
             translation => "Traduction",
             engraver    => "Graveur",
-            letterring  => "Inscription",
+            lettering   => "Inscription",
+            periodlabel => "Période",
+            
+            # for output
+            number     => "Numéro",
+            references => "Références",
         }
-
     }
 
     # clear all flags and set one
@@ -1086,8 +1083,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         # remise à zéro pour recherche suivante
 
         $self->clearAndSet();
-
-        $self->{insideResults} = 0;
 
         $self->{isWeight} = 0;
         $self->{isValue} = 0;

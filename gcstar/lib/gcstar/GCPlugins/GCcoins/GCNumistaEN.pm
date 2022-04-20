@@ -86,6 +86,15 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             nc_coin    => "Non-circulating coin",
             pattern    => "Pattern", # pattern strike
             fantasy    => "Fantasy item",
+            
+            translation => "Translation",
+            engraver    => "Engraver",
+            lettering   => "Lettering",
+            periodlabel => "Period",
+            
+            # for output
+            number     => "Number",
+            references => "References",    
         }
     }
     
