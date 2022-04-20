@@ -256,7 +256,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif (($tagname eq "div") && $attr->{class} =~ m/tooltip/)
             {
-                # don't process the descriptions of references
+                # don't process the descriptions of references in tooltips
                 $self->{isRef} = 5 if $self->{isRef} > 0;
             }
             ### les photos
@@ -314,17 +314,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif (($tagname eq "section") && ($attr->{id} eq "fiche_descriptions"))
             {
                 $self->{insideDesc} = $self->clearAndSet() ;
-            }
-            elsif (($tagname eq "p") or ($tagname eq "span"))
-            {
-                if ($self->{isComment} eq 1)
-                {
-                    $self->{isComment} = $self->clearAndSet() + 1 ;
-                }
-                elsif ($self->{isVoir} eq 1)
-                {
-                    $self->{isVoir} = $self->clearAndSet() + 1 ;
-                }
             }
             elsif (($tagname eq "a") && ($self->{isTranche} eq 1)) #2
             {
@@ -767,7 +756,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 {
                     # TODO pour mise au point
                     $self->{curInfo}->{comments} .= $1."\n";
-                 }
+                }
             }
             elsif ($self->{isRef} eq 1)
             {
@@ -809,121 +798,103 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{isRef} = 3 if ($origtext =~ m/,$/);
             }
             elsif ($self->{insideDesc} eq 2)
+            {
+                foreach my $item(('Commemo','Avers','Revers','Tranche','Atelier','Comment','Voir'))
                 {
-                    foreach my $item(('Commemo','Avers','Revers','Tranche','Atelier','Comment','Voir'))
-                    {
-                        $self->{"is$item"} = $self->clearAndSet() if ($origtext =~ m/$self->{translations}->{$item}/);
-                    }
-                    $self->{insideDesc} = 1 ;
+                    $self->{"is$item"} = $self->clearAndSet() if ($origtext =~ m/$self->{translations}->{$item}/);
                 }
-                elsif ($self->{isCommemo} eq 1)
+                $self->{insideDesc} = 1 ;
+            }
+            elsif ($self->{isCommemo} eq 1)
+            {
+                if ($self->{inside}->{p})
                 {
-                    if ($self->{inside}->{p})
-                    {
-                        # permet de prendre l'information des pièces commémoratives
-                        $self->{curInfo}->{comments} .= "\n".$origtext."\n";
-                    }
-                    elsif ($self->{inside}->{span})
-                    {
-                        $self->{curInfo}->{comments} .= "\n".$origtext."\n";
-                    }
+                    # permet de prendre l'information des pièces commémoratives
+                    $self->{curInfo}->{comments} .= "\n".$origtext."\n";
                 }
-                elsif ($self->{isAvers} eq 1)
+                elsif ($self->{inside}->{span})
                 {
-                    #if ($self->{inside}->{p})
-                    #{
-                        # on insère un saut de ligne avant le mot "inscription :"
-                        $origtext =~ s/^Inscription/ \nInscription/;
-                        # on insère un saut de ligne avant le mot "traduction :"
-                        $origtext =~ s/^Traduction/ \nTraduction/;
-                        # on insère un saut de ligne avant le mot "graveur :"
-                        $origtext =~ s/^($self->{translations}->{engraver})/ \n$1/;
-                        $self->{curInfo}->{head} .= $origtext." ";
+                    $self->{curInfo}->{comments} .= "\n".$origtext."\n";
+                }
+            }
+            elsif ($self->{isAvers} eq 1)
+            {
+                # on insère un saut de ligne avant le mot "inscription :"
+                $origtext =~ s/^Inscription/ \nInscription/;
+                # on insère un saut de ligne avant le mot "traduction :"
+                $origtext =~ s/^Traduction/ \nTraduction/;
+                # on insère un saut de ligne avant le mot "graveur :"
+                $origtext =~ s/^($self->{translations}->{engraver})/ \n$1/;
+                $self->{curInfo}->{head} .= $origtext." ";
 
-                        if ($self->{isMintmaster} eq 1)
-                        {
-                            $self->{curInfo}->{mintmaster} .= ", "
-                               if $self->{curInfo}->{mintmaster};
-                            $self->{curInfo}->{mintmaster} .= $origtext
-                               if (! ($self->{curInfo}->{mintmaster} =~ m/$origtext/));
-                            $self->{isMintmaster} = 0;
+                if ($self->{isMintmaster} eq 1)
+                {
+                    $self->{curInfo}->{mintmaster} .= ", "
+                       if $self->{curInfo}->{mintmaster};
+                    $self->{curInfo}->{mintmaster} .= $origtext
+                       if (! ($self->{curInfo}->{mintmaster} =~ m/$origtext/));
+                    $self->{isMintmaster} = 0;
 
-                        }
-                        elsif ($origtext =~ m/Graveur :\s*/)
-                        {
-                            $self->{isMintmaster} = 1;
-                        }
-                    #}
                 }
-                elsif ($self->{isRevers} eq 1)
+                elsif ($origtext =~ m/Graveur :\s*/)
                 {
-                    #if ($self->{inside}->{p})
-                    #{
-                        # on insère un saut de ligne avant le mot "inscription :"
-                        $origtext =~ s/^Inscription/ \nInscription/;
-                        # on insère un saut de ligne avant le mot "traduction :"
-                        $origtext =~ s/^Traduction/ \nTraduction/;
-                        # on insère un saut de ligne avant le mot "graveur :"
-                        $origtext =~ s/^Graveur/ \nGraveur/;
-                        $self->{curInfo}->{tail} .= $origtext." ";
+                    $self->{isMintmaster} = 1;
+                }
+            }
+            elsif ($self->{isRevers} eq 1)
+            {
+                # on insère un saut de ligne avant le mot "inscription :"
+                $origtext =~ s/^Inscription/ \nInscription/;
+                # on insère un saut de ligne avant le mot "traduction :"
+                $origtext =~ s/^Traduction/ \nTraduction/;
+                # on insère un saut de ligne avant le mot "graveur :"
+                $origtext =~ s/^Graveur/ \nGraveur/;
+                $self->{curInfo}->{tail} .= $origtext." ";
 
-                        if ($self->{isMintmaster} eq 1)
-                        {
-                            $self->{curInfo}->{mintmaster} .= ", "
-                               if $self->{curInfo}->{mintmaster};
-                            $self->{curInfo}->{mintmaster} .= $origtext
-                               if (! ($self->{curInfo}->{mintmaster} =~ m/$origtext/));
-                            $self->{isMintmaster} = 0 ;
-                        }
-                        elsif ($origtext =~ m/Graveur :\s*/)
-                        {
-                            $self->{isMintmaster} = 1;
-                        }
+                if ($self->{isMintmaster} eq 1)
+                {
+                    $self->{curInfo}->{mintmaster} .= ", "
+                        if $self->{curInfo}->{mintmaster};
+                    $self->{curInfo}->{mintmaster} .= $origtext
+                        if (! ($self->{curInfo}->{mintmaster} =~ m/$origtext/));
+                    $self->{isMintmaster} = 0 ;
+                }
+                elsif ($origtext =~ m/Graveur :\s*/)
+                {
+                    $self->{isMintmaster} = 1;
+                }
+            }
+            elsif ($self->{isTranche} eq 1)
+            {
+                # on insère un saut de ligne avant le mot "inscription :"
+                $origtext =~ s/^Inscription/ \nInscription/;
+                # on insère un saut de ligne avant le mot "traduction :"
+                $origtext =~ s/^Traduction/ \nTraduction/;
+                # on insère un saut de ligne avant le mot "graveur :"
+                $origtext =~ s/^Graveur/ \nGraveur/;
+                $self->{curInfo}->{edge} .= $origtext." ";
 
-                    #}
-                }
-                elsif ($self->{isTranche} eq 1)
+                # enlever le point de fin de ligne pour le type de tranche seulement
+                # todo : ne marche pas avec les phrases complètes
+                $origtext =~ /([^:]*)\s*:\s/;
+                if (! $self->{curInfo}->{edge_type})
                 {
-                    #if ($self->{inside}->{p})
-                    #{
-                        # on insère un saut de ligne avant le mot "inscription :"
-                        $origtext =~ s/^Inscription/ \nInscription/;
-                        # on insère un saut de ligne avant le mot "traduction :"
-                        $origtext =~ s/^Traduction/ \nTraduction/;
-                        # on insère un saut de ligne avant le mot "graveur :"
-                        $origtext =~ s/^Graveur/ \nGraveur/;
-                        $self->{curInfo}->{edge} .= $origtext." ";
-
-                        # enlever le point de fin de ligne pour le type de tranche seulement
-                        # todo : ne marche pas avec les phrases complètes
-                        $origtext =~ /([^:]*)\s*:\s/;
-                        if (! $self->{curInfo}->{edge_type})
-                        {
-                            $self->{curInfo}->{edge_type} = $1;
-                            # si vide on prend tout
-                            $self->{curInfo}->{edge_type} .= $origtext
-                                if ($1 eq "");
-                        }
-                    #}
+                    $self->{curInfo}->{edge_type} = $1;
+                    # si vide on prend tout
+                    $self->{curInfo}->{edge_type} .= $origtext
+                        if ($1 eq "");
                 }
-                elsif ($self->{isAtelier} eq 1)
-                {
-                    # todo : voir à prendre le contenu d'un tableau (actuellement ne fonctionne pas avec l'allemagne)
-                    $self->{curInfo}->{mint} .= "".$origtext." ";
-                }
-                elsif ($self->{isComment} eq 2)
-                {
-                    #if ($self->{inside}->{p})
-                    #{
-                        $self->{curInfo}->{comments} .= $origtext."\n";
-                        $self->{isComment} = 0 ;
-                    #}
-                }
-                elsif ($self->{isVoir} eq 2)
-                {
-                    # rien a prendre (fin de la page)
-                    $self->{isVoir} = 0 ;
-                }
+            }
+            elsif ($self->{isAtelier} eq 1)
+            {
+                # todo : voir à prendre le contenu d'un tableau (actuellement ne fonctionne pas avec l'allemagne)
+                $self->{curInfo}->{mint} .= "".$origtext." ";
+            }
+            elsif ($self->{isComment} eq 1)
+            {
+                $self->{curInfo}->{comments} .= $origtext."\n";
+                $self->{isComment} = 0 ;
+            }
             elsif (($self->{insideCollec} eq 3))
             {
                 if ($self->{inside}->{td})
@@ -1084,7 +1055,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isComment} = 0 ;
         $self->{isAvers} = 0 ;
         $self->{isRevers} = 0 ;
-        $self->{isVoir} = 0 ;
         $self->{isNum} = 0;
         $self->{isRef} = 0;
         $self->{isMintmaster} = 0;
@@ -1121,17 +1091,14 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isDemon} = 0;
         $self->{isCountry} = 0;
         $self->{isAnnee} = 0;
-        $self->{isComment} = 0;
-        $self->{isVoir} = 0;
         $self->{isType} = 0;
         $self->{isPeriod} = 0;
         $self->{isCurrency} = 0;
         $self->{isAutorit} = 0;
 
-
         return $html;
 
-        # if the following substitutions are required, they should be done to the target field
+        # TODO : if the following substitutions are required, they should be done to the target fields
         # and not the whole web page
         $html =~ s/&ndash;/ /gi;
         $html =~ s/&nbsp;/ /gi;
@@ -1155,20 +1122,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $html =~ s|&frac12;|0\.50|gi;
         $html =~ s|&#188;|0\.25|gi;
         $html =~ s|&#189;|0\.50|gi;
-
-        # on supprime la phrase si pas connecté
-        $html =~ s|Gestion de votre collection||gi;
-        $html =~ s|Pour g..?rer votre collection, veuillez vous||gi;
-        $html =~ s|connecter||gi;
-        $html =~ s|ou si ce n'est pas d..?j..? fait,||gi;
-        $html =~ s|inscrivez-vous||gi;
-        # on supprime la phrase des souhaits
-        $html =~ s|Je souhaite l\'obtenir||gi;
-        $html =~ s|Je ne souhaite pas l\'obtenir||gi;
-        # on supprime la phrase des échanges
-        $html =~ s|Des membres du site désirent échanger cette pièce :||gi;
-        $html =~ s|Aucun membres du site ne veut actuellement l'échanger||gi;
-        $html =~ s|Acheter des pièces de ||gi;
 
         #todo : remplacer les caractères spéciaux (point,• ...) qui s'affichent mal ()
         # surtout les "pour mille" : ‰
