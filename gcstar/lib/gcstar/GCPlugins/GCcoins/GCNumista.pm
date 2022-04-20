@@ -380,13 +380,13 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
             	$self->{insideScript} = 0;
             }
-            elsif ($tagname eq 'div')
+            elsif ($tagname eq 'div' && $self->{isRef} eq 5)
             {
-                $self->{isRef} = 3 if $self->{isRef} eq 5;
+                $self->{isRef} = 3;
             }
-            elsif ($tagname eq 'tr')
+            elsif ($tagname eq 'tr' && $self->{isAtelier} eq 1)
             {
-                $self->{curInfo}->{mint} .= " - " if $self->{isAtelier} eq 1;
+                $self->{curInfo}->{mint} .= " - ";
             }
         }
     }
@@ -1110,6 +1110,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isPeriod} = 0;
         $self->{isCurrency} = 0;
         $self->{isAutorit} = 0;
+
+        $self->{curInfo}->{website} = $self->{loadedUrl} if (! $self->{parsingList});
 
         return $html;
 

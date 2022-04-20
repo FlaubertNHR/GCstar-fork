@@ -70,19 +70,19 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             Year       => "Years",
                    
             Commemo    => "Commemorative issue",
-            Avers      => "Obsverse",
+            Avers      => "Obverse",
             Revers     => "Reverse",
             Tranche    => "Edge",
             Atelier    => "Mint",
-            Comment    => "Commentaires",
+            Comment    => "Comments",
             Voir       => "(SeeAlso|Get this coin)",
-            Revers     => "Gestion", # zone Gestion de ma collection
-            Avers      => "Gestion", # zone Gestion de ma collection
+            EndRevers  => "Manage", # zone Gestion de ma collection
+            EndAvers   => "Manage", # zone Gestion de ma collection
 
             coin       => "Standard circulation coin",
-            token      => "Jeton",
+            token      => "Token",
             medal      => "Medal",
-            an_coin    => "Pi..?ce circulante comm..?morative",
+            an_coin    => "Circulating commemorative",
             nc_coin    => "Non-circulating coin",
             pattern    => "Pattern", # pattern strike
             fantasy    => "Fantasy item",
