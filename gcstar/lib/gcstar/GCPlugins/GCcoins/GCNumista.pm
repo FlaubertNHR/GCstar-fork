@@ -58,10 +58,13 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             # TODO : en cas d'espace en trop, exemple "20 francs 1848   "
             # Enlève les blancs en début de chaine
             $word =~ s/^\s*//;
+            $word =~ s/\+*//;
             # Enlève les blancs en fin de chaine
             $word =~ s/\s*$//;
+            $word =~ s/\+*$//;
             # on remplace les espaces internes par des plus
             $word =~ s/ /\+/gi;
+            $word =~ s/\+\+*/\+/g;
             $url = $rootUrl."?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y";
             $url .= "&ct=" . $self->getSearchType() . "&q=100&r=$word";
         }
@@ -225,7 +228,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             return if $self->{insideScript};
             if ($tagname eq "script")
             {
-            	$self->{insideScript} = 1;
+                $self->{insideScript} = 1;
             }
             elsif ($tagname eq "h1")
             {
@@ -378,7 +381,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif ($tagname eq 'script')
             {
-            	$self->{insideScript} = 0;
+                $self->{insideScript} = 0;
             }
             elsif ($tagname eq 'div' && $self->{isRef} eq 5)
             {
@@ -427,25 +430,25 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isCoin} eq 7)
             {
                 # année
-                if ($origtext =~ /([0-9]{1,4}-[0-9]{1,4})/)
+                if (! defined $self->{itemsList}[ $self->{itemIdx} ]->{year})
                 {
-                    $self->{itemsList}[ $self->{itemIdx} ]->{year} .= $1;
-                }
-                elsif ($origtext =~ /([0-9]{1,4})/)
-                {
-                    $self->{itemsList}[ $self->{itemIdx} ]->{year} .= $1;
+                    if ($origtext =~ /([0-9]{1,4}-[0-9]{1,4}|[0-9]{1,4})/)
+                    {
+                        $self->{itemsList}[ $self->{itemIdx} ]->{year} = $1;
+                    }
                 }
             }
             elsif ($self->{isCoin} eq 8)
             {
                 # TODO : au 25/07/2020, si commémorative, décalage d'une balise BR
 
+                $origtext = $self->cleanMetalText($origtext);
                 # métal
                 # remplir la colonne métal dans le résultat de la recherche
                 # todo : trouver un autre moyen de détection du métal
                 if ($origtext =~ /Argent |Or |Cuivre|Bronze|Cupro|Bi-m|Alu|Nickel|Zinc|Laiton|Fer |Acier|Alliage|Billon|Maille|Etain/i)
                 {
-                    $self->{itemsList}[ $self->{itemIdx} ]->{metal} .= $self->cleanMetalText($origtext);
+                    $self->{itemsList}[ $self->{itemIdx} ]->{metal} .= $origtext;
                 }
 
                 # rattrapage si vide : commémorative ou essai (on prend tout)
@@ -492,7 +495,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # en cas d'absence de référence kreuze (antique par exemple)
                 if ($self->{itemsList}[ $self->{itemIdx} ]->{number1} eq "")
                 {
-                     $self->{itemsList}[ $self->{itemIdx} ]->{number1} .= $origtext;
+                    $origtext =~ s/,.*//s;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{number1} .= $origtext;
                 }
             }
             elsif ($self->{isCoin} eq 10)
@@ -526,7 +530,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                                     'Metal','Weight','Diameter','Depth','Form',
                                     'Axis','Demon','Num','Ref' ) )
                 {
-                    $self->{"is$item"} = 1 if ($origtext =~ m/$self->{translations}->{$item}/);
+                    $self->{"is$item"} = $self->clearAndSet() if ($origtext =~ m/$self->{translations}->{$item}/);
                 }
                 $self->{insideTech} = 1 ;
             }
@@ -535,19 +539,16 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 return if ($origtext =~ m/Jetons/i);
                 $origtext =~ s/[()]//g;
                 $self->{curInfo}->{country} .= $origtext;
-                $self->{isCountry} = 0 ;
             }
             elsif ($self->{isAutorit} eq 1)
             {
                 # en attendant mieux, on colle en commentaire
                 $self->{curInfo}->{comments} .= $origtext."\n";
-                $self->{isAutorit} = 0 ;
             }
             elsif ($self->{isPeriod} eq 1)
             {
                 # en attendant mieux, on colle en commentaire
                 $self->{curInfo}->{comments} .= "\n\n$self->{translations}->{lPeriod} : ".$origtext;
-                $self->{isPeriod} = 0 ;
             }
             elsif ($self->{isType} eq 1)
             {
@@ -556,7 +557,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 {
                     $self->{curInfo}->{type} = $item if ($origtext =~ m/$self->{translations}->{$item}/);
                 }
-                $self->{isType} = 0;
             }
             elsif ($self->{isYear} eq 1)
             {
@@ -575,12 +575,10 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 {
                     $self->{curInfo}->{years_of_coinage} = $1;
                 }
-                $self->{isYear} = 0 ;
             }
             elsif ($self->{isCalend} eq 1)
             {
                 $self->{curInfo}->{calendar} = $origtext;
-                $self->{isCalend} = 0 ;
             }
             elsif ($self->{isValue} eq 1)
             {
@@ -654,7 +652,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                         $self->{curInfo}->{currency} = $1;
                     }
                 }
-                $self->{isValue} = 0 ;
             }
             elsif ($self->{isMetal} eq 1)
             {
@@ -683,7 +680,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 }
                 $origtext =~ s/ \: | \(|\)| \; | - | et | ou | \+ | entouré | \/ /\,/gi;
                 $self->{curInfo}->{metal} .= $origtext;
-                $self->{isMetal} = 0 ;
             }
             elsif ($self->{isWeight} eq 1)
             {
@@ -694,7 +690,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 {
                     $self->{curInfo}->{weight} = $1;
                 }
-                $self->{isWeight} = 0 ;
             }
             elsif ($self->{isDiameter} eq 1)
             {
@@ -706,7 +701,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 {
                     $self->{curInfo}->{diameter} = $1;
                 }
-                $self->{isDiameter} = 0 ;
             }
             elsif ($self->{isDepth} eq 1)
             {
@@ -715,12 +709,10 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 {
                     $self->{curInfo}->{depth} = $1;
                 }
-                $self->{isDepth} = 0 ;
             }
             elsif ($self->{isForm} eq 1)
             {
                 $self->{curInfo}->{form} .= $origtext;
-                $self->{isForm} = 0 ;
             }
             elsif ($self->{isAxis} eq 1)
             {
@@ -735,13 +727,11 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 {
                     $self->{curInfo}->{axis} = "medal";
                 }
-                $self->{isAxis} = 0 ;
             }
             elsif ($self->{isDemon} eq 1)
             {
                 # todo : mettre un champs démonétisée dans le modèle de collection GCCoins ?
                 $self->{curInfo}->{comments} .= $self->{translations}->{Demon}." : ".$origtext."\n";
-                $self->{isDemon} = 0 ;
             }
             elsif ($self->{isNum} eq 1)
             {
@@ -815,60 +805,15 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif ($self->{isAvers} eq 1)
             {
-                # on insère un saut de ligne avant le mot "lettering :"
-                $origtext =~ s/^$self->{translations}->{lettering}/\n$self->{translations}->{lettering}/;
-                # on insère un saut de ligne avant le mot "traduction :"
-                $origtext =~ s/^$self->{translations}->{translation}/\n$self->{translations}->{translation}/;
-                # on insère un saut de ligne avant le mot "graveur :"
-                $origtext =~ s/^($self->{translations}->{engraver})/\n$1/;
-                $self->{curInfo}->{head} .= $origtext." ";
-
-                if ($self->{isMintmaster} eq 1)
-                {
-                    $self->{curInfo}->{mintmaster} .= ", "
-                       if $self->{curInfo}->{mintmaster};
-                    $self->{curInfo}->{mintmaster} .= $origtext
-                       if (! ($self->{curInfo}->{mintmaster} =~ m/$origtext/));
-                    $self->{isMintmaster} = 0;
-
-                }
-                elsif ($origtext =~ m/$self->{translations}->{engraver}\s?:\s*/)
-                {
-                    $self->{isMintmaster} = 1;
-                }
+                $self->{curInfo}->{head} .= "".$self->formatDescription($origtext)." ";
             }
             elsif ($self->{isRevers} eq 1)
             {
-                # on insère un saut de ligne avant le mot "lettering :"
-                $origtext =~ s/^$self->{translations}->{lettering}/\n$self->{translations}->{lettering}/;
-                # on insère un saut de ligne avant le mot "traduction :"
-                $origtext =~ s/^$self->{translations}->{translation}/\n$self->{translations}->{translation}/;
-                # on insère un saut de ligne avant le mot "graveur :"
-                $origtext =~ s/^$self->{translations}->{engraver}/\n$self->{translations}->{engraver}/;
-                $self->{curInfo}->{tail} .= $origtext." ";
-
-                if ($self->{isMintmaster} eq 1)
-                {
-                    $self->{curInfo}->{mintmaster} .= ", "
-                        if $self->{curInfo}->{mintmaster};
-                    $self->{curInfo}->{mintmaster} .= $origtext
-                        if (! ($self->{curInfo}->{mintmaster} =~ m/$origtext/));
-                    $self->{isMintmaster} = 0 ;
-                }
-                elsif ($origtext =~ m/$self->{translations}->{engraver}\s?:\s*/)
-                {
-                    $self->{isMintmaster} = 1;
-                }
+                $self->{curInfo}->{tail} .= "".$self->formatDescription($origtext)." ";
             }
             elsif ($self->{isTranche} eq 1)
             {
-                # on insère un saut de ligne avant le mot "lettering :"
-                $origtext =~ s/^$self->{translations}->{lettering}/\n$self->{translations}->{lettering}/;
-                # on insère un saut de ligne avant le mot "traduction :"
-                $origtext =~ s/^$self->{translations}->{translation}/\n$self->{translations}->{translation}/;
-                # on insère un saut de ligne avant le mot "graveur :"
-                $origtext =~ s/^$self->{translations}->{engraver}/\n$self->{translations}->{engraver}/;
-                $self->{curInfo}->{edge} .= $origtext." ";
+                $self->{curInfo}->{edge} .= "".$self->formatDescription($origtext)." ";
 
                 # enlever le point de fin de ligne pour le type de tranche seulement
                 # todo : ne marche pas avec les phrases complètes
@@ -919,14 +864,14 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                         # TODO : rattrapage, année peut être vide si pb date sans S
                         # attention au ND (non daté)
                         if ($self->{curInfo}->{year} eq "")
-                           {
-                                $self->{curInfo}->{year} = $1;
-                           }
-                          # TODO : rattrapage, année de fabrication peut être vide si pb date sans S
-                          if ($self->{curInfo}->{years_of_coinage} eq "")
-                             {
-                                  $self->{curInfo}->{years_of_coinage} = $1;
-                             }
+                        {
+                            $self->{curInfo}->{year} = $1;
+                        }
+                        # TODO : rattrapage, année de fabrication peut être vide si pb date sans S
+                        if ($self->{curInfo}->{years_of_coinage} eq "")
+                        {
+                            $self->{curInfo}->{years_of_coinage} = $1;
+                        }
                         # on est sur la ligne de l'année recherchée ou celle-ci est vide
                         if (($self->{curInfo}->{year} eq $1) || ($self->{curInfo}->{year} eq ""))
                         {
@@ -945,6 +890,34 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 }
             }
         }
+    }
+
+    sub formatDescription
+    {
+        # improve the formatting of the descriptions of obverse, reverse and edge
+        # search and process mint master informations
+        my ($self, $origtext) = @_;
+        
+        # on insère un saut de ligne avant le mot "lettering :"
+        $origtext =~ s/^$self->{translations}->{lettering}/\n$self->{translations}->{lettering}/;
+        # on insère un saut de ligne avant le mot "traduction :"
+        $origtext =~ s/^$self->{translations}->{translation}/\n$self->{translations}->{translation}/;
+        # on insère un saut de ligne avant le mot "graveur :"
+        $origtext =~ s/^($self->{translations}->{engraver})/\n$1/;
+
+        if ($self->{isMintmaster} eq 1)
+        {
+            $self->{curInfo}->{mintmaster} .= ", "
+            if $self->{curInfo}->{mintmaster};
+            $self->{curInfo}->{mintmaster} .= $origtext
+               if (! ($self->{curInfo}->{mintmaster} =~ m/$origtext/));
+            $self->{isMintmaster} = 0;
+        }
+        elsif ($origtext =~ m/$self->{translations}->{engraver}\s?:\s*/)
+        {
+            $self->{isMintmaster} = 1;
+        }
+        return $origtext;
     }
 
     # new
@@ -1060,6 +1033,23 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isRef} = 0;
         $self->{isMintmaster} = 0;
 
+        $self->{isWeight} = 0;
+        $self->{isValue} = 0;
+        $self->{isYear} = 0;
+        $self->{isMetal} = 0;
+        $self->{isDiameter} = 0;
+        $self->{isDepth} = 0;
+        $self->{isForm} = 0;
+        $self->{isAxis} = 0;
+        $self->{isCalend} = 0;
+        $self->{isDemon} = 0;
+        $self->{isCountry} = 0;
+        $self->{isAnnee} = 0;
+        $self->{isType} = 0;
+        $self->{isPeriod} = 0;
+        $self->{isCurrency} = 0;
+        $self->{isAutorit} = 0;
+
         $self->{insidePicture} = 0 ;
         $self->{insideSerie} = 0 ;
         $self->{insideCollec} = 0 ;
@@ -1088,22 +1078,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->clearAndSet();
 
         $self->{insideScript} = 0;
-        $self->{isWeight} = 0;
-        $self->{isValue} = 0;
-        $self->{isYear} = 0;
-        $self->{isMetal} = 0;
-        $self->{isDiameter} = 0;
-        $self->{isDepth} = 0;
-        $self->{isForm} = 0;
-        $self->{isAxis} = 0;
-        $self->{isCalend} = 0;
-        $self->{isDemon} = 0;
-        $self->{isCountry} = 0;
-        $self->{isAnnee} = 0;
-        $self->{isType} = 0;
-        $self->{isPeriod} = 0;
-        $self->{isCurrency} = 0;
-        $self->{isAutorit} = 0;
 
         $self->{curInfo}->{website} = $self->{loadedUrl} if (! $self->{parsingList});
 
