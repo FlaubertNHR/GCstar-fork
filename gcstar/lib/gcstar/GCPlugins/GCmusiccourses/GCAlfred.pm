@@ -267,8 +267,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
             }
             elsif ($self->{insideSongs} eq 2)
             {
-                $origtext = ", ".$origtext if $self->{curInfo}->{song};
-                $self->{curInfo}->{song} .= $origtext;
+                push @{$self->{curInfo}->{song}},  [$origtext];
             }
             elsif ($self->{insideInfos})
             {
@@ -329,6 +328,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
         else
 		{
 			$self->{curInfo}->{webSource} = $self->{loadedUrl};
+			$self->{curInfo}->{song} = [];
 		}
 		
         return $html;
