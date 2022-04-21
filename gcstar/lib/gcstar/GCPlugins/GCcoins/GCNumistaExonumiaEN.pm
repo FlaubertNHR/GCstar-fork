@@ -46,7 +46,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
     sub getName
     {
         return "Exonumia (EN)";
-    }    
+    }
 }
 
 1;

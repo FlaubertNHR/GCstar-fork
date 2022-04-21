@@ -34,7 +34,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
 
 {
     package GCPlugins::GCcoins::GCPluginNumistaExonumia;
-    
+
     use base qw(GCPlugins::GCcoins::GCPluginNumista);
     use URI::Escape;
 

@@ -224,7 +224,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             # le titre de la page
             return if $self->{insideScript};
             if ($tagname eq "script")
-            { 
+            {
             	$self->{insideScript} = 1;
             }
             elsif ($tagname eq "h1")
@@ -249,7 +249,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif (($tagname eq "a") && ($self->{isRef} eq 1))
             {
-                $self->{curInfo}->{comments} .= "\n".$self->{translations}->{references}.":";
+                $self->{curInfo}->{comments} .= "\n".$self->{translations}->{references}." :";
                 $self->{isRef} = 3 ;
             }
             elsif (($tagname eq "div") && $attr->{class} =~ m/tooltip/)
@@ -546,7 +546,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isPeriod} eq 1)
             {
                 # en attendant mieux, on colle en commentaire
-                $self->{curInfo}->{comments} .= "$self->{translations}->{periodlabel} : ".$origtext."\n";
+                $self->{curInfo}->{comments} .= "\n\n$self->{translations}->{lPeriod} : ".$origtext;
                 $self->{isPeriod} = 0 ;
             }
             elsif ($self->{isType} eq 1)
@@ -740,7 +740,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isDemon} eq 1)
             {
                 # todo : mettre un champs démonétisée dans le modèle de collection GCCoins ?
-                $self->{curInfo}->{comments} .= $self->{translations}->{Demon}.": ".$origtext."\n";
+                $self->{curInfo}->{comments} .= $self->{translations}->{Demon}." : ".$origtext."\n";
                 $self->{isDemon} = 0 ;
             }
             elsif ($self->{isNum} eq 1)
@@ -748,7 +748,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 if ($origtext =~ /^(N)$/)
                 {
                     # TODO pour mise au point
-                    $self->{curInfo}->{comments} .= $self->{translations}->{number}.": ".$origtext;
+                    $self->{curInfo}->{comments} .= $self->{translations}->{number}." : ".$origtext;
                 }
                 elsif ($origtext =~ /(\#)/)
                 {
@@ -810,15 +810,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif ($self->{isCommemo} eq 1)
             {
-                if ($self->{inside}->{p})
-                {
-                    # permet de prendre l'information des pièces commémoratives
-                    $self->{curInfo}->{comments} .= "\n".$origtext."\n";
-                }
-                elsif ($self->{inside}->{span})
-                {
-                    $self->{curInfo}->{comments} .= "\n".$origtext."\n";
-                }
+                # permet de prendre l'information des pièces commémoratives
+                $self->{curInfo}->{comments} .= "\n\n$self->{translations}->{lCommemo} : ".$origtext;
             }
             elsif ($self->{isAvers} eq 1)
             {
@@ -895,7 +888,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif ($self->{isComment} eq 1)
             {
-                $self->{curInfo}->{comments} .= $origtext."\n";
+                $self->{curInfo}->{comments} .= "\n\n".$origtext."\n";
                 $self->{isComment} = 0 ;
             }
             elsif (($self->{insideCollec} eq 3))
@@ -1003,7 +996,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{translations} = {
             Country    => "Emetteur",
             Autorit    => "Autorit",
-            Period     => "P..?riode",
+            Period     => "P..?riode", # pattern de recherche
             Type       => "Type",
             Calend     => "Calendrier",
             Value      => "Valeur",
@@ -1022,7 +1015,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             #              en cas d'année unique, par exemple les commémoratives (cf rattrapage)
             Year       => "Dates?",
 
-            Commemo    => "Pi..?ce comm..?morative",
+            Commemo    => "Pi..?ce comm..?morative",  # pattern de recherche
             Avers      => "Avers",
             Revers     => "Revers",
             Tranche    => "Tranche",
@@ -1031,7 +1024,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             Voir       => "(Voir aussi|Obtenir cette)",
             EndRevers  => "Gestion", # zone Gestion de ma collection
             EndAvers   => "Gestion", # zone Gestion de ma collection
-            
+
             coin       => "Pi..?ce courante",
             token      => "Jeton",
             medal      => "M..?daille",
@@ -1043,8 +1036,9 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             translation => "Traduction",
             engraver    => "Graveur",
             lettering   => "Inscription",
-            periodlabel => "Période",
-            
+            lPeriod     => "Période",              # initulé pour affichage
+            lCommemo    => "Pièce commémorative",  # initulé pour affichage
+
             # for output
             number     => "Numéro",
             references => "Références",

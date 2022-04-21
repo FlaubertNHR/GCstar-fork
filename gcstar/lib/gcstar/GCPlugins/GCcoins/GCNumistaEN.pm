@@ -34,7 +34,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
 
 {
     package GCPlugins::GCcoins::GCPluginNumistaEN;
-    
+
     use base qw(GCPlugins::GCcoins::GCPluginNumista);
     use URI::Escape;
 
@@ -46,7 +46,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
     sub initTranslations
     {
         my $self = shift;
-        
+
         $self->{translations} = {
             Country    => "Issuer",
             Autorit    => "Autorit",
@@ -68,7 +68,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             #              TODO : au 25/07/2020, il y a confusion avec le mot "Date" sans S dans le tableau des tirages
             #              en cas d'année unique, par exemple les commémoratives (cf rattrapage)
             Year       => "Years",
-                   
+
             Commemo    => "Commemorative issue",
             Avers      => "Obverse",
             Revers     => "Reverse",
@@ -86,22 +86,24 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             nc_coin    => "Non-circulating coin",
             pattern    => "Pattern", # pattern strike
             fantasy    => "Fantasy item",
-            
+
             translation => "Translation",
             engraver    => "Engraver",
             lettering   => "Lettering",
-            periodlabel => "Period",
-            
+            lPeriod     => "Period",
+            lCommemo    => "Commemorative issue ",
+
+
             # for output
             number     => "Number",
-            references => "References",    
+            references => "References",
         }
     }
-    
+
     sub getLang
     {
         return 'EN';
-    } 
+    }
 }
 
 1;
