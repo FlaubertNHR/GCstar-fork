@@ -8,6 +8,7 @@ package GCPlugins::GCcoins::GCNumista;
 #
 #  Copyright 2005-2010 Tian
 #  Copyright 2014-2021 MesBedes
+#  Copyright 2021-20
 #
 #  This file is part of GCstar.
 #
@@ -369,12 +370,12 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         }
         else
         {
-            # construction du nom de la monnaie
-            # doit correspondre à l'ordre de création du nom dans le modèle GCCoins
-            $self->{curInfo}->{name} if ! defined $self->{curInfo}->{name};
-            $self->{curInfo}->{name} = $self->{curInfo}->{value} ." ". $self->{curInfo}->{currency} ." ". $self->{curInfo}->{year} ." ". $self->{curInfo}->{series};
             if ($tagname eq 'section')
             {
+                # construction du nom de la monnaie
+                # doit correspondre à l'ordre de création du nom dans le modèle GCCoins
+                $self->{curInfo}->{name} = $self->{curInfo}->{value} ." ". $self->{curInfo}->{currency} ." ". $self->{curInfo}->{year} ." ". $self->{curInfo}->{series};
+                $self->{curInfo}->{currency} = ucfirst($self->{curInfo}->{currency});
                 $self->{insideTech} = 0;
                 $self->{insideDesc} = 0;
                 $self->clearAndSet();
@@ -526,8 +527,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # TODO : au 25/07/2020, il y a confusion avec le mot "Date" sans S dans le tableau des tirages
                 # en cas d'année unique, par exemple les commémoratives (cf rattrapage)
                 # TODO : au 31/07/2021, il y a une ligne Numéro en plus
-                foreach my $item( ( 'Country','Autorit','Period','Type','Year','Calend','Value',
-                                    'Metal','Weight','Diameter','Depth','Form',
+                foreach my $item( ( 'Country','Autorit','King','Currency','Period','Type','Year','Calend','Value',
+                                    'Metal','Weight','Diameter','Depth','Form', 'Technique',
                                     'Axis','Demon','Num','Ref' ) )
                 {
                     $self->{"is$item"} = $self->clearAndSet() if ($origtext =~ m/$self->{translations}->{$item}/);
@@ -537,13 +538,31 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isCountry} eq 1)
             {
                 return if ($origtext =~ m/Jetons/i);
-                $origtext =~ s/[()]//g;
-                $self->{curInfo}->{country} .= $origtext;
+                # $origtext =~ s/[()]//g;
+                $self->{curInfo}->{country} .= $origtext." ";
+            }
+            elsif ($self->{isCurrency} eq 1)
+            {
+                # memorize currency in case it isn't recognized in the value field
+                $self->{curInfo}->{currency} .= $origtext if (! defined $self->{curInfo}->{currency} || $self->{curInfo}->{currency} =~ /\(/)
+            }
+            elsif ($self->{isTechnique} eq 1)
+            {
+                # en attendant mieux, on colle en commentaire
+                $self->{curInfo}->{comments} .= "\n\n$self->{translations}->{Technique} : ".$origtext;
+            }
+            elsif ($self->{isKing} > 0 )
+            {
+                # en attendant mieux, on colle en commentaire
+                $origtext =~ s/\s\s*/ /g;
+                $self->{curInfo}->{comments} .= "\n\n$self->{translations}->{King} : "if $self->{isKing} eq 1;
+                $self->{curInfo}->{comments} .= $origtext." ";
+                $self->{isKing} = 2;
             }
             elsif ($self->{isAutorit} eq 1)
             {
                 # en attendant mieux, on colle en commentaire
-                $self->{curInfo}->{comments} .= $origtext."\n";
+                $self->{curInfo}->{comments} .= "\n\n$self->{translations}->{lAutorit} : ".$origtext;
             }
             elsif ($self->{isPeriod} eq 1)
             {
@@ -616,25 +635,25 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 if ($origtext =~ /^[0-9]{1,3} [0-9]{3} [0-9]{3} (\w+ \w+)|^[0-9]{1,3} [0-9]{3} [0-9]{3} (\w+)/)
                 {
                     # on se trouve sur un format de nombre avec des espaces
-                    $self->{curInfo}->{currency} = $1;
+                    $self->{curInfo}->{currency} = $1 if !$self->{curInfo}->{currency};
                 }
                 elsif (($origtext =~ /^\d+ (\w+ de \w+)/) || ($origtext =~ /^\d+ (\w+ d'\w+)/))
                 {
                     # si devise et sous-devise (plusieurs mots)
                     # pour "cent d'euro" ou "centime de franc", on récupère tout
                     # attention, il peut n'y avoir qu'un seul mot (cents)
-                    $self->{curInfo}->{currency} = $1;
+                    $self->{curInfo}->{currency} = $1 if !$self->{curInfo}->{currency};
                 }
                 elsif (($origtext =~ /^\d+ (\w+ \w+)|^\d+\.?\d* (\w+ \w+)/) || ($origtext =~ /^\d+ (\w+)|^\d+\.?\d* (\w+)/))
                 {
                     # todo : récupérer aussi quand des valeurs avec décimal
                     # exemple : 2,50 euros The Family of Man
-                    $self->{curInfo}->{currency} = $1;
+                    $self->{curInfo}->{currency} = $1 if !$self->{curInfo}->{currency};
                 }
                 elsif ($origtext =~ /^\d\/\d (\w+)/)
                 {
                     # les valeurs sous forme de fractions
-                    $self->{curInfo}->{currency} = $1;
+                    $self->{curInfo}->{currency} = $1 if !$self->{curInfo}->{currency};
                 }
                 if ($self->{curInfo}->{value} eq "")
                 {
@@ -897,7 +916,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         # improve the formatting of the descriptions of obverse, reverse and edge
         # search and process mint master informations
         my ($self, $origtext) = @_;
-        
+
         # on insère un saut de ligne avant le mot "lettering :"
         $origtext =~ s/^$self->{translations}->{lettering}/\n$self->{translations}->{lettering}/;
         # on insère un saut de ligne avant le mot "traduction :"
@@ -969,16 +988,18 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{translations} = {
             Country    => "Emetteur",
             Autorit    => "Autorit",
+            King       => "Roi",
             Period     => "P..?riode", # pattern de recherche
             Type       => "Type",
             Calend     => "Calendrier",
             Value      => "Valeur",
-            Currency   => "Devise",    # isCurrency unused
+            Currency   => "Devise",
             Metal      => "Composition",
             Weight     => "Poids",
             Diameter   => "Diam..?tre",
             Depth      => "Epaisseur",
             Form       => "Forme",
+            Technique  => "Technique",
             Axis       => "Orientation",
             Demon      => "Démonétisée ",
             Ref        => "R..?f..?rences",
@@ -1009,8 +1030,9 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             translation => "Traduction",
             engraver    => "Graveur",
             lettering   => "Inscription",
-            lPeriod     => "Période",              # initulé pour affichage
-            lCommemo    => "Pièce commémorative",  # initulé pour affichage
+            lPeriod     => "Période",              # intitulé pour affichage
+            lCommemo    => "Pièce commémorative",  # intitulé pour affichage
+            lAutorit    => "Autorité",             # intitulé pour affichage
 
             # for output
             number     => "Numéro",
@@ -1049,6 +1071,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{isPeriod} = 0;
         $self->{isCurrency} = 0;
         $self->{isAutorit} = 0;
+        $self->{isKing} = 0;
+        $self->{isTechnique} = 0;
 
         $self->{insidePicture} = 0 ;
         $self->{insideSerie} = 0 ;
@@ -1060,10 +1084,13 @@ use GCPlugins::GCcoins::GCcoinsCommon;
     {
         my ($self, $text) = @_;
 
+        # sanitize the text if necessary
+        # done on demand instead of systematically processing all the HTML page as before (in preprocess sub)
         $text =~ s/⌀/diam/;
 
         return $text;
     }
+
     # preProcess
     sub preProcess
     {

@@ -50,6 +50,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{translations} = {
             Country    => "Issuer",
             Autorit    => "Autorit",
+            King       => "King",
             Period     => "Period",
             Type       => "Type",
             Calend     => "Calendar",
@@ -60,6 +61,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             Diameter   => "Diameter",
             Depth      => "Thickness",
             Form       => "Shape",
+            Technique  => "Technique",
             Axis       => "Orientation",
             Demon      => "Demonetized",
             Ref        => "References",
@@ -90,9 +92,9 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             translation => "Translation",
             engraver    => "Engraver",
             lettering   => "Lettering",
-            lPeriod     => "Period",
-            lCommemo    => "Commemorative issue ",
-
+            lPeriod     => "Period",                # label used for display
+            lCommemo    => "Commemorative issue",  # label used for display
+            lAutorit    => "Autority",              # label used for display
 
             # for output
             number     => "Number",
