@@ -404,6 +404,12 @@ name="GCcoins">
             label="Catalogue2"
             type="history text"
             imported="true" />
+        <field value="catalogue3"
+            group="Other"
+            init=""
+            label="Catalogue3"
+            type="history text"
+            imported="true" />
         <field value="number2"
             group="Other"
             init=""
@@ -413,6 +419,19 @@ name="GCcoins">
         <field value="estimate2"
             group="Other"
             init=""
+            label="Estimate2"
+            type="number"
+            imported="true" />
+        <field value="number3"
+            group="Other"
+            init=""
+            label="Number3"
+            type="history text"
+            imported="true" />
+        <field value="estimate3"
+            group="Other"
+            init=""
+            label="Estimate3"
             type="number"
             imported="true" />
         <field value="website"
@@ -451,6 +470,7 @@ name="GCcoins">
         <group label="Other">
             <filter field="catalogue1" comparison="contain" quick="true" />
             <filter field="catalogue2" comparison="contain" quick="true" />
+            <filter field="catalogue3" comparison="contain" quick="true" />
         </group>
     </filters>
 
@@ -574,23 +594,29 @@ name="GCcoins">
                         <item for="website" type="label" />
                         <item for="website" type="value" expand="true" />
                     </item>
-                    <item cols="4" rows="6" type="table" expand="true" >
+                    <item cols="6" rows="6" type="table" expand="true" >
                         <item row="0" col="0" for="catalogue1" type="label" />
                         <item row="0" col="1" for="catalogue1" type="value" expand="true" />
                         <item row="1" col="0" for="number1" type="label" />
                         <item row="1" col="1" for="number1" type="value" expand="true" />
                         <item row="2" col="0" for="estimate" type="label" />
-                        <item row="2" col="1" for="estimate" type="value" />
+                        <item row="2" col="1" for="estimate" type="value" expand="true" />
                         <item row="0" col="2" for="catalogue2" type="label" />
                         <item row="0" col="3" for="catalogue2" type="value" expand="true" />
                         <item row="1" col="2" for="number2" type="label" />
                         <item row="1" col="3" for="number2" type="value" expand="true" />
                         <item row="2" col="2" for="estimate2" type="label" />
-                        <item row="2" col="3" for="estimate2" type="value" />
+                        <item row="2" col="3" for="estimate2" type="value" expand="true" />
+                        <item row="0" col="4" for="catalogue3" type="label" />
+                        <item row="0" col="5" for="catalogue3" type="value" expand="true" />
+                        <item row="1" col="4" for="number3" type="label" />
+                        <item row="1" col="5" for="number3" type="value" expand="true" />
+                        <item row="2" col="4" for="estimate3" type="label" />
+                        <item row="2" col="5" for="estimate3" type="value" expand="true"/>
                         <item row="4" col="0" for="history" type="label" />
-                        <item row="4" col="1" for="history" type="value" colspan="3" expand="true" />
+                        <item row="4" col="1" for="history" type="value" colspan="5" expand="true" />
                         <item row="5" col="0" for="references" type="label" />
-                        <item row="5" col="1" for="references" type="value" colspan="3" expand="true" />
+                        <item row="5" col="1" for="references" type="value" colspan="5" expand="true" />
                     </item>
                 </item>
                 <item type="tab" value="tagpanel" title="PanelTags">
