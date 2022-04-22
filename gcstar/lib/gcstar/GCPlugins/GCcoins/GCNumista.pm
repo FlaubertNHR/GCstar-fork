@@ -607,6 +607,9 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $origtext =~ s/,/\./g;
                 # on enlève les tabulations
                 $origtext =~ s/\t/ /g;
+                $origtext =~ s/\n/ /s;
+                $origtext =~ s/  */ /g;
+                
                 if ($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3}) /)
                 {
                     # on se trouve sur un format de nombre avec des espaces
@@ -632,28 +635,32 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     $self->{curInfo}->{value} = $val;
                 }
 
-                if ($origtext =~ /^[0-9]{1,3} [0-9]{3} [0-9]{3} (\w+ \w+)|^[0-9]{1,3} [0-9]{3} [0-9]{3} (\w+)/)
+                if ($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3}) (\w+ \w+)|^([0-9]{1,3} [0-9]{3} [0-9]{3}) (\w+)/)
                 {
                     # on se trouve sur un format de nombre avec des espaces
-                    $self->{curInfo}->{currency} = $1 if !$self->{curInfo}->{currency};
+                    $self->{curInfo}->{value} = "$1 ($2)";
+                    $self->{curInfo}->{currency} = $2 if !$self->{curInfo}->{currency};
                 }
-                elsif (($origtext =~ /^\d+ (\w+ de \w+)/) || ($origtext =~ /^\d+ (\w+ d'\w+)/))
+                elsif (($origtext =~ /^(\d+) (\w+ de \w+)/) || ($origtext =~ /^(\d+) (\w+ d'\w+)/))
                 {
                     # si devise et sous-devise (plusieurs mots)
                     # pour "cent d'euro" ou "centime de franc", on récupère tout
                     # attention, il peut n'y avoir qu'un seul mot (cents)
-                    $self->{curInfo}->{currency} = $1 if !$self->{curInfo}->{currency};
+                    $self->{curInfo}->{value} = "$1 ($2)";
+                    #$self->{curInfo}->{currency} = $2 if !$self->{curInfo}->{currency};
                 }
-                elsif (($origtext =~ /^\d+ (\w+ \w+)|^\d+\.?\d* (\w+ \w+)/) || ($origtext =~ /^\d+ (\w+)|^\d+\.?\d* (\w+)/))
+                elsif (($origtext =~ /^(\d+) (\w+ \w+)|^(\d+\.?\d*) (\w+ \w+)/) || ($origtext =~ /^(\d+) (\w+)|^(\d+\.?\d*) (\w+)/))
                 {
                     # todo : récupérer aussi quand des valeurs avec décimal
                     # exemple : 2,50 euros The Family of Man
-                    $self->{curInfo}->{currency} = $1 if !$self->{curInfo}->{currency};
+                    $self->{curInfo}->{value} = "$1 ($2)";
+                    #$self->{curInfo}->{currency} = $1 if !$self->{curInfo}->{currency};
                 }
-                elsif ($origtext =~ /^\d\/\d (\w+)/)
+                elsif ($origtext =~ /^(\d+\/\d+) (\w+)/ || $origtext =~ /(.*) \((\d+\/\d+)\)/)
                 {
                     # les valeurs sous forme de fractions
-                    $self->{curInfo}->{currency} = $1 if !$self->{curInfo}->{currency};
+                    $self->{curInfo}->{value} = "$2 ($1)";
+                    #$self->{curInfo}->{currency} = $1 if !$self->{curInfo}->{currency};
                 }
                 if ($self->{curInfo}->{value} eq "")
                 {
