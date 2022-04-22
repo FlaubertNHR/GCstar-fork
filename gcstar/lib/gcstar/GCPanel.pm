@@ -1469,7 +1469,7 @@ use strict;
                 }
                 else
                 {
-                    $widget = new GCCheckedText('0-9.');
+                    $widget = new GCCheckedText('0-9/.');
                     $widget->setReadOnly
                         if ($info->{value} eq $self->{model}->{commonFields}->{id});
                 }
