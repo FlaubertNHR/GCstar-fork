@@ -3410,7 +3410,7 @@ use Gtk3;
         my $type = '';
         $type = $self->{model}->{fieldsInfo}->{$field}->{type}
             if defined $self->{model}->{fieldsInfo}->{$field}->{type};
-        if ($field eq $self->{model}->{commonFields}->{borrower}->{name})
+        if ($self->{model}->{commonFields}->{borrower}->{name} && $field eq $self->{model}->{commonFields}->{borrower}->{name})
         {
             $value = $self->{lang}->{PanelNobody} if (! $value) || ($value eq 'none');
         }

@@ -1015,7 +1015,7 @@ use strict;
         {
             my $value = $info->{$field};
 
-            if ($field eq $self->{model}->{commonFields}->{borrower}->{name})
+            if ($self->{model}->{commonFields}->{borrower}->{name} && $field eq $self->{model}->{commonFields}->{borrower}->{name})
             {
                 $value = $self->{parent}->{lang}->{PanelNobody}
                     if $value eq 'none';

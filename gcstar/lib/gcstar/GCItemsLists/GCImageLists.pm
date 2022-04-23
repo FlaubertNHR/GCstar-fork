@@ -64,7 +64,7 @@ my $timeOutBetweenEnhancements = 50;
         $self->{scroll} = $container->{scroll};
         $self->{searchEntry} = $container->{searchEntry};
 
-
+        $self->{currentOrder} = 1;
         $self->{preferences}->sortOrder(1)
             if ! $self->{preferences}->exists('sortOrder');
 
@@ -297,7 +297,7 @@ my $timeOutBetweenEnhancements = 50;
         }
         delete $self->{collectionDir};
         # Determine new current displayed
-        $self->{current} = $self->{idxToDisplayed}->{$currentIdx};
+        $self->{current} = $self->{idxToDisplayed}->{$currentIdx} if $currentIdx;
         $self->{current} = 0 if ! defined $currentIdx;
         if ($self->{toBeSelectedLater})
         {
@@ -1590,7 +1590,7 @@ my $timeOutBetweenEnhancements = 50;
         else
         {
             $value = $defaultGroup
-                if ($type =~ /text$/) && ($value eq '');
+                if ($type =~ /text$/) && (! $value);
             my @array = ($value);
             $value = \@array;
         }

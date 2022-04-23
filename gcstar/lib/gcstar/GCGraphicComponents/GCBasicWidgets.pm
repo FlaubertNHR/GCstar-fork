@@ -31,11 +31,11 @@ use strict;
 our @videoExtensions = ('.aaf','.3gp','.asf','.avi','.flv','.m1v','.m2v','.m4v','.mkv','.mov',
                            '.mp4','.mpeg','.mpg','.mpe','.mxf','.nsv','.ogg','.ogv','.rm','.swf','.wmv',
                            '.iso', '.ts');
-            
+
 our @ebookExtensions = ('.txt','.htm','.html','.azw','.opf','.tr2','.tr3','.aeh','.fb2','.chm',
                            '.pdf','.ps','.djvu','.lit','.pdb','.dnl','.xeb','.ceb','.lbr','.prc',
                            '.mobi','.epub','.lrf','.lrx','.pdg','.doc','.odt','.cbr','.cbz','.djvu');
-                           
+
 our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram','.smil','.iso',
                             '.cue','.bin','.mp3','.ogg','.oga','.flac');
 
@@ -50,7 +50,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub expand
     {
     }
-    
+
     sub lock
     {
     }
@@ -63,7 +63,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $tmpWidget = $tmpWidget->{parent} while $tmpWidget && (! $tmpWidget->isa('GCFrame'));
         $self->{mainParent} = $tmpWidget;
     }
-    
+
     sub acceptMarkup
     {
         my $self = shift;
@@ -77,9 +77,9 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         if ($encodeSubset)
         {
             # Encode only the characters set_markup has issues with
-            $text =~ s|&|&amp;|g;                   
-            $text =~ s|<|&lt;|g;       
-            $text =~ s|>|&gt;|g;       
+            $text =~ s|&|&amp;|g;
+            $text =~ s|<|&lt;|g;
+            $text =~ s|>|&gt;|g;
         }
         else
         {
@@ -109,7 +109,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         }
         return @result;
     }
-    
+
     sub valueToDisplayed
     {
         # 1st parameter is self
@@ -117,14 +117,14 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         # Here we don't change the value;
         return shift;
     }
-    
+
     sub hasChanged
     {
         my $self = shift;
 
         return $self->{hasChanged};
     }
-    
+
     sub setChanged
     {
         my $self = shift;
@@ -154,7 +154,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         # Other widget should connect a signal handler or something similar
         # when the content has been changed
     }
-    
+
     sub getLinkedValue
     {
     }
@@ -183,7 +183,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         #   0: No list
         #   >0: Multiple list (number of columns)
         $self->{listType} = $listType;
-        
+
         $self->{history}->{0} = {'' => 1};
         for(my $i = 1; $i < $listType; $i++)
         {
@@ -236,8 +236,8 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my $self = shift;
         my @array;
-        
-        
+
+
         if ($self->{listType} < 1)
         {
             @array = sort keys %{$self->{history}->{0}};
@@ -280,7 +280,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($proto, $linked) = @_;
         my $class = ref($proto) || $proto;
-    
+
         my $self = {linked => $linked};
         bless ($self, $class);
         $linked->setLinkedComponent($self);
@@ -306,7 +306,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{hasChanged} = 0;
         return $self->{linked}->resetChanged(@_);
     }
-    
+
     sub hide
     {
         my $self = shift;
@@ -326,14 +326,14 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     use Glib::Object::Subclass
                 Gtk3::Entry::
     ;
-    
+
     @GCShortText::ISA = ('Gtk3::Entry', 'GCGraphicComponent');
-    
+
     sub new
     {
         my ($proto) = @_;
         my $class = ref($proto) || $proto;
-    
+
         my $self = $class->SUPER::new;
 
         bless ($self, $class);
@@ -348,46 +348,46 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $self->setChanged;
         });
     }
-    
+
     sub isEmpty
     {
         my $self = shift;
-        
+
         return $self->getValue eq '';
     }
-    
+
     sub selectAll
     {
         my $self = shift;
         $self->select_region(0, length($self->getValue));
         $self->grab_focus;
     }
-    
+
     sub getValue
     {
         my $self = shift;
         return $self->get_text;
     }
-    
+
     sub setValue
     {
         my ($self, $value) = @_;
         $value = '' if (! defined $value); #GTK
         $self->set_text($value);
     }
-    
+
     sub clear
     {
         my $self = shift;
         $self->setValue('');
     }
-    
+
     sub setWidth
     {
         my ($self, $value) = @_;
         $self->set_width_chars($value);
     }
-    
+
     sub setReadOnly
     {
         my $self = shift;
@@ -406,21 +406,21 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCLongText;
-    
+
 
     use Glib::Object::Subclass
                 Gtk3::ScrolledWindow::
     ;
-    
+
     @GCLongText::ISA = ('Gtk3::ScrolledWindow', 'GCGraphicComponent');
 
     sub new
     {
         my ($proto) = @_;
         my $class = ref($proto) || $proto;
-    
+
         my $self = $class->SUPER::new;
-    
+
         $self->{text} = new Gtk3::TextView;
         $self->{text}->set_editable(1);
         $self->{text}->set_wrap_mode('word');
@@ -428,7 +428,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->set_shadow_type('in');
         $self->set_policy('automatic', 'automatic');
         #$self->set_size_request(-1,80);
-        
+
         $self->add($self->{text});
         $self->{spellChecker} = 0;
 
@@ -443,7 +443,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $self->setChanged;
         });
     }
-    
+
     sub setSpellChecking
     {
         my ($self, $activate, $lang) = @_;
@@ -472,14 +472,14 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $self->{spellChecker} = 0;
         }
     }
-    
+
     sub isEmpty
     {
         my $self = shift;
-        
+
         return $self->getValue eq '';
     }
-    
+
     sub getValue
     {
         my $self = shift;
@@ -489,7 +489,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         #$text =~s/\n/<br\/>/g;
         return $text;
     }
-    
+
     sub setValue
     {
         my ($self, $text) = @_;
@@ -497,20 +497,20 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $text = '' if !defined $text;
         $self->{text}->get_buffer->set_text($text);
     }
-    
+
     sub clear
     {
         my $self = shift;
         $self->setValue('');
     }
-    
+
     sub lock
     {
         my ($self, $locked) = @_;
-    
+
         $self->{text}->set_can_focus(!$locked);
     }
-    
+
     sub setHeight
     {
         my ($self, $height) = @_;
@@ -522,19 +522,19 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCHistoryText;
-    
+
 
     use Glib::Object::Subclass
                 Gtk3::ComboBox::
     ;
-    
+
     @GCHistoryText::ISA = ('Gtk3::ComboBoxText', 'GCGraphicComponent');
-    
+
     sub new
     {
         my ($proto) = @_;
         my $class = ref($proto) || $proto;
-    
+
         # Settings for auto-completion
         my $completionModel = Gtk3::ListStore->new('Glib::String');
         my $completion = Gtk3::EntryCompletion->new;
@@ -543,7 +543,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         my $self = Gtk3::ComboBoxText->new_with_model_and_entry($completionModel);
         $self->{history} = {'' => 1};
-        
+
         $self->{completionModel} = $completionModel;
         $self->{completion} = $completion;
         $self->get_child->set_completion($self->{completion});
@@ -564,10 +564,10 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub isEmpty
     {
         my $self = shift;
-        
+
         return $self->getValue eq '';
     }
-    
+
     sub selectAll
     {
         my $self = shift;
@@ -582,7 +582,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         return '' if (! @children);
         return $children[0]->get_text if $children[0];
     }
-    
+
     sub setValue
     {
         my ($self, $text) = @_;
@@ -596,14 +596,14 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $self = shift;
         $self->setValue('');
     }
-    
+
     sub setWidth
     {
         my ($self, $value) = @_;
         return if (! $self->get_children);
         ($self->get_children)[0]->set_width_chars($value);
     }
-    
+
     sub lock
     {
         my ($self, $locked) = @_;
@@ -614,13 +614,14 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         ($self->get_children)[0]->set_can_focus(!$locked);
         ($self->get_children)[1]->set_sensitive(!$locked) if ((scalar @children) > 1);
     }
-    
+
     sub addHistory
     {
         my $self = shift;
         my $value = (scalar @_) ? shift : $self->getValue;
         my $noUpdate = shift;
-        return if (!$value);
+        return if (! $value);
+
         $value =~ s/^\s*//;
         if (!exists $self->{history}->{$value})
         {
@@ -631,19 +632,19 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             }
         }
     }
-    
+
     sub setDropDown
     {
         my $self = shift;
         my @values = (scalar @_) ? @_ : sort keys %{$self->{history}};
         my $previousValue = $self->getValue;
-        
+
         # Update history list
         #GTK $self->set_popdown_strings(@values); #GTK
-        
+
         # Restore value as it is lost when updating list
         $self->setValue($previousValue);
-        
+
         # Update auto-completion list
         $self->{completionModel}->clear;
         foreach (@values)
@@ -653,7 +654,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
                                           0 => $_);
         }
     }
-    
+
     sub getValues
     {
         my $self = shift;
@@ -685,14 +686,14 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCNumeric;
-    
+
 
     use Glib::Object::Subclass
                 Gtk3::SpinButton::
     ;
-    
+
     @GCNumeric::ISA = ('Gtk3::SpinButton', 'GCRatingWidget', 'GCGraphicComponent');
-    
+
     use GCGraphicComponents::GCCustomWidgets;
     use GCLang;
 
@@ -720,7 +721,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $accel = 0.2 if $values > 100;
             $accel = 0.5 if $values > 500;
             $accel = 1.0 if $values > 2000;
- 
+
             my $adj = Gtk3::Adjustment->new($default, $min, $max, $step, $pageStep, 0) ;
             $self = $class->SUPER::new($adj, $accel, $decimals);
             $self->{default} = $default;
@@ -754,7 +755,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub isEmpty
     {
         my $self = shift;
-        
+
         if ($self->{format} eq 'text')
         {
             return $self->get_text eq '';
@@ -773,7 +774,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $self->select_region(0, length($self->getValue));
         }
     }
-    
+
     sub getValue
     {
         my $self = shift;
@@ -808,7 +809,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $self->set_rating($text);
         }
     }
-    
+
     sub clear
     {
         my $self = shift;
@@ -822,13 +823,13 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $self->set_rating($self->{default});
         }
     }
-    
+
     sub setWidth
     {
         my ($self, $value) = @_;
         $self->set_width_chars($value);
     }
-    
+
     sub lock
     {
         my ($self, $locked) = @_;
@@ -852,14 +853,14 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     use Glib::Object::Subclass
                 Gtk3::Entry::
     ;
-    
+
     @GCCheckedText::ISA = ('GCShortText');
-    
+
     sub new
     {
         my ($proto, $format) = @_;
         my $class = ref($proto) || $proto;
-    
+
         my $self = $class->SUPER::new;
         bless ($self, $class);
         my $forbidden = qr/[^$format]/;
@@ -877,18 +878,18 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCRange;
-    
+
     use Glib::Object::Subclass
                 Gtk3::HBox::
     ;
-    
+
     @GCRange::ISA = ('Gtk3::HBox', 'GCGraphicComponent');
-    
+
     sub new
     {
         my ($proto, $type, $lang, $min, $max, $step, $parent) = @_;
         my $class = ref($proto) || $proto;
-    
+
         my $self = $class->SUPER::new;
         bless ($self, $class);
 
@@ -918,7 +919,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->pack_start($self->{from}, 1, 1, 0);
         $self->pack_start(Gtk3::Label->new($lang->{PanelTo}), 0, 0, 12);
         $self->pack_start($self->{to}, 1, 1, 0);
-        
+
         return $self;
     }
 
@@ -932,16 +933,16 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub isEmpty
     {
         my $self = shift;
-        
+
         return $self->getValue eq '';
     }
-    
+
     sub getValue
     {
         my $self = shift;
         return $self->{from}->getValue.';'.$self->{to}->getValue;
     }
-    
+
     sub setValue
     {
         my ($self, $value) = @_;
@@ -949,29 +950,29 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{from}->setValue($values[0]);
         $self->{to}->setValue($values[1]);
     }
-    
+
     sub setWidth
     {
         my ($self, $value) = @_;
         $self->{from}->setWidth($value / 2);
         $self->{to}->setWidth($value / 2);
     }
-    
+
     sub lock
     {
         my ($self, $locked) = @_;
-    
+
         $self->{from}->lock(!$locked);
         $self->{to}->lock(!$locked);
     }
-    
+
     sub signal_connect
     {
         my $self = shift;
         $self->{from}->signal_connect(@_);
         $self->{to}->signal_connect(@_);
     }
-    
+
     sub AUTOLOAD
     {
         my $self = shift;
@@ -985,13 +986,13 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCDate;
-    
+
     use Glib::Object::Subclass
                 Gtk3::HBox::
     ;
-    
+
     @GCDate::ISA = ('Gtk3::HBox', 'GCGraphicComponent');
-    
+
     sub selectValue
     {
         my $self = shift;
@@ -1025,7 +1026,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         });
         $self->pack_start($self->{entry}, 1, 1, 0);
         $self->pack_start($self->{button}, 0, 0, 0);
-        
+
         $self->{format} = $format;
         #$self->{format} = '%d %B %Y';
         return $self;
@@ -1050,19 +1051,19 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub isEmpty
     {
         my $self = shift;
-        
+
         return $self->getValue eq '';
     }
-    
+
     sub getCurrentDate
     {
         my $self = shift;
-        
+
         my ($sec,$min,$hour,$mday,$mon,$year,$wday,$yday,$isdst) = localtime(time);
         return sprintf('%02d/%02d/%4d', $mday, $mon+1, 1900+$year);
     }
-    
-    
+
+
     sub getRawValue
     {
         my $self = shift;
@@ -1070,9 +1071,9 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $value = GCUtils::strToTime($value, $self->{format})
             if $self->{format} && $value;
         return $value;
-        
+
     }
-    
+
     sub getValue
     {
         my $self = shift;
@@ -1094,7 +1095,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $text = GCUtils::timeToStr($text, $self->{format}) if $self->{format};
         $self->{entry}->set_text($text);
     }
-    
+
     sub clear
     {
         my $self = shift;
@@ -1106,11 +1107,11 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my ($self, $value) = @_;
         $self->{entry}->set_width_chars($value);
     }
-    
+
     sub lock
     {
         my ($self, $locked) = @_;
-    
+
         $self->{entry}->set_can_focus(!$locked);
         $self->{button}->set_sensitive(!$locked);
     }
@@ -1118,11 +1119,11 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCFile;
-    
+
     use Glib::Object::Subclass
                 Gtk3::HBox::
     ;
-    
+
     @GCFile::ISA = ('Gtk3::HBox', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
 
     use File::Basename;
@@ -1131,7 +1132,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($proto, $parent, $title, $type, $withFilter, $defaultValue, $allowContextMenu, $fieldType) = @_;
         my $class = ref($proto) || $proto;
-    
+
         my $self = $class->SUPER::new;
         bless ($self, $class);
         $self->{parent} = $parent;
@@ -1145,7 +1146,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{withFilter} = $withFilter;
 
         $self->{entry} = Gtk3::Entry->new;
-        
+
         $self->{button} = new GCButton($title);
 
         # For video/ebook/audio files, set file pattern filters
@@ -1178,7 +1179,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $self->{button}->setContextMenu(\@subMenuFileChoose);
             $self->{button}->enableContextMenu;
         }
-        
+
         $self->pack_start($self->{entry}, 1, 1, 0);
 
         if ($defaultValue)
@@ -1190,7 +1191,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
                 $self->setValue($defaultValue);
             });
         }
-        
+
         # Add the 'select file' button only if the field is not a url field
         $self->pack_start($self->{button}, 0, 0, 0)
             if ((! $fieldType) || $fieldType ne 'url');
@@ -1245,17 +1246,17 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $dialog->hide;
         $self->{parent}->showMe;
     }
-    
+
     sub setPatternFilter
     {
         my ($self, $patterns) = @_;
         $self->{patterns} = $patterns;
     }
-    
+
     sub setType
     {
         my ($self, $type, $withFilter) = @_;
-        
+
         if (($type ne $self->{type}) || ($withFilter != $self->{withFilter}))
         {
             $self->{dialog}->destroy
@@ -1276,6 +1277,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         }
     }
 
+
     sub activateStateTracking
     {
         my $self = shift;
@@ -1287,10 +1289,10 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub isEmpty
     {
         my $self = shift;
-        
+
         return $self->getValue eq '';
     }
-    
+
     sub getValue
     {
         my $self = shift;
@@ -1303,7 +1305,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $text = '' if (! $text); #GTK
         $self->{entry}->set_text($text);
     }
-    
+
     sub clear
     {
         my $self = shift;
@@ -1315,11 +1317,11 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my ($self, $value) = @_;
         $self->{entry}->set_width_chars($value);
     }
-    
+
     sub lock
     {
         my ($self, $locked) = @_;
-    
+
         $self->{entry}->set_can_focus(!$locked);
         $self->{button}->set_sensitive(!$locked);
     }
@@ -1327,11 +1329,11 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCUrl;
-    
+
     use Glib::Object::Subclass
                 Gtk3::HBox::
     ;
-    
+
     @GCUrl::ISA = ('GCFile');
 
     sub selectValue
@@ -1346,7 +1348,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($proto, $opener) = @_;
         my $class = ref($proto) || $proto;
-    
+
         my $self = $class->SUPER::new($opener, '>>>', 'url');
         $self->{opener} = $opener;
         bless ($self, $class);
@@ -1356,25 +1358,25 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCButton;
-    
+
     use Glib::Object::Subclass
                 Gtk3::Button::
     ;
-    
+
     @GCButton::ISA = ('Gtk3::Button', 'GCGraphicComponent');
-    
+
     sub new
     {
         my ($proto, $label) = @_;
         my $class = ref($proto) || $proto;
-    
+
         $label = '' if ! $label;
         my $self = $class->SUPER::new_with_label($label);
-        
+
         bless ($self, $class);
         return $self;
     }
-    
+
     sub newFromStock
     {
         my ($proto, $stock, $nolabel, $label) = @_;
@@ -1383,7 +1385,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $nolabel = 0 if ($^O =~ /win32/i);
 
         my $self = $class->SUPER::new_from_stock($stock);
-        
+
         if ($nolabel)
         {
             my $tmpWidget = $self;
@@ -1399,19 +1401,19 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         bless ($self, $class);
         return $self;
     }
-    
+
     sub isEmpty
     {
         my $self = shift;
-        
+
         return 0;
     }
-    
+
     sub getValue
     {
         my $self = shift;
     }
-    
+
     sub setValue
     {
         my ($self, $value) = @_;
@@ -1424,14 +1426,14 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $self = shift;
         $self->setValue('');
     }
-    
+
     sub lock
     {
         my ($self, $locked) = @_;
-    
+
         $self->set_sensitive(!$locked);
     }
-    
+
     sub setWidth
     {
         my ($self, $value) = @_;
@@ -1479,37 +1481,37 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCUrlButton;
-    
+
     use Glib::Object::Subclass
                 Gtk3::Button::
     ;
-    
+
     @GCUrlButton::ISA = ('GCButton', 'GCGraphicComponent');
-    
+
     sub new
     {
         my ($proto, $label, $opener) = @_;
         my $class = ref($proto) || $proto;
-    
+
         my $self = $class->SUPER::new_with_label($label);
         $self->{opener}=$opener;
         $self->{defaultLabel} = $label;
         $self->{clicSignalHandler}=$self->signal_connect('clicked' => sub {
             $self->{opener}->launch($self->{url}, 'url');
         });
-        
+
 
         bless ($self, $class);
         return $self;
     }
-        
+
     sub getValue
     {
         my $self = shift;
 
         return $self->{value};
     }
-    
+
     sub setValue
     {
         my ($self, $value) = @_;
@@ -1564,18 +1566,18 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCCheckBox;
-    
+
     use Glib::Object::Subclass
                 Gtk3::CheckButton::
     ;
-    
+
     @GCCheckBox::ISA = ('Gtk3::CheckButton', 'GCGraphicComponent');
-    
+
     sub new
     {
         my ($proto, $label) = @_;
         my $class = ref($proto) || $proto;
-    
+
         my $self = $class->SUPER::new($label);
 
         bless ($self, $class);
@@ -1594,30 +1596,30 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub isEmpty
     {
         my $self = shift;
-        
+
         return 0;
     }
-    
+
     sub getValue
     {
         my $self = shift;
         return 1 if ($self->get_active);
         return 0;
     }
-    
+
     sub getValueAsText
     {
         my $self = shift;
         return 'true' if ($self->get_active);
         return 'false';
     }
-    
+
     sub setValue
     {
         my ($self, $value) = @_;
         $self->set_active($value);
     }
-    
+
     sub clear
     {
         my $self = shift;
@@ -1627,39 +1629,39 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub lock
     {
         my ($self, $locked) = @_;
-    
+
         $self->set_sensitive(!$locked);
     }
 }
 
 {
     package GCCheckBoxWithIgnore;
-    
+
     use Glib::Object::Subclass
                 Gtk3::HBox::
     ;
-    
+
     @GCCheckBoxWithIgnore::ISA = ('Gtk3::HBox', 'GCGraphicComponent');
-    
+
     sub new
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-    
+
         my $self = $class->SUPER::new(0,0);
         bless ($self, $class);
-        
+
         $self->{check}->[0] = Gtk3::RadioButton->new_with_label_from_widget(undef,$parent->{lang}->{CheckUndef});
         $self->{check}->[1] = Gtk3::RadioButton->new_with_label_from_widget($self->{check}->[0],$parent->{lang}->{CheckNo});
         $self->{check}->[2] = Gtk3::RadioButton->new_with_label_from_widget($self->{check}->[1],$parent->{lang}->{CheckYes});
-        
+
         $self->pack_start($self->{check}->[0], 0, 0, 10);
         $self->pack_start($self->{check}->[1], 0, 0, 10);
         $self->pack_start($self->{check}->[2], 0, 0, 10);
-        
+
         return $self;
     }
-    
+
     sub activateStateTracking
     {
         my $self = shift;
@@ -1675,10 +1677,10 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub isEmpty
     {
         my $self = shift;
-        
+
         return $self->{check}->[0]->get_active;
     }
-    
+
     sub getValue
     {
         my $self = shift;
@@ -1691,13 +1693,13 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $i--;
         return $i;
     }
-    
+
     sub setValue
     {
         my ($self, $value) = @_;
         $self->{check}->[$value + 1]->set_active(1);
     }
-    
+
     sub clear
     {
         my $self = shift;
@@ -1714,14 +1716,14 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCMultipleList;
-    
+
     use Gtk3::SimpleList;
     use Glib::Object::Subclass
                 Gtk3::HBox::
     ;
-    
+
     @GCMultipleList::ISA = ('Gtk3::HBox', 'GCGraphicComponent');
-    
+
     sub new
     {
         my ($proto, $parent, $number, $labels, $withHistory, $readonly, $useFiles,$types) = @_;
@@ -1839,7 +1841,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $self->{clearButton} = GCButton->newFromStock('gtk-clear', 0);
             $self->{clearButton}->signal_connect('clicked' => sub {
                 $self->clear;
-            });            
+            });
             $hboxActions->pack_start($self->{removeButton}, 1, 0, 6);
             $hboxActions->pack_start($self->{clearButton}, 1, 0, 6);
         }
@@ -1854,7 +1856,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $selected = 0 if $selected < 0 ;
             $self->{list}->select($selected);
         });
-        
+
         $self->{list}->signal_connect('key-press-event' => sub {
             my ($widget, $event) = @_;
             my $key = Gtk3::Gdk::keyval_name($event->keyval);
@@ -1866,7 +1868,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             # Let key be managed by Gtk3
             return 0;
         });
-        
+
 
         $self->pack_start($self->{box},1,$self->{readonly},0);
 
@@ -1929,10 +1931,10 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub isEmpty
     {
         my $self = shift;
-        
+
         return $self->getValue eq '';
     }
-    
+
     sub getValue
     {
         my $self = shift;
@@ -1957,7 +1959,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             return \@value;
         }
     }
-    
+
     sub setValue
     {
         my ($self, $value) = @_;
@@ -1990,13 +1992,13 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             }
         }
     }
-    
+
     sub clear
     {
         my $self = shift;
         $self->setValue('');
     }
-    
+
     sub lock
     {
         my ($self, $locked) = @_;
@@ -2015,7 +2017,8 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $value = (scalar @_) ? shift : $self->getValue;
         my $noUpdate = shift;
 
-        return if (!$value);
+        return if (! $value);
+
         return if $self->{readonly};
         my $i;
         my $item;
@@ -2053,7 +2056,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setDropDown
     {
         my $self = shift;
-        
+
         my $i = 0;
         foreach (@{$self->{entries}})
         {
@@ -2077,7 +2080,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         # = sort keys %{$self->{history}};
         return \@array;
     }
-    
+
     sub setValues
     {
         my ($self, $values) = @_;
@@ -2098,7 +2101,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     use Glib::Object::Subclass
                 Gtk3::ComboBox::
     ;
-    
+
     @GCMenuList::ISA = ('Gtk3::ComboBox', 'GCGraphicComponent');
 
     our $separatorValue = 'GCSSeparator';
@@ -2106,7 +2109,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub isEmpty
     {
         my $self = shift;
-        
+
         return 1 if (! (%{$self->{listModel}} && ($self->get_active() eq -1)));
         return ($self->{listModel}->get($self->get_active_iter))[1] eq '';
         my $idx = $self->get_history;
@@ -2114,18 +2117,18 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $idx = 0 if $idx < 0;
         return $self->{'values'}->[$idx]->{displayed} eq '';
     }
-    
+
     sub valueToDisplayed
     {
         my ($self, $value) = @_;
-    
+
         foreach (@{$self->{'values'}})
         {
             return $_->{displayed} if $_->{value} eq $value
         }
         return '';
     }
-    
+
     sub getValue
     {
         my ($self, $formatted) = @_;
@@ -2178,18 +2181,18 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub lock
     {
         my ($self, $locked) = @_;
-        
+
         $self->set_sensitive(!$locked);
     }
-    
+
     sub getValues
     {
         my $self = shift;
-        
+
         my @values;
         return $self->{values};
     }
-    
+
     sub setValues
     {
         my ($self, $values, $separatorPosition, $preserveValue) = @_;
@@ -2224,7 +2227,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->setValue($previous) if $preserveValue;
         $self->set_active(0) if !$preserveValue;
     }
-    
+
     sub setLastForDefault
     {
         my $self = shift;
@@ -2278,9 +2281,9 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     use Glib::Object::Subclass
                 Gtk3::Label::
     ;
-    
+
     @GCHeaderLabel::ISA = ('Gtk3::Label', 'GCGraphicComponent');
-    
+
     sub new
     {
         my ($proto, $label) = @_;
@@ -2290,24 +2293,24 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         $self->setText($label);
         $self->set_alignment(0,1);
-        
+
         return $self;
     }
-    
+
     sub setText
     {
         my ($self, $label) = @_;
-        $self->set_markup('<b>'.$label.'</b>');        
+        $self->set_markup('<b>'.$label.'</b>');
     }
 }
 
 {
     package GCLabel;
-    
+
     use Glib::Object::Subclass
                 Gtk3::Label::
     ;
-    
+
     @GCLabel::ISA = ('Gtk3::Label', 'GCGraphicComponent');
 
     sub new
@@ -2315,7 +2318,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my ($proto, $label, $disableMarkup) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new;
-        if (! defined $label) 
+        if (! defined $label)
         {
             print "\nDBG !!!!!!! no label, setting dummy one " ;
             $label = 'XXX Dummy label XXX';
@@ -2330,11 +2333,11 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCColorLabel;
-    
+
     use Glib::Object::Subclass
                 Gtk3::EventBox::
     ;
-    
+
     @GCColorLabel::ISA = ('Gtk3::EventBox', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
 
     sub new
@@ -2367,7 +2370,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setMarkup
     {
         my ($self, $text) = @_;
-        
+
         $self->{label}->set_markup($text);
     }
 
@@ -2392,7 +2395,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{label}->set_alignment(0.5,0) if $value eq 'center';
         $self->{label}->set_alignment(1,0) if $value eq 'right';
     }
-    
+
     sub AUTOLOAD
     {
         my $self = shift;
@@ -2405,11 +2408,11 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCColorLink;
-    
+
     use Glib::Object::Subclass
                 Gtk3::EventBox::
     ;
-    
+
     @GCColorLink::ISA = ('GCColorLabel');
 
     sub new
@@ -2438,14 +2441,14 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     use Glib::Object::Subclass
                 Gtk3::TextView::
     ;
-    
+
     @GCColorLongLabel::ISA = ('Gtk3::TextView', 'GCGraphicComponent');
 
     sub new
     {
         my ($proto, $color) = @_;
         my $class = ref($proto) || $proto;
-    
+
         my $self = $class->SUPER::new;
         bless ($self, $class);
 
@@ -2457,12 +2460,12 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         my $layout = $self->create_pango_layout('G');
         my (undef, $rect) = $layout->get_pixel_extents;
-        $self->{em} = 1.5 * $rect->{height};        
+        $self->{em} = 1.5 * $rect->{height};
 
 
         return $self;
     }
-    
+
     sub acceptMarkup
     {
         my $self = shift;
@@ -2472,7 +2475,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setMarkup
     {
         my ($self, $text) = @_;
-        
+
         #$text =~ s/&/&amp;/g;
         if ($self->{resize})
         {
@@ -2504,11 +2507,11 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCColorTable;
-    
+
     use Glib::Object::Subclass
                 Gtk3::Grid::
     ;
-    
+
     @GCColorTable::ISA = ('Gtk3::Grid', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
 
     sub new
@@ -2530,7 +2533,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             my $top = new GCColorLabel($headerStyle->{bgColor});
             $top->set_padding($GCUtils::halfMargin,$GCUtils::halfMargin);
             $top->setMarkup('<span '.$headerStyle->{style}.'>'.$topHeader.'</span>');
-            $self->attach($top, 0, 0, $columns, 1);            
+            $self->attach($top, 0, 0, $columns, 1);
         }
         my $i;
         if ($columns > 1)
@@ -2552,7 +2555,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $value) = @_;
         $self->{value} = $value;
- 
+
         foreach (@{$self->{labels}})
         {
             $self->remove($_);
@@ -2611,7 +2614,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $self = shift;
         return $self->{value};
     }
-    
+
     sub setBgColor
     {
         my ($self, $color) = @_;
@@ -2623,7 +2626,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my ($self, $value) = @_;
         return;
     }
-    
+
 }
 
 {
@@ -2632,14 +2635,14 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     use Glib::Object::Subclass
                 Gtk3::ScrolledWindow::
     ;
-    
+
     @GCColorText::ISA = ('Gtk3::ScrolledWindow', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
 
     sub new
     {
         my ($proto, $color, $height, $listType) = @_;
         my $class = ref($proto) || $proto;
-    
+
         my $self = $class->SUPER::new;
         bless ($self, $class);
 
@@ -2658,13 +2661,13 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         my $layout = $self->create_pango_layout('G');
         my (undef, $rect) = $layout->get_pixel_extents;
-        $self->{em} = 1.5 * $rect->{height};        
+        $self->{em} = 1.5 * $rect->{height};
 
         $self->setHeight($height) if $height;
 
         return $self;
     }
-    
+
     sub acceptMarkup
     {
         my $self = shift;
@@ -2674,7 +2677,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setMarkup
     {
         my ($self, $text) = @_;
-        
+
         if ($self->{resize})
         {
             $self->resize;
@@ -2720,11 +2723,11 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCColorExpander;
-    
+
     use Glib::Object::Subclass
                 Gtk3::Expander::
     ;
-    
+
     @GCColorExpander::ISA = ('GCExpander');
 
     sub new
@@ -2740,7 +2743,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         return $self;
     }
-    
+
     sub setValue
     {
         my ($self, $label, $description) = @_;
@@ -2765,15 +2768,15 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
 {
     package GCDialogHeader;      # TODO remove as this packages doesn't seem to be used
-    
+
     use Glib::Object::Subclass
                 Gtk3::HBox::
     ;
-    
+
     use GCUtils 'localName';
-    
+
     @GCDialogHeader::ISA = ('Gtk3::HBox', 'GCGraphicComponent');
-    
+
     sub new
     {
         my ($proto, $text, $imageStock, $logosDir) = @_;
@@ -2781,32 +2784,32 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $self  = $class->SUPER::new;
 
         bless ($self, $class);
-        
+
         $self->{label} = new Gtk3::Label;
         $self->{label}->set_markup("<span size='large' weight='bold'>$text</span>");
         $self->{label}->set_alignment(0,0.5);
-        
+
         if (-f localName($logosDir.$imageStock.'.png'))
         {
             $self->{image} = Gtk3::Image->new_from_file(localName($logosDir.$imageStock.'.png'));
             $self->pack_start($self->{image},0,1,5);
         }
-        
+
         $self->pack_start($self->{label},0,1,5);
-        
+
         return $self;
     }
 }
 
 {
     package GCImageBox;
-    
+
     use Glib::Object::Subclass
                 Gtk3::VBox::
     ;
-    
+
     @GCImageBox::ISA = ('Gtk3::VBox', 'GCGraphicComponent');
-    
+
     sub new_from_file
     {
         my ($proto, $imageFile, $label) = @_;
@@ -2817,10 +2820,10 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         my $image = Gtk3::Image->new_from_file($imageFile);
         $self->init($image, $label);
-        
+
         return $self;
     }
-    
+
     sub new_from_stock
     {
         my ($proto, $stockId, $label) = @_;
@@ -2832,19 +2835,19 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         #my $image = Gtk3::Image::new_from_stock($stockId, 'large-toolbar');
         my $image = Gtk3::Image->new_from_stock($stockId, 6);
         $self->init($image, $label);
-         
-        return $self;        
+
+        return $self;
     }
-    
+
     sub init
     {
         my ($self, $image, $label) = @_;
-        
+
         $self->{label} = new Gtk3::Label($label);
-        
+
         $self->pack_start($image, 0, 0, 0);
         $self->pack_start($self->{label}, 0, 0, 0);
-        
+
         $self->show_all;
     }
 }
@@ -2855,9 +2858,9 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     use Glib::Object::Subclass
                 Gtk3::Frame::
     ;
-    
+
     @GCGroup::ISA = ('Gtk3::Frame', 'GCGraphicComponent');
-    
+
     sub new
     {
         my ($proto, $title) = @_;
@@ -2879,40 +2882,40 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{marginBox}->set_border_width($GCUtils::halfMargin);
         $self->add($self->{marginBox});
 
-        return $self;        
+        return $self;
     }
-    
+
     sub setLabel
     {
         my ($self, $label) = @_;
-        
+
         $self->{label}->set_markup('<b>'.$label.'</b>');
     }
-    
+
     sub addWidget
     {
         my ($self, $widget, $margin) = @_;
         $margin = $GCUtils::halfMargin if !$margin;
         $self->{marginBox}->pack_start($widget, 1, 1, $margin);
     }
-    
+
     sub setPadding
     {
         my ($self, $value) = @_;
-        
+
         $self->{marginBox}->set_border_width($value);
     }
 }
 
 {
     package GCExpander;
-    
+
     use Glib::Object::Subclass
                 Gtk3::Expander::
     ;
-    
+
     @GCExpander::ISA = ('Gtk3::Expander', 'GCGraphicComponent');
-    
+
     sub new
     {
         my ($proto, $label, $bold) = @_;
@@ -2952,7 +2955,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         else
         {
             $self->{signalHandler} = $self->signal_connect('size-allocate' => sub {
-                my $width = $self->get_allocation->{width} 
+                my $width = $self->get_allocation->{width}
                           - $self->{label}->get_allocation->{width}
                           - ( 4 * $GCUtils::margin);
                 $self->{description}->set_size_request(($width >= -1) ? $width : -1 , -1);
@@ -2995,20 +2998,24 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     use Glib::Object::Subclass
                 Gtk3::ComboBox::
     ;
-    
+
     @GCFieldSelector::ISA = ('GCMenuList');
     our $anyFieldValue = 'GCAnyField';
-    
+
     sub valueToDisplayed
     {
         my ($self, $value) = @_;
         return '';
     }
-    
+
     sub setValue
     {
         my ($self, $value) = @_;
 
+        if (! defined $value)
+        {
+        	print "\nDBG FieldSelector setValue with no value";
+        }
         $self->{listModel}->foreach(sub {
             my ($model, $path, $iter) = @_;
             if ($model->get_value($iter, 0) eq $value)
@@ -3019,19 +3026,19 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             return 0;
         });
     }
-    
+
     sub getValues
     {
         my $self = shift;
         return [];
     }
-    
+
     sub setValues
     {
         my ($self, $values, $separatorPosition, $preserveValue) = @_;
         return;
     }
-    
+
     sub new
     {
         my ($proto, $withImages, $model, $advancedFilter, $withAnyField, $withoutEmpty, $uniqueType) = @_;
@@ -3043,7 +3050,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{withAnyField} = $withAnyField;
         $self->{withoutEmpty} = $withoutEmpty;
         $self->{uniqueType} = $uniqueType;
-        
+
         $self->{listModel} = Gtk3::TreeStore->new('Glib::String', 'Glib::String');
         $self->set_model($self->{listModel});
         my $renderer = Gtk3::CellRendererText->new;
@@ -3058,7 +3065,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         $self->{default} = 0;
         $self->set_focus_on_click(1);
-        
+
         $self->setModel($model) if $model;
 
         return $self;
@@ -3071,7 +3078,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{listModel}->clear;
         my $field;
         my @fieldsInfo = @{$model->getDisplayedInfo};
-        
+
         if (! $self->{withoutEmpty})
         {
             $self->{listModel}->set($self->{listModel}->append(undef),
@@ -3084,7 +3091,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
                                 0 => $anyFieldValue,
                                 1 => $model->getDisplayedText('AdvancedSearchAnyField'));
         }
-        
+
         foreach my $group(@fieldsInfo)
         {
             my @fields;
@@ -3157,7 +3164,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         }
         elsif ($info->{type} eq 'single list')
         {
-            $widget->setValues($parent->{parent}->{panel}->getValues($field)->[0]);            
+            $widget->setValues($parent->{parent}->{panel}->getValues($field)->[0]);
         }
         $widget->setValue($value);
 
@@ -3171,7 +3178,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     use Glib::Object::Subclass
                 Gtk3::ComboBox::
     ;
-    
+
     @GCComparisonSelector::ISA = ('GCMenuList');
 
     sub new
