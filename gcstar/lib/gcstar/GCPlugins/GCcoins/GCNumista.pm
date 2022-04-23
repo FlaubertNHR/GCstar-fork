@@ -777,6 +777,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 {
                     # TODO pour mise au point
                     $self->{curInfo}->{comments} .= $1;
+                    $self->{curInfo}->{number1} = $1;
+                    $self->{curInfo}->{catalogue1} = 'Numista';
                 }
             }
             elsif ($self->{isRef} eq 1)
@@ -792,9 +794,10 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # modification après 31/07/2021 : plus de balise <abbr>, maintenant c'est dans un lien <a>
                 $self->{curInfo}->{comments} .= "\n  ".$origtext;
                 $self->{processedNumber} = "X";
+                $self->{processedNumber} = "3" if ! defined $self->{curInfo}->{number3};
                 $self->{processedNumber} = "2" if ! defined $self->{curInfo}->{number2};
                 $self->{processedNumber} = "1" if ! defined $self->{curInfo}->{number1};
-                $self->{curInfo}->{"number$self->{processedNumber}"} .= $origtext;
+                #$self->{curInfo}->{"number$self->{processedNumber}"} .= $origtext;
                 $self->{curInfo}->{"catalogue$self->{processedNumber}"} = $origtext;
                 $self->{curInfo}->{"catalogue$self->{processedNumber}"} = "World Coins"
                     if ($origtext =~ /^(KM|Y|C|X)$/);
@@ -806,7 +809,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{curInfo}->{comments} .= $origtext;
                 if ($origtext =~ /(\#)/)
                 {
-                    $self->{curInfo}->{"number$self->{processedNumber}"} .= $1;
+                    #$self->{curInfo}->{"number$self->{processedNumber}"} .= $1;
                 }
                 elsif ($origtext =~ /(\d+\D?\.?\d*\D?\d*)|([A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(\d+\D?\.?\d*\D?\d*)\,|([A-Z]{0,2}\d+\D?\.?\d*\D?\d*)\,/)
                 {
