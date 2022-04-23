@@ -226,10 +226,9 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         else
         {
             # le titre de la page
-            return if $self->{insideScript};
             if ($tagname eq "script")
             {
-                $self->{insideScript} = 1;
+                $self->clearAndSet();
             }
             elsif ($tagname eq "h1")
             {
@@ -376,6 +375,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # doit correspondre à l'ordre de création du nom dans le modèle GCCoins
                 $self->{curInfo}->{name} = $self->{curInfo}->{value} ." ". $self->{curInfo}->{currency} ." ". $self->{curInfo}->{year} ." ". $self->{curInfo}->{series};
                 $self->{curInfo}->{currency} = ucfirst($self->{curInfo}->{currency});
+                $self->{curInfo}->{comments} =~ s/^\n*//s;
                 $self->{insideTech} = 0;
                 $self->{insideDesc} = 0;
                 $self->clearAndSet();
@@ -405,6 +405,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $origtext =~ s/^\s*//;
         # Enlève les blancs en fin de chaine
         $origtext =~ s/\s*$//;
+        $origtext =~ s/\s+/ /g;
         return if $origtext eq '';
         $origtext =~ s/\xa0/ /gi; # &nbsp;
 
@@ -549,25 +550,26 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isTechnique} eq 1)
             {
                 # en attendant mieux, on colle en commentaire
-                $self->{curInfo}->{comments} .= "\n\n$self->{translations}->{Technique} : ".$origtext;
+                $self->{curInfo}->{comments} .= "\n$self->{translations}->{Technique} : ".$origtext;
             }
             elsif ($self->{isKing} > 0 )
             {
                 # en attendant mieux, on colle en commentaire
                 $origtext =~ s/\s\s*/ /g;
-                $self->{curInfo}->{comments} .= "\n\n$self->{translations}->{King} : "if $self->{isKing} eq 1;
+                $self->{curInfo}->{comments} .= "\n$self->{translations}->{King} : " if $self->{isKing} eq 1;
                 $self->{curInfo}->{comments} .= $origtext." ";
                 $self->{isKing} = 2;
             }
             elsif ($self->{isAutorit} eq 1)
             {
                 # en attendant mieux, on colle en commentaire
-                $self->{curInfo}->{comments} .= "\n\n$self->{translations}->{lAutorit} : ".$origtext;
+                $self->{curInfo}->{comments} .= "\n$self->{translations}->{lAutorit} : ".$origtext;
             }
             elsif ($self->{isPeriod} eq 1)
             {
                 # en attendant mieux, on colle en commentaire
-                $self->{curInfo}->{comments} .= "\n\n$self->{translations}->{lPeriod} : ".$origtext;
+                $self->{curInfo}->{comments} .= "\n$self->{translations}->{lPeriod} : " if ($self->{curInfo}->{comments} !~ /$self->{translations}->{lPeriod}/);
+                $self->{curInfo}->{comments} .= $origtext;
             }
             elsif ($self->{isType} eq 1)
             {
@@ -757,14 +759,14 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isDemon} eq 1)
             {
                 # todo : mettre un champs démonétisée dans le modèle de collection GCCoins ?
-                $self->{curInfo}->{comments} .= $self->{translations}->{Demon}." : ".$origtext."\n";
+                $self->{curInfo}->{comments} .= "\n$self->{translations}->{Demon} : ".$origtext."\n";
             }
             elsif ($self->{isNum} eq 1)
             {
                 if ($origtext =~ /^(N)$/)
                 {
                     # TODO pour mise au point
-                    $self->{curInfo}->{comments} .= $self->{translations}->{number}." : ".$origtext;
+                    $self->{curInfo}->{comments} .= "\n$self->{translations}->{number} Numista : ".$origtext;
                 }
                 elsif ($origtext =~ /(\#)/)
                 {
@@ -774,7 +776,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 elsif ($origtext =~ /(\d+)/)
                 {
                     # TODO pour mise au point
-                    $self->{curInfo}->{comments} .= $1."\n";
+                    $self->{curInfo}->{comments} .= $1;
                 }
             }
             elsif ($self->{isRef} eq 1)
@@ -827,7 +829,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isCommemo} eq 1)
             {
                 # permet de prendre l'information des pièces commémoratives
-                $self->{curInfo}->{comments} .= "\n\n$self->{translations}->{lCommemo} : ".$origtext;
+                $self->{curInfo}->{comments} .= "\n$self->{translations}->{lCommemo} : ".$origtext;
             }
             elsif ($self->{isAvers} eq 1)
             {
@@ -859,8 +861,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif ($self->{isComment} eq 1)
             {
-                $self->{curInfo}->{comments} .= "\n\n".$origtext."\n";
-                $self->{isComment} = 0 ;
+                $self->{curInfo}->{comments} .= "\n\n".$origtext;
             }
             elsif (($self->{insideCollec} eq 3))
             {
