@@ -101,7 +101,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{name} = $item->{name};
-                $self->{itemsList}[$self->{itemIdx}]->{series} = $self->{title};
+                $self->{itemsList}[$self->{itemIdx}]->{series} = $self->{data}->{serie_name};
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
                 $item->{air_date} =~ s/-/\//g;
                 $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $item->{air_date};
@@ -190,10 +190,23 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
         return $url;
     }
 
+    sub initData
+    {
+        my $self = shift;
+
+        $self->{data}->{actors} = [];
+        $self->{data}->{serie_name} = '';
+        $self->{data}->{serie_time} = '';
+        $self->{data}->{serie_genre} = '';
+        $self->{data}->{serie_country} = '';
+        $self->{data}->{serie_image} = '';
+    }
+
     sub preProcess
     {
         my ($self, $html) = @_;
 
+        $self->initData() if ($self->{parsingList} && $self->{pass} eq 1);
         return $html;
     }
 
