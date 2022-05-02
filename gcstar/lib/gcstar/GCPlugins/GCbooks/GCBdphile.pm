@@ -34,7 +34,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     package GCPlugins::GCbooks::GCPluginBdphile;
 
     use base 'GCPlugins::GCbooks::GCbooksPluginsBase';
-    
+
     use URI::Escape;
 
     use GCUtils;
@@ -52,7 +52,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $word =~ s/%2B/+/g;
 
         $self->{searchWord} = $word;
-        
+
         if ($self->{searchField} eq $self->{seriesField})
         {
             return 'https://www.bdphile.info/search/series/?q='.$word
@@ -145,7 +145,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         if ($self->{pass} == 1 && $self->{searchField} eq $self->{seriesField})
         {
             $self->{hasField} = {
-            	$self->{seriesField} => 1,
+                $self->{seriesField} => 1,
             };
         }
         elsif ($self->{pass} == 1 && $self->{searchField} eq $self->{authorField})
@@ -196,8 +196,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub addSearchItem
     {
-    	my ($self, $attr) = @_;
-    	
+        my ($self, $attr) = @_;
+
         $self->{itemIdx}++ ;
         $self->{isPublication} = 0 ;
         $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href} ;
@@ -218,10 +218,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-        	 $self->{isTitle} = 1 ;
+             $self->{isTitle} = 1 ;
         }
     }
-    
+
     # start
     # Called each time a new HTML tag begins.
     # $tagname is the tag name.
@@ -248,19 +248,18 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
             if ($tagname eq 'a')
             {
-            	return if $self->existsUrl($attr->{href});
-            	
-	            if (    ($self->{pass} eq 1 && ( $attr->{href} =~ m|info/series/view| || $attr->{href} =~ m|info/author/view| ))
-	                 || $attr->{href} =~ m;info/series/(bd|manga); 
-	                 || $attr->{href} =~ m;info/album/(view|bd|manga)/; )
-	            {
-	            	$self->addSearchItem($attr);
-	            	$self->{lastPass} = 0 if (! ($attr->{href} =~ m;info/album;)); 
-	            }
+                if (    ($self->{pass} > 0 && ( $attr->{href} =~ m|info/series/view| || $attr->{href} =~ m|info/author/view| ))
+                     || $attr->{href} =~ m;info/series/(bd|manga|comics);
+                     || $attr->{href} =~ m;info/album/(view|bd|manga|comics)/; )
+                {
+                    return if $self->existsUrl($attr->{href});
+                    $self->addSearchItem($attr);
+                    $self->{lastPass} = 0 if (! ($attr->{href} =~ m;info/album;));
+                }
             }
             elsif ($tagname eq 'h1')
             {
-            	$self->{isSerie} = 1;
+                $self->{isSerie} = 1;
             }
             elsif ($tagname eq 'img' && $self->{isTitle})
             {
@@ -269,7 +268,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($tagname eq 'h2' && $attr->{class} eq 'menu-series-item')
             {
-            	$self->{stopSearch} = 1;
+                $self->{stopSearch} = 1;
             }
         }
         else
@@ -288,7 +287,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     $self->{isTitle} = 1 ;
                 }
-                elsif (    $tagname eq 'div' && $attr->{id} eq 'album' 
+                elsif (    $tagname eq 'div' && $attr->{id} eq 'album'
                         && $self->{curInfo}->{title} ne $self->{newTitle}
                         && $self->{curInfo}->{$self->{seriesField}} )
                 {
@@ -303,7 +302,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     $self->{isFieldValue} = 1;
                 }
-                elsif (($tagname eq 'div') && ($attr->{id} eq "book-description"))
+                elsif (($tagname eq 'p') && ($attr->{class} =~ m/synopsis/))
                 {
                     $self->{isDescription} = 1;
                 }
@@ -397,12 +396,17 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         $origtext =~ s/^[\s\n]+//;
         return if $origtext eq '';
- 
+
         if ($self->{parsingList})
         {
             # Your code for processing search results here
             if ($self->{isTitle})
             {
+                if ($origtext =~ m/La série/)
+                {
+                    $self->{itemIdx}--;
+                    return;
+                }
                 if ($origtext =~ /(.*)\s(\d+)\.\s(.*)/)
                 {
                     $self->{itemsList}[$self->{itemIdx}]->{title} = $3;
@@ -417,20 +421,20 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 else
                 {
-                	$self->{itemsList}[$self->{itemIdx}]->{$self->{authorField}} = $origtext
-                       if $self->{itemsList}[$self->{itemIdx}]->{url} =~ m,/author/,;               	
+                    $self->{itemsList}[$self->{itemIdx}]->{$self->{authorField}} = $origtext
+                       if $self->{itemsList}[$self->{itemIdx}]->{url} =~ m,/author/,;
                     $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext
-                       if $self->{itemsList}[$self->{itemIdx}]->{url} =~ m,/album/,;                   
-                	$self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $origtext
-                	   if $self->{itemsList}[$self->{itemIdx}]->{url} =~ m,/series/,;
+                       if $self->{itemsList}[$self->{itemIdx}]->{url} =~ m,/album/,;
+                    $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $origtext
+                       if $self->{itemsList}[$self->{itemIdx}]->{url} =~ m,/series/,;
                 }
                 $self->{isTitle} = 0;
             }
             elsif ($self->{isSerie})
             {
-            	$self->{serie} = $origtext 
-            	   if (!($origtext =~ m/votre recherche/));
-            	$self->{isSerie} = 0;
+                $self->{serie} = $origtext
+                   if (!($origtext =~ m/votre recherche/));
+                $self->{isSerie} = 0;
             }
             elsif ($self->{isPublication})
             {
@@ -488,20 +492,20 @@ use GCPlugins::GCbooks::GCbooksCommon;
                                 push @{$self->{curInfo}{authors}}, [$origtext];
                             }
                         }
-                        $self->{curInfo}->{$self->{illustratorField}} .= ', ' if $self->{curInfo}->{illustrator};
+                        $self->{curInfo}->{$self->{illustratorField}} .= ', ' if $self->{curInfo}->{$self->{illustratorField}};
                         $self->{curInfo}->{$self->{illustratorField}} .= $origtext;
                     }
                     elsif ($self->{fieldName} eq "Lettrage")
                     {
-                        $self->{curInfo}->{$self->{lettererField}} .= ', ' if $self->{curInfo}->{letterer};
+                        $self->{curInfo}->{$self->{lettererField}} .= ', ' if $self->{curInfo}->{$self->{lettererField}};
                         $self->{curInfo}->{$self->{lettererField}} .= $origtext;
                     }
                     elsif ($self->{fieldName} eq "Couleurs")
                     {
-                        $self->{curInfo}->{$self->{colouristField}} .= ', ' if $self->{curInfo}->{colourist};
+                        $self->{curInfo}->{$self->{colouristField}} .= ', ' if $self->{curInfo}->{$self->{colouristField}};
                         $self->{curInfo}->{$self->{colouristField}} .= $origtext;
                     }
-                    elsif ($self->{fieldName} =~  /diteur/) # Éditeur (potential pb with accent)
+                    elsif ($self->{fieldName} =~ /diteur/) # Éditeur (potential pb with accent)
                     {
                         $self->{curInfo}->{publisher} .= $origtext;
                     }
@@ -550,15 +554,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
         bless ($self, $class);
 
         $self->initParams;
-        
+
         return $self;
     }
 
     sub initParams
     {
-    	my $self = shift;
-    	
-    	# plugin used for books and comics that use different names for some fields
+        my $self = shift;
+
+        # plugin used for books and comics that use different names for some fields
         $self->{seriesField}      = 'serie';
         $self->{coverField}       = 'cover';
         $self->{illustratorField} = 'artist';
@@ -595,7 +599,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         @{$self->{curInfo}{authors}} = ();
     }
-    
+
     # preProcess
     # Called before each page is processed. You can use it to do some substitutions.
     # $html is the page content.
@@ -610,9 +614,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{author} = "";
         $self->{stopSearch} = 0;
         $self->{serie} = "";
-       
+
         $self->{lastPass} = 1 if ($self->{parsingList});
- 
+
         return $html;
     }
 }
