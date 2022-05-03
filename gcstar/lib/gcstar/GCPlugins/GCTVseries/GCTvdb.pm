@@ -104,7 +104,15 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                                     if (!$self->{itemsList}[$self->{itemIdx}]->{image});   
                             }
                         }
-                        
+                        # try other ways to get the image of the serie (Vigil)
+                        if (!$self->{itemsList}[$self->{itemIdx}]->{image} && $xml->{Series}->{poster})
+                        {
+                            $self->{itemsList}[$self->{itemIdx}]->{image} = "http://artworks.thetvdb.com/banners/".$xml->{Series}->{poster};
+                        }
+                        if (!$self->{itemsList}[$self->{itemIdx}]->{image} && $bannersxml->{Banner}[0])
+                        {
+                            $self->{itemsList}[$self->{itemIdx}]->{image} = "http://thetvdb.com/banners/".$bannersxml->{Banner}[0]->{BannerPath};
+                        }
                         my $seasonEpisodes;
                         # Episodes
                         my $episodePos = 0;
