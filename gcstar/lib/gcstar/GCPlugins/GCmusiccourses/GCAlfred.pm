@@ -238,6 +238,11 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
 				push @{$self->{curInfo}->{instrument}}, [$origtext];
                 $self->{insideInstrument} = 0;
             }
+            elsif ($self->{insideEnsemble})
+            {
+                push @{$self->{curInfo}->{instrument}}, [$origtext];
+                $self->{insideEnsemble} = 0;
+            }
             elsif ($self->{insideLevel})
             {
  				push @{$self->{curInfo}->{level}}, [$origtext];
@@ -276,6 +281,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
                 $self->{insideIsbn13}      = 1 if ($origtext eq 'ISBN 10:');
                 $self->{insideUpc}         = 1 if ($origtext eq 'UPC:');
                 $self->{insideInstrument}  = 1 if ($origtext eq 'Instrument:');
+                $self->{insideEnsemble}    = 1 if ($origtext eq 'Ensemble:');
                 $self->{insideArtist}      = 1 if ($origtext eq 'Artist:');
                 $self->{insideIdentifier}  = 1 if ($origtext eq 'Item Number:');
                 $self->{insideVideoFormat} = 1 if ($origtext eq 'Format:');
@@ -320,6 +326,16 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
         my ( $self, $html ) = @_;
 
         $self->{parsingEnded} = 0;
+
+        $self->{insideSeries}      = 0;
+        $self->{insideIsbn10}      = 0;
+        $self->{insideIsbn13}      = 0;
+        $self->{insideUpc}         = 0;
+        $self->{insideInstrument}  = 0;
+        $self->{insideEnsemble}    = 0;
+        $self->{insideArtist}      = 0;
+        $self->{insideIdentifier}  = 0;
+        $self->{insideVideoFormat} = 0;
 
 	    if ($self->{parsingList})
 	    {
