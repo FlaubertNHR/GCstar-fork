@@ -50,7 +50,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{isInfo} = 3 if ($tagname eq 'div' && $attr->{class} =~ m/meta-body-actor/);
                 if ($tagname eq 'span' && $attr->{class} =~ m/meta-title-link/)
                 {
-                    (my $urlEncoded = $attr->{class}) =~ s/ .*//;                  
+                    (my $urlEncoded = $attr->{class}) =~ s/ .*//;
                     my $url = decode_base64("AA".$urlEncoded);
                     $url =~ s/.*fiche/fiche/;
                     $url = "/film/".$url if ($url =~ m/film/);
@@ -114,9 +114,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideSynopsis} eq 1 && $tagname eq 'div' && $attr->{class} =~ m/-txt/)
             {
-                $self->{insideSynopsis} = 2;                    
+                $self->{insideSynopsis} = 2;
             }
-            elsif (($tagname eq 'span') && ($attr->{class} =~ /date/))
+            elsif (($tagname eq 'span') && ($attr->{class} =~ /date/) && ! $self->{curInfo}->{date})
             {
                 $self->{insideDate} = 2;
             }
@@ -143,6 +143,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideField} = 1;
             }
+            elsif ($self->{insideActor} eq 2 && $tagname eq 'span' && $attr->{class} =~ m/item light/)
+            {
+                $self->{insideActor} = 3;
+            }
+            elsif ($tagname eq 'section' || ($tagname eq 'div' && $attr->{class} =~ m/section/))
+            {
+                $self->{insideActor} = 0;
+            }
         }
     }
 
@@ -151,7 +159,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $tagname) = @_;
         $self->{inside}->{$tagname}--;
 
-        if ($tagname eq 'div') 
+        if ($tagname eq 'div')
         {
             $self->{isInfo} = 0;
             $self->{insideCountry} = 0;
@@ -161,14 +169,19 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             $self->{insideTime} = 0;
             $self->{insideField} = 0;
             $self->{insideDate} = 0;
-            if ($self->{actor} && $self->{role})
+        }
+        elsif ($tagname eq 'section')
+        {
+            if ($self->{actor})
             {
                 push @{$self->{curInfo}->{actors}}, [$self->{actor}];
                 push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}]}, $self->{role};
+                $self->{curInfo}->{actors}->[$self->{actorsCounter}]->[1] .= " ".$self->{roleEpisodes}.")"
+                    if $self->{roleEpisodes};
                 $self->{actorsCounter}++;
                 $self->{actor} = '';
                 $self->{role} = '';
-                $self->{insideActor} = 2;
+                $self->{insideActor} = 0;
             }
         }
         elsif ($tagname eq 'th')
@@ -224,7 +237,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-            if ($self->{insideTitle} eq 1)        
+            if ($self->{insideTitle} eq 1)
             {
                 $self->{curInfo}->{title} = $origtext;
                 $self->{insideTitle} = 0;
@@ -240,7 +253,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{serie} = $origtext;
                 }
                 $fileCasting =~ s/.html/\/casting/;
-                $self->{curInfo}->{nextUrl} = $fileCasting if (! ($fileCasting =~ m/cserie/));              
+                $self->{curInfo}->{nextUrl} = $fileCasting if (! ($fileCasting =~ m/cserie/));
             }
             elsif ($self->{insideDirector} eq 2 && $origtext ne ',')
             {
@@ -283,8 +296,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideCountry} eq 2)
             {
-                if ($origtext =~ m/\|/) 
-                { 
+                if ($origtext =~ m/\|/)
+                {
                     $self->{insideCountry} = 0;
                     return;
                 }
@@ -303,24 +316,53 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideActor} = 2;
             }
-            elsif ($self->{insideActor} > 1)
+            elsif ($self->{insideActor} eq 3)
             {
-                return if ($origtext eq ',' || $origtext eq '' );
+                # Role is before Actor
+                $self->{role} = $origtext;
+                $self->{actor} = '';
+                $self->{insideActor} = 2;
+            }
+            elsif ($self->{insideActor} eq 2)
+            {
+                return if ($origtext eq ',');
                 return if ($origtext =~ m/Voir la liste/i);
+                if ($origtext =~ m/Episode/)
+                {
+                    $self->{roleEpisodes} = $origtext;
+                    $self->{roleEpisodes} =~ s/.*(Episode.? ):/($1/;
+                    return;
+                }
+                elsif ($self-> {roleEpisodes} && $origtext =~ m/^\d+$/)
+                {
+                    return if $origtext =~ m/-/;
+                    $self->{roleEpisodes} .= ", " if ($self->{roleEpisodes} =~ m/\d$/);
+                    $self->{roleEpisodes} .= $origtext;
+                    return;
+                }
+                return if ($self-> {roleEpisodes} && $origtext =~ m/-/);
 
                 $origtext =~ s/\s*plus\s*//;
-                $origtext =~ s/\s*Rôle\s*:\s*//;
-                
-                if ($self->{insideActor} eq 2)
+
+                $self->{role} = $origtext if ($origtext =~ m/Rôle/);
+
+                my $nextActor = '';
+                $nextActor = $origtext if ($origtext !~ m/Rôle/ && ! $self->{role});
+
+                if ($self->{actor} || $self->{role})
                 {
-                    $self->{actor} = $origtext;
-                    $self->{insideActor} = 3;
-                } 
-                else
-                {
-                    $self->{role} = $origtext;
-                    $self->{insideActor} = 2;
+                    $self->{role} =~ s/\s*Rôle\s*:\s*//;
+                    $self->{actor} = $origtext if (! $self->{actor});
+                    push @{$self->{curInfo}->{actors}}, [$self->{actor}];
+                    push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}]}, $self->{role};
+                    $self->{curInfo}->{actors}->[$self->{actorsCounter}-1]->[1] .= " ".$self->{roleEpisodes}.")"
+                        if $self->{roleEpisodes};
+                    $self->{actorsCounter}++;
+                    $self->{actor} = '';
+                    $self->{role} = '';
+                    $self->{roleEpisodes} = '';
                 }
+                $self->{actor} = $nextActor;
             }
             elsif ($origtext =~ /^Presse$/)
             {
@@ -341,6 +383,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideDate} = 1;
             }
+            elsif ($origtext eq 'Date de sortie inconnue')
+            {
+                $self->{insideTime} = 1;
+            }
             elsif ($origtext =~ m/^Interdit aux moins de (\d+) ans/)
             {
                 $self->{curInfo}->{age} = $1;
@@ -355,7 +401,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideOriginal} = 1;
             }
-            elsif ($self->{isSerie} && $origtext =~ m/^Depuis /)
+            elsif ($self->{isSerie} && $origtext =~ m/^Depuis / && ! $self->{curInfo}->{date})
             {
                 $origtext =~ s/Depuis //;
                 $self->{curInfo}->{date} = $origtext;
@@ -402,7 +448,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub preProcess
     {
         my ($self, $html) = @_;
-        
+
         $self->{isInfo}        = 0;
         $self->{isMovie}       = 0;
         $self->{isSerie}       = 0;
@@ -413,7 +459,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{curName}       = undef;
         $self->{curUrl}        = undef;
         $self->{actorsCounter} = 0;
-        
+
         return $html;
     }
 
@@ -453,7 +499,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         return 'FR';
     }
-    
+
     sub getCharset
     {
         # return 'UTF-8'; # For 1.5.0 Win32
