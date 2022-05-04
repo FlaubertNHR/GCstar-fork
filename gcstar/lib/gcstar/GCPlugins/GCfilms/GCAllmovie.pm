@@ -105,7 +105,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideRating} = 2;
             }
-            elsif ($tagname eq "div" && $attr->{itemprop} eq "ratingValue")
+            elsif ($tagname eq "div" && $attr->{class} =~ m/allmovie-rating/)
             {
                 $self->{insideRatingPress} = 1;
             }
@@ -137,7 +137,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideYear} = 1;
             }
-            elsif (($tagname eq "hgroup") && ($attr->{class} eq "details"))
+            elsif (($tagname eq "hgroup") && ($attr->{class} =~ /movie-info/))
             {
                 $self->{insideLeftSidebarTitle} = 1;
             }
@@ -150,7 +150,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideActors} = 2;
                 $self->{typeCrewCast} = $attr->{class};
             }
-            elsif (($tagname eq "div") && $attr->{itemprop} && ($attr->{itemprop} eq "description"))
+            elsif (($tagname eq "section") && $attr->{class} && ($attr->{class} =~ m/synopsis/))
             {
                 $self->{insideSynopsis} = 1;
             }
@@ -203,6 +203,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             $self->{insideSynopsis} = 0;
         }
+        elsif ($tagname eq "span" && $self->{insideSynopsis})
+        {
+            $self->{curInfo}->{synopsis} .= "\n";
+        }
         elsif ($tagname eq "span" && $self->{insideGenre})
         {
             $self->{insideGenre} = 0;
@@ -219,9 +223,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $origtext =~ s/&#[0-9]*;//g;
         $origtext =~ s/\n//g;
                 
-        # Strip leading and tailing spaces
+        # Strip leading and tailing spaces and multiple spaces
         $origtext =~ s/^\s+//;
         $origtext =~ s/\s+$//g;
+        $origtext =~ s/\s+/ /g;
 
         if ($self->{parsingList})
         {
