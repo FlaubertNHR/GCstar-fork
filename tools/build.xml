@@ -83,6 +83,7 @@
             <copy todir="${rpmsources}" file="${build.dist}/gcstar-${version}.tar.gz"/>
             <rpm specfile="gcstar.spec" topdir="${build.rpm}" cleanbuilddir="false"/>
             <copy todir="${build.dist}" file="${build.rpm}/RPMS/noarch/gcstar-${version}-1.noarch.rpm"/>
+            <copy tofile="${build.dist}/gcstar-dev-1.noarch.rpm" file="${build.rpm}/RPMS/noarch/gcstar-${version}-1.noarch.rpm"/>
             <delete dir="${rpmtmp}"/>
             <delete file="${build.rpm}/SPECS/gcstar.spec"/>
     </target>
