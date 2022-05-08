@@ -218,7 +218,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-             $self->{isTitle} = 1 ;
+            $self->{isTitle} = 1 ;
         }
     }
 
@@ -302,7 +302,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     $self->{isFieldValue} = 1;
                 }
-                elsif (($tagname eq 'p') && ($attr->{class} =~ m/synopsis/))
+                elsif (($tagname eq 'p') && ($attr->{class} =~ /^synopsis .*/))
                 {
                     $self->{isDescription} = 1;
                 }
@@ -524,7 +524,26 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     elsif ($self->{fieldName} eq "Format")
                     {
                         $self->{curInfo}->{format} .= $origtext;
-                        $self->{curInfo}->{pages} = $1 if ($origtext =~ /([\d]*) *Pages/i);
+                        if ($origtext =~ /([\D]+) - ([\d]*) *pages - ([\d]*\.*[\d]*)€/i)
+                        {
+                            $self->{curInfo}->{format} = $1;
+                            $self->{curInfo}->{$self->{nbpagesField}} = $2;
+                            $self->{curInfo}->{cost} = $3;
+                        }
+                        elsif ($origtext =~ /([\D]+) - ([\d]*) *pages/i)
+                        {
+                            $self->{curInfo}->{format} = $1;
+                            $self->{curInfo}->{$self->{nbpagesField}} = $2;
+                        }
+                        if ($origtext =~ /([\d]*) *pages - ([\d]*\.*[\d])€/i)
+                        {
+                            $self->{curInfo}->{$self->{nbpagesField}} = $1;
+                            $self->{curInfo}->{cost} = $2;
+                        }
+                        elsif ($origtext =~ /([\d]*) *pages/i)
+                        {
+                            $self->{curInfo}->{$self->{nbpagesField}} = $1;
+                        }
                     }
                     elsif ($self->{fieldName} eq "EAN")
                     {
@@ -534,6 +553,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 elsif (($self->{isDescription}) && ($origtext ne "Synopsis"))
                 {
+                    $self->{curInfo}->{$self->{descriptionField}} .= "\n"
+                       if ($self->{curInfo}->{$self->{descriptionField}} ne '');
                     $self->{curInfo}->{$self->{descriptionField}} .= $origtext;
                 }
                 $self->{curInfo}->{web} = $self->{itemsList}[$self->{wantedIdx}]->{url};
@@ -571,6 +592,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{publicationField} = 'publication';
         $self->{authorField}      = 'authors';
         $self->{descriptionField} = 'description';
+        $self->{nbpagesField}     = 'pages';
 
         # This member should be initialized as a reference
         # to a hash. Each keys is a field that could be
@@ -586,6 +608,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             publisher => 0,
             publication => 1,
             format => 0,
+            pages => 0,
             edition => 0,
             web => 0,
             description => 0,

@@ -48,16 +48,16 @@ use GCPlugins::GCbooks::GCBdphile;
         bless ($self, $class);
 
         $self->initParams;
-        
+
         return $self;
     }
 
     sub initParams
     {
-    	my $self = shift;
-    	
+        my $self = shift;
+
         $self->{searchType} = 'comics';
-        
+
         $self->{seriesField}      = 'series';
         $self->{coverField}       = 'image';
         $self->{illustratorField} = 'illustrator';
@@ -66,6 +66,7 @@ use GCPlugins::GCbooks::GCBdphile;
         $self->{publicationField} = 'publishdate';
         $self->{authorField}      = 'writer';
         $self->{descriptionField} = 'synopsis';
+        $self->{nbpagesField}     = 'numberboards';
 
         # This member should be initialized as a reference
         # to a hash. Each keys is a field that could be
@@ -81,6 +82,7 @@ use GCPlugins::GCbooks::GCBdphile;
             publisher => 0,
             publication => 1,
             format => 0,
+            numberboards => 0,
             edition => 0,
             web => 0,
             description => 0,
