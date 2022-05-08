@@ -21,7 +21,8 @@ digests:
 
 packages:
     stage: build
-    when: manual
+    rules:
+        - if: $CI_PIPELINE_SOURCE == "schedule"
     script:
         - echo "Start building packages"
         - apk -U update
