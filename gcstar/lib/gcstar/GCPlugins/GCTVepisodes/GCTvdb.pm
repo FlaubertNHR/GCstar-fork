@@ -56,7 +56,8 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = "http://www.thetvdb.com/api/A8CC4AF70D0385F3/series/".$series->{id}."/all/".$self->siteLanguage().".xml";
                 $self->{itemsList}[$self->{itemIdx}]->{name} = $series->{SeriesName};
-                $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $series->{FirstAired};
+                $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $series->{FirstAired}
+                    if (! (ref($series->{FirstAired}) eq 'HASH'));
                 $self->{itemsList}[$self->{itemIdx}]->{synopsis} = $series->{Overview};
             }
         }
