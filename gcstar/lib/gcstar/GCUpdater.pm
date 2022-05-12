@@ -110,7 +110,6 @@ my $INDEX_FILE = 'list_file_digests.txt';
         while (my ($f, $d) = each(%{$self->{filesList}}))
         {
             my $fileName = localName($self->{baseInstallation}.$f);
-            print "$fileName \n";
             if (-r $fileName)
             {
                 my $fileDigest = $self->{backupList}->{$f};
