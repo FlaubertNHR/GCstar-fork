@@ -28,8 +28,8 @@ cpan install JSON
 In the target directory for GCstar, execute the following commands to get a minimal version of GCstar
 
 ````
-wget -O - https://gitlab.com/Kerenoc/GCstar/repository/Gtk3/archive.tar.gz | tar xzf -
-mv GCstar-Test-* GCstar
+wget -O - https://gitlab.com/GCstar/GCstar/-/archive/main/GCstar-main.tar.gz | tar xzf -
+mv GCstar-main GCstar
 cd GCstar/gcstar/bin
 perl gcstar
 ````
@@ -60,7 +60,7 @@ Time::Piece
 
 ## Windows 
 
-Windows installers for GCstar are available for [1.7.2](https://gitlab.com/Kerenoc/GCstar/-/tags/v1.7.2) and [1.7.3](https://gitlab.com/Kerenoc/GCstar/-/tags/v1.7.3) versions. GCstar used to be installed from the source code using the following instructions but some external libraries are no longer available.
+Windows installers for GCstar are available for [1.7.2](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.2) and [1.7.3](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.3) versions. GCstar used to be installed from the source code using the following instructions but some external libraries are no longer available.
 
 
 ### Manual installation using *ActivePerl* 
@@ -81,7 +81,7 @@ Windows installers for GCstar are available for [1.7.2](https://gitlab.com/Keren
 ### Updating after installation ###
 
 - Install GCstar using the installer
-- Download the [latest source code](https://gitlab.com/Kerenoc/GCstar/-/archive/main/GCstar-main.zip for the Gtk3 version) from Gitlab
+- Download the [latest source code](https://gitlab.com/GCstar/GCstar/-/archive/main/GCstar-main.zip for the Gtk3 version) from Gitlab
 - Unzip the archive in a temporary folder
 - Copy the sub-folder **gcstar/lib/gcstar** under this folder to the sub-folder **lib** under the folder where you installed GCstar (for example "c:\Program Files\GCstar\lib")
 - Run GCstar to benefit from the updates and latest plugins
