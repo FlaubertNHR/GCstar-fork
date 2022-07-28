@@ -768,12 +768,12 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     # TODO pour mise au point
                     $self->{curInfo}->{comments} .= "\n$self->{translations}->{number} Numista : ".$origtext;
                 }
-                elsif ($origtext =~ /(\#)/)
+                elsif ($origtext =~ /^(\#)/)
                 {
                     # TODO pour mise au point
                     $self->{curInfo}->{comments} .= $1;
                 }
-                elsif ($origtext =~ /(\d+)/)
+                elsif ($origtext =~ /^(\d+)/)
                 {
                     # TODO pour mise au point
                     $self->{curInfo}->{comments} .= $1;
