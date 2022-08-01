@@ -92,7 +92,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{insideRole} = 1;
                 }
-                elsif ($attr->{"data-testid"} =~ /hero-title/)
+                elsif ($attr->{"data-testid"} =~ /__title/)
                 {
                     $self->{insideTitle} = 1;
                 }
@@ -104,6 +104,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{insideCastList} = 1;
                 }
+                elsif ($attr->{"data-testid"} =~ /title-details-origin/)
+                {
+                    $self->{insideNat} = 1;
+                }
+                elsif ($attr->{"data-testid"} =~ /__original-title/)
+                {
+                    $self->{insideOriginalTitle} = 1;
+                }
             }
             elsif ($tagname eq "meta")
             {
@@ -112,18 +120,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                      ($self->{curInfo}->{age} = $attr->{content}) =~ s/.*?([0-9]+)$/$1/;
                 }
             }
-            elsif (($tagname eq "div")
-                && ($attr->{class} eq "originalTitle"))
-            {
-                    $self->{insideOriginalTitle} = 1;
-            }
             elsif ($tagname eq "time")
             {
                 ($self->{curInfo}->{time} = $attr->{datetime}) =~ s/[A-Z]*([0-9]+)M/$1\ min/;
             }
             elsif ($tagname eq "span")
             {
-                $self->{insideOriginalTitle} = 0;
                 if ($attr->{itemprop} && $attr->{itemprop} eq "ratingValue")
                 {
                     $self->{insideRating} = 1;
@@ -136,13 +138,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{insideStoryline} = 0;
                 }
-                elsif (0 && $self->{insideCastList})
-                {
-                    if ($attr->{itemprop} eq 'name')
-                    {
-                        $self->{insideActor} = 1;
-                    }
-                }
             }
             elsif ($tagname eq "img")
             {
@@ -150,27 +145,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     if (!$self->{curInfo}->{image} && !($attr->{src} =~ m/nopicture/) && $attr->{src} =~ /\/images\/M\//)
                     {
-                        print "\n=========  ".$attr->{srcset}."\n";
-                        #foreach my $item( ( 'Country','Autorit','King','Currency','Period','Type','Year','Calend','Value',
-
-                        if ($attr->{srcset} =~ /UX770/)
+                        foreach my $size (('UX770', 'UY562', 'UX380'))
                         {
-                            $attr->{src} =~ s/V1.*/V1_QL75_UX770.jpg/;
+                            $attr->{src} =~ s/V1.*/V1_QL75_$size.jpg/ if $attr->{srcset} =~ /$size/;
+                            last;
                         }
-                        elsif ($attr->{srcset} =~ /UY562/)
-                        {
-                            $attr->{src} =~ s/V1.*/V1_QL75_UY562.jpg/;
-                        }
-                        elsif ($attr->{srcset} =~ /UX380/)
-                        {
-                            $attr->{src} =~ s/V1.*/V1_QL75_UX380.jpg/;
-                        }
-                        elsif ($attr->{srcset} =~ /UUUUUUY337/)
-                        {
-                            $attr->{src} =~ s/V1.*/V1_QL75_UY337.jpg/;
-                        }
-                        print "\n=============================== ".$attr->{src}."\n";
-                        #($self->{curInfo}->{image} = $attr->{src}) =~ s/_V1\._.+\./_V1\._SX1000_SY1000_\./;
                         $self->{curInfo}->{image} = $attr->{src};
                         $self->{insidePrimaryImage} = 0;
                     }
@@ -180,15 +159,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($attr->{href} =~ m/_rdat/)
                 {
-                    $self->{insideYear} = 1;
+                    $self->{insideReleaseDate} = 1;
                 }
                 elsif ($attr->{href} =~ m/,genres/)
                 {
                     $self->{insideGenre} = 1;
-                }
-                elsif ($attr->{href} =~ m/\/releaseinfo/)
-                {
-                    $self->{insideReleaseDate} = 1;
                 }
                 else
                 {
@@ -255,7 +230,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{"inside_$key"} = 0;
                 }
 
-                $self->{insideYear} = 0;
+                $self->{insideReleaseDate} = 0;
                 $self->{insideGenre} = 0;
                 $self->{insideActor} = 0;
                 $self->{insideRole} = 0;
@@ -264,7 +239,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideInfobar} = 0;
                 $self->{insideNat} = 0;
-                $self->{insideDirector} = 0;
                 $self->{insideStoryline} = 0;
                 $self->{insideReleaseDate} = 0;
                 $self->{insideSynopsis} = 0;
@@ -341,7 +315,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($self->{insideOriginalTitle})
             {
-                  $self->{curInfo}->{original} = $origtext;
+                $origtext =~ s/[^:]*:\s*//;
+                $self->{curInfo}->{original} = $origtext;
+                $self->{insideOriginalTitle} = 0;
             }
             elsif ($self->{insideTitle})
             {
@@ -354,11 +330,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     }
                 }
                 $self->{insideTitle} = 0;
-            }
-            elsif ($self->{insideYear})
-            {
-                $self->{curInfo}->{date} = $origtext;
-                $self->{insideYear} = 0;
             }
             elsif ($self->{insideGenre})
             {
@@ -393,7 +364,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{curInfo}->{synopsis} = $origtext;
             }
-            elsif ($self->{insideNat})
+            elsif ($self->{insideNat} && $self->{inside}->{a})
             {
                 if ($origtext =~ m/[^\s].+/)
                 {
@@ -408,30 +379,37 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
             }
             elsif ($self->{insideActor})
-                {
-                    $self->{actor} .= $origtext;
-                }
-                elsif ($self->{insideRole})
-                {
-                    $self->{role} .= $origtext;
-                }
-
+            {
+                $self->{actor} .= $origtext;
+            }
+            elsif ($self->{insideRole})
+            {
+                $self->{role} .= $origtext;
+            }
             elsif ($self->{insideStoryline} && $self->{inside}{p})
             {
                 $self->{curInfo}->{synopsis} .= $origtext.' ';
             }
-            elsif ($self->{insideDirector} || $self->{inside_director})
+            elsif ($self->{inside_director} || $self->{inside_writer})
             {
                     $origtext =~ s/,/, /;
                     $origtext =~ s/\(as\ .*\)$//;
-                    $origtext =~ s/\(uncredited\)//;
-                    $self->{curInfo}->{director} .= $origtext if (!($self->{curInfo}->{director} =~ /$origtext/))
+                    if ($self->{curInfo}->{director})
+                    {
+                        $self->{curInfo}->{director} .= ", ".$origtext if (!($self->{curInfo}->{director} =~ /$origtext/));
+                    }
+                    else
+                    {
+                        $self->{curInfo}->{director} .= $origtext;
+                    }
             }
             elsif ($self->{insideReleaseDate})
             {
+                $origtext =~ s/\(.*\)//;
                 $origtext = GCUtils::strToTime($origtext,"%e %B %Y",$self->getLang());
+                $origtext = GCUtils::strToTime($origtext,"%B %e %Y",$self->getLang());
                 $origtext = $1 if ($origtext =~ m/[^\d]*(\d+)/ && (! ($origtext =~ m|/|)));
-                $self->{curInfo}->{date} = $origtext if ! $self->{curInfo}->{date};
+                $self->{curInfo}->{date} = $origtext;
                 $self->{insideReleaseDate} = 0;
             }
             elsif ($self->{inside}->{h3})
@@ -441,12 +419,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{insideStoryline} = 1;
                     $self->{curInfo}->{synopsis} .= "\n" if ($self->{curInfo}->{synopsis});
                 }
-            }
-            elsif ($self->{inside}->{h4})
-            {
-                $self->{insideDirector} = 1 if $origtext =~ m/Directors?:/;
-                $self->{insideDirector} = 1 if $origtext =~ m/Creators?:/;
-                $self->{insideNat} = 1 if $origtext =~ m/Country:/;
             }
         }
     }
@@ -470,6 +442,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         $self->{patterns} = {
             "director" => "_dr",
+            "writer" => "_wr",
             "genre" => ",genres",
             "actor" => "_st_INVALID_",
             "year" => "_rdat",
