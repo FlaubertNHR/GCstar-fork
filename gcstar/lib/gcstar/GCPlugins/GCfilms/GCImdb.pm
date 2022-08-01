@@ -83,7 +83,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{"inside$key"} = 0;
                     $self->{"inside$key"} = 1 if ($attr->{"data-testid"} =~ /$value/);
                 }
-                return;
+                $self->{isSerie} ||= $self->{insideSerie};
             }
             elsif ($tagname eq "meta")
             {
@@ -234,10 +234,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if (!$self->{curInfo}->{title})
                 {
                     $self->{curInfo}->{title} = $origtext;
-                    if (!$self->{curInfo}->{original})
-                    {
-                        $self->{curInfo}->{original} = $origtext;
-                    }
+                    $self->{curInfo}->{original} = $origtext if (!$self->{curInfo}->{original});
+                    $self->{curInfo}->{serie} = $origtext if $self->{isSerie};
                 }
                 $self->{insideTitle} = 0;
             }
@@ -373,6 +371,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             Nat => "title-details-origin",
             OriginalTitle => "__original-title",
             Rating => "rating__score",
+            Serie => "series-episode-count",
         };
 
         $self->{isInfo} = 0;
