@@ -2,14 +2,6 @@ package GCPlugins::GCfilms::GCImdb;
 
 ###################################################
 #
-#  Features:
-#  + Multiple directors separated by comma
-#  + Multiple countries separated by comma
-#  + Correct URL in case of redirection
-#  + Fetches Original Title
-#
-###################################################
-#
 #  Copyright 2005-2014 Christian Jodar
 #
 #  This file is part of GCstar.
@@ -30,6 +22,15 @@ package GCPlugins::GCfilms::GCImdb;
 #
 ###################################################
 
+###################################################
+#
+#  Features:
+#  + Multiple directors separated by comma
+#  + Multiple countries separated by comma
+#  + Correct URL in case of redirection
+#  + Fetches Original Title
+#
+
 use strict;
 
 use GCPlugins::GCfilms::GCfilmsCommon;
@@ -45,10 +46,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         $self->{inside}->{$tagname}++;
 
-        if ($self->{parsingEnded})
-        {
-            return;
-        }
+        return if ($self->{parsingEnded});
 
         if ($self->{parsingList})
         {
@@ -80,38 +78,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($attr->{"data-testid"})
             {
-                if ( $attr->{"data-testid"} =~ /storyline-plot-summary/)
+                while (my ($key, $value) = each(%{$self->{patternsTestid}}))
                 {
-                    $self->{insideStoryline} = 1;
+                    $self->{"inside$key"} = 0;
+                    $self->{"inside$key"} = 1 if ($attr->{"data-testid"} =~ /$value/);
                 }
-                elsif ($attr->{"data-testid"} =~ /item__actor/)
-                {
-                    $self->{insideActor} = 1;
-                }
-                elsif ($attr->{"data-testid"} =~ /characters-list/)
-                {
-                    $self->{insideRole} = 1;
-                }
-                elsif ($attr->{"data-testid"} =~ /__title/)
-                {
-                    $self->{insideTitle} = 1;
-                }
-                elsif ($attr->{"data-testid"} =~ m/plot-l/)
-                {
-                    $self->{insideSynopsis} = 1;
-                }
-                elsif ($attr->{"data-testid"} =~ /title-cast-header/)
-                {
-                    $self->{insideCastList} = 1;
-                }
-                elsif ($attr->{"data-testid"} =~ /title-details-origin/)
-                {
-                    $self->{insideNat} = 1;
-                }
-                elsif ($attr->{"data-testid"} =~ /__original-title/)
-                {
-                    $self->{insideOriginalTitle} = 1;
-                }
+                return;
             }
             elsif ($tagname eq "meta")
             {
@@ -130,11 +102,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{insideRating} = 1;
                 }
-                elsif ($attr->{itemprop} && $attr->{itemprop} eq "genre")
-                {
-                    $self->{insideGenre} = 1;
-                }
-                elsif ($attr->{class} =~ /see\-more/)
+                elsif ($attr->{class} && $attr->{class} =~ /see\-more/)
                 {
                     $self->{insideStoryline} = 0;
                 }
@@ -145,6 +113,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     if (!$self->{curInfo}->{image} && !($attr->{src} =~ m/nopicture/) && $attr->{src} =~ /\/images\/M\//)
                     {
+                        # trying to find a reasonable size
                         foreach my $size (('UX770', 'UY562', 'UX380'))
                         {
                             $attr->{src} =~ s/V1.*/V1_QL75_$size.jpg/ if $attr->{srcset} =~ /$size/;
@@ -157,41 +126,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($tagname eq "a")
             {
-                if ($attr->{href} =~ m/_rdat/)
+                while (my ($key, $value) = each(%{$self->{patterns}}))
                 {
-                    $self->{insideReleaseDate} = 1;
-                }
-                elsif ($attr->{href} =~ m/,genres/)
-                {
-                    $self->{insideGenre} = 1;
-                }
-                else
-                {
-                    while (my ($key, $value) = each(%{$self->{patterns}}))
-                    {
-                        if ($attr->{href} =~ /$value/)
-                        {
-                            $self->{"inside_$key"} = 1;
-                        }
-                        else
-                        {
-                            $self->{"inside_$key"} = 0;
-                        }
-                    }
-                }
-            }
-            elsif ($tagname eq 'td')
-            {
-                if ($self->{insideCastList})
-                {
-                   if ($attr->{class} eq 'character')
-                    {
-                        $self->{insideRole} = 1;
-                    }
-                    elsif ($attr->{class} ne 'ellipsis')
-                    {
-                        $self->{insideActor} = 1;
-                    }
+                    $self->{"inside$key"} = 0;
+                    $self->{"inside$key"} = 1 if ($attr->{href} =~ /$value/);
                 }
             }
             elsif ($tagname eq 'div' && $attr->{class} =~ /poster/)
@@ -219,56 +157,28 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-            if ($tagname eq "h1")
-            {
-                $self->{insideHeader} = 0;
-            }
-            elsif ($tagname eq "a")
+            if ($tagname eq "a")
             {
                 while (my ($key, $value) = each(%{$self->{patterns}}))
                 {
-                    $self->{"inside_$key"} = 0;
+                    $self->{"inside$key"} = 0;
                 }
 
-                $self->{insideReleaseDate} = 0;
                 $self->{insideGenre} = 0;
                 $self->{insideActor} = 0;
                 $self->{insideRole} = 0;
             }
             elsif ($tagname eq "div")
             {
-                $self->{insideInfobar} = 0;
-                $self->{insideNat} = 0;
                 $self->{insideStoryline} = 0;
-                $self->{insideReleaseDate} = 0;
-                $self->{insideSynopsis} = 0;
             }
             elsif ($tagname eq "span")
             {
                 $self->{insideRating} = 0;
             }
-            elsif ($tagname eq "table")
-            {
-                $self->{insideCastList} = 0;
-            }
             elsif ($tagname eq "td")
             {
                 $self->{insidePrimaryImage} = 0;
-            }
-            elsif ($self->{insideCastList})
-            {
-                if ($self->{actor} && $self->{role})
-                {
-                    $self->{actor} =~ s/^\s+|\s+$//g;
-                    $self->{actor} =~ s/\s{2,}/ /g;
-                    push @{$self->{curInfo}->{actors}}, [$self->{actor}];
-                    $self->{role} =~ s/^\s+|\s+$//g;
-                    $self->{role} =~ s/\s{2,}/ /g;
-                    push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}]}, $self->{role};
-                    $self->{actorsCounter}++;
-                }
-                $self->{actor} = "";
-                $self->{role} = "";
             }
             elsif ($tagname eq "li" && $self->{insideTime} eq 2)
             {
@@ -340,22 +250,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 $self->{curInfo}->{genre} .= $origtext;
             }
-            elsif ($self->{inside_age})
+            elsif ($self->{insideAge})
             {
-                print "\nDBG ===== searching age ".$origtext;
-                $origtext = 1 if ($origtext =~ /Tous publics/);
-                $origtext = 1 if ($origtext =~ /PG$/);
+                $origtext = 1 if ($origtext =~ /^(Tous publics|PQ|T|A|Livre)$/);
                 ($self->{curInfo}->{age} = $origtext) =~ s/.*?([0-9]+)$/$1/;
-
-                print "\nDBG ================ age ".$origtext;
-
                 $self->{insideTime} = 1;
             }
             elsif ($self->{insideTime} eq 2)
             {
                 $self->{curInfo}->{time} .= $origtext;
             }
-
             elsif ($self->{insideRating} && $origtext =~ m/[0-9]\.[0-9]/)
             {
                 $self->{curInfo}->{ratingpress} = int($origtext + 0.5);
@@ -385,12 +289,24 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{insideRole})
             {
                 $self->{role} .= $origtext;
+                if ($self->{actor} && $self->{role})
+                {
+                    $self->{actor} =~ s/^\s+|\s+$//g;
+                    $self->{actor} =~ s/\s{2,}/ /g;
+                    push @{$self->{curInfo}->{actors}}, [$self->{actor}];
+                    $self->{role} =~ s/^\s+|\s+$//g;
+                    $self->{role} =~ s/\s{2,}/ /g;
+                    push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}]}, $self->{role};
+                    $self->{actorsCounter}++;
+                }
+                $self->{actor} = "";
+                $self->{role} = "";
             }
             elsif ($self->{insideStoryline} && $self->{inside}{p})
             {
                 $self->{curInfo}->{synopsis} .= $origtext.' ';
             }
-            elsif ($self->{inside_director} || $self->{inside_writer})
+            elsif ($self->{insideDirector} || $self->{insideWriter})
             {
                     $origtext =~ s/,/, /;
                     $origtext =~ s/\(as\ .*\)$//;
@@ -410,7 +326,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $origtext = GCUtils::strToTime($origtext,"%B %e %Y",$self->getLang());
                 $origtext = $1 if ($origtext =~ m/[^\d]*(\d+)/ && (! ($origtext =~ m|/|)));
                 $self->{curInfo}->{date} = $origtext;
-                $self->{insideReleaseDate} = 0;
             }
             elsif ($self->{inside}->{h3})
             {
@@ -431,7 +346,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         bless ($self, $class);
 
         # uncomment this line to search english titles
-        # $self->{ua}->default_header('Accept-Language' => 'en-US');
+        $self->{ua}->default_header('Accept-Language' => 'en-US');
 
         $self->{hasField} = {
             title => 1,
@@ -441,13 +356,23 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         };
 
         $self->{patterns} = {
-            "director" => "_dr",
-            "writer" => "_wr",
-            "genre" => ",genres",
-            "actor" => "_st_INVALID_",
-            "year" => "_rdat",
-            "age" => "_pg",
-            "image" => "tt_ov_i",
+            "Director" => "_dr",
+            "Writer" => "_wr",
+            "Genre" => ",genres",
+            "ReleaseDate" => "_rdat",
+            "Age" => "_pg",
+        };
+        $self->{patternsTestid} = {
+            Role => "characters-list",
+            StoryLine => "storyline-plot-summary",
+            Actor => "item__actor",
+            Role => "characters-link",
+            Title => "__title",
+            Synopsis => "plot-l",
+            CastList => "title-cast-header",
+            Nat => "title-details-origin",
+            OriginalTitle => "__original-title",
+            Rating => "rating__score",
         };
 
         $self->{isInfo} = 0;
@@ -475,17 +400,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         if ($self->{parsingList})
         {
             $self->{alreadyListed} = {};
-        }
-        else
-        {
-            #$html =~ s|<a href="synopsis">[^<]*</a>||gi;
-            #$html =~ s|<a href="/name/.*?"[^>]*>([^<]*)</a>|$1|gi;
-            #$html =~ s|<a href="/character/ch[0-9]*/">([^<]*)</a>|$1|gi;
-            #$html =~ s|<a href="/Sections/.*?">([^<]*)</a>|$1|gi;
-
-            # Commented out this line, causes bug #14420 when importing from named lists
-            #$self->{curInfo}->{actors} = [];
-        }
+        };
 
         return $html;
     }
