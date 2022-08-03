@@ -434,6 +434,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         return 'EN';
     }
+    
+    sub getSearchCharset
+    {
+        return 'UTF-8';
+    }
 }
 
 1;
