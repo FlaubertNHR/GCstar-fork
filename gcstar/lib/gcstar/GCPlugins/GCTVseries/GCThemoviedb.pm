@@ -73,17 +73,20 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                 $self->{serie_time} = $json->{episode_run_time}[0];
                 foreach my $genre ( @{$json->{genres}} )
                 {
-                    push @{$self->{serie_genre}}, [$genre->{name}];
+                    #push @{$self->{serie_genre}}, [$genre->{name}];
+                    $self->{serie_genre} .= $genre->{name}.", " if (! ($self->{serie_genre} =~ /$genre->{name}/));
                 }
                 foreach my $country (@{$json->{origin_country}} )
                 {
-                    $self->{serie_country} .= $country.", ";
+                    $self->{serie_country} .= $country.", " if (! ($self->{serie_country} =~ /$country/));
                 }
                 $self->{serie_country} =~ s/, $//;
+                $self->{serie_genre} =~ s/, $//;
                 $self->{serie_id} = $json->{id};
                 # trigger loading the credit page
                 $self->{nextUrl} = $apiRoot."/tv/".$self->{serie_id}."/credits".$self->{apiKey};
             }
+            undef $self->{data}->{actors};
             foreach my $actor ( @{$json->{cast}} )
             {
                 push @{$self->{data}->{actors}}, [$actor->{name}, $actor->{character}];
@@ -102,7 +105,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
             my ($year, $month, $day) = split m|-|, $json->{air_date};
             $self->{curInfo}->{firstaired} = "$day/$month/$year";
             $self->{curInfo}->{actors} = $self->{data}->{actors};
-            $self->{curInfo}->{synopsis} = $json->{overview};
+            $self->{curInfo}->{synopsis} = $json->{overview}."\n\n" if $json->{overview};
             $self->{curInfo}->{audio} = '';
             foreach my $lang ( @{$json->{spoken_languages}} )
             {
@@ -111,6 +114,8 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
             foreach my $episode ( @{$json->{episodes}} )
             {
                 push @{$self->{curInfo}->{episodes}}, [$episode->{episode_number}, $episode->{name}];
+                $self->{curInfo}->{synopsis} .= $episode->{episode_number}." : ".$episode->{name};
+                $self->{curInfo}->{synopsis} .= "\n    ".$episode->{overview}."\n\n";
             }
 
             foreach my $crew ( @{$json->{crew}} )
@@ -136,6 +141,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
         };
 
         $self->{apiKey} = $apiKey."&language=".$self->siteLanguage();
+
         return $self;
     }
 
@@ -167,6 +173,12 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
     sub preProcess
     {
         my ($self, $html) = @_;
+
+        if ($self->{parsingList} && $self->{pass} eq 1)
+        {
+            $self->{serie_country} = "";
+            $self->{serie_genre} = "";
+        }
 
         return $html;
     }
