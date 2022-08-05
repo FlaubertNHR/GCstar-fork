@@ -48,7 +48,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         return if ($self->{parsingEnded});
 
-        if ($self->{parsingList})
+        if ($self->{parsingList} && $self->{pass} eq 1)
         {
             if ($tagname eq "table" && $attr->{class} eq "findList")
             {
@@ -61,15 +61,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
-                    $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
-                    $self->{alreadyListed}->{$url} = 1;
+                    $self->{url} = $url;
                 }
             }
         }
         else
         {
-            if ($tagname eq "link")
+            if ($tagname eq "label")
+            {
+                $self->{insideSeasonsNumber} = 1 if $attr->{for} eq "browse-episodes-season";
+            }
+            elsif ($tagname eq "link")
             {
                 if ($attr->{rel} eq "canonical")
                 {
@@ -131,14 +133,34 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{"inside$key"} = 0;
                     $self->{"inside$key"} = 1 if ($attr->{href} =~ /$value/);
                 }
+                if ($attr->{href} =~ /ttep_ep(\d+)/)
+                {
+                    if ($self->{curInfo}->{episode} ne $1)
+                    {
+                        $self->{curInfo}->{episode} = $1;
+                        $self->{curInfo}->{synopsis} .= "S".$self->{curInfo}->{season}." E".$1." - ".$attr->{title}." - ".$self->{curInfo}->{airdate};
+                    }
+                }
             }
             elsif ($tagname eq 'div' && $attr->{class} =~ /poster/)
             {
                     $self->{insidePrimaryImage} = 1;
             }
+            elsif ($tagname eq 'div' && $attr->{class} =~ /airdate/)
+            {
+                    $self->{insideAirDate} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} =~ /item_description/)
+            {
+                    $self->{insideEpisodeDescription} = 1;
+            }
             elsif ($tagname eq 'li' && $self->{insideTime})
             {
                 $self->{insideTime} = 2;
+            }
+            elsif ($tagname eq 'h3' && $attr->{id} eq 'episode_top')
+            {
+                $self->{insideSeason} = 1;
             }
         }
     }
@@ -148,7 +170,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $tagname) = @_;
 
         $self->{inside}->{$tagname}--;
-        if ($self->{parsingList})
+        if ($self->{parsingList} && $self->{pass} eq 1)
         {
             if ($tagname eq "table" && $self->{parsingBegun})
             {
@@ -206,19 +228,30 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $origtext =~ s/^\s+|\s+$//g;
         return if ($origtext eq '');
 
-        if ($self->{parsingList})
+        if ($self->{parsingList} && $self->{pass} eq 1)
         {
             if ($self->{isMovie})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
+                $self->{title} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
                 return;
             }
             if ($self->{isInfo})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{date} = $1 if $origtext =~ m|\(([0-9]*)(/I+)?\)|;
-                $self->{isInfo} = 0;
+                if ($self->{pluginType} eq 'films' || $origtext =~ m/Series/)
+                {
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{url};
+                    $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = "http://www.imdb.com".$self->{url};
+
+                    $self->{alreadyListed}->{$self->{url}} = 1;
+                    $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{title};
+
+                    $self->{itemsList}[$self->{itemIdx}]->{date} = $1 if $origtext =~ m|\(([0-9]*)(/I+)?\)|;
+                    $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $self->{itemsList}[$self->{itemIdx}]->{date};
+                    $self->{isInfo} = 0;
+                }
             }
         }
         else
@@ -231,9 +264,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideTitle})
             {
+                if ($self->{pass} eq 2)
+                {
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{series} = $origtext;
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
+                }
                 if (!$self->{curInfo}->{title})
                 {
                     $self->{curInfo}->{title} = $origtext;
+                    $self->{curInfo}->{name} = $origtext;
                     $self->{curInfo}->{original} = $origtext if (!$self->{curInfo}->{original});
                     $self->{curInfo}->{serie} = $origtext if $self->{isSerie};
                 }
@@ -264,7 +304,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideSynopsis})
             {
-                $self->{curInfo}->{synopsis} = $origtext;
+                $self->{curInfo}->{synopsis} .= $origtext;
             }
             elsif ($self->{insideNat} && $self->{inside}->{a})
             {
@@ -304,6 +344,22 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{curInfo}->{synopsis} .= $origtext.' ';
             }
+            elsif ($self->{insideEpisodeTitle})
+            {
+                $self->{curInfo}->{synopsis} .= $self->{curInfo}->{episode}." : ".$origtext."\n";
+                $self->{insideEpisodeTitle} = 0;
+            }
+            elsif ($self->{insideAirDate})
+            {
+                $self->{curInfo}->{airdate} = $origtext;
+                $self->{curInfo}->{synopsis} .= " ".$origtext;
+                $self->{insideAirDate} = 0;
+            }
+            elsif ($self->{insideEpisodeDescription})
+            {
+                $self->{curInfo}->{synopsis} .= "\n".$origtext."\n\n";
+                $self->{insideEpisodeDescription} = 0;
+            }
             elsif ($self->{insideDirector} || $self->{insideWriter})
             {
                     $origtext =~ s/,/, /;
@@ -324,6 +380,36 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $origtext = GCUtils::strToTime($origtext,"%B %e %Y",$self->getLang());
                 $origtext = $1 if ($origtext =~ m/[^\d]*(\d+)/ && (! ($origtext =~ m|/|)));
                 $self->{curInfo}->{date} = $origtext;
+            }
+            elsif ($self->{insideSeasonsNumber})
+            {
+                $self->{curInfo}->{synopsis} .= "\n".$origtext."\n";
+                $self->{insideSeasonsNumber} = 0;
+                my $serieUrl = $self->{loadedUrl};
+                $serieUrl =~ s/\/\?.*//;
+                if ($self->{parsingList} && $self->{pass} eq 2)
+                {
+                    $origtext =~ s/(\d)+ .*/$1/;
+                    my $serie = $self->{itemsList}[$self->{itemIdx}]->{series};
+                    $self->{itemsList}[$self->{itemIdx}]->{season} = 1;
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $serieUrl."/episodes?season=1&ref_=tt_eps_sn_1";
+                    my $i = 2 ;
+                    while ($i <= $origtext)
+                    {
+                        $self->{itemIdx}++;
+                        $self->{itemsList}[$self->{itemIdx}]->{series} = $serie;
+                        $self->{itemsList}[$self->{itemIdx}]->{url} = $serieUrl."/episodes?season=$i&ref_=tt_eps_sn_$i";
+                        $self->{itemsList}[$self->{itemIdx}]->{season} = $i;
+                        $i++;
+                    }
+                }
+            }
+            elsif ($self->{insideSeason})
+            {
+                (my $seasonNumber = $origtext) =~ s/.*(\d+)/$1/;
+                $self->{curInfo}->{season} = $seasonNumber;
+                $self->{curInfo}->{title} = $self->{curInfo}->{title}." - ".$origtext;
+                $self->{insideSeason} = 0;
             }
             elsif ($self->{inside}->{h3})
             {
@@ -359,6 +445,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             "Genre" => ",genres",
             "ReleaseDate" => "_rdat",
             "Age" => "_pg",
+            "Title" => "ep_ep_tt",
         };
         $self->{patternsTestid} = {
             Role => "characters-list",
@@ -378,6 +465,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{isMovie} = 0;
         $self->{curName} = undef;
         $self->{curUrl} = undef;
+
+        $self->{pluginType} = "films";
+        $self->{pass} = 1;
 
         return $self;
     }
@@ -434,7 +524,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         return 'EN';
     }
-    
+
     sub getSearchCharset
     {
         return 'UTF-8';
