@@ -32,7 +32,7 @@ use GCPlugins::GCfilms::GCImdb;
     package GCPlugins::GCTVseries::GCPluginImdb;
 
     use base 'GCPlugins::GCfilms::GCPluginImdb';
-    
+
     sub new
     {
         my $proto = shift;
@@ -51,18 +51,23 @@ use GCPlugins::GCfilms::GCImdb;
         my $self = shift;
 
         $self->{pluginType} = 'series';
-     
+
         $self->{pass} = 1;
 
         $self->{searchField} = ($self->getSearchFieldsArray())[0][0]
              if (! $self->{searchField});
     }
-    
+
     sub getNumberPasses
     {
         return 2;
     }
-    
+
+    sub getSearchFieldsArray
+    {
+        return ['series'];
+    }
+
     sub getReturnedFields
     {
         my $self = shift;
@@ -83,7 +88,6 @@ use GCPlugins::GCfilms::GCImdb;
             };
         }
     }
-    
 }
 
 1;
