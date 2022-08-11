@@ -311,7 +311,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{insideSynopsis})
             {
                 $self->{curInfo}->{synopsis} = $origtext;
-                $self->{synopsis} = $self->{curInfo}->{synopsis} if ($self->{pass} eq 2);
             }
             elsif ($self->{insideNat} && $self->{inside}->{a})
             {
@@ -497,9 +496,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{$_} = undef;
             }
         }
+        elsif (! $self->{synopsisSerie})
+        {
+            # save the global synopsis of the serie
+            $self->{synopsisSerie} = "".$self->{synopsis};
+        }
         else
         {
-            $self->{synopsis} .= "" if $self->{synopsis};
+            # synopsis may contains content from other seasons
+            $self->{synopsis} = "".$self->{synopsisSerie};
         }
 
         foreach (@{$self->{serieFields}})
