@@ -384,7 +384,7 @@ use GCUtils;
     sub loadFromFile
     {
         my $self = shift;
-        my $fileDialog = new GCFileChooserDialog($self->{parent}->{lang}->{FieldsListOpen}, $self, 'open', 1);
+        my $fileDialog = new GCFileChooserDialog($self->{parent}->{lang}->{FieldsListOpen}, $self->{parent}, 'open', 1);
         $fileDialog->set_filename($self->{filename});
         my $response = $fileDialog->run;
         if ($response eq 'ok')
@@ -423,7 +423,7 @@ use GCUtils;
     sub saveToFile
     {
         my $self = shift;
-        my $fileDialog = new GCFileChooserDialog($self->{parent}->{lang}->{FieldsListSave}, $self, 'save', 1);
+        my $fileDialog = new GCFileChooserDialog($self->{parent}->{lang}->{FieldsListSave}, $self->{parent}, 'save', 1);
         $fileDialog->set_filename($self->{filename});
         my $response = $fileDialog->run;
         if ($response eq 'ok')
