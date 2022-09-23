@@ -31,7 +31,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
     package GCPlugins::GCfilms::GCPluginAmazonFR;
 
     use base qw(GCPlugins::GCfilms::GCfilmsAmazonPluginsBase);
-    
+
     sub new
     {
         my $proto = shift;
@@ -49,38 +49,38 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         $self->{suffix} = 'fr';
 
         $self->initTranslations;
-        
+
         return $self;
     }
 
     sub initTranslations
     {
         my $self = shift;
-        
+
         $self->{translations} = {
-            audio         => "Audio",
-            description   => "Description du produit",
-            site          => "Amazon.fr",
-            distribution  => "Distribution",
-            minutes       => "minutes",
-            in            => "dans",
-            actors        => "Acteurs",
-            director      => "R.alisateurs?",
-            date          => "Date de sortie",
-            duration      => "Dur.e",
-            subtitles     => "Sous-titres",             
-            video         => "Format",         
-            sponsored     => "Sponsoris",
-            stars         => "[^ ]*toiles",
-            genre         => "Genre",
-            age           => "Class.",
-            ratedG        => "(Tout public|Tous publics)",
-            ratedPG       => "Accord des parents",     # to be checked
-            ratedPG13     => "Accord des parents 13",  # to be checked
-            ratedR        => "Classé X",               # to be checked
+            Audio         => "Audio",
+            Description   => "Description du produit",
+            Site          => "Amazon.fr",
+            Distribution  => "Distribution",
+            Minutes       => "minutes",
+            In            => "dans",
+            Actors        => "Acteurs",
+            Director      => "R.alisateurs?",
+            Date          => "Date de sortie",
+            Duration      => "Dur.e",
+            Subtitles     => "Sous-titres",
+            Video         => "Format",
+            Sponsored     => "Sponsoris",
+            Stars         => "[^ ]*toiles",
+            Genre         => "Genre",
+            Age           => "Class.",
+            RatedG        => "(Tout public|Tous publics)",
+            RatedPG       => "Accord des parents",     # to be checked
+            RatedPG13     => "Accord des parents 13",  # to be checked
+            RatedR        => "Classé X",               # to be checked
         };
     }
-    
+
     sub getName
     {
         return "Amazon (FR)";

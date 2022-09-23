@@ -29,7 +29,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 
 {
     package GCPlugins::GCfilms::GCPluginAmazonUK;
-    
+
     use base qw(GCPlugins::GCfilms::GCfilmsAmazonPluginsBase);
 
     sub new
@@ -49,38 +49,38 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         $self->{suffix} = 'co.uk';
 
         $self->initTranslations;
-        
+
         return $self;
     }
 
     sub initTranslations
     {
         my $self = shift;
-        
+
         $self->{translations} = {
-            audio         => "(Language|Dubbed)",
-            description   => "Product description",
-            site          => "Amazon.co.uk",
-            distribution  => "Starring",
-            minutes       => "minutes",
-            in            => "in",
-            actors        => "Actors",
-            director      => "Directors?",
-            date          => "Release date",
-            duration      => "(Running time|Run time)",
-            subtitles     => "Subtitles",             
-            video         => "Format",         
-            sponsored     => "Sponsored",
-            stars         => "out of 5 stars",
-            genre         => "Genre",
-            age           => "Rated",
-            ratedG        => "(Universal|Suitable for all)",
-            ratedPG       => "Parental Guidance",     # to be checked
-            ratedPG13     => "Parental Guidance 13",
-            ratedR        => "Restricted", 
+            Audio         => "(Language|Dubbed)",
+            Description   => "Product description",
+            Site          => "Amazon.co.uk",
+            Distribution  => "Starring",
+            Minutes       => "minutes",
+            In            => "in",
+            Actors        => "Actors",
+            Director      => "Directors?",
+            Date          => "Release date",
+            Duration      => "(Running time|Run time)",
+            Subtitles     => "Subtitles",
+            Video         => "Format",
+            Sponsored     => "Sponsored",
+            Stars         => "out of 5 stars",
+            Genre         => "Genre",
+            Age           => "Rated",
+            RatedG        => "(Universal|Suitable for all)",
+            RatedPG       => "Parental Guidance",     # to be checked
+            RatedPG13     => "Parental Guidance 13",
+            RatedR        => "Restricted",
         };
     }
-    
+
     sub getName
     {
         return "Amazon (UK)";

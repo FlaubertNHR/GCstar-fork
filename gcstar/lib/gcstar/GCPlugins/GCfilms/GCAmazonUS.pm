@@ -29,7 +29,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 
 {
     package GCPlugins::GCfilms::GCPluginAmazonUS;
-    
+
     use base qw(GCPlugins::GCfilms::GCfilmsAmazonPluginsBase);
 
     sub new
@@ -49,38 +49,38 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         $self->{suffix} = 'com';
 
         $self->initTranslations;
-        
+
         return $self;
     }
 
     sub initTranslations
     {
         my $self = shift;
-        
+
         $self->{translations} = {
-            audio         => "(Language|Audio Languages)",
-            description   => "(Product description|From the manufacturer)",
-            site          => "Amazon.co.uk",
-            distribution  => "Starring",
-            minutes       => "minutes",
-            in            => "in",
-            actors        => "(Actors|Starring|Supporting|Supporting actors)",
-            director      => "Directors?",
-            date          => "Release date",
-            duration      => "Running time",
-            subtitles     => "Subtitles",             
-            video         => "Format",         
-            sponsored     => "Sponsored",
-            stars         => "out of 5 stars",
-            genre         => "Genres",
-            age           => "Rated",
-            ratedG        => "(G|ALL)",
-            ratedPG       => "PG",
-            ratedPG13     => "PG-?13",
-            ratedR        => "R",
+            Audio         => "(Language|Audio Languages)",
+            Description   => "(Product description|From the manufacturer)",
+            Site          => "Amazon.co.uk",
+            Distribution  => "Starring",
+            Minutes       => "minutes",
+            In            => "in",
+            Actors        => "(Actors|Starring|Supporting|Supporting actors)",
+            Director      => "Directors?",
+            Date          => "Release date",
+            Duration      => "Running time",
+            Subtitles     => "Subtitles",
+            Video         => "Format",
+            Sponsored     => "Sponsored",
+            Stars         => "out of 5 stars",
+            Genre         => "Genres",
+            Age           => "Rated",
+            RatedG        => "(G|ALL)",
+            RatedPG       => "PG",
+            RatedPG13     => "PG-?13",
+            RatedR        => "R",
         };
     }
-    
+
     sub getName
     {
         return "Amazon (US)";

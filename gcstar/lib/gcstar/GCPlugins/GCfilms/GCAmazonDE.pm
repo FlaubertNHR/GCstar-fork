@@ -31,7 +31,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
     package GCPlugins::GCfilms::GCPluginAmazonDE;
 
     use base qw(GCPlugins::GCfilms::GCfilmsAmazonPluginsBase);
-    
+
     sub new
     {
         my $proto = shift;
@@ -49,38 +49,38 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         $self->{suffix} = 'de';
 
         $self->initTranslations;
-        
+
         return $self;
     }
 
     sub initTranslations
     {
         my $self = shift;
-        
+
         $self->{translations} = {
-            audio         => "Sprache",
-            description   => "Produktbeschreibungen",
-            site          => "Amazon.de",
-            distribution  => "In der Hauptrolle",
-            minutes       => "Minuten",
-            in            => "in",
-            actors        => "Darsteller",
-            director      => "Regisseur.e.",
-            date          => "(Erscheinungstermin|Produktionsjahr)",
-            duration      => "(Spieldauer|Laufzeit)",
-            subtitles     => "Untertitel",
-            video         => "Format",         
-            sponsored     => "Gesponsert",
-            stars         => "von 5 Sternen",
-            genre         => "Genre",
-            age           => "Alterseinstufung",
-            ratedG        => "Freigegeben ohne Altersbesch",
-            ratedPG       => "FSK 6",   # to be checked
-            ratedPG13     => "FSK 12",  # to be checked
-            ratedR        => "FSK 18",  # to be checked
+            Audio         => "Sprache",
+            Description   => "Produktbeschreibungen",
+            Site          => "Amazon.de",
+            Distribution  => "In der Hauptrolle",
+            Minutes       => "Minuten",
+            In            => "in",
+            Actors        => "Darsteller",
+            Director      => "Regisseur",
+            Date          => "(Erscheinungstermin|Produktionsjahr)",
+            Duration      => "(Spieldauer|Laufzeit)",
+            Subtitles     => "Untertitel",
+            Video         => "Format",
+            Sponsored     => "Gesponsert",
+            Stars         => "von 5 Sternen",
+            Genre         => "Genre",
+            Age           => "Alterseinstufung",
+            RatedG        => "Freigegeben ohne Altersbesch",
+            RatedPG       => "FSK 6",   # to be checked
+            RatedPG13     => "FSK 12",  # to be checked
+            RatedR        => "FSK 18",  # to be checked
         };
     }
-    
+
     sub getName
     {
         return "Amazon (DE)";
