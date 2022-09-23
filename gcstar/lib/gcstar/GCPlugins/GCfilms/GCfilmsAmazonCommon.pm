@@ -63,7 +63,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isTitle} = 1;
             }
-            elsif ($self->{isTitle} && $tagname eq 'a' && $attr->{class} =~ /a-link-normal a-text-normal/)
+            elsif ($self->{isTitle} && $tagname eq 'a' && $attr->{class} =~ /a-link-normal.*a-text-normal/)
             {
                 if ($self->{isSponsored} eq 1)
                 {
@@ -157,6 +157,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{insideField} = 1;
                 $self->{insideSynopsis} = 3; # stop scanning for synopsis
+            }
+            elsif ($tagname eq "a" && $attr->{href} =~ m/zg_hrsr/)
+            {
+                $self->{insideGenre} = 1;
             }
             elsif ($tagname eq "span")
             {
