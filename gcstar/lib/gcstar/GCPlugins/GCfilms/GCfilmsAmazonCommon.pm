@@ -55,7 +55,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
         {
 
             $self->{beginParsing} = 1
-                if ($tagname eq 'span' && $attr->{'data-component-type'} =~ m/s-search-results/);
+                if ($tagname eq 'span' && $attr->{'data-component-type'} && $attr->{'data-component-type'} =~ m/s-search-results/);
 
             return if ! $self->{beginParsing};
 
@@ -79,15 +79,15 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isTitle} = 2;
             }
             return if $self->{isSponsored};
-            if ($tagname eq 'span' && $attr->{'data-component-type'} =~ m/sp-sponsored-result/)
+            if ($tagname eq 'span' && $attr->{'data-component-type'} && $attr->{'data-component-type'} =~ m/sp-sponsored-result/)
             {
-            	$self->{isSponsored} = 1;
+                $self->{isSponsored} = 1;
             }
             elsif ($tagname eq 'div' && $attr->{'data-asin'})
             {
                 $self->{isSponsored} = 0;
             }
-            elsif ($tagname eq 'span' && $attr->{class} eq "a-size-small a-color-secondary")
+            elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} eq "a-size-small a-color-secondary")
             {
                 $self->{isPublication} = 1
                     if ($self->{itemIdx} && !$self->{itemsList}[$self->{itemIdx}]->{date});
@@ -99,12 +99,12 @@ use GCPlugins::GCstar::GCAmazonCommon;
         {
             if (($tagname eq "img") && ($attr->{id} eq 'landingImage' || $attr->{id} eq 'atf-full') && (!$self->{curInfo}->{image}))
             {
-		        if ($attr->{src} =~ m/data:image/)
-		        {
-		            # image sent in HTML (film 2010)
-		            $self->{curInfo}->{image} = $attr->{"data-a-dynamic-image"} if ($attr->{"data-a-dynamic-image"});
-		        }
-		        $self->{curInfo}->{image} = $attr->{src} if (! ($attr->{src} =~ m/data:image/));
+                if ($attr->{src} =~ m/data:image/)
+                {
+                    # image sent in HTML (film 2010)
+                    $self->{curInfo}->{image} = $attr->{"data-a-dynamic-image"} if ($attr->{"data-a-dynamic-image"});
+                }
+                $self->{curInfo}->{image} = $attr->{src} if (! ($attr->{src} =~ m/data:image/));
             }
             elsif ($attr->{'data-automation-id'} =~ /synopsis/i && $self->{insideSynopsis} eq 0) # US Prime video
             {
@@ -160,8 +160,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($tagname eq "span")
             {
-		        $self->{insideGenre} = 1 if ($attr->{class} eq "zg_hrsr_ladder");
-		        $self->{isTitle} = 1 if ($attr->{id} eq 'productTitle');
+                $self->{insideGenre} = 1 if ($attr->{class} eq "zg_hrsr_ladder");
+                $self->{isTitle} = 1 if ($attr->{id} eq 'productTitle');
                 $self->{insideDate} = 1 if ($attr->{'data-automation-id'} =~ m/release-year/); # US Prime video
                 $self->{insideTime} = 1 if ($attr->{'data-automation-id'} =~ m/runtime/);      # US Prime video
                 $self->{insideAge}  = 1
@@ -201,18 +201,18 @@ use GCPlugins::GCstar::GCAmazonCommon;
         {
             $self->{curInfo}->{synopsis} .= "\n";
         }
-	    elsif ($tagname eq 'table' || $tagname eq 'script')
-	    {
-	        $self->{insideField} = 0;
-	    }
-	    elsif ($tagname eq 'dl')   # US Prime Video
-	    {
+        elsif ($tagname eq 'table' || $tagname eq 'script')
+        {
+            $self->{insideField} = 0;
+        }
+        elsif ($tagname eq 'dl')   # US Prime Video
+        {
             $self->resetFields();
-	    }
-	    elsif ($tagname eq 'h2')
-	    {
-	        $self->{isTitle} = 0;
-	    }
+        }
+        elsif ($tagname eq 'h2')
+        {
+            $self->{isTitle} = 0;
+        }
     }
 
     sub text
@@ -229,8 +229,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
             if ($self->{isTitle} eq 2)
             {
-            	$self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-            	$self->{isTitle} = 0;
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
+                $self->{isTitle} = 0;
             }
             elsif (($self->{inside}->{title})
              && ($origtext !~ /^$self->{translations}->{site}/))
@@ -245,9 +245,9 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 return;
             }
             elsif ($self->{isActors} eq 1)
-	        {
-	           $self->{isActors} = 2 if ($origtext =~ m/$self->{translations}->{distribution}/);
-	        }
+            {
+               $self->{isActors} = 2 if ($origtext =~ m/$self->{translations}->{distribution}/);
+            }
             elsif ($self->{isActors} eq 2)
             {
                 $self->{itemsList}[$self->{itemIdx}]->{actors} = $origtext
@@ -322,14 +322,14 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif (($self->{insideOriginal} eq 2) && ($origtext ne ''))
             {
-		        if ($origtext =~ m/\(.*\),.*,.*$self->{translations}->{minutes}/)
-		        {
-		            $origtext =~ s/.*\(//;
-		            $origtext =~ s/\).*//;
-		            $origtext =~ s/\..*//;
-		            $self->{curInfo}->{original} .= $origtext;
-		        }
-		        $self->{insideOriginal} = 0;
+                if ($origtext =~ m/\(.*\),.*,.*$self->{translations}->{minutes}/)
+                {
+                    $origtext =~ s/.*\(//;
+                    $origtext =~ s/\).*//;
+                    $origtext =~ s/\..*//;
+                    $self->{curInfo}->{original} .= $origtext;
+                }
+                $self->{insideOriginal} = 0;
             }
             elsif (($self->{insideSynopsis} eq 1) && ($origtext eq 'Synopsis' || $origtext eq $self->{translations}->{description}))
             {
@@ -350,15 +350,15 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{curInfo}->{subt} = $origtext;
                 $self->{insideSubTitle} = 0;
             }
-	        elsif ($self->{insideGenre} eq 1)
-	        {
-		        if (! ($origtext =~ m/^Blu-ray/i || $origtext =~ m/[>,]/ || $origtext =~ m/^$self->{translations}->{in}/))
-		        {
-		            $origtext =~ s/\s*\(DVD.*Blu-ray\)//;
-		            $origtext = ", ".$origtext if ($self->{curInfo}->{genre});
-		            $self->{curInfo}->{genre} .= $origtext;
-		        }
-	        }
+            elsif ($self->{insideGenre} eq 1)
+            {
+                if (! ($origtext =~ m/^Blu-ray/i || $origtext =~ m/[>,]/ || $origtext =~ m/^$self->{translations}->{in}/))
+                {
+                    $origtext =~ s/\s*\(DVD.*Blu-ray\)//;
+                    $origtext = ", ".$origtext if ($self->{curInfo}->{genre});
+                    $self->{curInfo}->{genre} .= $origtext;
+                }
+            }
             elsif ($self->{insideAge} eq 1)
             {
                 $self->{curInfo}->{age} = $self->decodeAge($origtext) if ! $self->{curInfo}->{age};
@@ -376,19 +376,19 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{insideGenre}    = 1 if $origtext =~ /^$self->{translations}->{genre}$self->{fieldEnd}/i;
                 $self->{insideAge}      = 1 if $origtext =~ /^$self->{translations}->{age}$self->{fieldEnd}/i;
             }
-	        elsif ($self->{isTitle} eq 1)
-	        {
-		        $self->{curInfo}->{title} = $origtext;
-		        $self->{isTitle} = 0;
-	        }
-	        elsif ($self->{insideRatingPress})
-	        {
-	            return if (! ($origtext =~ m/$self->{translations}->{stars}/));
+            elsif ($self->{isTitle} eq 1)
+            {
+                $self->{curInfo}->{title} = $origtext;
+                $self->{isTitle} = 0;
+            }
+            elsif ($self->{insideRatingPress})
+            {
+                return if (! ($origtext =~ m/$self->{translations}->{stars}/));
                 $origtext =~ s/\s*$self->{translations}->{stars}//;
                 $origtext =~ s/,/./;
                 $self->{curInfo}->{ratingpress} = $origtext * 2;
                 $self->{insideRatingPress} = 0;
-	        }
+            }
         }
     }
 
@@ -396,6 +396,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
     {
         my $self = shift;
 
+        foreach my $field (('Actors', 'Publication'))
+        {
+            $self->{"is$field"} = 0;
+        }
         $self->{insideActors} = 0;
         $self->{insideDirector} = 0;
         $self->{insideDate} = 0;
@@ -411,6 +415,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
         $self->{insideImage} = 0;
         $self->{insideAge} = 0;
         $self->{currentName} = 0;
+        foreach my $field (('Actors', 'Publication', 'Sponsored', 'Title'))
+        {
+            $self->{"is$field"} = 0;
+        }
     }
 
     sub preProcess
