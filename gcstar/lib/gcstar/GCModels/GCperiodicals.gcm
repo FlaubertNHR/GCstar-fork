@@ -4,7 +4,7 @@ xsi:noNamespaceSchemaLocation="https://gitlab.com/Kerenoc/GCstar/raw/Test/gcstar
 name="GCperiodicals">
 
 	<lang>GCperiodicals</lang>
-  
+
 	<options>
 		<defaults>
 			<image>no.png</image>
@@ -41,6 +41,7 @@ name="GCperiodicals">
     <field default="view" label="Cover" group="main" init="" type="image" value="gcsfield6" />
     <field label="Articles" history="false" group="main" init="" label1="Article" label2="Page" label3="Résumé" type="triple list" value="gcsfield7" />
     <field label="" group="" imported="false" init="" type="number" value="gcsautoid" />
+    <field label="ISSN" value="ean" init="" type="checked text" format="0-9\- " imported="true" />
   </fields>
   <groups>
     <group id="main" label="General" />
@@ -55,15 +56,17 @@ name="GCperiodicals">
       <item expand="true" type="box">
         <item type="line">
           <item for="gcsfield6" height="150" type="value" width="150" />
-          <item cols="2" rows="4" type="frame">
+          <item cols="4" type="frame">
             <item col="0" for="gcsfield2" row="0" type="label" />
-            <item col="1" colspan="1" expand="true" for="gcsfield2" row="0" type="value" />
+            <item col="1" colspan="3" expand="true" for="gcsfield2" row="0" type="value" />
             <item col="0" for="gcsfield3" row="1" type="label" />
-            <item col="1" colspan="1" expand="true" for="gcsfield3" row="1" type="value" />
+            <item col="1" colspan="3" expand="true" for="gcsfield3" row="1" type="value" />
             <item col="0" for="gcsfield4" row="2" type="label" />
             <item col="1" colspan="1" expand="true" for="gcsfield4" row="2" type="value" />
+            <item col="2" for="ean" row="2" type="label" />
+            <item col="3" colspan="1" expand="true" for="ean" row="2" type="value" />
             <item col="0" for="gcsfield7" row="3" type="label" />
-            <item col="1" colspan="1" expand="true" for="gcsfield7" row="3" type="value" />
+            <item col="1" colspan="3" expand="true" for="gcsfield7" row="3" type="value" />
           </item>
         </item>
         <item col="0" collapsed="%gcsfield5%" colspan="3" row="0" title="Subject" type="expander">
