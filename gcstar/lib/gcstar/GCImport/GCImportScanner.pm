@@ -31,9 +31,9 @@ use GCImport::GCImportBase;
 
 {
     package GCScannerDialog;
-    
+
     use base 'GCModalDialog';
-    
+
     use XML::Simple;
     use HTML::Entities;
     use IO::Socket::INET;
@@ -59,11 +59,11 @@ use GCImport::GCImportBase;
         $scanLocation = '';
         $scanTags = '';
         $apiVersion = '0';
-        
+
         $self->{thr} = undef;
         $self->{timer} = undef;
         $self->{socket} = undef;
-        
+
         $self->{lang} = $lang;
         $self->{model} = $model;
         $self->{options} = $options;
@@ -103,10 +103,10 @@ use GCImport::GCImportBase;
         $self->setCancelLabel($lang->{Terminate});
         # $self->setOkLabel($lang->{Terminate});
         $self->get_action_area->remove(($self->get_action_area->get_children)[$self->{okPosition}]);
-        
+
         return $self;
     }
-    
+
     sub setPrevious
     {
         my ($self, $previous) = @_;
@@ -184,7 +184,7 @@ use GCImport::GCImportBase;
             $self->{socket}->write("<result><title>$previous</title></result>");
         }
     }
-    
+
     sub waitForCode
     {
         my $self = shift;
@@ -215,7 +215,7 @@ use GCImport::GCImportBase;
             }
         }
     }
-    
+
     sub clock {
         my $self = shift;
 
@@ -228,7 +228,7 @@ use GCImport::GCImportBase;
         }
         return 1;
     }
-    
+
     sub eanToIsbn
     {
         my ($self, $code) = @_;
@@ -250,7 +250,7 @@ use GCImport::GCImportBase;
     {
         my $self = shift;
         my $thr = shift;
-        
+
         $self->SUPER::show();
         $self->show_all;
         $self->showMe;
@@ -296,7 +296,7 @@ use GCImport::GCImportBase;
         my $tags = $scanTags;
         my $value = $self->{ean}->getValue;
         return "$value|$location|$tags" if $code eq 'apply';
-        
+
         Glib::Source->remove($self->{timer}) if ($self->{timer});
         $self->{socket}->close if ($self->{socket});
         $self->{serverSocket}->close if ($self->{serverSocket});
@@ -320,7 +320,7 @@ use GCImport::GCImportBase;
         my $proto = shift;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
-        
+
         bless ($self, $class);
         return $self;
     }
@@ -334,17 +334,17 @@ use GCImport::GCImportBase;
     {
         return 0;
     }
-    
+
     sub hideFileSelection
     {
         return 1;
     }
-    
+
     sub getFilePatterns
     {
        return ();
     }
-    
+
     sub checkPortField
     {
         my ($self, $data) = @_;
@@ -356,7 +356,7 @@ use GCImport::GCImportBase;
     sub getOptions
     {
         my $self = shift;
-        
+
         my $pluginsList = '';
         my $nameEAN;
         foreach (@{$self->{model}->getPluginsNames})
@@ -368,7 +368,7 @@ use GCImport::GCImportBase;
                 $nameEAN = $plugin->getEanField;
             }
         }
-        
+
         return [
             {
                 name => 'type',
@@ -439,13 +439,11 @@ use GCImport::GCImportBase;
     {
         my ($self, $file) = @_;
         my @result;
-        
+
         #First we try to get the correct plugin
         my $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$self->{options}->{plugin}};
-        $plugin->{bigPics} = $self->{options}->{parent}->{options}->bigPics;
 
         my $titleField = $self->{model}->{commonFields}->{title};
-        my $searchField = $plugin->getEanField;
         my $pass = 1; # currently only one pass supported
 
         my $i = 0;
@@ -468,7 +466,7 @@ use GCImport::GCImportBase;
                 Reuse => 1
             );
         }
-        
+
         $self->{dialog} = new GCScannerDialog($self->{options}->{parent},
                                               $self->getLang,
                                               $self->{model}->getName,
@@ -478,27 +476,27 @@ use GCImport::GCImportBase;
         my $previous = '_FIRST_';
         my $info;
         my $result;
+        my $realModel = $self->getModelName;
+        my $overwriteName = 'ean';
+        $overwriteName = 'isbn' if ($realModel eq 'GCbooks' || $realModel eq 'GCcomics');
+
         while ($result = $self->getBarCode($previous))
         {
-        	my ($search, $location, $tags) = split /\|/, $result, 3;
-            
+            $info = {};
+            my ($search, $location, $tags) = split /\|/, $result, 3;
+
             $location = $self->{options}->{location} if ! $location;
             $tags = $self->{options}->{tags} if ! $tags;
             chomp $search;
             next if ! $search;
+            $info->{$overwriteName} = $search;
             my $itemExists = 0;
             if ($self->{options}->{overwriteItems} && ! $self->{options}->{newList})
             {
                 # search if the item is already in the current ollection
                 my $allItems = $self->{model}->{parent}->{items}->{itemArray};
                 my $nbItems = scalar @{$allItems};
-                my $realModel = $self->getModelName;
-                my $overwriteName = $self->{model}->{commonFields}->{title};
-                if ($self->{moduleName} =~ m/Scanner/)
-                {
-                    $overwriteName = 'ean';
-                    $overwriteName = 'isbn' if ($realModel eq 'GCbooks' || $realModel eq 'GCcomics');
-                }
+
                 for (my $i=0; $i < $nbItems && ! $itemExists; $i++) {
                     if ($search eq @{$allItems}[$i]->{$overwriteName})
                     {
@@ -509,6 +507,11 @@ use GCImport::GCImportBase;
             }
             if (! $itemExists)
             {
+              if ($plugin)
+              {
+                my $searchField = $plugin->getEanField;
+                $plugin->{bigPics} = $self->{options}->{parent}->{options}->bigPics;
+
                 # prepare the plugin
                 $plugin->setProxy($self->{options}->{parent}->{options}->proxy);
                 $plugin->setCookieJar($self->{options}->{parent}->{options}->cookieJar);
@@ -549,40 +552,47 @@ use GCImport::GCImportBase;
                         }
                     }
                     $info = $plugin->getItemInfo;
-                    my $title = $info->{$titleField};
                     $info->{$plugin->getEanField} = $search if (! $info->{$plugin->getEanField});
                     $self->{options}->{parent}->{defaultPictureSuffix} = $plugin->getDefaultPictureSuffix;
+                    my $title = $info->{$titleField};
+
                     foreach my $field(@{$self->{model}->{managedImages}})
                     {
                         $info->{$field} = '' if $info->{$field} eq 'empty';
                         next if !$info->{$field};
                         ($info->{$field}) = $self->{options}->{parent}->downloadPicture($info->{$field}, $title);
                     }
-
-                    # Add the default value
-                    my $defaultInfo = $self->{model}->getDefaultValues;
-                    foreach my $field(keys %$defaultInfo)
-                    {
-                        next if exists $info->{$field};
-                        $info->{$field} = $defaultInfo->{$field};
-                    }
                 }
+              }
             }
-
+            # Add the default values
+            my $defaultInfo = $self->{model}->getDefaultValues;
+            $info->{$titleField} = $info->{$overwriteName} if ! defined $defaultInfo->{$overwriteName};
+            foreach my $field(keys %$defaultInfo)
+            {
+                next if exists $info->{$field};
+                $info->{$field} = $defaultInfo->{$field};
+            }
             $previous = $info->{$titleField};
+            # set location from scanner
             if ($location)
             {
                 $info->{location} = $location;
                 $info->{place} = $location if ($self->{model}->{collection}->{name} eq 'GCfilms');
                 # $self->getModelName yields an error, replaced by the full path to the name
             }
-            # option to set tags (scanner)
+            # set tags for scanner
             if ($tags)
             {
-                undef $info->{tags};
                 foreach my $tag (split /;/, $tags)
                 {
-                    push @{$info->{tags}}, [$tag];
+                    my $found = 0;
+                    foreach my $item(@{$info->{tags}})
+                    {
+                        $found = 1 if grep ( /^$tag$/, @{$item});
+                        print "\n".$item." ".$tag." ".$found;
+                    }
+                    push @{$info->{tags}}, [$tag] if ! $found;
                 }
             }
             $self->{dialog}->processResult($previous) if $socket;
@@ -592,7 +602,7 @@ use GCImport::GCImportBase;
         $socket->close if $socket;
         return \@result;
     }
-    
+
     sub getEndInfo
     {
         my $self = shift;
