@@ -24,7 +24,7 @@ name="GCperiodicals">
 		</fields>
 
 		<overlay>
-                        <image>subtle.png</image>
+            <image>subtle.png</image>
 			<paddingLeft>12</paddingLeft>
 			<paddingRight>11</paddingRight>
 			<paddingTop>12</paddingTop>
@@ -32,7 +32,7 @@ name="GCperiodicals">
 		</overlay>
 	</options>
 
-  <fields lending="false" tags="false">
+  <fields lending="true" tags="true">
     <field label="Title" group="main" init="NewItem"  type="short text" value="gcsfield1" />
     <field label="Periodical" group="main" init="" type="history text" value="gcsfield2" />
     <field label="Number" group="main" init="" type="short text" value="gcsfield3" />
@@ -51,6 +51,8 @@ name="GCperiodicals">
   </filters>
   <panels>
     <panel editable="true" label="PanelForm" name="form">
+      <item expand="true" type="notebook">
+        <item expand="true" title="Main" type="tab" value="bla">
       <item type="line">
         <item expand="true" for="gcsfield1" type="value" />
       </item>
@@ -79,6 +81,30 @@ name="GCperiodicals">
       </item>
       <item type="line">
         <item expand="true" for="deleteButton" type="special" />
+      </item>
+      </item>
+        <item title="PanelLending" type="tab" value="lending">
+          <item cols="3" rows="3" type="table">
+            <item col="0" for="borrower" row="0" type="label" />
+            <item col="1" for="borrower" row="0" type="value" />
+            <item col="2" for="mailButton" row="0" type="special" />
+            <item col="0" for="lendDate" row="1" type="label" />
+            <item col="1" for="lendDate" row="1" type="value" />
+            <item col="2" for="itemBackButton" row="1" type="special" />
+          </item>
+          <item align="left" for="borrowings" type="label" />
+          <item expand="true" type="line">
+            <item type="box" width="64" />
+            <item expand="true" for="borrowings" type="value" />
+            <item type="box" width="64" />
+          </item>
+        </item>
+        <item title="PanelTags" type="tab" value="tagpanel">
+          <item type="line">
+            <item for="favourite" type="value" />
+          </item>
+          <item expand="true" for="tags" type="value" />
+        </item>
       </item>
     </panel>
     <panel editable="false" label="PanelReadOnly" name="readonly">
