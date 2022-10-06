@@ -151,11 +151,16 @@ use GCExportImport;
         my $realModel = $self->getModelName;
 
         # Here we really know the model so we force a new list if needed
-        if (($options->{newList})
-         || ($options->{parent}->{model}->getName ne $realModel))
+        if ($options->{parent}->{model}->getName ne $realModel)
+        {
+            $self->{options}->{parent}->restoreCursor;
+            return ($self->{options}->{lang}->{ImportWrongModel},'error');
+        }
+        if ($options->{newList})
         {
             $options->{parent}->newList($realModel, $self->{modelAlreadySet}, $alreadySaved);
         }
+
 
         my $generateId = $self->generateId;
         foreach my $info(@tmpArray)

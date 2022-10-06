@@ -497,6 +497,8 @@ Logo and webdesign by le Spektre',
         'ImportDropError' => 'There was an error opening at least one file. Previous list will be reloaded.',
         'ImportGenerateId' => 'Generate identifier for each item',
         'ImportOverwriteItems' => 'Overwrite similar items',
+        'ImportWrongModel' => 'Wrong model for the imported collection',
+        
 
 #File chooser
         'FileChooserOpenFile' => 'Please select file to use',
