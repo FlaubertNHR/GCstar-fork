@@ -1345,7 +1345,7 @@ use Gtk3;
             if ($picUrl =~ m|^https?://|)
             {
                 $self->setWaitCursor($self->{lang}->{StatusGetImage});
-                GCUtils::downloadFile($picUrl, $picture, $self);
+                GCUtils::downloadFile($picUrl, $picture, $self->{options});
                 $self->restoreCursor;
 
                  # Check for file size of returned file. If it's less than 1000, we'll reject it, since it's
@@ -3609,7 +3609,6 @@ use Gtk3;
             print "\nDBG style ".$self->{style}->{name}." not ported to Gtk3, missing file ".$self->{style}->{rcFile};
         }
         $self->{AccelMapFile} = $ENV{GCS_CONFIG_HOME}.'/AccelMap';
-        $self->{agent} = 'Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0';
         $self->{ignoreString} = 'gcf_000_ignore';
         $self->{imagePrefix} = 'gcstar_';
 

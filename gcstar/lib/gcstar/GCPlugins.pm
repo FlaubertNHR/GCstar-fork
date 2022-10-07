@@ -1550,7 +1550,7 @@ sub loadAllPlugins
             $self->get_window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
             GCUtils::updateUI;
             (my $tmpFile = tmpnam) .= $suffix;
-            GCUtils::downloadFile($location, $tmpFile, $self->{parent});
+            GCUtils::downloadFile($location, $tmpFile, $self->{parent}->{options});
             $self->get_window->set_cursor(Gtk3::Gdk::Cursor->new('left_ptr'));
             $self->{parent}->launch($tmpFile, 'image', 0, $self);
             $self->{info}->{$field} = $tmpFile;

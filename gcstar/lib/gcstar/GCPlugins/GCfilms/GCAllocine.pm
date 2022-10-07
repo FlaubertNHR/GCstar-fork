@@ -456,6 +456,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{insideSerie}   = 0;
         $self->{insideCountry} = 0;
         $self->{insideField}   = 0;
+        $self->{insideOriginal}= 0;
         $self->{curName}       = undef;
         $self->{curUrl}        = undef;
         $self->{actorsCounter} = 0;

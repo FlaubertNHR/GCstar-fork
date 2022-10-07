@@ -390,7 +390,7 @@ use strict;
         $suffix = ".jpg" if (!$suffix);
         $picture .= $suffix;
 
-        GCUtils::downloadFile($pictureUrl, $picture, $self->{parent});
+        GCUtils::downloadFile($pictureUrl, $picture, $self->{parent}->{options});
         # push @{$self->{toBeRemoved}}, $picture;
         return $picture;
     }

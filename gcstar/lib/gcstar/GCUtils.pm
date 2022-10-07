@@ -582,54 +582,73 @@ sub getDisplayedImage
     return GCUtils::pathToUnix($displayedImage);
 }
 
-use LWP::UserAgent;
+use LWP::Simple qw($ua);
 use LWP::Protocol::https;
+
 sub downloadFile
 {
-    my ($url, $dest, $settings) = @_;
+    my ($url, $dest, $settings, $post, $noSave) = @_;
         my $debugPhase = 0;
-        $debugPhase = 3 if $settings->{options}->cacheWeb;
+        $debugPhase = 3 if $settings->{cacheWeb};
         $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE} if ($debugPhase eq 0);
         my $debugFile;
         $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url)
             if ($debugPhase > 0);
         my $response;
         my $result;
+        print "\nLoading page ".$url;
+        if ($post && $debugPhase > 0)
+        {
+            foreach my $postItem(@{$post})
+            {
+                $debugFile .= '_'.$postItem;
+            }
+            $debugFile =~ s/\+/_/g;
+            $debugFile =~ s/\s/_/g;
+        }        
         if ($debugPhase < 2 || (!(-f $debugFile)))
         {
-            my $browser = LWP::UserAgent->new;
-            if (!($settings->{options}->proxy =~ m/^#/))
+            if (!($settings->{proxy} =~ m/^#/))
             {
-                $browser->proxy(['http','https'], $settings->{options}->proxy);
+                $ua->proxy(['http','https'], $settings->{proxy});
             }
-            $browser->cookie_jar(HTTP::Cookies::Netscape->new(
-                'file' => $settings->{options}->cookieJar));
-            $browser->agent($settings->{agent});
-            $browser->ssl_opts(verify_hostname => 0);
-            $browser->default_headers->referer($url);
-            #$browser->get($url, ':content_file' => $dest);
-            $response = $browser->get($url);
+            $ua->cookie_jar(HTTP::Cookies::Netscape->new(
+                'file' => $settings->{cookieJar}));
+            $ua->agent('Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0');
+            $ua->ssl_opts(verify_hostname => 0);
+            $ua->default_headers->referer($url);
+            $ua->default_header('Accept-Encoding' => 'x-gzip');
+            $ua->default_header('Accept' => 'text/html, application/xml, application/json');
 
+            #$ua->get($url, ':content_file' => $dest);
+            if ($post)
+            {
+                $response = $ua->post($url, $post);
+            }
+            else
+            {
+                $response = $ua->get($url);
+            }
             
             #UnclePetros 03/07/2011:
             #code to handle correctly 301 and 302 response messages
-            if ($response->code == '301' || $response->code == '302')
+            if ($response->code == '301' || $response->code == '302' || $response->code == '308')
             {
                 my $location = $response->header("location");
-                $response = $browser->get($location);
+                $response = $ua->get($location);
             }
             if ($response->code ne '200')
             {
                 print "DownloadFile response ".$response->code." url ".$url."\n";
                 return "";
             }
-            #eval {
-            #    $result = $response->decoded_content;
-            #};
+            eval {
+                $result = $response->decoded_content;
+            } if ! $dest;
             if ($debugPhase == 1 || $debugPhase == 3)
             {
                 open DEBUG_FILE, ">:raw","$debugFile";
-                #binmode(DEBUG_FILE, ":utf8");
+                binmode(DEBUG_FILE, ":utf8") if ! $dest;
                 print DEBUG_FILE ($result || $response->content);
                 close DEBUG_FILE;
             }
@@ -641,7 +660,7 @@ sub downloadFile
             open DEBUG_FILE, "<:raw", "$debugFile";
             $result = <DEBUG_FILE>;
             close DEBUG_FILE;
-            #utf8::decode($result);
+            utf8::decode($result) if ! $dest;
         }
         if ($dest)
         {
@@ -649,10 +668,7 @@ sub downloadFile
         	print FILE $result || $response->content;
         	close FILE;
         }
-        else
-        {
-        	return $result;
-        }
+        return $result || ($response && $response->content);
 }
 
 use POSIX qw/strftime/;
