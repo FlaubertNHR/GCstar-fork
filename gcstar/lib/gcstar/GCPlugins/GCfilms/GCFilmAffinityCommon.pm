@@ -51,7 +51,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{hasUrl} = 'film' . $1 . '.html';
                 }
             }
-            elsif ($self->{searchingMovie} && $tagname eq 'a' && $attr->{href} =~ /^\/[a-z][a-z]\/(film.*)$/)
+            elsif ($self->{searchingMovie} && $tagname eq 'a' && $attr->{href} =~ /\/[a-z][a-z]\/(film.*)$/)
             {
                 my $url = $1;
                 $self->{itemIdx}++;
@@ -75,9 +75,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{isDate} = 1;
                 $self->{isMovie} = 0;
             }
-            elsif ($tagname eq 'div' && $attr->{class} eq 'z-search')
+            elsif ($tagname eq 'div' && $attr->{class} eq 'mc-info-container')
             { 
             	$self->{searchingMovie} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} eq 'mc-actions')
+            { 
+                $self->{searchingMovie} = 1;
             }
         }
         else
@@ -88,9 +92,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($tagname eq 'img')
             {
-                if ($attr->{src} =~ /^\/imgs\/countries/)
+                if ($attr->{src} =~ /\/imgs\/countries/)
                 {
-                    $self->{curInfo}->{country} = $attr->{title};
+                    $self->{curInfo}->{country} = $attr->{alt};
                 }
                 elsif ($attr->{src} =~ /pics.*filmaffinity\.com\/.*-full\.jpg/)
                 {
