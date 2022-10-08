@@ -76,11 +76,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{isMovie} = 0;
             }
             elsif ($tagname eq 'div' && $attr->{class} eq 'mc-info-container')
-            { 
-            	$self->{searchingMovie} = 1;
+            {
+                $self->{searchingMovie} = 1;
             }
             elsif ($tagname eq 'div' && $attr->{class} eq 'mc-actions')
-            { 
+            {
                 $self->{searchingMovie} = 1;
             }
         }
@@ -125,7 +125,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $tagname) = @_;
 
         $self->{inside}->{$tagname}--;
-        
+
         $self->{isTitle}  = 0 if ($self->{isTitle}  && $tagname eq 'h1');
         $self->{isMovie}  = 0 if ($self->{isMovie}  && $tagname eq 'dl');
         $self->{isGenre}  = 0 if ($self->{isGenre}  && $tagname eq 'dd');
@@ -168,7 +168,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             return if (!$origtext || $origtext =~ m/^[\.\|]$/);
             if ($self->{isMovie})
             {
-                
+
             }
             if ($self->{isTitle})
             {
@@ -223,7 +223,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                         $self->{'is'.$item} = 1;
                         return;
                     }
-                }                
+                }
             }
         }
     }
@@ -260,7 +260,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{curInfo}->{genre}  = '';
         $self->{curInfo}->{actors} = '';
 
-        
+
         return $html;
     }
 
