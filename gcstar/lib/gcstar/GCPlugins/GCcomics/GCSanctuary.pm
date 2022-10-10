@@ -1,0 +1,629 @@
+package GCPlugins::GCcomics::GCSanctuary;
+
+###################################################
+#
+#  Copyright 2005-2007 Tian
+#  Copyright 2016-2019 Garenkreiz
+#
+#  GCstar is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCstar is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCstar; if not, write to the Free Software
+#  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
+#
+###################################################
+
+use strict;
+use utf8;
+
+use GCPlugins::GCcomics::GCcomicsCommon;
+
+{
+
+	package GCPlugins::GCcomics::GCPluginSanctuary;
+
+	use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
+
+	sub start
+	{
+		my ( $self, $tagname, $attr, $attrseq, $origtext ) = @_;
+		
+		if ( $self->{parsingList} && $self->{pass} eq 1 )# partie en rapport à la page de résultats
+		{
+
+			#The interesting part to parse looks like this :
+			#<li class="row1"><a href="/manhwa-rebirth-vol-2-simple-s1397-p682.html">Rebirth #2</a> <span>Manhwa</span></li>
+			#if ( $tagname eq "a" && $attr->{href} =~ m|bdd/manga/(\d+)-| && ! $self->{isDebut} )
+            if ( $tagname eq "a" && $attr->{href} =~ m|fiche/(\d+)| && ! $self->{isDebut} )
+			{
+				$self->{isDebut} = 1;
+				$self->{itemIdx}++;
+				$self->{itemsList}[ $self->{itemIdx} ]->{nextUrl} = "http://www.sanctuary.fr/" . $attr->{href};
+				#$self->{itemsList}[ $self->{itemIdx} ]->{url} = "https://www.sanctuary.fr/fiche_serie_editions.php?id=".$1;
+				#$self->{itemsList}[ $self->{itemIdx}]->{nextUrl} = $attr->{href} = $self->{itemsList}[ $self->{itemIdx} ]->{url};
+			}
+		}
+		elsif ( $self->{parsingList} && $self->{pass} eq 2 )# partie en rapport à la page de résultats
+		{
+
+			#The interesting part to parse looks like this :
+			#<li class="row1"><a href="/manhwa-rebirth-vol-2-simple-s1397-p682.html">Rebirth #2</a> <span>Manhwa</span></li>
+			if ( $tagname eq "a" && $attr->{href} =~ m|fiche-edition-objet| )
+			{
+				$self->{isDebut} = 1;
+				my $url = "http://www.sanctuary.fr" . $attr->{href};
+				# check if item was already detected
+				for(my $idx = 0; $idx <= $self->{itemIdx};$idx++)
+				{
+					if ($url eq $self->{itemsList}[$idx]->{url})
+					{
+						return;
+					}
+				}
+				$self->{itemIdx}++;
+				$self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
+				# $self->{itemsList}[ $self->{itemIdx} ]->{url} = "https://www.sanctuary.fr/fiche_serie_editions.php?id=".$1;
+				$attr->{href} =~ m/\/(.*?)-.*-vol-(\d+)-(.*?)-s\d+-p\d+.html/;
+				$self->{itemsList}[ $self->{itemIdx} ]->{type} =  $1;
+				$self->{itemsList}[ $self->{itemIdx} ]->{volume} = $2;
+				$self->{itemsList}[ $self->{itemIdx} ]->{format} = $3;
+			}
+		}
+        elsif ( $self->{parsingList} && $self->{pass} eq 3 )# partie en rapport à la page de résultats
+        {
+
+            #The interesting part to parse looks like this :
+            #<li class="row1"><a href="/manhwa-rebirth-vol-2-simple-s1397-p682.html">Rebirth #2</a> <span>Manhwa</span></li>
+            if ( $tagname eq "a" && $attr->{href} =~ m|objet| )
+            {
+                $self->{isDebut} = 1;
+                my $url = "http://www.sanctuary.fr/" . $attr->{href};
+                # check if item was already detected
+                for(my $idx = 0; $idx <= $self->{itemIdx};$idx++)
+                {
+                    if ($url eq $self->{itemsList}[$idx]->{url})
+                    {
+                        return;
+                    }
+                }
+                $self->{itemIdx}++;
+                $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
+                # $self->{itemsList}[ $self->{itemIdx} ]->{url} = "https://www.sanctuary.fr/fiche_serie_editions.php?id=".$1;
+                $attr->{href} =~ m/\/(.*?)-.*-vol-(\d+)-(.*?)-s\d+-p\d+.html/;
+                $self->{itemsList}[ $self->{itemIdx} ]->{type} =  $1;
+                $self->{itemsList}[ $self->{itemIdx} ]->{volume} = $2;
+                $self->{itemsList}[ $self->{itemIdx} ]->{format} = $3;
+            }
+			elsif ( $tagname eq "a" && $attr->{href} =~ m|fiche_serie_editions| )# partie en rapport à la page de résultats
+			{
+				my $newUrl = "https://www.sanctuary.fr".$attr->{href};				
+				if (! ( grep { $_ eq $newUrl } @{$self->{doneUrlArray}} ))
+				{
+					push @{$self->{nextUrlArray}}, $newUrl if (! (grep  { $_ eq  $newUrl } @{$self->{nextUrlArray}} ));
+					
+				}
+			}
+			elsif ( $tagname eq "endoffile")
+			{
+				if (! defined $self->{nextUrl} && scalar $self->{nextUrlArray})
+				{
+						$self->{nextUrl} = pop @{$self->{nextUrlArray}};
+				} 
+			}			
+		}
+		else # partie en rapport à la page de l'élément
+		{
+
+			#Commencer par récupérer l'image
+			#<a target="_blank" href="/couvertures/big/rebirth1gd.jpg"><img src="/couvertures/rebirth1gd.jpg"></a>
+			if (   ( $tagname eq "a" ) && ( $attr->{href} =~ m/public\/img.*\.[jJ][pP][gG]/ ) )
+			{
+				my $response = $self->{ua}->get("http://www.sanctuary.fr" . $attr->{href});
+				if ($response->content_type =~ m/text\/html/) #la grande image n'existe pas
+				{
+					$self->{downloadThumbnail} = 1;
+				}
+				else #la grande image existe
+				{
+					$self->{curInfo}->{image} = $attr->{href};
+				}
+			}
+            elsif ( $tagname eq "a" && $attr->{href} =~ m|/bdd/manga/| && !$self->{curInfo}->{series} )
+            {
+                $self->{curInfo}->{series} = $attr->{title};
+            }
+			elsif (  ( $tagname eq "img" ) && ( $attr->{src} =~ m/img.sanctuary.*\.[jJ][pP][gG]/ ) 
+				   &&( $attr->{style} =~ m/100%/) && !$self->{curInfo}->{image} )
+			{
+				$self->{curInfo}->{image} = $attr->{src};
+				$self->{downloadThumbnail} =0;
+			}
+			#Code général détection dt et dd
+			elsif ( $tagname eq "li")
+			{
+				$self->{tagDTdetected} =1;
+			}elsif ( $tagname eq "dd")
+			{
+				$self->{tagDDdetected} =1;
+			}elsif ( $tagname eq "h5")
+			{
+				$self->{tagH5detected} =1;
+			}elsif ( $tagname eq "p" )
+			{
+				$self->{synopsisDetected} = 1 if ($attr->{style} =~ m/border-top:1px/);
+				$self->{tagPdetected} = 1;
+			}elsif ( $tagname eq "h1")
+			{
+				$self->{serieDetected} =1;
+			}elsif ( $tagname eq "a" && $attr->{href} =~m/bdd\/editeurs/)
+			{
+				$self->{publisherDetected} =1;
+			}
+			#Code pour différencier les types de titres (original /français)			
+			elsif (  ( $tagname eq "img") && ( $attr->{src} =~ m/\/design\/img\/flags/ ) && ($self->{titleDetected} == 1) )
+			{
+				$attr->{src} =~ m/\/(\d*)\.png$/;
+				if ($1 == 77)
+				{
+					$self->{titreFrancais} = 1;
+				}
+				else
+				{
+					$self->{titreFrancais} = 0;
+				}
+			}
+		}
+	}
+
+	sub end
+	{
+		my ( $self, $tagname ) = @_;
+		if ( $self->{parsingList} )# partie en rapport à la page de résultats
+		{
+			if ( ( $tagname eq "a" ) && $self->{isFin} == 1 )
+			{
+				#end of collection, next field is title
+				$self->{isFin} = 0;
+			}
+		}
+		else# partie en rapport à la page de l'élément
+		{
+			#Code général détection dt et dd
+			if ( $tagname eq "li")
+			{
+				$self->{tagDTdetected} =0;
+				$self->{tagDDdetected} =0;
+				#RAZ en cas de champ vide
+				$self->{titleDetected} =0;
+				$self->{titreFrancais} = 1;
+				$self->{publisherDetected} =0;
+				$self->{collectionDetected} =0;
+				$self->{publishdateDetected} =0;
+				$self->{costDetected} =0;
+				$self->{typeDetected} =0;
+				$self->{categoryDetected} =0;
+				$self->{genresDetected} =0;
+				$self->{scenaristeDetected} =0;
+				$self->{dessinateurDetected} =0;
+				$self->{isbnDetected} =0;
+				$self->{formatDetected} =0;
+				$self->{pagesDetected} = 0;
+			}elsif ( $tagname eq "div")#Le code à récupérer pour un titre h3 donné se trouve après la balise <\h3> donc on ne peut pas l'utiliser.
+			{
+				$self->{tagH5detected} =0;
+			}elsif ( $tagname eq "p")
+			{
+				$self->{tagPdetected} = 0;
+				#RAZ en cas de champ vide
+				$self->{synopsisDetected} =0;
+				$self->{critiquesDetected} =0;
+				$self->{reactionsDetected} =0;
+			}elsif ( $tagname eq "ul" )
+			{
+				$self->{notationDetected} = 0;
+			}
+		}
+	}
+
+	sub text
+	{
+		my ( $self, $origtext ) = @_;
+		$origtext =~ s/^\s+//;
+		$origtext =~ s/\s+$//;
+		$origtext =~ s/\n*//g;
+
+		return if ( $origtext eq '' );
+		return if ( $self->{parsingEnded} );
+
+		if ( $self->{parsingList} )# partie en rapport à la page de résultats
+		{
+			if ( $self->{isDebut} )
+			{
+				$self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext if ($self->{pass} ne 1);
+				$self->{itemsList}[ $self->{itemIdx} ]->{series} = $origtext if ($self->{pass} eq 1);
+				$self->{isDebut}								= 0;
+				$self->{isFin}									= 1;
+			}
+		}
+		else# partie en rapport à la page de l'élément
+		{
+			return if ( $origtext eq '***');
+			
+			#PublishDate
+			#<dt><label>Date de sortie:</label></dt>\n<dd>31/10/2002</dd>
+			if ( $self->{tagDTdetected} == 1 )
+			{
+				$self->{tagDTdetected} = 0;
+				#Title
+				#<dt><label>Titre <img src="/design/img/flags/112.png"></label></dt><dd>&#37507;&#22818; Last Order </dd><dt><label>Titre <img src="/design/img/flags/77.png"></label></dt><dd>Gunnm Last Order</dd>
+				if ($origtext =~ m/^Titre/)
+				{
+					$self->{titleDetected} =1;
+				}
+				elsif ($origtext =~ m/^Volume/)
+				{
+					$self->{volumeDetected} =1;
+				}
+
+				elsif ($origtext =~ m/^Label/)
+				{
+					$self->{collectionDetected} =1;
+				}
+				elsif ($origtext =~ m/^Prix/)
+				{
+					$self->{costDetected} =1;
+				}
+				elsif ($origtext =~ m/^Type/)
+				{
+					$self->{typeDetected} =1;
+				}
+				elsif ($origtext =~ m/^Catégorie/)
+				{
+					$self->{categoryDetected} =1;
+				}
+				#Genres [NOTE: pas d'accès aux tags alors je le mets dans synopsis]
+				elsif ($origtext =~ m/^Genres/)
+				{
+					$self->{genresDetected} =1;
+				}
+				#scenariste  [de la fiche série]
+				elsif ($origtext =~ m/^Sc.*nariste/)
+				{
+					$self->{scenaristeDetected} =1;
+				}
+				#dessinateur  [de la fiche série]
+				elsif ($origtext =~ m/^Dessinateur/)
+				{
+					$self->{dessinateurDetected} =1;
+				}
+				elsif ($origtext =~ m/^EAN/)
+				{
+					$self->{isbnDetected} =1;
+				}
+				elsif ($origtext =~ m/^Format/)
+				{
+					$self->{formatDetected} =1;
+				}	
+				elsif ($origtext =~ m/^Pages/)
+				{
+					$self->{pagesDetected} =1;
+				}   
+				elsif ($origtext =~ m/^Date parution/)
+				{
+					$self->{publishdateDetected} =1;
+				}
+			}
+			elsif ($origtext eq 'Les experts')
+			{
+				$self->{notationDetected} = 1;
+			}
+			elsif ($self->{serieDetected} == 1)
+			{
+                $self->{curInfo}->{title} = $origtext if !$self->{curInfo}->{title};
+				if ($origtext =~ m/^(.*)\s\s*(\d\d*)\s\s\(*.*\)$/)
+				{ 
+					$origtext = $1;
+				}
+				$self->{curInfo}->{series} = $origtext if !$self->{curInfo}->{series};
+				$self->{serieDetected} = 0;
+			}
+			elsif ($self->{scenaristeDetected} == 1)
+			{
+				$self->{curInfo}->{writer} = $origtext;
+			}
+			elsif ($self->{dessinateurDetected} == 1)
+			{
+				$self->{curInfo}->{illustrator} = $origtext;
+			}
+			elsif ($self->{publisherDetected} == 1)
+			{
+				$self->{curInfo}->{publisher} = $origtext;
+			}
+			elsif ($self->{publishdateDetected} == 1)
+			{
+				$self->{curInfo}->{publishdate} = $self->decodeDate($origtext);
+			}
+			elsif ($self->{titleDetected} == 1)
+			{
+				$origtext =~ m/^\s*(.*?)\s*$/;
+				if ($self->{titreFrancais} == 1)
+				{
+					#$self->{curInfo}->{title} =  $1; #Je désactive le titre car c'est le même que la série
+					$self->{curInfo}->{title} =  $1;
+				}
+				else
+				{
+					$self->{curInfo}->{synopsis} .= "Titre original :".$1."\n";
+				}
+				$self->{titleDetected} = 0;
+			}
+			elsif ($self->{volumeDetected} == 1)
+			{
+				$origtext =~ m/^(\d*)\//;
+				$self->{curInfo}->{volume} = $1;
+				$self->{volumeDetected} =0;
+			}
+			elsif ($self->{collectionDetected} == 1)
+			{
+				$self->{curInfo}->{collection} = $origtext;
+				$self->{collectionDetected} =0;
+			}
+			elsif ($self->{costDetected} == 1)
+			{
+				$origtext =~ s/,/./;
+				$origtext =~ m/^\s*(\d*\.\d*)/;
+				$self->{curInfo}->{cost} = $1;
+			}
+			elsif ($self->{typeDetected} == 1)
+			{
+				$self->{curInfo}->{type} = $origtext;
+			}
+			elsif ($self->{categoryDetected} == 1)
+			{
+				$self->{curInfo}->{category} = $origtext;
+			}
+			elsif ($self->{genresDetected} > 0)
+			{
+				$origtext =~ m/^\s*(.*?)\s*$/;
+				return if ($1 eq ',');
+				if ($self->{genresDetected} eq 1)
+				{
+					$self->{curInfo}->{synopsis} .= "Genres : ";
+					$self->{genresDetected} = 2;
+				} 
+				else
+				{
+					$self->{curInfo}->{synopsis} .= ", ";
+				}             
+				$self->{curInfo}->{synopsis} .= $1;
+			}
+			elsif ($self->{isbnDetected} == 1)
+			{
+				$origtext =~ m/^\s*(.*?)\s*$/;
+				$self->{curInfo}->{isbn} = $1;
+			}
+			elsif ($self->{formatDetected} == 1)
+			{
+				$origtext =~ m/^\s*(.*?)\s*$/;
+				$self->{curInfo}->{format} = $1;
+			}
+			elsif ($self->{pagesDetected} == 1)
+			{
+				$origtext =~ m/^\s*(\d*?)\s*$/;
+				$self->{curInfo}->{numberboards} = $1;
+			}
+			elsif ( $self->{tagH5detected} == 1 )
+			{
+				#Code détection synopsis
+				# <h3><span>Synopsis</span></h3>
+				if ($origtext =~ m/^Synopsis/)
+				{
+					$self->{synopsisDetected} =1;
+					$self->{curInfo}->{synopsis} .= "Synopsis :\n"
+				}
+				#Code détection critiques
+				#<h3>Critiques du staff</h3>
+				elsif ($origtext =~ m/^Critiques du staff/)
+				{
+					$self->{critiquesDetected} =1;
+					$self->{curInfo}->{synopsis} .= "\n\nCritiques du staff : ";
+				}
+			#Réactions désactivées car pas super intéressant
+			#	#Code détection reactions
+			#	#<h3>Réactions</h3>
+			#	elsif ($origtext =~ m/^Réactions/)
+			#	{
+			#		$self->{reactionsDetected} =1;
+			#		$self->{curInfo}->{synopsis} .= "\n\nRéactions :\n";
+			#	}
+			}
+			elsif ($self->{synopsisDetected} == 1)
+			{
+				$origtext =~ m/^\s*(.*?)\s*$/;
+				$self->{curInfo}->{synopsis} .= "\n\n".$1;
+				$self->{genresDetected} =0;
+				$self->{synopsisDetected} = 0;
+			}elsif ($self->{critiquesDetected} == 1)
+			{
+				$origtext =~ m/^\s*(.*?)\s*$/;
+				$self->{curInfo}->{synopsis} .= "\n" if ($self->{tagPdetected});
+				$self->{curInfo}->{synopsis} .= $1." ";
+				$self->{genresDetected} =0;
+			}
+			elsif ($self->{notationDetected} eq 1)
+			{
+				$origtext =~ m/^(\d*\.?\d*)/;
+				$self->{curInfo}->{rating} = $1;
+				$self->{notationDetected} = 0;
+				
+				#Récupération du format dans l'adresse de la page.
+				#http://www.sanctuary.fr/manga-duds-hunt-vol-1-simple-s1169-p1477.html
+				#Peut être fait dès que webPage est renseigné, placé ici pour être sûr de n'être lancé qu'une seule fois.
+				$self->{curInfo}->{webPage} =~ m/vol-\d+-(.*?)-s\d+-p\d+\.html/;
+				$self->{curInfo}->{format} = $1;
+			}			#Réactions désactivées car pas super intéressant
+			#	elsif ($self->{reactionsDetected} == 1)
+			#	{
+			#		$origtext =~ m/^\s*(.*?)\s*$/;
+			#		$self->{curInfo}->{synopsis} .= $1."\n";
+			#		$self->{genresDetected} =0;
+			#	}
+		}
+	}
+
+	sub new
+	{
+		my $proto = shift;
+		my $class = ref($proto) || $proto;
+		my $self  = $class->SUPER::new();
+		bless( $self, $class );
+#pour la recherche: 
+#		$self->{hasField} = {
+#			series => 1,
+#			title  => 1,
+#			volume => 1,
+#		};
+		$self->{hasField} = {
+			title   => 1,
+			type   => 1,
+			format => 1,
+			volume => 1,
+			series => 1
+		};
+
+		$self->{itemIdx} = 0;
+		$self->{downloadThumbnail} = 0;
+		$self->{tagDTdetected} =0;
+		$self->{tagDDdetected} =0;
+		$self->{tagH5detected} =0;
+		$self->{tagPdetected} =0;
+		$self->{titleDetected} =0;
+		$self->{serieDetected} =0;
+		$self->{titreFrancais} = 1;#défaut francais
+		$self->{publisherDetected} =0;
+		$self->{collectionDetected} =0;
+		$self->{publishdateDetected} =0;
+		$self->{costDetected} =0;
+		$self->{typeDetected} =0;
+		$self->{categoryDetected} =0;
+		$self->{genresDetected} =0;
+		$self->{synopsisDetected} =0;
+		$self->{critiquesDetected} =0;
+		$self->{reactionsDetected} =0;
+		$self->{scenaristeDetected} =0;
+		$self->{dessinateurDetected} =0;
+		$self->{notationDetected} = 0;
+		$self->{isbnDetected} = 0;
+		$self->{formatDetected} = 0;
+		$self->{pagesDetected} = 0;
+		
+		$self->{nextUrlArray} = [];
+		$self->{doneUrlArray} = [];
+		
+		return $self;
+	}
+
+	sub preProcess
+	{
+		my ( $self, $html ) = @_;
+
+		if ( $self->{parsingList} && $self->{pass} eq 1) # partie en rapport à la page de résultats 
+		{
+			#keep only Volumes
+			#$html =~ m/<h1>Recherche(.*?)<div id="sidebar"/s;
+			#$html = $1;
+		}
+		elsif ( $self->{parsingList} ) # partie en rapport à la page de l'élément
+		{
+			#$html =~ m/(<h1.*?)<div id="sidebar"/s;
+			#$html = $1."<endoffile> EOF </endoffile>";
+		}
+
+
+		if ($self->{nextUrl} && ! (grep {$_ eq $self->{nextUrl} } @{$self->{doneUrlArray}}))
+		{
+			push @{$self->{doneUrlArray}}, $self->{nextUrl} ;
+		}
+		undef $self->{nextUrl};
+		return $html;
+	}
+
+	sub decodeDate
+	{
+		my ($self, $date) = @_;
+
+		# date déjà dans le bon format
+		return $date if ($date =~ m|/.*/|);
+
+		$date = GCUtils::strToTime($date,"%a %e %b %Y","FR");
+		return GCUtils::strToTime($date,"%B %Y","FR");
+	}
+	sub getSearchUrl
+	{
+		my ( $self, $word ) = @_;
+		$word =~ s/\+\+*/\+/g;
+		return ('https://www.sanctuary.fr/index.php?page=recherche-resultats',['recherche' => $word]);
+        return 'https://www.sanctuary.fr/recherche.php?term='.$word;
+        return ('https://www.sanctuary.fr/recherche.php?keywords='.$word, ['keywords' => $word]);
+
+	}
+
+	sub getItemUrl
+	{
+		my ( $self, $url ) = @_;
+	#Je fais le pari que cette partie n'est pas utilisée
+	#	my @array = split( /#/, $url );
+	#	$self->{site_internal_id} = $array[1];
+
+		return $url if $url =~ /^http/;
+		return "http://www.sanctuary.fr" . $url;
+	}
+
+	sub getNumberPasses
+	{
+		return 3;
+	}
+
+	sub getReturnedFields
+	{
+		my $self = shift;
+
+		if ($self->{pass} == 1)
+		{
+			$self->{hasField} = {series => 1,};
+		}
+		else
+		{
+			$self->{hasField} = {
+				title  => 1,
+				volume => 1,
+				format => 1,
+			};
+		}
+	}
+
+	sub getName
+	{
+		return "Sanctuary";
+	}
+
+	sub getAuthor
+	{
+		return 'Biggriffon';
+	}
+
+	sub getLang
+	{
+		return 'FR';
+	}
+}
+
+1;
