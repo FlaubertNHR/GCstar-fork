@@ -135,6 +135,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             {
                 $self->{dessinateurDetected} = 1 if ($attr->{id} eq "dessinateur");
                 $self->{scenaristeDetected} = 1 if ($attr->{id} eq "scenariste");
+                $self->{publisherDetected} = 1 if ($attr->{class} eq "type");
+                $self->{publishdateDetected} = 1 if ($attr->{class} eq "type");
             }
             elsif ( $tagname eq "a" && $attr->{href} =~ m|personne| && $self->{scenaristeDetected})    
             {
@@ -152,10 +154,14 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			}elsif ( $tagname eq "h1")
 			{
 				$self->{serieDetected} =1;
-			}elsif ( $tagname eq "a" && $attr->{href} =~m/bdd\/editeurs/)
+			}elsif ( $tagname eq "a" && $attr->{href} =~m/editeur/ && $self->{publisherDetected})
 			{
-				$self->{publisherDetected} =1;
+				$self->{publisherDetected} = 2;
 			}
+			elsif ( $tagname eq "i" && $attr->{class} =~m/calendar/ && $self->{publishdateDetected})
+            {
+                $self->{publishdateDetected} = 2;
+            }
 			#Code pour différencier les types de titres (original /français)			
 			elsif (  ( $tagname eq "img") && ( $attr->{src} =~ m/\/design\/img\/flags/ ) && ($self->{titleDetected} == 1) )
 			{
@@ -301,10 +307,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				{
 					$self->{pagesDetected} =1;
 				}   
-				elsif ($origtext =~ m/^Date parution/)
-				{
-					$self->{publishdateDetected} =1;
-				}
 			}
 			elsif ($origtext eq 'Les experts')
 			{
@@ -328,11 +330,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			{
 				$self->{curInfo}->{illustrator} = $origtext;
 			}
-			elsif ($self->{publisherDetected} == 1)
+			elsif ($self->{publisherDetected} == 2)
 			{
 				$self->{curInfo}->{publisher} = $origtext;
 			}
-			elsif ($self->{publishdateDetected} == 1)
+			elsif ($self->{publishdateDetected} == 2)
 			{
 				$self->{curInfo}->{publishdate} = $self->decodeDate($origtext);
 			}
