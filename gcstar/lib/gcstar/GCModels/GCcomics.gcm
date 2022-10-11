@@ -26,6 +26,7 @@ name="GCcomics">
 				<field>type</field>
 				<field>format</field>
 				<field>publishdate</field>
+                <field>publisher</field>
 			</results>
 		</fields>
 
