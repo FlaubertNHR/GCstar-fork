@@ -71,7 +71,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                 );
 
                 # Need to grab the banners info too
-                my $response = $ua->get('http://www.thetvdb.com/api/A8CC4AF70D0385F3/series/'.$xml->{Episode}[0]->{seriesid}.'/banners.xml');
+                my $response = $self->{ua}->get('http://www.thetvdb.com/api/A8CC4AF70D0385F3/series/'.$xml->{Episode}[0]->{seriesid}.'/banners.xml');
                 my $result;
                 eval {
                     $result = $response->decoded_content;
@@ -173,7 +173,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                 );
 
                 # Need to grab the banners info too
-                my $response = $ua->get('http://www.thetvdb.com/api/A8CC4AF70D0385F3/series/'.$self->{seriesid}.'/banners.xml');
+                my $response = $self->{ua}->get('http://www.thetvdb.com/api/A8CC4AF70D0385F3/series/'.$self->{seriesid}.'/banners.xml');
                 my $result;
                 eval {
                     $result = $response->decoded_content;

@@ -30,8 +30,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
 	package GCPlugins::GCcomics::GCPluginmangasanctuary;
 
-	use LWP::Simple qw($ua);
-
 	use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
 
 	sub start
@@ -101,7 +99,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			#<a target="_blank" href="/couvertures/big/rebirth1gd.jpg"><img src="/couvertures/rebirth1gd.jpg"></a>
 			if (   ( $tagname eq "a" ) && ( $attr->{href} =~ m/public\/img.*\.[jJ][pP][gG]/ ) )
 			{
-				my $response = $ua->get("http://www.manga-sanctuary.com" . $attr->{href});
+				my $response = $self->{ua}->get("http://www.manga-sanctuary.com" . $attr->{href});
 				if ($response->content_type =~ m/text\/html/) #la grande image n'existe pas
 				{
 					$self->{downloadThumbnail} = 1;

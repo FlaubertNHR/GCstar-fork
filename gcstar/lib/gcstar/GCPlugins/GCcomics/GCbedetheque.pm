@@ -34,8 +34,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
 
-    use LWP::Simple qw($ua);
-
     sub getSearchUrl
     {
         my ( $self, $word ) = @_;
@@ -107,9 +105,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         my $self  = $class->SUPER::new();
         bless( $self, $class );
 
-        $ua->default_header('Referer' => 'http://www.bedetheque.com');
-        $self->{ua} = $ua;
-
+        $self->{ua}->default_header('Referer' => 'http://www.bedetheque.com');
 
         $self->{hasField} = {
             series => 1,

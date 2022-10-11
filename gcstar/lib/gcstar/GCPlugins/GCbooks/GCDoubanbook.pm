@@ -33,7 +33,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
     use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
     use XML::Simple;
     use Encode;
-    use LWP::Simple qw($ua);
 
     sub parse
     {

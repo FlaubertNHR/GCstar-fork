@@ -33,7 +33,6 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     use base qw(GCPlugins::GCmusics::GCmusicsPluginsBase);
     use XML::Simple;
     use Encode;
-	use LWP::Simple qw($ua);
 
     sub parse
     {

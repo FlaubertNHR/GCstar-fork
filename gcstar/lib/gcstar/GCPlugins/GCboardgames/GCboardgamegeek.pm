@@ -32,7 +32,6 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     
     use base qw(GCPlugins::GCboardgames::GCboardgamesPluginsBase);
 
-    use LWP::Simple qw($ua);
     use XML::Simple;
     use HTML::Entities;
     use Encode;

@@ -32,7 +32,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
 
-    use LWP::Simple qw($ua);
     use JSON qw( decode_json );
 
     sub new

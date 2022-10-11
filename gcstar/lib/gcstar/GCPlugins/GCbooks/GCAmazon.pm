@@ -36,7 +36,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
     use base ('GCPlugins::GCbooks::GCbooksPluginsBase', 'GCPlugins::GCstar::GCPluginAmazonCommon');
     use XML::Simple;
-    use LWP::Simple qw($ua);
     use Encode;
     use HTML::Entities;
     use GCUtils;

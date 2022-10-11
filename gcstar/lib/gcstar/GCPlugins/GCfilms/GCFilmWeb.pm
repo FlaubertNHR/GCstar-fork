@@ -322,7 +322,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $word) = @_;
 
         # Grab the home page first to receive a fresh, valid cookie
-        my $response = $ua->get('http://www.filmweb.pl/');
+        my $response = $self->{ua}->get('http://www.filmweb.pl/');
 
         return "http://www.filmweb.pl/search?q=$word";
     }

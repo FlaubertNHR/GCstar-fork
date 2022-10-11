@@ -113,7 +113,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                 );
 
                 # Need to grab the generic series info too
-                my $response = $ua->get('http://www.thetvdb.com/api/A8CC4AF70D0385F3/series/'.$xml->{Episode}[0]->{seriesid}.'/'.$self->siteLanguage().'.xml');
+                my $response = $self->{ua}->get('http://www.thetvdb.com/api/A8CC4AF70D0385F3/series/'.$xml->{Episode}[0]->{seriesid}.'/'.$self->siteLanguage().'.xml');
                 my $result;
                 eval {
                     $result = $response->decoded_content;
