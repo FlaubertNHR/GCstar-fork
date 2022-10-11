@@ -3,7 +3,7 @@ package GCPlugins::GCcomics::GCSanctuary;
 ###################################################
 #
 #  Copyright 2005-2007 Tian
-#  Copyright 2016-2019 Garenkreiz
+#  Copyright 2016-2022 Garenkreiz
 #
 #  GCstar is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
@@ -36,27 +36,26 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 	{
 		my ( $self, $tagname, $attr, $attrseq, $origtext ) = @_;
 		
-		if ( $self->{parsingList} && $self->{pass} eq 1 )# partie en rapport à la page de résultats
+		
+		if ( $self->{parsingList} )# partie en rapport à la page de résultats
 		{
-
-			#The interesting part to parse looks like this :
-			#<li class="row1"><a href="/manhwa-rebirth-vol-2-simple-s1397-p682.html">Rebirth #2</a> <span>Manhwa</span></li>
-			#if ( $tagname eq "a" && $attr->{href} =~ m|bdd/manga/(\d+)-| && ! $self->{isDebut} )
-            if ( $tagname eq "a" && $attr->{href} =~ m|fiche/(\d+)| && ! $self->{isDebut} )
+			if ($tagname eq 'html' && $self->{loadedUrl} =~ m|fiche/| )
+		    {
+			    $self->{pass} = 2 ;
+		    }
+		    elsif ($tagname eq 'html' && $self->{loadedUrl} =~ m|objet/| )
+		    {
+			    $self->{itemIdx}++;
+			    $self->{itemList}[ $self->{itemIdx } ]->{nextUrl} = $self->{loadedUrl};
+			    $self->{pass} = 3;
+		    }	
+		    elsif ( $tagname eq "a" && $attr->{href} =~ m|fiche/(\d+)| && $self->{pass} eq 1 && ! $self->{isDebut} )
 			{
 				$self->{isDebut} = 1;
 				$self->{itemIdx}++;
 				$self->{itemsList}[ $self->{itemIdx} ]->{nextUrl} = "http://www.sanctuary.fr/" . $attr->{href};
-				#$self->{itemsList}[ $self->{itemIdx} ]->{url} = "https://www.sanctuary.fr/fiche_serie_editions.php?id=".$1;
-				#$self->{itemsList}[ $self->{itemIdx}]->{nextUrl} = $attr->{href} = $self->{itemsList}[ $self->{itemIdx} ]->{url};
 			}
-		}
-		elsif ( $self->{parsingList} && $self->{pass} eq 2 )# partie en rapport à la page de résultats
-		{
-
-			#The interesting part to parse looks like this :
-			#<li class="row1"><a href="/manhwa-rebirth-vol-2-simple-s1397-p682.html">Rebirth #2</a> <span>Manhwa</span></li>
-			if ( $tagname eq "a" && $attr->{href} =~ m|fiche-edition-objet| )
+			elsif ( $tagname eq "a" && $attr->{href} =~ m|fiche-edition-objet| )
 			{
 				$self->{isDebut} = 1;
 				my $url = "http://www.sanctuary.fr" . $attr->{href};
@@ -70,19 +69,12 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				}
 				$self->{itemIdx}++;
 				$self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
-				# $self->{itemsList}[ $self->{itemIdx} ]->{url} = "https://www.sanctuary.fr/fiche_serie_editions.php?id=".$1;
 				$attr->{href} =~ m/\/(.*?)-.*-vol-(\d+)-(.*?)-s\d+-p\d+.html/;
 				$self->{itemsList}[ $self->{itemIdx} ]->{type} =  $1;
 				$self->{itemsList}[ $self->{itemIdx} ]->{volume} = $2;
 				$self->{itemsList}[ $self->{itemIdx} ]->{format} = $3;
 			}
-		}
-        elsif ( $self->{parsingList} && $self->{pass} eq 3 )# partie en rapport à la page de résultats
-        {
-
-            #The interesting part to parse looks like this :
-            #<li class="row1"><a href="/manhwa-rebirth-vol-2-simple-s1397-p682.html">Rebirth #2</a> <span>Manhwa</span></li>
-            if ( $tagname eq "a" && $attr->{href} =~ m|objet| )
+			elsif ( $tagname eq "a" && $attr->{href} =~ m|objet| )    
             {
                 $self->{isDebut} = 1;
                 my $url = "http://www.sanctuary.fr/" . $attr->{href};
@@ -96,7 +88,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 }
                 $self->{itemIdx}++;
                 $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
-                # $self->{itemsList}[ $self->{itemIdx} ]->{url} = "https://www.sanctuary.fr/fiche_serie_editions.php?id=".$1;
                 $attr->{href} =~ m/\/(.*?)-.*-vol-(\d+)-(.*?)-s\d+-p\d+.html/;
                 $self->{itemsList}[ $self->{itemIdx} ]->{type} =  $1;
                 $self->{itemsList}[ $self->{itemIdx} ]->{volume} = $2;
@@ -121,24 +112,13 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 		}
 		else # partie en rapport à la page de l'élément
 		{
-
-			#Commencer par récupérer l'image
-			#<a target="_blank" href="/couvertures/big/rebirth1gd.jpg"><img src="/couvertures/rebirth1gd.jpg"></a>
-			if (   ( $tagname eq "a" ) && ( $attr->{href} =~ m/public\/img.*\.[jJ][pP][gG]/ ) )
+			if ( ! $self->{curInfo}->{image} && $tagname eq "img" && $attr->{src} =~ m|objet| )
 			{
-				my $response = $self->{ua}->get("http://www.sanctuary.fr" . $attr->{href});
-				if ($response->content_type =~ m/text\/html/) #la grande image n'existe pas
-				{
-					$self->{downloadThumbnail} = 1;
-				}
-				else #la grande image existe
-				{
-					$self->{curInfo}->{image} = $attr->{href};
-				}
+				$self->{curInfo}->{image} = $attr->{src};
 			}
-            elsif ( $tagname eq "a" && $attr->{href} =~ m|/bdd/manga/| && !$self->{curInfo}->{series} )
+            elsif ( $tagname eq "a" && $attr->{href} =~ m|/fiche/| && !$self->{curInfo}->{series} )
             {
-                $self->{curInfo}->{series} = $attr->{title};
+                $self->{titleDetected} = 1;
             }
 			elsif (  ( $tagname eq "img" ) && ( $attr->{src} =~ m/img.sanctuary.*\.[jJ][pP][gG]/ ) 
 				   &&( $attr->{style} =~ m/100%/) && !$self->{curInfo}->{image} )
@@ -180,6 +160,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 					$self->{titreFrancais} = 0;
 				}
 			}
+			elsif ($tagname eq 'span')
+			{ 
+				$self->{titleDetected} = 0;
+			}
 		}
 	}
 
@@ -191,7 +175,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			if ( ( $tagname eq "a" ) && $self->{isFin} == 1 )
 			{
 				#end of collection, next field is title
-				$self->{isFin} = 0;
+				$self->{isFin} = 2;
 			}
 		}
 		else# partie en rapport à la page de l'élément
@@ -249,9 +233,14 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			{
 				$self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext if ($self->{pass} ne 1);
 				$self->{itemsList}[ $self->{itemIdx} ]->{series} = $origtext if ($self->{pass} eq 1);
-				$self->{isDebut}								= 0;
-				$self->{isFin}									= 1;
+				$self->{isDebut} = 0;
+				$self->{isFin} = 1;
 			}
+			elsif ( $self->{isFin} eq 2 && $self->{pass} eq 1)
+            {
+                $self->{itemIdx}-- if $origtext ne 'Manga' && $origtext ne 'BD';
+                $self->{isFin} = 0;
+            }
 		}
 		else# partie en rapport à la page de l'élément
 		{
@@ -353,18 +342,14 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			}
 			elsif ($self->{titleDetected} == 1)
 			{
-				$origtext =~ m/^\s*(.*?)\s*$/;
-				if ($self->{titreFrancais} == 1)
-				{
-					#$self->{curInfo}->{title} =  $1; #Je désactive le titre car c'est le même que la série
-					$self->{curInfo}->{title} =  $1;
-				}
-				else
-				{
-					$self->{curInfo}->{synopsis} .= "Titre original :".$1."\n";
-				}
-				$self->{titleDetected} = 0;
+				$self->{curInfo}->{series} =  $origtext;
+				$self->{titleDetected} = 2;
 			}
+            elsif ($self->{titleDetected} == 2)
+            {
+                $self->{curInfo}->{volume} =  $origtext;
+                $self->{titleDetected} = 0;
+            }
 			elsif ($self->{volumeDetected} == 1)
 			{
 				$origtext =~ m/^(\d*)\//;
@@ -492,7 +477,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 #			volume => 1,
 #		};
 		$self->{hasField} = {
-			title   => 1,
+			series => 1,
+			title  => 1,
 			type   => 1,
 			format => 1,
 			volume => 1,
@@ -535,18 +521,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 	{
 		my ( $self, $html ) = @_;
 
-		if ( $self->{parsingList} && $self->{pass} eq 1) # partie en rapport à la page de résultats 
-		{
-			#keep only Volumes
-			#$html =~ m/<h1>Recherche(.*?)<div id="sidebar"/s;
-			#$html = $1;
-		}
-		elsif ( $self->{parsingList} ) # partie en rapport à la page de l'élément
-		{
-			#$html =~ m/(<h1.*?)<div id="sidebar"/s;
-			#$html = $1."<endoffile> EOF </endoffile>";
-		}
-
+        $self->{isFin} = 0;
 
 		if ($self->{nextUrl} && ! (grep {$_ eq $self->{nextUrl} } @{$self->{doneUrlArray}}))
 		{
@@ -596,9 +571,14 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 	{
 		my $self = shift;
 
-		if ($self->{pass} == 1)
+		if ($self->{pass} ne 3)
 		{
-			$self->{hasField} = {series => 1,};
+			$self->{hasField} = {
+				series => 1,
+			    title  => 1,
+                volume => 1,
+                format => 1,
+			};
 		}
 		else
 		{
