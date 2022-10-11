@@ -120,6 +120,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             {
                 $self->{titleDetected} = 1;
             }
+            elsif ( $tagname eq "a" && $attr->{href} =~ m|page=genre| )    
+            {
+                $self->{genresDetected} = 1;
+            }
 			elsif (  ( $tagname eq "img" ) && ( $attr->{src} =~ m/img.sanctuary.*\.[jJ][pP][gG]/ ) 
 				   &&( $attr->{style} =~ m/100%/) && !$self->{curInfo}->{image} )
 			{
@@ -127,10 +131,16 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				$self->{downloadThumbnail} =0;
 			}
 			#Code général détection dt et dd
-			elsif ( $tagname eq "li")
-			{
-				$self->{tagDTdetected} =1;
-			}elsif ( $tagname eq "dd")
+            elsif ( $tagname eq "li" )
+            {
+                $self->{dessinateurDetected} = 1 if ($attr->{id} eq "dessinateur");
+                $self->{scenaristeDetected} = 1 if ($attr->{id} eq "scenariste");
+            }
+            elsif ( $tagname eq "a" && $attr->{href} =~ m|personne| && $self->{scenaristeDetected})    
+            {
+                $self->{scenaristeDetected} = 2;
+            }
+            elsif ( $tagname eq "dd")
 			{
 				$self->{tagDDdetected} =1;
 			}elsif ( $tagname eq "h5")
@@ -138,8 +148,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				$self->{tagH5detected} =1;
 			}elsif ( $tagname eq "p" )
 			{
-				$self->{synopsisDetected} = 1 if ($attr->{style} =~ m/border-top:1px/);
-				$self->{tagPdetected} = 1;
+				$self->{synopsisDetected} = 1 if ($attr->{id} eq "synopsis");
 			}elsif ( $tagname eq "h1")
 			{
 				$self->{serieDetected} =1;
@@ -180,8 +189,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 		}
 		else# partie en rapport à la page de l'élément
 		{
-			#Code général détection dt et dd
-			if ( $tagname eq "li")
+			if ($tagname eq 'a')
+			{ 
+				$self->{genresDetected} = 0;
+			}
+			elsif ( $tagname eq "li")
 			{
 				$self->{tagDTdetected} =0;
 				$self->{tagDDdetected} =0;
@@ -194,7 +206,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				$self->{costDetected} =0;
 				$self->{typeDetected} =0;
 				$self->{categoryDetected} =0;
-				$self->{genresDetected} =0;
 				$self->{scenaristeDetected} =0;
 				$self->{dessinateurDetected} =0;
 				$self->{isbnDetected} =0;
@@ -278,21 +289,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				{
 					$self->{categoryDetected} =1;
 				}
-				#Genres [NOTE: pas d'accès aux tags alors je le mets dans synopsis]
-				elsif ($origtext =~ m/^Genres/)
-				{
-					$self->{genresDetected} =1;
-				}
-				#scenariste  [de la fiche série]
-				elsif ($origtext =~ m/^Sc.*nariste/)
-				{
-					$self->{scenaristeDetected} =1;
-				}
-				#dessinateur  [de la fiche série]
-				elsif ($origtext =~ m/^Dessinateur/)
-				{
-					$self->{dessinateurDetected} =1;
-				}
 				elsif ($origtext =~ m/^EAN/)
 				{
 					$self->{isbnDetected} =1;
@@ -324,7 +320,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				$self->{curInfo}->{series} = $origtext if !$self->{curInfo}->{series};
 				$self->{serieDetected} = 0;
 			}
-			elsif ($self->{scenaristeDetected} == 1)
+			elsif ($self->{scenaristeDetected} == 2)
 			{
 				$self->{curInfo}->{writer} = $origtext;
 			}
@@ -375,20 +371,19 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			{
 				$self->{curInfo}->{category} = $origtext;
 			}
-			elsif ($self->{genresDetected} > 0)
+			elsif ($self->{genresDetected})
 			{
-				$origtext =~ m/^\s*(.*?)\s*$/;
-				return if ($1 eq ',');
-				if ($self->{genresDetected} eq 1)
-				{
-					$self->{curInfo}->{synopsis} .= "Genres : ";
-					$self->{genresDetected} = 2;
-				} 
-				else
+				# no dedicated field for genre
+				if ($self->{curInfo}->{synopsis} =~ m/Genres : /)
 				{
 					$self->{curInfo}->{synopsis} .= ", ";
-				}             
-				$self->{curInfo}->{synopsis} .= $1;
+				}
+				else
+				{
+                    $self->{curInfo}->{synopsis} .= "Genres : ";
+					
+				}
+				$self->{curInfo}->{synopsis} .= $origtext; 
 			}
 			elsif ($self->{isbnDetected} == 1)
 			{
@@ -434,14 +429,12 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			{
 				$origtext =~ m/^\s*(.*?)\s*$/;
 				$self->{curInfo}->{synopsis} .= "\n\n".$1;
-				$self->{genresDetected} =0;
 				$self->{synopsisDetected} = 0;
 			}elsif ($self->{critiquesDetected} == 1)
 			{
 				$origtext =~ m/^\s*(.*?)\s*$/;
 				$self->{curInfo}->{synopsis} .= "\n" if ($self->{tagPdetected});
 				$self->{curInfo}->{synopsis} .= $1." ";
-				$self->{genresDetected} =0;
 			}
 			elsif ($self->{notationDetected} eq 1)
 			{
@@ -454,13 +447,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				#Peut être fait dès que webPage est renseigné, placé ici pour être sûr de n'être lancé qu'une seule fois.
 				$self->{curInfo}->{webPage} =~ m/vol-\d+-(.*?)-s\d+-p\d+\.html/;
 				$self->{curInfo}->{format} = $1;
-			}			#Réactions désactivées car pas super intéressant
-			#	elsif ($self->{reactionsDetected} == 1)
-			#	{
-			#		$origtext =~ m/^\s*(.*?)\s*$/;
-			#		$self->{curInfo}->{synopsis} .= $1."\n";
-			#		$self->{genresDetected} =0;
-			#	}
+			}
 		}
 	}
 
