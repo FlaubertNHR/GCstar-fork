@@ -49,24 +49,20 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			    $self->{itemList}[ $self->{itemIdx } ]->{nextUrl} = $self->{loadedUrl};
 			    $self->{pass} = 3;
 		    }	
-		    elsif ( $tagname eq "a" && $attr->{href} =~ m|fiche/(\d+)| && $self->{pass} eq 1 && ! $self->{isDebut} )
+		    elsif ( $tagname eq "a" && $attr->{href} =~ m|fiche/| && $self->{pass} eq 1 && ! $self->{titleDetected} )
 			{
-				$self->{isDebut} = 1;
+				$self->{titleDetected} = 1;
 				$self->{itemIdx}++;
-				$self->{itemsList}[ $self->{itemIdx} ]->{nextUrl} = "http://www.sanctuary.fr/" . $attr->{href};
+				$self->{itemsList}[ $self->{itemIdx} ]->{url} = "http://www.sanctuary.fr/" . $attr->{href};
 			}
 			elsif ( $tagname eq "a" && $attr->{href} =~ m|fiche-edition-objet| )
 			{
-				$self->{isDebut} = 1;
-				my $url = "http://www.sanctuary.fr" . $attr->{href};
+				$self->{titleDetected} = 1;
+				my $url = "http://www.sanctuary.fr/" . $attr->{href};
+				$url =~ s|//|/|;
 				# check if item was already detected
-				for(my $idx = 0; $idx <= $self->{itemIdx};$idx++)
-				{
-					if ($url eq $self->{itemsList}[$idx]->{url})
-					{
-						return;
-					}
-				}
+				return if $self->existsUrl($url);
+				
 				$self->{itemIdx}++;
 				$self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
 				$attr->{href} =~ m/\/(.*?)-.*-vol-(\d+)-(.*?)-s\d+-p\d+.html/;
@@ -76,16 +72,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			}
 			elsif ( $tagname eq "a" && $attr->{href} =~ m|objet| )    
             {
-                $self->{isDebut} = 1;
+                $self->{titleDetected} = 1;
                 my $url = "http://www.sanctuary.fr/" . $attr->{href};
                 # check if item was already detected
-                for(my $idx = 0; $idx <= $self->{itemIdx};$idx++)
-                {
-                    if ($url eq $self->{itemsList}[$idx]->{url})
-                    {
-                        return;
-                    }
-                }
+                return if $self->existsUrl($url);
+                
                 $self->{itemIdx}++;
                 $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
                 $attr->{href} =~ m/\/(.*?)-.*-vol-(\d+)-(.*?)-s\d+-p\d+.html/;
@@ -251,11 +242,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
 		if ( $self->{parsingList} )# partie en rapport à la page de résultats
 		{
-			if ( $self->{isDebut} )
+			if ( $self->{titleDetected} )
 			{
 				$self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext if ($self->{pass} ne 1);
 				$self->{itemsList}[ $self->{itemIdx} ]->{series} = $origtext if ($self->{pass} eq 1);
-				$self->{isDebut} = 0;
+				$self->{titleDetected} = 0;
 				$self->{isFin} = 1;
 			}
 			elsif ( $self->{isFin} eq 2 && $self->{pass} eq 1)
@@ -560,7 +551,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				series => 1,
 			    title  => 1,
                 volume => 1,
-                format => 1,
+                publisher => 1,
 			};
 		}
 		else
