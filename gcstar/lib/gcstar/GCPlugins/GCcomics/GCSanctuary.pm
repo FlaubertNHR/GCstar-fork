@@ -108,7 +108,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				{
 						$self->{nextUrl} = pop @{$self->{nextUrlArray}};
 				} 
-			}			
+			}
+			elsif ( $tagname eq "a" && $attr->{class} =~ m|easypiechart| )
+            {
+			    $self->{notationDetected} = 1; 		
+            }
 		}
 		else # partie en rapport à la page de l'élément
 		{
@@ -192,6 +196,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				#end of collection, next field is title
 				$self->{isFin} = 2;
 			}
+			elsif ($tagname eq 'a')
+			{
+				$self->{notationDetected} = 0;
+			}
 		}
 		else# partie en rapport à la page de l'élément
 		{
@@ -227,9 +235,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				$self->{synopsisDetected} =0;
 				$self->{critiquesDetected} =0;
 				$self->{reactionsDetected} =0;
-			}elsif ( $tagname eq "ul" )
-			{
-				$self->{notationDetected} = 0;
 			}
 		}
 	}
@@ -255,8 +260,14 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			}
 			elsif ( $self->{isFin} eq 2 && $self->{pass} eq 1)
             {
-                $self->{itemIdx}-- if $origtext ne 'Manga' && $origtext ne 'BD';
+                $self->{itemIdx}--
+                    if ($origtext ne 'Manga' && $origtext ne 'BD' && $origtext !~ m/Livre/);
                 $self->{isFin} = 0;
+            }
+            elsif ($self->{notationDetected} eq 1)
+            {
+            	$origtext =~ s/,/./;
+                $self->{rating} = $origtext;  # save rating in the serie description
             }
 		}
 		else# partie en rapport à la page de l'élément
@@ -307,10 +318,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				{
 					$self->{pagesDetected} =1;
 				}   
-			}
-			elsif ($origtext eq 'Les experts')
-			{
-				$self->{notationDetected} = 1;
 			}
 			elsif ($self->{serieDetected} == 1)
 			{
@@ -404,52 +411,29 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			}
 			elsif ( $self->{tagH5detected} == 1 )
 			{
-				#Code détection synopsis
-				# <h3><span>Synopsis</span></h3>
-				if ($origtext =~ m/^Synopsis/)
-				{
-					$self->{synopsisDetected} =1;
-					$self->{curInfo}->{synopsis} .= "Synopsis :\n"
-				}
 				#Code détection critiques
 				#<h3>Critiques du staff</h3>
-				elsif ($origtext =~ m/^Critiques du staff/)
+				if ($origtext =~ m/^Critiques du staff/)
 				{
 					$self->{critiquesDetected} =1;
 					$self->{curInfo}->{synopsis} .= "\n\nCritiques du staff : ";
 				}
-			#Réactions désactivées car pas super intéressant
-			#	#Code détection reactions
-			#	#<h3>Réactions</h3>
-			#	elsif ($origtext =~ m/^Réactions/)
-			#	{
-			#		$self->{reactionsDetected} =1;
-			#		$self->{curInfo}->{synopsis} .= "\n\nRéactions :\n";
-			#	}
 			}
 			elsif ($self->{synopsisDetected} == 1)
 			{
 				$origtext =~ m/^\s*(.*?)\s*$/;
 				$self->{curInfo}->{synopsis} .= "\n\n".$1;
-				$self->{synopsisDetected} = 0;
 			}elsif ($self->{critiquesDetected} == 1)
 			{
 				$origtext =~ m/^\s*(.*?)\s*$/;
 				$self->{curInfo}->{synopsis} .= "\n" if ($self->{tagPdetected});
 				$self->{curInfo}->{synopsis} .= $1." ";
 			}
-			elsif ($self->{notationDetected} eq 1)
-			{
-				$origtext =~ m/^(\d*\.?\d*)/;
-				$self->{curInfo}->{rating} = $1;
-				$self->{notationDetected} = 0;
-				
 				#Récupération du format dans l'adresse de la page.
 				#http://www.sanctuary.fr/manga-duds-hunt-vol-1-simple-s1169-p1477.html
 				#Peut être fait dès que webPage est renseigné, placé ici pour être sûr de n'être lancé qu'une seule fois.
-				$self->{curInfo}->{webPage} =~ m/vol-\d+-(.*?)-s\d+-p\d+\.html/;
-				$self->{curInfo}->{format} = $1;
-			}
+				#$self->{curInfo}->{webPage} =~ m/vol-\d+-(.*?)-s\d+-p\d+\.html/;
+				#$self->{curInfo}->{format} = $1;
 		}
 	}
 
@@ -515,6 +499,16 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 		if ($self->{nextUrl} && ! (grep {$_ eq $self->{nextUrl} } @{$self->{doneUrlArray}}))
 		{
 			push @{$self->{doneUrlArray}}, $self->{nextUrl} ;
+		}
+		
+		if (! $self->{parsingList})
+		{
+			if ($self->{rating})
+			{
+				$self->{curInfo}->{rating} = $self->{rating};
+				$self->{rating} = undef;
+			}
+			
 		}
 		undef $self->{nextUrl};
 		return $html;
