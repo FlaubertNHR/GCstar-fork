@@ -311,7 +311,7 @@ use GCImport::GCImportBase;
                 # replace back escaped separators in fields
                 $values[$j] =~ s/GCSTAR_quoted_sep/$sep/g if ($fieldsWithQuotes);
 
-                $result[$i]->{$_} = $values[$j] if (!$pluginEnabled);
+                $result[$i]->{$_} = $values[$j];
                 $searchTitle = $values[$j] if (($_ eq $titleField) && ($pluginEnabled));
                 $j++;
             }
