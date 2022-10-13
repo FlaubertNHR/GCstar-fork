@@ -362,7 +362,9 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			}
             elsif ($self->{titleDetected} == 2)
             {
-                $self->{curInfo}->{volume} =  $origtext;
+                $self->{curInfo}->{title} =  $origtext;
+                $origtext =~ m/^(\d*)/;
+                $self->{curInfo}->{volume} = $1;
                 $self->{titleDetected} = 0;
             }
 			elsif ($self->{volumeDetected} == 1)
