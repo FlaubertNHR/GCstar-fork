@@ -46,39 +46,47 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 		    elsif ($tagname eq 'html' && $self->{loadedUrl} =~ m|objet/| )
 		    {
 			    $self->{itemIdx}++;
-			    $self->{itemList}[ $self->{itemIdx } ]->{nextUrl} = $self->{loadedUrl};
-			    $self->{pass} = 3;
+			    $self->{itemsList}[ $self->{itemIdx } ]->{nextUrl} = $self->{loadedUrl};
+                $self->{itemsList}[ $self->{itemIdx } ]->{url} = $self->{loadedUrl};
+			    $self->{parsingList} = 0;
 		    }	
 		    elsif ( $tagname eq "a" && $attr->{href} =~ m|fiche/| && $self->{pass} eq 1 && ! $self->{titleDetected} )
 			{
 				$self->{titleDetected} = 1;
 				$self->{itemIdx}++;
-				$self->{itemsList}[ $self->{itemIdx} ]->{url} = "http://www.sanctuary.fr/" . $attr->{href};
+                my $url = "https://www.sanctuary.fr/" . $attr->{href};
+                $url =~ s|.fr//|.fr/|;
+                # check if item was already detected
+                return if $self->existsUrl($url);
+				$self->{itemsList}[ $self->{itemIdx} ]->{nextUrl} = $url;
 			}
 			elsif ( $tagname eq "a" && $attr->{href} =~ m|fiche-edition-objet| )
 			{
 				$self->{titleDetected} = 1;
-				my $url = "http://www.sanctuary.fr/" . $attr->{href};
-				$url =~ s|//|/|;
+				my $url = "https://www.sanctuary.fr/" . $attr->{href};
+				$url =~ s|.fr//|.fr/|;
 				# check if item was already detected
 				return if $self->existsUrl($url);
 				
 				$self->{itemIdx}++;
 				$self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
+                $self->{itemsList}[ $self->{itemIdx} ]->{nextUrl} = $url;
 				$attr->{href} =~ m/\/(.*?)-.*-vol-(\d+)-(.*?)-s\d+-p\d+.html/;
 				$self->{itemsList}[ $self->{itemIdx} ]->{type} =  $1;
 				$self->{itemsList}[ $self->{itemIdx} ]->{volume} = $2;
 				$self->{itemsList}[ $self->{itemIdx} ]->{format} = $3;
 			}
-			elsif ( $tagname eq "a" && $attr->{href} =~ m|objet| )    
+			elsif ( $tagname eq "a" && $attr->{href} =~ m|objet/| )    
             {
                 $self->{titleDetected} = 1;
-                my $url = "http://www.sanctuary.fr/" . $attr->{href};
+                 my $url = "https://www.sanctuary.fr/" . $attr->{href};
+                $url =~ s|.fr//|.fr/|;
                 # check if item was already detected
                 return if $self->existsUrl($url);
                 
                 $self->{itemIdx}++;
                 $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
+                $self->{itemsList}[ $self->{itemIdx} ]->{nextUrl} = $url;
                 $attr->{href} =~ m/\/(.*?)-.*-vol-(\d+)-(.*?)-s\d+-p\d+.html/;
                 $self->{itemsList}[ $self->{itemIdx} ]->{type} =  $1;
                 $self->{itemsList}[ $self->{itemIdx} ]->{volume} = $2;
@@ -93,6 +101,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 					
 				}
 			}
+            elsif ($self->{loadedUrl} =~ m/fiche-edition/ && $tagname eq "img" && $attr->{alt} && $self->{titleDetected} )
+            {
+                $self->{itemsList}[ $self->{itemIdx} ]->{title} = $attr->{alt};
+                $self->{titleDetected} = 0;
+            }
 			elsif ( $tagname eq "endoffile")
 			{
 				if (! defined $self->{nextUrl} && scalar $self->{nextUrlArray})
@@ -111,11 +124,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			{
 				$self->{curInfo}->{image} = $attr->{src};
 			}
-            elsif ( $tagname eq "a" && $attr->{href} =~ m|/fiche/| && !$self->{curInfo}->{series} )
+            elsif ( $tagname eq "a" && $attr->{href} && $attr->{href} =~ m|/fiche/| && !$self->{curInfo}->{series} )
             {
                 $self->{titleDetected} = 1;
             }
-            elsif ( $tagname eq "a" && $attr->{href} =~ m|page=genre| )    
+            elsif ( $tagname eq "a" && $attr->{href} && $attr->{href} =~ m|page=genre| )    
             {
                 $self->{genresDetected} = 1;
             }
@@ -244,10 +257,16 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 		{
 			if ( $self->{titleDetected} )
 			{
-				$self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext if ($self->{pass} ne 1);
-				$self->{itemsList}[ $self->{itemIdx} ]->{series} = $origtext if ($self->{pass} eq 1);
+				if ($self->{itemsList}[ $self->{itemIdx} ]->{url} =~ m/objet/)
+				{
+					$self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext;
+				}
+				else
+				{
+					$self->{itemsList}[ $self->{itemIdx} ]->{series} = $origtext;
+				}
 				$self->{titleDetected} = 0;
-				$self->{isFin} = 1;
+                $self->{isFin} = 1;	
 			}
 			elsif ( $self->{isFin} eq 2 && $self->{pass} eq 1)
             {
