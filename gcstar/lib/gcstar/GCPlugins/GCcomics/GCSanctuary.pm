@@ -229,9 +229,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				$self->{isbnDetected} =0;
 				$self->{formatDetected} =0;
 				$self->{pagesDetected} = 0;
-			}elsif ( $tagname eq "div")#Le code à récupérer pour un titre h3 donné se trouve après la balise <\h3> donc on ne peut pas l'utiliser.
-			{
-				$self->{tagH5detected} =0;
 			}elsif ( $tagname eq "p")
 			{
 				$self->{tagPdetected} = 0;
@@ -286,21 +283,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			
 			#PublishDate
 			#<dt><label>Date de sortie:</label></dt>\n<dd>31/10/2002</dd>
-			if ( $self->{tagDTdetected} == 1 )
+			if ( $self->{tagH5detected} == 1 )
 			{
-				$self->{tagDTdetected} = 0;
-				#Title
-				#<dt><label>Titre <img src="/design/img/flags/112.png"></label></dt><dd>&#37507;&#22818; Last Order </dd><dt><label>Titre <img src="/design/img/flags/77.png"></label></dt><dd>Gunnm Last Order</dd>
-				if ($origtext =~ m/^Titre/)
-				{
-					$self->{titleDetected} =1;
-				}
-				elsif ($origtext =~ m/^Volume/)
-				{
-					$self->{volumeDetected} =1;
-				}
-
-				elsif ($origtext =~ m/^Label/)
+				$self->{tagH5detected} = 0;
+				if ($origtext =~ m/^Label/)
 				{
 					$self->{collectionDetected} =1;
 				}
@@ -324,7 +310,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				{
 					$self->{formatDetected} =1;
 				}	
-				elsif ($origtext =~ m/^Pages/)
+				elsif ($origtext =~ m/^Nombre/)
 				{
 					$self->{pagesDetected} =1;
 				}   
@@ -420,16 +406,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			{
 				$origtext =~ m/^\s*(\d*?)\s*$/;
 				$self->{curInfo}->{numberboards} = $1;
-			}
-			elsif ( $self->{tagH5detected} == 1 )
-			{
-				#Code détection critiques
-				#<h3>Critiques du staff</h3>
-				if ($origtext =~ m/^Critiques du staff/)
-				{
-					$self->{critiquesDetected} =1;
-					$self->{curInfo}->{synopsis} .= "\n\nCritiques du staff : ";
-				}
 			}
 			elsif ($self->{synopsisDetected} == 1)
 			{
