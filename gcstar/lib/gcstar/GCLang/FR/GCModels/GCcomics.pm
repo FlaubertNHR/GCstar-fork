@@ -70,7 +70,7 @@
         Format => 'Format',
         NumberBoards => 'Nombre de planches',
 		Signing => 'Dédicace',
-        Cost => 'Cote',
+        Cost => 'Coût',
         Rating => 'Note',
         Comment => 'Commentaires',
         Url => 'Page Web',
