@@ -424,7 +424,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 	sub getSearchUrl
 	{
 		my ( $self, $word ) = @_;
-		$word =~ s/\+\+*/\+/g;
+		$word =~ s/\+\+*/ /g;
 		return ('https://www.sanctuary.fr/index.php?page=recherche-resultats',['recherche' => $word]);
 	}
 
