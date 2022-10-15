@@ -42,7 +42,7 @@ use GCImport::GCImportBase;
         my $proto = shift;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
-        
+
         bless ($self, $class);
         return $self;
     }
@@ -61,19 +61,19 @@ use GCImport::GCImportBase;
     {
         return 1;
     }
-   
+
     sub getName
     {
         my $self = shift;
-        
+
         return "CSV";
     }
-    
+
     sub getFilePatterns
     {
        return (['CSV (*.csv)', '*.csv']);
     }
-    
+
     sub getOptions
     {
         my $self = shift;
@@ -91,13 +91,13 @@ use GCImport::GCImportBase;
             my $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$_};
             $pluginsList .= $plugin->getName . ',';
         }
-        
+
         my $searchFieldsList;
         foreach (@{$self->{model}->getSearchFields})
         {
             $searchFieldsList->{$_} = $self->{model}->getDisplayedText($self->{model}->{fieldsInfo}->{$_}->{label});
         }
- 
+
         return [
             {
                 name => 'sep',
@@ -120,21 +120,21 @@ use GCImport::GCImportBase;
                 label => 'Header',
                 default => '1'
             },
-            
+
             {
                 name => 'fieldsWithQuotes',
                 type => 'yesno',
                 label => 'FieldsWithQuotes',
                 default => '0'
             },
-            
+
             {
                 name => 'plugin',
                 type => 'options',
                 label => 'Plugin',
                 valuesList => $pluginsList
             },
-            
+
             {
                 name => 'searchfield',
                 type => 'options',
@@ -142,7 +142,7 @@ use GCImport::GCImportBase;
                 valuesList => $searchFieldsList,
                 default => $self->{model}->{commonFields}->{title}
             },
- 
+
             {
                 name => 'first',
                 type => 'yesno',
@@ -152,7 +152,7 @@ use GCImport::GCImportBase;
 
         ];
     }
-      
+
     sub getModelName
     {
         my $self = shift;
@@ -238,7 +238,7 @@ use GCImport::GCImportBase;
     {
         my ($self, $file) = @_;
         my @result;
-        
+
         # First we try to get the correct plugin
         my $plugin;
         my $titleField;
@@ -249,7 +249,7 @@ use GCImport::GCImportBase;
         {
             $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$self->{options}->{plugin}};
             $titleField = $self->{options}->{searchfield};
-            
+
              # Force values of search field if it's incompatible with current plugin
             my $compatible = 1;
             $compatible = grep /^$titleField$/, @{$plugin->getSearchFieldsArray}
@@ -277,7 +277,7 @@ use GCImport::GCImportBase;
             $resultsDialog->setModel($self->{model}, $self->{model}->{fieldsInfo});
             $resultsDialog->setMultipleSelection(0);
         }
-        
+
         my $i = 0;
 
         while (<ITEMS>)
@@ -287,20 +287,20 @@ use GCImport::GCImportBase;
                 $ignoreFirstLine = 0;
                 next;
             }
-        
+
             chomp;
-            
+
             if ($fieldsWithQuotes)
             {
                 my $unquotedLine = processQuotes($sep, $_);
-                $_ = $unquotedLine;    
+                $_ = $unquotedLine;
             }
-            
+
             # Special characters are escaped
             my @values =  split m/\Q$sep\E/;
 
-            $result[$i] = {} if (!$pluginEnabled);
-            
+            $result[$i] = {};
+
             my $j = 0;
             my $searchTitle = '';
             foreach (@{$self->{options}->{fields}})
@@ -318,10 +318,13 @@ use GCImport::GCImportBase;
             foreach my $field(@{$self->{model}->{managedImages}})
             {
                 my $myImage = $result[$i]->{$field};
-                $myImage = dirname($file).'/'.$myImage if (! File::Spec->file_name_is_absolute( $myImage ));
-                $result[$i]->{$field} = GCUtils::pathToUnix($myImage);
+                if ($myImage)
+                {
+                    $myImage = dirname($file).'/'.$myImage if (! File::Spec->file_name_is_absolute( $myImage ));
+                    $result[$i]->{$field} = GCUtils::pathToUnix($myImage);
+                }
             }
-            
+
             if (($pluginEnabled) && ($searchTitle ne ''))
             {
                 $plugin->{title} = $searchTitle;
@@ -331,7 +334,7 @@ use GCImport::GCImportBase;
 
                 #Initialize what will be pushed in the array
                 my $info = {$titleField => $searchTitle};
-                
+
                 $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{StatusSearch}.' ('.$_.')');
                 $plugin->load;
 
@@ -375,26 +378,21 @@ use GCImport::GCImportBase;
                                      . $_
                                      . "\n";
 
-                    # Add the default value
-                    my $defaultInfo = $self->{model}->getDefaultValues;
-                    foreach my $field(keys %$defaultInfo)
+                    foreach my $field(@{$self->{model}->{fieldsNames}})
                     {
-                        next if exists $info->{$field};
-                        $info->{$field} = $defaultInfo->{$field};
-                    }
-                    my $j = 0;
-                    foreach (@{$self->{options}->{fields}})
-                    {
-                        $values[$j] = decode($self->{options}->{charset}, $values[$j])
-                            if $self->{options}->{charset} ne 'utf8';
-                        $info->{$_} = $values[$j];
-                        $j++;
+                        $result[$i]->{$field} = $info->{$field}
+                            if $info->{$field} && $self->{model}->{fieldsInfo}->{$field}->{imported} eq 'true';
                     }
                 }
-                
-                push @result, $info;
-                $self->{options}->{parent}->restoreCursor;  
             }
+            # Add the default values
+            my $defaultInfo = $self->{model}->getDefaultValues;
+            foreach my $field(keys %$defaultInfo)
+            {
+                next if exists $result[$i]->{$field};
+                $result[$i]->{$field} = $defaultInfo->{$field};
+            }
+            $self->{options}->{parent}->restoreCursor;
 
             $i++;
         }
@@ -403,13 +401,13 @@ use GCImport::GCImportBase;
 
         return \@result;
     }
-    
-    
+
+
     sub getEndInfo
     {
         my $self = shift;
         my $message;
-                
+
         return $message;
     }
 }
