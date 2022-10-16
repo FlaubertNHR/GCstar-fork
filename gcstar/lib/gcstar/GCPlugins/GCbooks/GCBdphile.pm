@@ -198,6 +198,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $attr) = @_;
 
+        return if ($self->{searchField} ne $self->{authorField} && $attr->{href} =~ m|author|);
         $self->{itemIdx}++ ;
         $self->{isPublication} = 0 ;
         $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href} ;
@@ -279,13 +280,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isReeditions} == 0)
             {
-                if ($tagname eq 'h1')
+                if ($tagname eq 'h1' && ! $self->{curInfo}->{$self->{seriesField}})
                 {
                     $self->{isSerie} = 1 ;
                 }
-                elsif ($tagname eq 'h2')
+                elsif ($tagname eq 'h2' && $self->{isTitle})
                 {
-                    $self->{isTitle} = 1 ;
+                    $self->{isTitle} = 2 ;
                 }
                 elsif (    $tagname eq 'div' && $attr->{id} eq 'album'
                         && $self->{curInfo}->{title} ne $self->{newTitle}
@@ -301,6 +302,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 elsif ($tagname eq 'dd')
                 {
                     $self->{isFieldValue} = 1;
+                    $self->{searchingTitle} = 0;
                 }
                 elsif (($tagname eq 'p') && ($attr->{class} =~ /^synopsis .*/))
                 {
@@ -321,6 +323,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     $self->{curInfo}->{backpic} = "https://www.bdphile.info/static/".$attr->{href}
                         if (! ($attr->{href} =~ m/http/));
                     $self->{isBackpic} = 0 ;
+                }
+                elsif ($tagname eq 'span' && $attr->{class} =~ m/language/)
+                {
+                	$self->{isSerie} = 2;
                 }
             }
         }
@@ -347,17 +353,18 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if ($self->{isReeditions} == 0)
             {
-                if ($tagname eq 'h1' || $tagname eq 'a')
+                if ($self->{isSerie} && ($tagname eq 'h1' || $tagname eq 'a'))
                 {
-                    $self->{isSerie} = 0
+                    $self->{isSerie} = 0;
+                    $self->{isTitle} = 1;
                 }
-                elsif ($tagname eq 'h2')
+                elsif ($tagname eq 'h2' && $self->{isTitle})
                 {
-                    $self->{isTitle} = 0
+                    $self->{isTitle} = 0;
                 }
                 elsif ($tagname eq 'dt')
                 {
-                    $self->{isFieldName} = 0
+                    $self->{isFieldName} = 0;
                 }
                 elsif ($tagname eq 'dd')
                 {
@@ -454,13 +461,20 @@ use GCPlugins::GCbooks::GCbooksCommon;
             if ($self->{isReeditions} == 0)
             {
                 $origtext =~ s/^\s+//;
+                $origtext =~ s/[\s\t]+$//;
 
-                if ($self->{isSerie})
+                if ($self->{isSerie} eq 1)
                 {
-                    $self->{curInfo}->{$self->{seriesField}} .= $origtext;
+                    $self->{curInfo}->{$self->{seriesField}} .= $origtext." ";
                 }
                 elsif ($self->{isTitle})
                 {
+                	if ($origtext =~ m/^(Synopsis|Détails|BD)$/)
+                	{ 
+                		$self->{isTitle} = 0;
+                		$self->{curInfo}->{title} = $self->{curInfo}->{$self->{seriesField}};
+                		return;
+                	}
                     $self->{curInfo}->{title} = $origtext;
                     if ($self->{curInfo}->{$self->{seriesField}} ne "")
                     {
