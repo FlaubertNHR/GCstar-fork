@@ -253,6 +253,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                      || $attr->{href} =~ m;info/series/(bd|manga|comics);
                      || $attr->{href} =~ m;info/album/(view|bd|manga|comics)/; )
                 {
+                    return if ($self->{pass} > 1 && $self->{isReeditions} eq 0);
                     return if $self->existsUrl($attr->{href});
                     $self->addSearchItem($attr);
                     $self->{lastPass} = 0 if (! ($attr->{href} =~ m;info/album;));
@@ -270,6 +271,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($tagname eq 'h2' && $attr->{class} eq 'menu-series-item')
             {
                 $self->{stopSearch} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} eq 'reedition')
+            {
+                $self->{isReeditions} = 1;
             }
         }
         else
@@ -326,7 +331,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 elsif ($tagname eq 'span' && $attr->{class} =~ m/language/)
                 {
-                	$self->{isSerie} = 2;
+                    $self->{isSerie} = 2;
                 }
             }
         }
@@ -347,6 +352,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isTitle} = 0 ;
                 $self->{isPublication} = 1 ;
+            }
+            elsif ($tagname eq 'div')
+            {
+                $self->{isReeditions} = 0;
             }
         }
         else
@@ -469,12 +478,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 elsif ($self->{isTitle})
                 {
-                	if ($origtext =~ m/^(Synopsis|Détails|BD)$/)
-                	{ 
-                		$self->{isTitle} = 0;
-                		$self->{curInfo}->{title} = $self->{curInfo}->{$self->{seriesField}};
-                		return;
-                	}
+                    if ($origtext =~ m/^(Synopsis|Détails|BD)$/)
+                    {
+                        $self->{isTitle} = 0;
+                        $self->{curInfo}->{title} = $self->{curInfo}->{$self->{seriesField}};
+                        return;
+                    }
                     $self->{curInfo}->{title} = $origtext;
                     if ($self->{curInfo}->{$self->{seriesField}} ne "")
                     {
