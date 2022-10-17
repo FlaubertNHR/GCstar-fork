@@ -253,7 +253,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
                      || $attr->{href} =~ m;info/series/(bd|manga|comics);
                      || $attr->{href} =~ m;info/album/(view|bd|manga|comics)/; )
                 {
+                    return if ($attr->{href} =~ m/series/ and $self->{pass} > 1);
                     return if ($self->{pass} > 1 && $self->{isReeditions} eq 0);
+                    $attr->{href} =~ s|/$||;
                     return if $self->existsUrl($attr->{href});
                     $self->addSearchItem($attr);
                     $self->{lastPass} = 0 if (! ($attr->{href} =~ m;info/album;));
@@ -263,16 +265,20 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isSerie} = 1;
             }
+            elsif ($tagname eq 'h5' && $attr->{class} && $attr->{class} eq 'h-album')
+            {
+                $self->{isTitle} = 1;
+            }
+            elsif ($tagname eq 'h4' && $attr->{class} && $attr->{class} eq 'h-series')
+            {
+                $self->{isSerie} = 1;
+            }
             elsif ($tagname eq 'img' && $self->{isTitle})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{alt};
                 $self->{isTitle} = 0;
             }
-            elsif ($tagname eq 'h2' && $attr->{class} eq 'menu-series-item')
-            {
-                $self->{stopSearch} = 1;
-            }
-            elsif ($tagname eq 'div' && $attr->{class} eq 'reedition')
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} eq 'list_view')
             {
                 $self->{isReeditions} = 1;
             }
@@ -353,8 +359,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isTitle} = 0 ;
                 $self->{isPublication} = 1 ;
             }
-            elsif ($tagname eq 'div')
+            elsif ($tagname eq 'footer')
             {
+                $self->{stopSearch} = 1;
                 $self->{isReeditions} = 0;
             }
         }
@@ -423,11 +430,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     $self->{itemIdx}--;
                     return;
                 }
-                if ($origtext =~ /(.*)\s(\d+)\.\s(.*)/)
+                if ($origtext =~ /(\d+)\.\s(.*)/)
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{title} = $3;
-                    $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $1;
-                    $self->{itemsList}[$self->{itemIdx}]->{volume} = $2;
+                    $self->{itemsList}[$self->{itemIdx}]->{title} = $2;
+                    #$self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $1 if $1;
+                    $self->{itemsList}[$self->{itemIdx}]->{volume} = $1;
                 }
                 elsif ($origtext =~ /(.*)\s\((.*)\)\s(.*)/)
                 {
@@ -444,12 +451,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $origtext
                        if $self->{itemsList}[$self->{itemIdx}]->{url} =~ m,/series/,;
                 }
+                $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $self->{serie}
+                    if ($self->{serie} && ! $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} );
                 $self->{isTitle} = 0;
             }
             elsif ($self->{isSerie})
             {
                 $self->{serie} = $origtext
-                   if (!($origtext =~ m/votre recherche/));
+                   if (!($origtext =~ m/votre recherche/) && ! $self->{serie});
                 $self->{isSerie} = 0;
             }
             elsif ($self->{isPublication})
