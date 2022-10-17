@@ -797,7 +797,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $text) = @_;
 
-        $text = '' if (! $text);
+        $text = '' if (! defined $text);
         if ($self->{format} eq 'text')
         {
             $text = $self->{default} if $text eq '';
