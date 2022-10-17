@@ -430,6 +430,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     $self->{itemIdx}--;
                     return;
                 }
+                elsif ($origtext =~ /(.*)\s(\d+)\.\s(.*)/)
+                {
+                    $self->{itemsList}[$self->{itemIdx}]->{title} = $2;
+                    $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $1;
+                    $self->{itemsList}[$self->{itemIdx}]->{volume} = $1;
+                }
                 if ($origtext =~ /(\d+)\.\s(.*)/)
                 {
                     $self->{itemsList}[$self->{itemIdx}]->{title} = $2;
