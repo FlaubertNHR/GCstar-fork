@@ -474,14 +474,18 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
                 if ($self->{isSerie} eq 1)
                 {
-                    $self->{curInfo}->{$self->{seriesField}} .= $origtext." ";
+                    $self->{curInfo}->{$self->{seriesField}} .= $origtext." " if ($origtext !~ m/\(\s*one-shot\s*\)/);
                 }
                 elsif ($self->{isTitle})
                 {
                     if ($origtext =~ m/^(Synopsis|Détails|BD)$/)
                     {
+                        # one-shot
                         $self->{isTitle} = 0;
                         $self->{curInfo}->{title} = $self->{curInfo}->{$self->{seriesField}};
+                        $self->{curInfo}->{$self->{seriesField}} = '';
+                        $self->{curInfo}->{volume} = 0;
+                        $self->{curInfo}->{$self->{descriptionField}} = "One-shot\n\n";
                         return;
                     }
                     $self->{curInfo}->{title} = $origtext;
@@ -576,9 +580,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 elsif (($self->{isDescription}) && ($origtext ne "Synopsis"))
                 {
-                    $self->{curInfo}->{$self->{descriptionField}} .= "\n"
-                       if ($self->{curInfo}->{$self->{descriptionField}} ne '');
-                    $self->{curInfo}->{$self->{descriptionField}} .= $origtext;
+                    $self->{curInfo}->{$self->{descriptionField}} .= $origtext."\n";
                 }
                 $self->{curInfo}->{web} = $self->{itemsList}[$self->{wantedIdx}]->{url};
 
