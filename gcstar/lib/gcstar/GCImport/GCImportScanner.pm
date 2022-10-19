@@ -582,6 +582,7 @@ use GCImport::GCImportBase;
                 # $self->getModelName yields an error, replaced by the full path to the name
             }
             # set tags for scanner
+            $info->{tags} = () if ($info->{tags} eq "");
             if ($tags)
             {
                 foreach my $tag (split /;/, $tags)
