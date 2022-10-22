@@ -201,6 +201,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return if ($self->{searchField} ne $self->{authorField} && $attr->{href} =~ m|author|);
         $self->{itemIdx}++ ;
         $self->{isPublication} = 0 ;
+        $attr->{href} =~ s|author/view|author/series|;
         $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href} ;
         $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = $attr->{href} ;
         $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $self->{serie};
@@ -253,7 +254,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                      || $attr->{href} =~ m;info/series/(bd|manga|comics);
                      || $attr->{href} =~ m;info/album/(view|bd|manga|comics)/; )
                 {
-                    return if ($attr->{href} =~ m/series/ and $self->{pass} > 1);
+                    return if ($attr->{href} =~ m/series/ and $self->{pass} > 2);
                     return if ($self->{pass} > 1 && $self->{isReeditions} eq 0);
                     $attr->{href} =~ s|/$||;
                     return if $self->existsUrl($attr->{href});
@@ -279,6 +280,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isTitle} = 0;
             }
             elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} eq 'list_view')
+            {
+                $self->{isReeditions} = 1;
+            }
+            elsif ($tagname eq 'table' && $attr->{class} && $attr->{class} eq 'listing')
             {
                 $self->{isReeditions} = 1;
             }
@@ -508,10 +513,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     {
                         $self->{curInfo}->{volume} = $1 if ($origtext =~ /Tome *([\d]*)/i);
                         $self->{curInfo}->{title} = $2 if ($origtext =~ /Tome *([\d]*) *: *(.*)/i);
-                        $self->{curInfo}->{title} = $self->{curInfo}->{$self->{seriesField}}
-                                                    ." - ".$self->{curInfo}->{volume}
-                                                    ." - ".$self->{curInfo}->{title}
-                            if ($self->{searchType} eq 'books');
                     }
                     $self->{newTitle} = $self->{curInfo}->{title};
                 }
