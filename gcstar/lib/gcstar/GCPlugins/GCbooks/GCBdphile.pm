@@ -279,11 +279,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{alt};
                 $self->{isTitle} = 0;
             }
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} eq 'hidden')
+            {
+                $self->{isHiddenDiv} = 1;
+            }
             elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} eq 'list_view')
             {
                 $self->{isReeditions} = 1;
             }
-            elsif ($tagname eq 'table' && $attr->{class} && $attr->{class} eq 'listing')
+            elsif (($tagname eq 'table' && $attr->{class} && $attr->{class} eq 'listing') && $self->{isHiddenDiv} == 0)
             {
                 $self->{isReeditions} = 1;
             }
@@ -364,10 +368,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isTitle} = 0 ;
                 $self->{isPublication} = 1 ;
             }
-            elsif ($tagname eq 'footer')
+            elsif (($tagname eq 'footer') ||
+                   (($tagname eq 'script') && $self->{isReeditions}))
             {
                 $self->{stopSearch} = 1;
                 $self->{isReeditions} = 0;
+            }
+            elsif (($tagname eq 'div') && $self->{isHiddenDiv})
+            {
+                $self->{isHiddenDiv} = 0;
             }
         }
         else
@@ -465,6 +474,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $self->{serie}
                     if ($self->{serie} && ! $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} );
                 $self->{isTitle} = 0;
+                $self->{isPublication} = 1;
             }
             elsif ($self->{isSerie})
             {
@@ -486,9 +496,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            # Enleve les blancs en debut de chaine
             if ($self->{isReeditions} == 0)
             {
+                # Enleve les blancs en debut de chaine
                 $origtext =~ s/^\s+//;
                 $origtext =~ s/[\s\t]+$//;
 
@@ -673,6 +683,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $html) = @_;
 
         $self->{isTitle} = 0;
+        $self->{isHiddenDiv} = 0;
         $self->{isReeditions} = 0;
         $self->{isPublication} = 0;
         $self->{author} = "";
