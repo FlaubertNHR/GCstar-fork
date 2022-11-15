@@ -1345,7 +1345,7 @@ use Gtk3;
             if ($picUrl =~ m|^https?://|)
             {
                 $self->setWaitCursor($self->{lang}->{StatusGetImage});
-                GCUtils::downloadFile($picUrl, $picture, $self->{options});
+                GCUtils::downloadFile($picUrl, $picture, $self->{options}->{options});
                 $self->restoreCursor;
 
                  # Check for file size of returned file. If it's less than 1000, we'll reject it, since it's
@@ -3391,6 +3391,7 @@ use Gtk3;
 
         return $title if ! $self->{options}->{options}->{transform};
 
+print "\nDBG MainWindow transformTitle ".$title;
         return $title if $title !~ $self->{articlesRegexp};
         my $sep = ($2 eq '\'') ? '\'' : '';
         return ucfirst($3)." ($1$sep)";
