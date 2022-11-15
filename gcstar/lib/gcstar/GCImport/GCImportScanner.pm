@@ -520,6 +520,7 @@ use GCImport::GCImportBase;
                 $plugin->{pass} = $pass;
                 $plugin->{type} = 'load';
                 $plugin->{urlField} = $self->{model}->{commonFields}->{url};
+                $plugin->setCacheWeb($self->{options}->{parent}->{options}->cacheWeb);
                 $plugin->{searchField} = $searchField;
                 $plugin->{nextUrl} = "" if ($pass == 1);
 
