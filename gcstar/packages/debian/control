@@ -3,8 +3,7 @@ Section: x11
 Priority: optional
 Maintainer: Alexander Wirt <formorer@debian.org>, Nyall <nyall@zombiepigs.net>
 Build-Depends-Indep: libgtk3-perl, libgtk3-simplelist-perl,
-    libwww-perl, libxml-parser-perl, libxml-simple-perl,
-    libmp3-tag-perl, libogg-vorbis-header-pureperl-perl
+    libwww-perl, libxml-parser-perl, libxml-simple-perl
 Build-Depends: debhelper (>= 7), dpatch
 Standards-Version: 4.6.0
 Homepage: http://www.gcstar.org/
@@ -16,12 +15,12 @@ Architecture: all
 Depends: libgtk3-perl, libgtk3-simplelist-perl,
     libwww-perl, libxml-simple-perl, libxml-parser-perl,
     libarchive-zip-perl, libarchive-tar-perl,
-    libmp3-tag-perl, libogg-vorbis-header-pureperl-perl,
-    libgd-gd2-perl, libgd-graph-perl, libgd-text-perl,
+    libmp3-tag-perl,
     libdate-calc-perl, ${perl:Depends}
 Recommends: libdatetime-format-strptime-perl,
     libmp3-info-perl, libcddb-perl, libnet-freedb-perl,
-    libgtk3-spell-perl 
+    libgd-perl, libgd-graph-perl, libgd-text-perl,
+    libogg-vorbis-header-pureperl-perl
 Description: Manage your collections of movies, games, books, music and more
  GCstar is an application for managing your collections. It supports 
  many types of collections, including movies, books, games, comics, 
