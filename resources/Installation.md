@@ -10,40 +10,81 @@ Before installing a new version of GCstar, don't forget to make some backups of 
 
 On some Linux distributions, GCstar is available as a package and can be installed using the application manager or with a command line. GCstar can be installed from the source code using the following instructions.
 
-### Dependencies installation with *apt* and *cpan*
+### Debian based distributions
 
-Execute the following commands (or similar commands according to the Linux distribution) to install Perl and some libraries
+#### Dependencies installation with *apt* (Debian based distributions)
+
+Execute the following commands (or similar commands according to the Linux distribution) to install Perl and the mandatory libraries for a minimalistic GCstar (no plugins)
 
 ````
 sudo apt-get install perl
 sudo apt-get install libgtk3-perl
 sudo apt-get install libgtk3-simplelist-perl
-cpan install XML::Simple
-cpan install DateTime::Format::Strptime
-cpan install JSON
+sudo apt-get install libxml-simple-perl
 ````
 
-### Installation of the application
+To use plugins (to download information from the web), install additional libraries
 
-In the target directory for GCstar, execute the following commands to get a minimal version of GCstar
+````
+sudo apt-get install libjson-perl
+sudo apt-get install libdatetime-format-strptime-perl
+sudo apt-get install liblocale-codes-perl
+````
+
+#### Download and prepare the installation
+
+In the target directory for GCstar, execute the following commands 
 
 ````
 wget -O - https://gitlab.com/GCstar/GCstar/-/archive/main/GCstar-main.tar.gz | tar xzf -
 mv GCstar-main GCstar
+````
+
+You may test GCstar by
+
+````
 cd GCstar/gcstar/bin
 perl gcstar
+cd ..
 ````
+
+#### Installation using a deb package ####
+
+In the *GCstar/gcstar* directory
+
+````
+cp -r packages/debian .
+dpkg-buildpackage -rfakeroot -b -uc -us --no-sign
+cd ..
+ls gcstar_*.deb | sort -V | tail -n1 | xargs sudo apt-get --fix-broken install
+````
+
+To run GCstar, simply type
+
+````
+gcstar
+````
+
 If GCstar was already installed, copy the **gcstar** script in the appropriate binaries directory (probably **/usr/bin**, check with the "which gcstar" command) and copy the **lib** directory in the libraries directory (probably **/usr/lib/gcstar** or **/usr/share/gcstar/lib**).
 
-### Installation of optional modules
+## Dependencies
 
-To get a fully functional version of GCstar (statistics, importation/exportation, archives), some additional Perl modules are required
+To run a minimal GCstar, the following *Perl* modules are required
+
+````
+Gtk3
+Gtk3::SimpleList
+XML::Simple
+````
+
+To get a fully functional version of GCstar (statistics, importation/exportation, archives), the following Perl modules are required
 
 ````
 Archive::Tar
 Archive::Zip
 Compress::Zlib
 Date::Calc
+DateTime::Format::Strptime
 Digest::MD5
 GD
 GD::Graph
@@ -57,6 +98,13 @@ Ogg::Vorbis::Header::PurePerl
 Time::Piece
 ````
 
+On some operating systems, some Perl librairies may not be packaged and may require a manual CPAN installation, for example:
+
+````
+cpan install XML::Simple
+cpan install DateTime::Format::Strptime
+cpan install JSON
+````
 
 ## Windows 
 
