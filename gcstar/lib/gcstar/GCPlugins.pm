@@ -28,6 +28,10 @@ use File::Basename;
 use GCUtils qw(glob);
 use GCDialogs;
 
+# comments to display the dependencies introduce by some plugins
+# eval 'use Locale::Codes'; # plugin MusicBrainz
+# eval 'use JSON';          # various plugins
+
 use base 'Exporter';
 our @EXPORT = qw(%pluginsMap %pluginsNameArrays);
 
