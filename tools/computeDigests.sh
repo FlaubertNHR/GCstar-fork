@@ -8,7 +8,7 @@
 rm list_file_digests.txt
 find . -name "*.pm" | \
 	while read f
-    do
+	do
 		md5sum < "$f" | \
 			sed "s/ .*//" | \
 			sed "s,^,$f|," | \

@@ -11,7 +11,9 @@ digests:
         - if: $CI_PIPELINE_SOURCE == "schedule"
     script:
         - echo "Computing digests"
+        - ls -l .
         - cd gcstar/lib/gcstar
+        - ls -l ../../../tools
         - sh ../../../tools/computeDigests.sh
         - mv list_file_digests.txt ../../..
     artifacts:
@@ -21,8 +23,7 @@ digests:
 
 packages:
     stage: build
-    rules:
-        - if: $CI_PIPELINE_SOURCE == "schedule"
+    when: manual
     script:
         - echo "Start building packages"
         - apk -U update
@@ -63,6 +64,33 @@ packages:
         - gcstar-*.tar.gz
     after_script:
         - ls -l dist
+    
+debian_package:
+    stage: build
+    image: debian:latest
+    when: manual
+    script:
+        - echo "Start building Debian package"
+        - apt update
+        - apt-get -y install git build-essential debhelper dpatch
+        # - apt-get -y install curl default-jdk ant
+        - apt-get -y install perl
+        - apt-get -y install libgtk3-perl
+        - apt-get -y install libgtk3-simplelist-perl
+        - apt-get -y install libxml-simple-perl
+        - cd gcstar
+        - ls -l
+        - ls -l packages/debian
+        - cp -r packages/debian .
+        - ls -l debian
+        - chmod +x install
+        - dpkg-buildpackage -rfakeroot -b -nc -uc -us --no-sign
+        - cd ..
+        - ls -l
+    artifacts:
+        name: "debian_package"
+        paths:
+        - gcstar*.deb
     
 
     
