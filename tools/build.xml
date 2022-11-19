@@ -24,6 +24,7 @@
     <property name="win32" location="${build.dist}/win32"/>
     <property name="fc.releasever" value="31"/>
     <property name="fedora" location="${build.dist}/fedora/${fc.releasever}"/>
+    <property name="debian" location="${build.dist}/debian"/>
     <property name="extras" location="${build.dist}/extras/gcstar/FC-${fc.releasever}"/>
     <property name="createrepo" value="/usr/bin/createrepo"/>
     <property name="makeself" value="${build.bin}/makeself.sh"/>
@@ -67,12 +68,11 @@
             <chmod file="${tmpdir}/gcstar/install" perm="+x"/>
             <exec executable="${makeself}">
                 <arg value="${tmpdir}/gcstar"/>
-                    <arg value="${build.dist}/gcstar-${version}.run"/>
-                    <arg value="${gcstar_description}"/>
-                    <arg value="./install"/>
+                <arg value="${build.dist}/gcstar-${version}.run"/>
+                <arg value="${gcstar_description}"/>
+                <arg value="./install"/>
             </exec>
-
-      </target>
+    </target>
 
     <target name="rpm" depends="version">
             <mkdir dir="${build.rpm}" />
@@ -122,7 +122,7 @@
             </exec>
     </target>
 
-    <target name="prepare_rsync" depends="rpm,targz">
+    <target name="prepare_rsync" depends="rpm, targz">
             <copy todir="${build.rsync}" file="${build.dist}/gcstar-${version}.tar.gz"/>
             <copy todir="${build.rsync}/installers" file="${build.dist}/gcstar-${version}.run"/>
             <copy todir="${build.rsync}/Rpm" file="${build.dist}/gcstar-${version}-1.noarch.rpm"/>
@@ -143,36 +143,40 @@
             </exec>
     </target>
 
-    <target name="win32" depends="version">
-            <delete dir="${win32}/gcstar"/>
-            <mkdir dir="${win32}/gcstar"/>
-            <copy todir="${win32}/gcstar">
+    <target name="debian" depends="version">
+            <delete dir="${debian}/gcstar"/>
+            <mkdir dir="${debian}/gcstar"/>
+            <copy todir="${debian}/gcstar">
                 <fileset dir="${src}">
                         <include name="*"/>
                         <include name="lib/**"/>
                         <include name="bin/*"/>
-                        <include name="share/gcstar/**"/>
+                        <include name="share/**"/>
                 </fileset>
             </copy>
-            <copy file="${src}/packages/win32/gcstar.nsi" todir="${win32}"/>
-            <copy todir="${win32}">
-                    <fileset dir="${src}/packages/win32">
-                            <include name="*.bat"/>
-                            <include name="*.nsh"/>
-                            <include name="img/*"/>
-                            <include name="langs/*"/>
+            <mkdir dir="${debian}/gcstar/debian"/>
+            <copy todir="${debian}/gcstar/debian">
+                    <fileset dir="${src}/packages/debian">
+                            <include name="**"/>
                     </fileset>
             </copy>
-
-            <exec executable="${makensis}">
-                <arg value="${nsis}"/>
+            <chmod file="${debian}/gcstar/install" perm="+x"/>
+	    <exec executable="dpkg-buildpackage" dir="${debian}/gcstar">
+                <arg value="-rfakeroot"/>
+                <arg value="-b"/>
+                <arg value="-uc"/>
+                <arg value="-us"/>
+                <arg value="--no-sign"/>
             </exec>
-
-            <copy file="${win32}/GCstar_${version}_Setup.exe" todir="${build.dist}"/>
+            <copy todir="${build.dist}">
+                <fileset dir="${debian}">
+                  <include name="*.deb"/>
+                </fileset>
+            </copy>
     </target>
 
     <target name="generate" depends="version, clean, targz, makeself, rpm" />
-    <target name="all" depends="generate, fedora" />
+    <target name="all" depends="generate, fedora, debian" />
     <target name="deliver" depends="version, generate, upload, mail"/> <!--, extras, mail" />-->
 
 </project>
