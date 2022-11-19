@@ -291,7 +291,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
         my ($self, $word) = @_;
 
         my $key = ($self->{searchField} eq 'unique') ? 'barcode:' : '';
-        return "http://musicbrainz.org/ws/2/release/?query=$key$word";
+        return "http://musicbrainz.org/ws/2/release/?query=$key$word&fmt=xml";
     }
 
     sub getItemUrl
@@ -304,8 +304,8 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub changeUrl
     {
         my ($self, $url) = @_;
-        $url =~ s|http://musicbrainz.org/album/(.*?)\.html|http://musicbrainz.org/ws/2/release/$1?inc=artists+recordings|;
-        $url =~ s|http://musicbrainz.org/release/(.*?)\.html|http://musicbrainz.org/ws/2/release/$1?inc=artists+recordings|;
+        $url =~ s|http://musicbrainz.org/album/(.*?)\.html|http://musicbrainz.org/ws/2/release/$1?inc=artists+recordings&fmt=xml|;
+        $url =~ s|http://musicbrainz.org/release/(.*?)\.html|http://musicbrainz.org/ws/2/release/$1?inc=artists+recordings&fmt=xml|;
         return $url;
     }
 
