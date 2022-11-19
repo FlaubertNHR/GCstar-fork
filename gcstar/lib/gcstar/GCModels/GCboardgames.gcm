@@ -77,6 +77,14 @@ name="GCboardgames">
 				init=""
 				group="info"
 				imported="true"/>
+        <field value="ean"
+                displayed="EAN"
+                group="info"
+                init=""
+                label="EAN"
+                type="checked text"
+                format="0-9\- "
+                imported="true" />
 		<field value="boxpic"
 				type="image"
 				label="Box"
@@ -298,19 +306,21 @@ name="GCboardgames">
 					</item>
 					<item type="line">
 						<item type="value" for="boxpic" width="200" height="200"/>
-						<item type="table" title="Information" rows="6" cols="2">
+						<item type="table" title="Information" rows="5" cols="4" nomargin="true">
 							<item type="label" for="players" row="0" col="0"/>
 							<item type="value" for="players" row="0" col="1"/>
 							<item type="label" for="playingtime" row="1" col="0"/>
 							<item type="value" for="playingtime" row="1" col="1"/>
-							<item type="label" for="suggestedage" row="2" col="0"/>
-							<item type="value" for="suggestedage" row="2" col="1"/>
-							<item type="label" for="expansionfor" row="3" col="0"/>
-							<item type="value" for="expansionfor" row="3" col="1"/>
-							<item type="label" for="gamefamily" row="4" col="0"/>
-							<item type="value" for="gamefamily" row="4" col="1"/>
-							<item type="label" for="released" row="5" col="0"/>
-							<item type="value" for="released" row="5" col="1"/>
+							<item type="label" for="suggestedage" row="0" col="2"/>
+							<item type="value" for="suggestedage" row="0" col="3"/>
+                            <item type="label" for="ean" row="1" col="2"/>
+                            <item type="value" for="ean" row="1" col="3"/>
+							<item type="label" for="expansionfor" row="2" col="0"/>
+							<item type="value" for="expansionfor" row="2" col="1" colspan="3" expand="true"/>
+							<item type="label" for="gamefamily" row="3" col="0"/>
+							<item type="value" for="gamefamily" row="3" col="1" colspan="3" expand="true"/>
+							<item type="label" for="released" row="4" col="0"/>
+							<item type="value" for="released" row="4" col="1" colspan="3" expand="true"/>
 						</item>
 					</item>
 					<item type="box" expand="true">
