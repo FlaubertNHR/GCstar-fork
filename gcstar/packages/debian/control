@@ -20,7 +20,8 @@ Depends: libgtk3-perl, libgtk3-simplelist-perl,
 Recommends: libdatetime-format-strptime-perl,
     libmp3-info-perl, libcddb-perl, libnet-freedb-perl,
     libgd-perl, libgd-graph-perl, libgd-text-perl,
-    libogg-vorbis-header-pureperl-perl
+    libogg-vorbis-header-pureperl-perl,
+	libjson-perl, liblocale-codes-perl,
 Description: Manage your collections of movies, games, books, music and more
  GCstar is an application for managing your collections. It supports 
  many types of collections, including movies, books, games, comics, 
