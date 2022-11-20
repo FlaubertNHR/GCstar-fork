@@ -86,6 +86,7 @@ debian_package:
         - chmod +x install
         - dpkg-buildpackage -rfakeroot -b -nc -uc -us --no-sign
         - cd ..
+        - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file gcstar*.deb "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/gcstar_1.8.0-ubuntu1_all.deb"'
         - ls -l
     artifacts:
         name: "debian_package"
