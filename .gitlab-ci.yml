@@ -120,10 +120,15 @@ package_windows:
         - choco install -y strawberryperl
         - dir "env:"
         - choco install -y nsis
+        - choco install -y ant
         - C:\Strawberry\perl\bin\perl --version
         - C:\Strawberry\perl\bin\cpan install PAR::Packer
-        - dir 
-        - cd gcstar\bin
+        - dir
+        - $env:PERL = "C:\Strawberry\perl"
+        - cd tools
+        - ant -f build_win32.xml
+        - dir ..\dist\win32
+        - cd ..\gcstar\bin
         - ..\packages\win32\createExe.bat
 
 
