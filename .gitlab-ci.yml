@@ -4,6 +4,7 @@ image: alpine:3.7
 
 stages: 
     - build
+    - test
 
 digests:
     stage: build
@@ -92,6 +93,17 @@ debian_package:
         name: "debian_package"
         paths:
         - gcstar*.deb
+
+debian_package_test:
+    stage: test
+    image: bitnami/minideb:latest
+    needs:
+        - debian_package
+    when: manual
+    script:
+        - ls -l gcstar*.deb
+        - apt-get --fix-broken install gcstar*.deb
+        - which gcstar
     
 
     
