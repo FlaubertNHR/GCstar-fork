@@ -118,12 +118,13 @@ package_windows:
     script:
         - dir
         - choco install -y strawberryperl
-        - set
+        - dir "env:"
         - choco install -y nsis
-        - set
-        - perl --version
-        - cpan -h
-        - cpan install PAR::Packer
+        - C:\Strawberry\perl\bin\perl --version
+        - C:\Strawberry\perl\bin\cpan install PAR::Packer
+        
+
+
         
 
         
