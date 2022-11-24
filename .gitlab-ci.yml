@@ -67,7 +67,7 @@ packages:
     
 debian_package:
     stage: build
-    image: debian:latest
+    image: minideb:latest
     when: manual
     script:
         - echo "Start building Debian package"
