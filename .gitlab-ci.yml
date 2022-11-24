@@ -114,11 +114,17 @@ package_windows:
         - shared-windows
         - windows
         - windows-1809
+    when: manual
     script:
         - dir
-        - choco install strawberryperl
+        - choco install -y strawberryperl
         - set
-        - choco install nsis
+        - choco install -y nsis
+        - set
+        - perl --version
+        - cpan -h
+        - cpan install PAR::Packer
+        
 
         
 
