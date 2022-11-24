@@ -116,6 +116,11 @@ package_windows:
         - windows-1809
     script:
         - dir
+        - choco install strawberryperl
+        - set
+        - choco install ant
+        - choco install nsis
+        
 
 
     
