@@ -108,5 +108,14 @@ debian_package_test:
         - apt-get --fix-broken install gcstar*.deb
         - which gcstar
     
+package_windows:
+    stage: build
+    tags:
+        - shared-windows
+        - windows
+        - windows-1809
+    script:
+        - dir
+
 
     
