@@ -24,6 +24,7 @@ digests:
 
 packages:
     stage: build
+    needs:debian_package
     when: manual
     script:
         - echo "Start building packages"
@@ -63,6 +64,7 @@ packages:
         - gcstar-*.rpm
         - gcstar-*.run
         - gcstar-*.tar.gz
+        - gcstar*.deb
     after_script:
         - ls -l dist
     
