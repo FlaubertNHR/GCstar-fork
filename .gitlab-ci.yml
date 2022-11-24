@@ -24,7 +24,8 @@ digests:
 
 packages:
     stage: build
-    needs:debian_package
+    needs: 
+        - debian_package
     when: manual
     script:
         - echo "Start building packages"
