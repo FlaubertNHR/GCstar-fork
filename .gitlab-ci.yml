@@ -117,21 +117,21 @@ package_windows:
     when: manual
     script:
         - dir
-        - choco install -y strawberryperl
-        - dir "env:"
-        - choco install -y nsis
         - choco install -y ant
-        - C:\Strawberry\perl\bin\perl --version
-        - C:\Strawberry\perl\bin\cpan install PAR::Packer
-        - dir
-        - $env:PERL = "C:\Strawberry\perl"
-        - cd tools
         - wget https://nav.dl.sourceforge.net/project/ant-contrib/ant-contrib/1.0b3/ant-contrib-1.0b3-bin.tar.gz -O ant-contrib-1.0b3-bin.tar.gz 
         - 7z e ant-contrib-1.0b3-bin.tar.gz
         - 7z x ant-contrib-1.0b3-bin.tar
-        - dir C:\ProgramData\chocolatey\lib\ant\tools
         - Get-Command ant
-        - cp ant-contrib\ant-contrib-1.0b3.jar C:\ProgramData\chocolatey\lib\ant\tools\lib
+        - cp ant-contrib\ant-contrib-1.0b3.jar %ANT_HOME%\lib
+        - dir %ANT_HOME%\lib
+        - dir "env:"
+        - choco install -y nsis
+        - choco install -y strawberryperl
+        - C:\Strawberry\perl\bin\perl --version
+        - C:\Strawberry\perl\bin\cpan install PAR::Packer
+        - $env:PERL = "C:\Strawberry\perl"
+        - dir "env:"
+        - cd tools
         - ant -f build_win32.xml
         - dir ..\dist\win32
         - cd ..\gcstar\bin
