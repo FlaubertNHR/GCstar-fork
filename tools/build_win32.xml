@@ -5,7 +5,7 @@
 
     <taskdef resource="net/sf/antcontrib/antcontrib.properties">
         <classpath>
-            <pathelement location="../../Ant/lib/ant-contrib-1.0b3.jar"/>
+            <pathelement location="ant-contrib-1.0b3.jar"/>
         </classpath>
     </taskdef>
     <taskdef resource="net/sf/antcontrib/antlib.xml"/>
