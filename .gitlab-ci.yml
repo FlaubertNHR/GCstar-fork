@@ -126,7 +126,7 @@ package_windows:
         - dir
         - $env:PERL = "C:\Strawberry\perl"
         - cd tools
-        - wget https://nav.dl.sourceforge.net/project/ant-contrib/ant-contrib/1.0b3/ant-contrib-1.0b3-bin.tar.gz
+        - wget https://nav.dl.sourceforge.net/project/ant-contrib/ant-contrib/1.0b3/ant-contrib-1.0b3-bin.tar.gz -O ant-contrib-1.0b3-bin.tar.gz 
         - 7z e ant-contrib-1.0b3-bin.tar.gz
         - 7z x ant-contrib-1.0b3-bin.tar
         - dir C:\ProgramData\chocolatey\lib\ant\tools
