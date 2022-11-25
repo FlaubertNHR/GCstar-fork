@@ -121,6 +121,7 @@ package_windows:
         - wget https://nav.dl.sourceforge.net/project/ant-contrib/ant-contrib/1.0b3/ant-contrib-1.0b3-bin.tar.gz -O ant-contrib-1.0b3-bin.tar.gz 
         - 7z e ant-contrib-1.0b3-bin.tar.gz
         - 7z x ant-contrib-1.0b3-bin.tar
+        - cp ant-*.jar tools
         - Get-Command ant
         #- cp ant-contrib\ant-contrib-1.0b3.jar %ANT_HOME%\lib
         #- dir %ANT_HOME%\lib
@@ -132,7 +133,7 @@ package_windows:
         - $env:PERL = "C:\Strawberry\perl"
         - dir "env:"
         - cd tools
-        - ant -lib C:\GitLab-Runner\builds\GCstar\GCstar -f build_win32.xml
+        - ant -lib . -f build_win32.xml
         - dir ..\dist\win32
         - cd ..\gcstar\bin
         - ..\packages\win32\createExe.bat
