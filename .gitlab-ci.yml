@@ -122,8 +122,8 @@ package_windows:
         - 7z e ant-contrib-1.0b3-bin.tar.gz
         - 7z x ant-contrib-1.0b3-bin.tar
         - Get-Command ant
-        - cp ant-contrib\ant-contrib-1.0b3.jar %ANT_HOME%\lib
-        - dir %ANT_HOME%\lib
+        #- cp ant-contrib\ant-contrib-1.0b3.jar %ANT_HOME%\lib
+        #- dir %ANT_HOME%\lib
         - dir "env:"
         - choco install -y nsis
         - choco install -y strawberryperl
@@ -132,7 +132,7 @@ package_windows:
         - $env:PERL = "C:\Strawberry\perl"
         - dir "env:"
         - cd tools
-        - ant -f build_win32.xml
+        - ant -lib C:\GitLab-Runner\builds\GCstar\GCstar -f build_win32.xml
         - dir ..\dist\win32
         - cd ..\gcstar\bin
         - ..\packages\win32\createExe.bat
