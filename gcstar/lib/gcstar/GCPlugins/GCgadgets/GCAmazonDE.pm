@@ -79,6 +79,7 @@ use GCPlugins::GCbooks::GCAmazon;
             pages         => "Seiten",
             by            => "von",
             product       => "Produktinformation",
+            brand         => "Marke",
             details       => "Technische Details",
             additional    => "Zusätzliche Produktinformationen",
             end           => "Feedback",

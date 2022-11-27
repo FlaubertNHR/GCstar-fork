@@ -73,6 +73,7 @@ use GCPlugins::GCbooks::GCAmazon;
             pages         => "pages",
             by            => "de",
             product       => "Informations sur le produit",
+            brand         => "Marque",
             details       => "Descriptif technique",
             additional    => "Informations compl",
             end           => "Votre avis",
