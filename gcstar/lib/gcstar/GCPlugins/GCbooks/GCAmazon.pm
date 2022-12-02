@@ -98,7 +98,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
         }
         else
         {
-            # Detection of book themes
+            # Detection of book themes based on best seller ranks
             if ($self->{isTheme} == 0 && $tagname eq 'ul' && $attr->{class} && $attr->{class} =~ m/zg_hrsr/)
             {
                 $self->{isTheme} = 1 ;
@@ -209,6 +209,22 @@ use GCPlugins::GCstar::GCAmazonCommon;
             elsif ($self->{isTheme} eq 1 && $tagname eq 'a' && $attr->{href} =~ m/zg_hrsr/)
             {
                 $self->{isTheme} = 2;
+            }
+            elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/details-publisher/)
+            {
+                $self->{isEditor} = 1;
+            }
+            elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/details-publication_date/)
+            {
+                $self->{isPublication} = 1;
+            }
+            elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/details-dimensions/)
+            {
+                $self->{isSize} = 1;
+            }
+            elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/language/)
+            {
+                $self->{isLanguage} = 1;
             }
         }
     }
