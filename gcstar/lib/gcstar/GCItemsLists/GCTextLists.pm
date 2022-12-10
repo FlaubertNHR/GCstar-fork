@@ -1536,9 +1536,11 @@ use locale;
             $step = GCUtils::round($self->{count} / 7);
             $splash->setProgressForItemsSort(2*$step);
         }
-        $self->{sorter}->set_sort_column_id($self->{fieldToId}->{$field},
+        my $id = $self->{fieldToId}->{$field};
+        $id = '0' if ! defined $id;
+        $self->{sorter}->set_sort_column_id($id,
                                            $realOrder ? 'ascending' : 'descending');
-        $self->{list}->set_search_column($self->{fieldToId}->{$field});
+        $self->{list}->set_search_column($id);
         $self->{sorter}->set_default_sort_func(undef, undef) if ($^O =~ /win32/i);
         $splash->setProgressForItemsSort(4*$step) if $progressNeeded;
         $self->savePreferences($self->{preferences});
