@@ -138,7 +138,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isDescription} = 2 ;
             }
-            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} eq 'productDescription')
+            elsif ($tagname eq 'div' && $attr->{id} && ($attr->{id} =~ m/productDescription/ || $attr->{id} =~ m/productDetails/))
             {
                 $self->{isDescription} = 2;
             }
@@ -192,11 +192,13 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isEdition} = 0;
                 $self->{isRating} = 0;
+                $self->{isPublication} = 0;
                 # TODO : add rating for Amazon books
             }
             elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ m/_feature_div/ )
             {
                 $self->{isDescription} = 0 ;
+                $self->{isPublication} = 0;
             }
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} eq 'celwidget')
             {
@@ -206,7 +208,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isDescription} = 1;
             }
-            elsif ($self->{isTheme} eq 1 && $tagname eq 'a' && $attr->{href} =~ m/zg_hrsr/)
+            elsif ($tagname eq 'a' && $attr->{href} =~ m/zg_hrsr/)
             {
                 $self->{isTheme} = 2;
             }
@@ -343,8 +345,16 @@ use GCPlugins::GCstar::GCAmazonCommon;
             elsif ($self->{isEdition} && index($origtext,$self->{translations}->{by}) ne 0)
             {
                 $self->{isEdition} = 0;
-                $self->{curInfo}->{edition} = $origtext;
                 $self->{isPublication} = 1;
+                if ($origtext =~ m/$self->{translations}->{brand}\s*:\s*(.*)/)
+                {
+                	$self->{curInfo}->{publisher} = $1;
+                	$self->{curInfo}->{brand} = $1;
+                }
+                else
+                {
+                	$self->{curInfo}->{edition} = $origtext;
+                }
             }
 
             # Capture of page number
@@ -505,6 +515,9 @@ use GCPlugins::GCstar::GCAmazonCommon;
             elsif ($self->{isTheme} == 2 && $origtext ne 'in')
             {
 
+                $self->{isTheme} = 1 ;
+                push @{$self->{curInfo}->{genre}}, [$origtext];
+                return;
                 if ($self->{curInfo}->{genre} eq '')
                 {
                    $self->{curInfo}->{genre} = $origtext;
@@ -514,7 +527,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                     $self->{curInfo}->{genre} .= ", " . $origtext
                         if (! ($self->{curInfo}->{genre} =~ /$origtext/));
                 }
-                $self->{isTheme} = 1 ;
+
             }
 
             # Capture of description
