@@ -161,7 +161,8 @@ use GCExportImport;
         }
         elsif ($suffix =~ /gif/i)
         {
-            $format = 'gif';
+            # some versions of GTK3 can't save to GIF
+            $format = 'png';
         }
         else     
         {
