@@ -186,20 +186,16 @@ name="GCgadgets">
                             <item row="4" col="1" for="added"        type="value" colspan="1" expand="true" />
                         </item>
                     </item>
-                    <item type="line">
-                        <item col="0" for="characteristics" row="0" type="label" />
-                        <item col="1" colspan="3" expand="true" for="characteristics" row="0" type="value" />
-                    </item>
-                    <item type="line">
-                        <item col="0" for="description" row="1" type="label" />
-                        <item col="1" colspan="3" expand="true" for="description" row="1" type="value" />
-                    </item>
-                    <item type="line">
-                        <item col="0" for="notes" row="2" type="label" />
-                        <item col="1" colspan="3" expand="true" for="notes" row="2" type="value" />
-                    </item>
                     <item type="expander" title="Genre" collapsed="%genre%" row="1" col="0" colspan="4">
                         <item type="value" for="genre"/>
+                    </item>
+                    <item type="frame" cols="4" expand="true">
+                        <item row="0" for="description" type="label" col="0" />
+                        <item row="0" for="description" type="value" col="1" colspan="3" expand="true" />
+                        <item row="1" for="characteristics" type="label" col="0" />
+                        <item row="1" for="characteristics" type="value" col="1" colspan="3" expand="true" />
+                        <item row="2" for="notes" type="label" col="0" />
+                        <item row="2" for="notes" type="value" col="1" colspan="3" expand="true" />
                     </item>
                 </item>
                 <item title="PanelLending" type="tab" value="lending">
