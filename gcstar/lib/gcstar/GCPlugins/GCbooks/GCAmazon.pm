@@ -99,13 +99,13 @@ use GCPlugins::GCstar::GCAmazonCommon;
         else
         {
             # Detection of book themes based on best seller ranks
-            if ($self->{isTheme} == 0 && $tagname eq 'ul' && $attr->{class} && $attr->{class} =~ m/zg_hrsr/)
+            if ($tagname eq 'ul' && $self->{isTheme} == 0 && $attr->{class} && $attr->{class} =~ m/zg_hrsr/)
             {
                 $self->{isTheme} = 1 ;
             }
 
             # Detection of book page count
-            elsif ($self->{isPage} == 0 && $tagname eq 'td' && $attr->{class} eq "bucket")
+            elsif ($tagname eq 'td' && $self->{isPage} == 0 && $attr->{class} eq "bucket")
             {
                 $self->{isPage} = 1 ;
             }
@@ -134,7 +134,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isDescription} = 1 ;
             }
-            elsif (($self->{isDescription} == 1) && ($tagname eq 'div'))
+            elsif ($tagname eq 'div' && $self->{isDescription} eq 1)
             {
                 $self->{isDescription} = 2 ;
             }
@@ -142,13 +142,13 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isDescription} = 2;
             }
-            elsif ($self->{isDescription} eq 2 && $tagname eq 'br' && $self->{curInfo}->{description})
+            elsif ($tagname eq 'br' && $self->{isDescription} eq 2 && $self->{curInfo}->{description})
             {
                 $self->{curInfo}->{description} .= "\n";
             }
 
             # Detection title
-            elsif (($tagname eq 'span') && $attr->{id} && ($attr->{id} =~ m/productTitle/i))
+            elsif ($tagname eq 'span' && $attr->{id} && ($attr->{id} =~ m/productTitle/i))
             {
                 $self->{isTitle} = 1 ;
             }
@@ -158,7 +158,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isDetails} = 1;
             }
-            elsif ($self->{isDetails} eq 1 && $tagname eq 'div')
+            elsif ($tagname eq 'div' && $self->{isDetails} eq 1)
             {
                 $self->{isDetails} += 1
                     if ($attr->{class} eq 'content' || $attr->{class} eq 'disclaim');
@@ -168,11 +168,11 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isDetails} = 0;
                 $self->{isDescription} = 0;
             }
-            elsif ($self->{isDetails} eq 2 && $tagname eq 'li')
+            elsif ($tagname eq 'li' && $self->{isDetails} eq 2)
             {
                 $self->{curInfo}->{characteristics} .= "\n";
             }
-            elsif ($self->{isDetails} eq 2 && $tagname eq 'td' && $attr->{class} eq 'value')
+            elsif ($tagname eq 'td' && $self->{isDetails} eq 2 && $attr->{class} eq 'value')
             {
                 $self->{curInfo}->{characteristics} .= " : ";
             }
@@ -180,15 +180,15 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isDetails} = 1;
             }
-            elsif ($self->{isDetails} eq 1 && $tagname eq 'span' && $attr->{class} eq 'a-list-item')
+            elsif ($tagname eq 'span' && $self->{isDetails} eq 1 && $attr->{class} eq 'a-list-item')
             {
                 $self->{isDetails} = 3;
             }
-            elsif ($self->{isDetails} eq 3 && $tagname eq 'li')
+            elsif ($tagname eq 'li' && $self->{isDetails} eq 3 )
             {
                 $self->{isDetails} = 2;
             }
-            elsif ($self->{isEdition} && $tagname eq 'div' && $attr->{id} && $attr->{id} =~  m/averageCustomerReviews/)
+            elsif ($tagname eq 'div' && $self->{isEdition} && $attr->{id} && $attr->{id} =~  m/averageCustomerReviews/)
             {
                 $self->{isEdition} = 0;
                 $self->{isRating} = 0;
@@ -204,7 +204,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isDescription} = 0;
             }
-            elsif ($self->{isDescription} eq 2 && $tagname eq 'script')
+            elsif ($tagname eq 'script' && $self->{isDescription} eq 2)
             {
                 $self->{isDescription} = 1;
             }
@@ -212,6 +212,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isTheme} = 2;
             }
+            # data in caroussel
             elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/details-publisher/)
             {
                 $self->{isEditor} = 1;
@@ -342,7 +343,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{curInfo}->{title} = $origtext;
                 $self->{isEdition} = 1;
             }
-            elsif ($self->{isEdition} && index($origtext,$self->{translations}->{by}) ne 0)
+            elsif ($self->{isEdition} && $origtext eq $self->{translations}->{by})
             {
                 $self->{isEdition} = 0;
                 $self->{isPublication} = 1;
@@ -459,17 +460,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isLanguage} = 0 ;
             }
 
-            # Capture of brand
-            elsif ($self->{curInfo}->{title} && ! $self->{curInfo}->{brand} && index($origtext,$self->{translations}->{by}) eq 0)
-            {
-                $self->{isBrand} = 1;
-                $self->{isEdition} = 0;
-            }
-            elsif ($self->{isBrand})
-            {
-                $self->{curInfo}->{brand} = $origtext;
-                $self->{isBrand} = 0;
-            }
 
             # Capture of ISBN
             elsif (($self->{isISBN} == 0) && index($origtext,$self->{translations}->{isbn}) eq 0)
@@ -533,14 +523,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
             # Capture of description
             elsif ($self->{isDescription} == 2)
             {
-                if ($self->{curInfo}->{description} eq '')
-                {
-                   $self->{curInfo}->{description} = $origtext;
-                }
-                else
-                {
-                   $self->{curInfo}->{description} .= "\n".$origtext;
-                }
+                $self->{curInfo}->{description} .= $origtext."\n";
+                $self->{curInfo}->{brand} = $origtext if $self->{isBrand};
+                $self->{isBrand} = 0;
+                $self->{isBrand} = 1 if $origtext eq $self->{translations}->{brand};
             }
 
             elsif ($origtext =~ /^$self->{translations}->{product}/)
@@ -556,7 +542,17 @@ use GCPlugins::GCstar::GCAmazonCommon;
             elsif ($self->{isDetails} eq 2)
             {
                 $self->{curInfo}->{characteristics} .= $origtext." ";
-                $self->{isBrand} = 1 if ($origtext =~ /$self->{translations}->{brand}/);
+            }
+            # Capture of brand
+            elsif ($self->{curInfo}->{title} && ! $self->{curInfo}->{brand} && $origtext eq $self->{translations}->{by})
+            {
+                $self->{isBrand} = 1;
+                $self->{isEdition} = 0;
+            }
+            elsif ($self->{isBrand})
+            {
+                $self->{curInfo}->{brand} = $origtext;
+                $self->{isBrand} = 0;
             }
         }
     }
