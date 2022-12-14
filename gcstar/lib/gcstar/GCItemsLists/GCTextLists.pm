@@ -31,6 +31,7 @@ package GCTextLists;
 use utf8;
 use strict;
 use locale;
+use Gtk3;
 
 {
     package GCBaseTextList;
@@ -534,7 +535,8 @@ use locale;
         }
         $self->{sorter}->set_sort_column_id(0,
                                            $self->{preferences}->sortOrder ? 'ascending' : 'descending');
-        $self->{sorter}->set_default_sort_func(undef, undef) if ($^O =~ /win32/i);
+        # different behaviour between StrawberryPerl/GTK 3.20 and MSYS2/GTK 3.24
+        $self->{sorter}->set_default_sort_func(undef, undef) if ($^O =~ /win32/i && Gtk3::get_minor_version() < 24);
         $splash->setProgressForItemsSort(4*$step) if $progressNeeded;
         $self->savePreferences($self->{preferences});
     }
@@ -1043,7 +1045,8 @@ use locale;
                     # e.g.: 3 -> b3; 42 -> c42; 56 -> c56; 5897446 -> h5897446
                     # This could not work if your system uses a character encoding
                     # which is not contiguous as EBCDIC
-                    push @$data, sub {return chr(length($_[0]*1000)+ord('a')).($_[0]*1000)};
+                    push @$data, sub {
+                    	return chr(length($_[0]*1000)+ord('a')).($_[0]*1000)};
                 }
                 elsif ($sorttype eq "date")
                 {
@@ -1060,7 +1063,8 @@ use locale;
                 else
                 {
                     #push @$data, \&uc;
-                    push @$data, sub {return uc $_[0]};
+                    push @$data, sub {
+                    	return uc $_[0]};
                 }
             }
             if ($self->{groupItems} && ($self->{preferences}->groupedFirst))
@@ -1541,7 +1545,7 @@ use locale;
         $self->{sorter}->set_sort_column_id($id,
                                            $realOrder ? 'ascending' : 'descending');
         $self->{list}->set_search_column($id);
-        $self->{sorter}->set_default_sort_func(undef, undef) if ($^O =~ /win32/i);
+        $self->{sorter}->set_default_sort_func(undef, undef)  if ($^O =~ /win32/i && Gtk3::get_minor_version() < 24);
         $splash->setProgressForItemsSort(4*$step) if $progressNeeded;
         $self->savePreferences($self->{preferences});
     }
