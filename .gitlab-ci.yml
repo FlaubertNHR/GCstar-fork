@@ -122,6 +122,7 @@ package_windows:
         - 7z e ant-contrib-1.0b3-bin.tar.gz
         - 7z x ant-contrib-1.0b3-bin.tar
         - cp ant-*.jar tools
+        - dir 
         - Get-Command ant
         #- cp ant-contrib\ant-contrib-1.0b3.jar %ANT_HOME%\lib
         #- dir %ANT_HOME%\lib
