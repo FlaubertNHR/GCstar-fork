@@ -121,8 +121,8 @@ package_windows:
         - wget https://nav.dl.sourceforge.net/project/ant-contrib/ant-contrib/1.0b3/ant-contrib-1.0b3-bin.tar.gz -O ant-contrib-1.0b3-bin.tar.gz 
         - 7z e ant-contrib-1.0b3-bin.tar.gz
         - 7z x ant-contrib-1.0b3-bin.tar
-        - cp ant-*.jar tools
-        - dir 
+        - cp ant-contrib/ant-*.jar tools
+        - dir ant-contrib
         - Get-Command ant
         #- cp ant-contrib\ant-contrib-1.0b3.jar %ANT_HOME%\lib
         #- dir %ANT_HOME%\lib
