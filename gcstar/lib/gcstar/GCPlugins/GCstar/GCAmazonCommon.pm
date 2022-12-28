@@ -162,6 +162,7 @@ use GCPlugins::GCPluginsBase;
         $date = GCUtils::strToTime($date,"%B %e %Y",$self->getLang());
         $date = GCUtils::strToTime($date,"%b %e %Y",$self->getLang());
         $date = GCUtils::strToTime($date,"%B %Y",$self->getLang());
+        $date = GCUtils::strToTime($date,"%e %b %Y","EN");
         return $date if ($date =~ m|/.*/|);
         $date =~ s/([a-z]+) /$1. /;
         $date = GCUtils::strToTime($date,"%b %e %Y",$self->getLang());

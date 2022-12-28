@@ -217,7 +217,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isEditor} = 1;
             }
-            elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/details-publication_date/)
+            elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/details-(publication_date|release-date)/)
             {
                 $self->{isPublication} = 1;
             }
@@ -309,7 +309,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isAuthor} = 2;
 
             }
-            elsif ($self->{isPublication})
+            elsif ($self->{isPublication} && $origtext ne 'by')
             {
                 $self->{itemsList}[$self->{itemIdx}]->{publication} = $self->decodeDate($origtext);
                 $self->{isAuthor} = 1;
