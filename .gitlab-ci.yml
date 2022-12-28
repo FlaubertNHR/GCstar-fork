@@ -126,10 +126,12 @@ package_windows_msys2:
         - C:\msys64\usr\bin\bash -lc 'pwd'
         - C:\msys64\usr\bin\bash -lc 'ls -l'
         - C:\msys64\usr\bin\bash -lc 'perl --version'
-        - wget -O install-perl-Gtk3-mingw64.pl https://raw.githubusercontent.com/Kerenok/perl-Gtk3-windows-installer/master/install-perl-Gtk3-mingw64.pl
+        # - wget -O install-perl-Gtk3-mingw64.pl https://raw.githubusercontent.com/Kerenok/perl-Gtk3-windows-installer/master/install-perl-Gtk3-mingw64.pl
         - C:\msys64\usr\bin\bash -lc 'perl -e "print $^O;"'
         - C:\msys64\usr\bin\bash -lc 'which perl'
-        - C:\msys64\usr\bin\bash -lc 'perl install-perl-Gtk3-mingw64.pl'
+        - C:\msys64\usr\bin\bash -lc 'which make'
+        - C:\msys64\usr\bin\bash -lc 'which mingw32-make'
+        - C:\msys64\usr\bin\bash -lc 'perl tools/install-perl-Gtk3-mingw64.pl'
         - C:\msys64\usr\bin\bash -lc 'perl -e "use Gtk4;"'
         
 package_windows:
