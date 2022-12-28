@@ -107,7 +107,19 @@ debian_package_test:
         - ls -l gcstar*.deb
         - apt-get --fix-broken install gcstar*.deb
         - which gcstar
-    
+
+package_windows_msys2:
+    stage: build
+    tags:
+        - share-windows
+        - windows
+        - windows-1809
+    when: manual
+    script:
+        - wget -O msys2.exe https://github.com/msys2/msys2-installer/releases/download/nightly-x86_64/msys2-base-x86_64-latest.sfx.exe
+        - .\msys2.exe -y -oC:\
+        - C:\msys64\usr\bin\bash -lc 'ls -l'
+
 package_windows:
     stage: build
     tags:
