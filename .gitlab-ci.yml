@@ -111,7 +111,7 @@ debian_package_test:
 package_windows_msys2:
     stage: build
     tags:
-        - share-windows
+        - shared-windows
         - windows
         - windows-1809
     when: manual
