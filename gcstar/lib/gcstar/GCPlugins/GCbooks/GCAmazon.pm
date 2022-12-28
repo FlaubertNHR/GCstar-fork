@@ -78,7 +78,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 return;
             }
             # Capture URL of book
-            elsif ($self->{isUrl} && $tagname eq 'a' && $attr->{href} =~ /keyword/)
+            elsif ($self->{isUrl} && $tagname eq 'a' && $attr->{href} =~ /keywords=/)
             {
                 return if ($self->{isSponsored});
                 $self->{isSponsored} = 0;
