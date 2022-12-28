@@ -118,7 +118,14 @@ package_windows_msys2:
     script:
         - wget -O msys2.exe https://github.com/msys2/msys2-installer/releases/download/nightly-x86_64/msys2-base-x86_64-latest.sfx.exe
         - .\msys2.exe -y -oC:\
+        - C:\msys64\usr\bin\bash -lc ' '
+        - C:\msys64\usr\bin\bash -lc 'pacman --noconfirm -Syuu'  # Core update (in case any core packages are outdated)
+        - C:\msys64\usr\bin\bash -lc 'pacman --noconfirm -Syuu'  # Normal update
+        - $env:CHERE_INVOKING = 'yes'  # Preserve the current working directory
+        - $env:MSYSTEM = 'UCRT64'  # Start a 64 bit Mingw environment
+        - C:\msys64\usr\bin\bash -lc 'pwd'
         - C:\msys64\usr\bin\bash -lc 'ls -l'
+        - C:\msys64\usr\bin\bash -lc 'perl --version'
 
 package_windows:
     stage: build
