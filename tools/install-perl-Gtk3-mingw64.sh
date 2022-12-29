@@ -126,12 +126,14 @@ echo "*----------------------------------------"
 echo "* INSTALLING THE BUILD TOOLCHAIN "
 echo "*----------------------------------------"
 pacman -S --needed --noconfirm mingw-w64-x86_64-pkgconf
-which pkg-config
-ls -l /mingw64/bin/
-env
-exit
 
-pacman -S --needed --noconfirm mingw-w64-x86_64-toolchain autoconf automake libtool make patch mingw-w64-x86_64-libtool
+ls -l /mingw64/bin/
+export PATH=$PATH:/mingw64/bin
+which pkg-config
+
+
+pacman -S --needed --noconfirm mingw-w64-x86_64-binutils mingw-w64-x86_64-gcc make patch
+
 which pkg-config
 
 echo "*----------------------------------------"
