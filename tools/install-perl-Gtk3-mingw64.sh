@@ -127,7 +127,7 @@ echo "* INSTALLING THE BUILD TOOLCHAIN "
 echo "*----------------------------------------"
 
 pacman -S --needed --noconfirm mingw-w64-x86_64-toolchain autoconf automake libtool make patch mingw-w64-x86_64-libtool
-pacman -S --needed --noconfirm mingw-w64-x86_64-pkg-config
+which pkg-config
 
 echo "*----------------------------------------"
 echo "* INSTALLING NATIVE DEPENDENCIES "
@@ -144,12 +144,12 @@ echo "Installing App::cpanminus"
 
 curl -s -L https://cpanmin.us | perl - App::cpanminus 
 
-#install_perl_module 'ExtUtils::Depends' no_hack
-pacman -S --needed --noconfirm perl-ExtUtils-Depends
-#install_perl_module 'ExtUtils::PkgConfig' no_hack
-pacman -S --needed --noconfirm perl-ExtUtils-PkgConfig
+install_perl_module 'ExtUtils::Depends' no_hack
+#pacman -S --needed --noconfirm perl-ExtUtils-Depends
+install_perl_module 'ExtUtils::PkgConfig' no_hack
+#pacman -S --needed --noconfirm perl-ExtUtils-PkgConfig
 
-
+which pkg-config
 install_perl_module 'Glib' hack_makefile
 install_perl_module 'Cairo' hack_makefile
 install_perl_module 'Glib::Object::Introspection' hack_makefile
