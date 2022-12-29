@@ -127,12 +127,14 @@ echo "* INSTALLING THE BUILD TOOLCHAIN "
 echo "*----------------------------------------"
 
 pacman -S --needed --noconfirm mingw-w64-x86_64-toolchain autoconf automake libtool make patch mingw-w64-x86_64-libtool
+pacman -S --needed --noconfirm mingw-w64-x86_64-pkg-config
 
 echo "*----------------------------------------"
 echo "* INSTALLING NATIVE DEPENDENCIES "
 echo "*----------------------------------------"
 
-pacman -S --needed --noconfirm mingw-w64-x86_64-gobject-introspection mingw-w64-x86_64-cairo mingw-w64-x86_64-gtk3
+pacman -S --needed --noconfirm mingw-w64-x86_64-gobject-introspection mingw-w64-x86_64-cairo
+pacman -S --needed --noconfirm mingw-w64-x86_64-gtk3
 
 echo "*----------------------------------------"
 echo "* INSTALLING PERL DEPENDENCIES "
