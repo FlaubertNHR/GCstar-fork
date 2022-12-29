@@ -132,9 +132,10 @@ export PATH=$PATH:/mingw64/bin
 which pkg-config
 
 
-pacman -S --needed --noconfirm mingw-w64-x86_64-binutils mingw-w64-x86_64-gcc make patch
+pacman -S --needed --noconfirm mingw-w64-x86_64-binutils mingw-w64-x86_64-gcc mingw-w64-make make patch
 
 which pkg-config
+which mingw32-make
 
 echo "*----------------------------------------"
 echo "* INSTALLING NATIVE DEPENDENCIES "
