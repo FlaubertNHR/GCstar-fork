@@ -287,13 +287,9 @@ sub print_welcome_page {
 	print "4) Close (X or Alt-4) and restart the MinGW64 Terminal \n";
 	print "5) Run pacman -Su (and if needed/the program asked for close the terminal) \n";
 	print "6) Install perl with pacman -S --needed --noconfirm mingw-w64-x86_64-perl\n\n";
-
-	print "If you followed these steps, press <ENTER> to start the installation!\n";
-	print "Otherwise exit the program with Ctrl-C!\n";
-	<STDIN> unless ($opt_n);
 }
 
-# With this function you can easyils install the perl module XML::Parser::Expat
+# With this function you can easily install the perl module XML::Parser::Expat
 # This is NOT necessary for installing the perl/Gtk3 module and usually superfluous
 # But for installing "curie" (whose installation process was the inspiration for this script) 
 # this would be necessary, so that this function is still here for compatibility reasons
