@@ -130,8 +130,8 @@ package_windows_msys2:
         - C:\msys64\usr\bin\bash -lc 'perl -e "print $^O;"'
         - C:\msys64\usr\bin\bash -lc 'which perl'
         # - C:\msys64\usr\bin\bash -lc 'which mingw32-make'
-        - C:\msys64\usr\bin\bash -lc 'perl tools/install-perl-Gtk3-mingw64.pl'
-        - C:\msys64\usr\bin\bash -lc 'perl -e "use Gtk4;"'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh'
+        - C:\msys64\usr\bin\bash -lc 'perl -e "use Gtk3;"'
         
 package_windows:
     stage: build
