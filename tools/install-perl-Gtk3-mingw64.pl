@@ -50,12 +50,11 @@ print "[ OK]\n\n";
 print "*----------------------------------------\n";
 print "* INSTALLING PERL DEPENDENCIES \n";
 print "*----------------------------------------\n";
-print "Running pl2bat on pl2bat";
-my $pl2bat = `which pl2bat`;
-$pl2bat = `cygpath -ma $pl2bat`;
-$exitcode = system("perl $pl2bat $pl2bat");
-die "    [FAIL]\n", $exitcode/256, ": ERROR at running pl2bat: $!\n" if ($exitcode != 0);
-print "    [OK]\n";
+#print "Running pl2bat on pl2bat";
+#my $pl2bat = `which pl2bat`;
+#$pl2bat = `cygpath -ma $pl2bat`;
+#$exitcode = system("perl $pl2bat $pl2bat");
+#die "    [FAIL]\n", $exitcode/256, ": ERROR at running pl2bat: $!\n" if ($exitcode != 0);
 
 print "Installing App::cpanminus";
 #$exitcode = exec_with_progress("wget -qO - http://cpanmin.us | perl - --self-upgrade >> $script_dir/install.log 2>> $script_dir/error.log");
