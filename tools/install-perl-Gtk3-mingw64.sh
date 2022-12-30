@@ -32,10 +32,10 @@ install_perl_module () {
 	dirname=${dirname/.tar.gz//}
 	tar xzf ".$filename"
 
-	echo "perl Makefile.PL"
 	cd ".$dirname"
 	$hack_function
-
+    cp Makefile* .. # debugging 
+	ls -ltr
 	echo "Building $module"
 	$make_cmd 
 		
@@ -49,43 +49,6 @@ no_hack () {
     perl ./Makefile.PL
 }
 
-install_prereq_module () {
-
-	module=$1
-
-	echo "*----------------------------------------"
-	echo "* INSTALLING $module "
-	echo "*----------------------------------------"
-
-	info=`cpanm --info $module`
-
-	link=$(get_link $info)
-
-	echo "Download $module"
-	cd $build_dir
-	wget -q $link 
-	
-	echo "Extract $module"
-	filename=${info/.*\///}
-	dirname=$filename
-	echo $filename
-	dirname=${filename/\.tar\.gz//}
-    tar xzf $filename
-	echo "Hacking Makefile.PL"
-	cd "$build_dir/$dirname"
-	$hack_function
-	echo "Hack completed    [OK]"
-	
-	echo "Building $module"
-	$make_cmd
-
-	echo "Building static $module"
-    $make_cmd static 
-		
-	echo "Installing $module"
-	$make_cmd install
-}
-
 hack_makefile () {
 	
 	perl Makefile.PL verbose > resu.log
@@ -97,8 +60,9 @@ hack_makefile () {
 
 	libs=`sed 's/^/:nosearch /' libs.log`
 	echo "======= LIBS $libs"
+	cp Makefile Makefile_nolibs_$RANDOM
 	perl ./Makefile.PL LIBS="$libs"
-	cp Makefile Makefile_$RANDOM
+	cp Makefile Makefile_libs_$RANDOM
 }
 
 get_link () {
@@ -112,11 +76,6 @@ get_link () {
 print_welcome_page () {
 	echo "Welcome to the Perl/Gtk3 Installer for Mingw64/MSys2 on Windows"
 	echo "*--------------------------------------------------------------*"
-}
-
-exit_cleanly () {
-	cd $script_dir
-	echo "End of script"
 }
 
 print_welcome_page
@@ -159,12 +118,11 @@ pacman -S --needed --noconfirm perl-ExtUtils-PkgConfig
 
 which pkg-config
 install_perl_module 'Glib' hack_makefile
+exit
 install_perl_module 'Cairo' hack_makefile
 install_perl_module 'Glib::Object::Introspection' hack_makefile
 install_perl_module 'Cairo::GObject' hack_makefile
 
 install_perl_module 'Gtk3' no_hack
-
-exit_cleanly
 
 

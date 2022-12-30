@@ -132,6 +132,10 @@ package_windows_msys2:
         # - C:\msys64\usr\bin\bash -lc 'which mingw32-make'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh'
         - C:\msys64\usr\bin\bash -lc 'perl -e "use Gtk3;"'
+    artifacts:
+        name: "msys2_build"
+        paths:
+        - Makefile*
         
 package_windows:
     stage: build
