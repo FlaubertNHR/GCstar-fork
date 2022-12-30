@@ -91,11 +91,12 @@ export PATH=$PATH:/mingw64/bin
 which pkg-config
 
 
-pacman -S --needed --noconfirm mingw-w64-x86_64-binutils mingw-w64-x86_64-toolchain
-pacman -S --needed --noconfirm autoconf automake libtool make patch mingw-w64-x86_64-libtool mingw-w64-x86_64-make make patch
+pacman -S --needed --noconfirm mingw-w64-x86_64-binutils mingw-w64-x86_64-gcc
+pacman -S --needed --noconfirm make patch mingw-w64-x86_64-make
 
 which pkg-config
 which mingw32-make
+which perl
 
 echo "*----------------------------------------"
 echo "* INSTALLING NATIVE DEPENDENCIES "
@@ -113,7 +114,8 @@ echo "Installing App::cpanminus"
 
 curl -s -L https://cpanmin.us | perl - App::cpanminus 
 
-#install_perl_module 'ExtUtils::Depends' no_hack
+install_perl_module 'ExtUtils::Depends' no_hack
+exit
 pacman -S --needed --noconfirm perl-ExtUtils-Depends
 #install_perl_module 'ExtUtils::PkgConfig' no_hack
 pacman -S --needed --noconfirm perl-ExtUtils-PkgConfig
