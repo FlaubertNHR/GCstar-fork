@@ -61,7 +61,7 @@ hack_makefile () {
 	libs=`sed 's/^/:nosearch /' libs.log`
 	echo "======= LIBS $libs"
 	cp Makefile Makefile_nolibs_$RANDOM
-	perl ./Makefile.PL LIBS="$libs"
+	perl ./Makefile.PL verbose LIBS="$libs"
 	cp Makefile Makefile_libs_$RANDOM
 }
 
@@ -91,7 +91,8 @@ export PATH=$PATH:/mingw64/bin
 which pkg-config
 
 
-pacman -S --needed --noconfirm mingw-w64-x86_64-binutils mingw-w64-x86_64-toolchain mingw-w64-x86_64-make make patch
+pacman -S --needed --noconfirm mingw-w64-x86_64-binutils mingw-w64-x86_64-toolchain
+pacman -S --needed --noconfirm autoconf automake libtool make patch mingw-w64-x86_64-libtool mingw-w64-x86_64-make make patch
 
 which pkg-config
 which mingw32-make
@@ -100,7 +101,8 @@ echo "*----------------------------------------"
 echo "* INSTALLING NATIVE DEPENDENCIES "
 echo "*----------------------------------------"
 
-pacman -S --needed --noconfirm mingw-w64-x86_64-gobject-introspection mingw-w64-x86_64-cairo
+pacman -S --needed --noconfirm mingw-w64-x86_64-gobject-introspection
+pacman -S --needed --noconfirm mingw-w64-x86_64-cairo
 pacman -S --needed --noconfirm mingw-w64-x86_64-gtk3
 
 echo "*----------------------------------------"

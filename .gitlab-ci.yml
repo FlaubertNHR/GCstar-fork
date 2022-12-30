@@ -123,15 +123,7 @@ package_windows_msys2:
         - C:\msys64\usr\bin\bash -lc 'pacman --noconfirm -Syuu'  # Normal update
         - $env:CHERE_INVOKING = 'yes'  # Preserve the current working directory
         - $env:MSYSTEM = 'MINGW64'  # Start a 64 bit Mingw environment
-        - C:\msys64\usr\bin\bash -lc 'pwd'
-        - C:\msys64\usr\bin\bash -lc 'ls -l'
-        - C:\msys64\usr\bin\bash -lc 'perl --version'
-        # - wget -O install-perl-Gtk3-mingw64.pl https://raw.githubusercontent.com/Kerenok/perl-Gtk3-windows-installer/master/install-perl-Gtk3-mingw64.pl
-        - C:\msys64\usr\bin\bash -lc 'perl -e "print $^O;"'
-        - C:\msys64\usr\bin\bash -lc 'which perl'
-        # - C:\msys64\usr\bin\bash -lc 'which mingw32-make'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh'
-        - C:\msys64\usr\bin\bash -lc 'perl -e "use Gtk3;"'
     artifacts:
         name: "msys2_build"
         paths:
