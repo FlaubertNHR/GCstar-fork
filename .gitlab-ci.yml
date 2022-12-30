@@ -122,7 +122,7 @@ package_windows_msys2:
         - C:\msys64\usr\bin\bash -lc 'pacman --noconfirm -Syuu'  # Core update (in case any core packages are outdated)
         - C:\msys64\usr\bin\bash -lc 'pacman --noconfirm -Syuu'  # Normal update
         - $env:CHERE_INVOKING = 'yes'  # Preserve the current working directory
-        - $env:MSYSTEM = 'UCRT64'  # Start a 64 bit Mingw environment
+        - $env:MSYSTEM = 'MINGW64'  # Start a 64 bit Mingw environment
         - C:\msys64\usr\bin\bash -lc 'pwd'
         - C:\msys64\usr\bin\bash -lc 'ls -l'
         - C:\msys64\usr\bin\bash -lc 'perl --version'
