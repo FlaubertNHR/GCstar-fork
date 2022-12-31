@@ -1,7 +1,8 @@
 #! /usr/bin/bash
 
-make_cmd="make"
 make_cmd="mingw32-make"
+make_cmd="make"
+
 make_options="-d SHELL=/usr/bin/sh"
 
 mkdir Gtk3_Build || echo "Gtk3_Build exists"
