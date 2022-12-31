@@ -85,12 +85,6 @@ echo "*----------------------------------------"
 echo "* INSTALLING THE BUILD TOOLCHAIN "
 echo "*----------------------------------------"
 pacman -S --needed --noconfirm mingw-w64-x86_64-pkgconf
-
-ls -l /mingw64/bin/
-export PATH=$PATH:/mingw64/bin
-which pkg-config
-
-
 pacman -S --needed --noconfirm mingw-w64-x86_64-binutils mingw-w64-x86_64-gcc
 pacman -S --needed --noconfirm make patch mingw-w64-x86_64-make
 
@@ -102,9 +96,9 @@ echo "*----------------------------------------"
 echo "* INSTALLING NATIVE DEPENDENCIES "
 echo "*----------------------------------------"
 
-pacman -S --needed --noconfirm mingw-w64-x86_64-gobject-introspection
-pacman -S --needed --noconfirm mingw-w64-x86_64-cairo
-pacman -S --needed --noconfirm mingw-w64-x86_64-gtk3
+#pacman -S --needed --noconfirm mingw-w64-x86_64-gobject-introspection
+#pacman -S --needed --noconfirm mingw-w64-x86_64-cairo
+#pacman -S --needed --noconfirm mingw-w64-x86_64-gtk3
 
 echo "*----------------------------------------"
 echo "* INSTALLING PERL DEPENDENCIES "
@@ -112,7 +106,9 @@ echo "*----------------------------------------"
 
 echo "Installing App::cpanminus"
 
-curl -s -L https://cpanmin.us | perl - App::cpanminus 
+curl -s -L https://cpanmin.us | perl - App::cpanminus
+
+ls -l /usr/lib/perl5/core_perl/Config.pm
 
 install_perl_module 'ExtUtils::Depends' no_hack
 exit
