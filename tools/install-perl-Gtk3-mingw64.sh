@@ -1,6 +1,8 @@
 #! /usr/bin/bash
 
+make_cmd="make"
 make_cmd="mingw32-make"
+make_options="-d SHELL=/usr/bin/sh"
 
 mkdir Gtk3_Build || echo "Gtk3_Build exists"
 
@@ -37,10 +39,10 @@ install_perl_module () {
     cp Makefile* .. # debugging 
 	ls -ltr
 	echo "Building $module"
-	$make_cmd 
+	$make_cmd $make_options
 		
 	echo "Installing $module"
-	$make_cmd install
+	$make_cmd install $make_options
 
 	cd ..
 }
@@ -55,8 +57,6 @@ hack_makefile () {
 	cat resu.log
 	grep " LIBS =>" resu.log | sed 's/ *LIBS => q\[//' | sed 's/\]//' |\
 	   sed 's/-lGlib/-l:Glib.dll/' | sed 's/-lCairo/-l:Cairo.dll/' > libs.log
-	echo "=============== libs.log"
-	cat libs.log
 
 	libs=`sed 's/^/:nosearch /' libs.log`
 	echo "======= LIBS $libs"
@@ -88,17 +88,20 @@ pacman -S --needed --noconfirm mingw-w64-x86_64-pkgconf
 pacman -S --needed --noconfirm mingw-w64-x86_64-binutils mingw-w64-x86_64-gcc
 pacman -S --needed --noconfirm make patch mingw-w64-x86_64-make
 
-which pkg-config
-which mingw32-make
-which perl
+pkg-config --version
+mingw32-make --version
+make --version
+perl --version
+gcc --version
+ld --version
 
 echo "*----------------------------------------"
 echo "* INSTALLING NATIVE DEPENDENCIES "
 echo "*----------------------------------------"
 
-#pacman -S --needed --noconfirm mingw-w64-x86_64-gobject-introspection
-#pacman -S --needed --noconfirm mingw-w64-x86_64-cairo
-#pacman -S --needed --noconfirm mingw-w64-x86_64-gtk3
+pacman -S --needed --noconfirm mingw-w64-x86_64-gobject-introspection
+pacman -S --needed --noconfirm mingw-w64-x86_64-cairo
+pacman -S --needed --noconfirm mingw-w64-x86_64-gtk3
 
 echo "*----------------------------------------"
 echo "* INSTALLING PERL DEPENDENCIES "
@@ -111,10 +114,10 @@ curl -s -L https://cpanmin.us | perl - App::cpanminus
 ls -l /usr/lib/perl5/core_perl/Config.pm
 
 install_perl_module 'ExtUtils::Depends' no_hack
-exit
-pacman -S --needed --noconfirm perl-ExtUtils-Depends
-#install_perl_module 'ExtUtils::PkgConfig' no_hack
-pacman -S --needed --noconfirm perl-ExtUtils-PkgConfig
+
+#pacman -S --needed --noconfirm perl-ExtUtils-Depends
+install_perl_module 'ExtUtils::PkgConfig' no_hack
+#pacman -S --needed --noconfirm perl-ExtUtils-PkgConfig
 
 which pkg-config
 install_perl_module 'Glib' hack_makefile
