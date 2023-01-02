@@ -88,6 +88,7 @@ echo "*----------------------------------------"
 pacman -S --needed --noconfirm mingw-w64-x86_64-pkgconf
 pacman -S --needed --noconfirm mingw-w64-x86_64-binutils mingw-w64-x86_64-gcc
 pacman -S --needed --noconfirm make patch mingw-w64-x86_64-make
+pacman -S --needed --noconfirm mingw-w64-x86_64-perl
 
 pkg-config --version
 mingw32-make --version
