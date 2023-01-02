@@ -54,7 +54,7 @@ no_hack () {
 
 hack_makefile () {
 	
-	perl Makefile.PL verbose > resu.log
+	perl Makefile.PL > resu.log
 	cat resu.log
 	grep " LIBS =>" resu.log | sed 's/ *LIBS => q\[//' | sed 's/\]//' |\
 	   sed 's/-lGlib/-l:Glib.dll/' | sed 's/-lCairo/-l:Cairo.dll/' > libs.log
@@ -62,7 +62,7 @@ hack_makefile () {
 	libs=`sed 's/^/:nosearch /' libs.log`
 	echo "======= LIBS $libs"
 	cp Makefile Makefile_nolibs_$RANDOM
-	perl ./Makefile.PL verbose LIBS="$libs"
+	perl ./Makefile.PL LIBS="$libs"
 	cp Makefile Makefile_libs_$RANDOM
 }
 
@@ -122,8 +122,8 @@ install_perl_module 'ExtUtils::PkgConfig' no_hack
 #pacman -S --needed --noconfirm perl-ExtUtils-PkgConfig
 
 which pkg-config
+
 install_perl_module 'Glib' hack_makefile
-exit
 install_perl_module 'Cairo' hack_makefile
 install_perl_module 'Glib::Object::Introspection' hack_makefile
 install_perl_module 'Cairo::GObject' hack_makefile
