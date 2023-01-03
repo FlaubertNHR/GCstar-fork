@@ -1,20 +1,25 @@
 #! /usr/bin/bash
-
-make_cmd="make"
-make_cmd="mingw32-make"
+#
+# script to build GCstar on Windows/MSYS2/Mingw64 environment
+# 
+# steps: 
+#    msys2_packages : all binary packages
+#    perl_dependencies : generic Perl modules to build and run GCstar
+#    optional_depencies : for a fully functional GCstar
+#
 
 install_step=$1
 
-make_options="SHELL=/usr/bin/sh"
-
 script_dir=Gtk3_Build
+make_cmd="mingw32-make"
+make_options="SHELL=/usr/bin/sh"
 
 mkdir $script_dir || echo "$script_dir exists"
 
 cd $script_dir
 
 #########################
-# Functions
+# Build functions
 #########################
 install_perl_module () {
 
@@ -30,9 +35,7 @@ install_perl_module () {
 	info=`cpanm --info $module`
 	link=$(get_link $info)
 
-	echo "================ $info"
 	filename=${info/*\///}
-	echo "---------------- $filename"
 	dirname=$filename
 	dirname=${dirname/.tar.gz//}
 
@@ -44,8 +47,6 @@ install_perl_module () {
 
 	cd ".$dirname"
 	$hack_function $*
-        cp Makefile* .. # debugging 
-	ls -ltr
 
 	echo "Building $module"
 	$make_cmd $make_options
@@ -64,17 +65,22 @@ no_hack () {
 }
 
 hack_makefile () {
-        echo ================ hack_makefile options $*
+    #
+	# function to adapt the Perl/Gtk3 installation process to MSYS2
+	#
+	# goal :
+	#      patch the libraries refernces to prevent linking errors
+	#
+	# sources :
+	#      https://github.com/MaxPerl/perl-Gtk3-windows-installer
+	#      https://github.com/orbital-transfer-example/perl-gtk3-starter-basic
+	#      https://project-renard.github.io/doc/development/meeting-log/posts/2016/05/03/windows-build-with-msys2/
     
-	perl Makefile.PL verbose $* > resu.log
-	grep " LIBS =>" resu.log
-	grep " LIBS =>" resu.log | sed 's/ *LIBS => \[*q\[*//' | sed 's/\]//g' | tee resul.log | \
+	perl Makefile.PL verbose $* > hack.log
+
+	grep " LIBS =>" hack.log | sed 's/ *LIBS => \[*q\[*//' | sed 's/\]//g' | \
 	    sed 's/-lGlib/-l:Glib.dll/' | sed 's/-lCairo/-l:Cairo.dll/' |\
 	    sed 's/libgd.a/libgd.dll.a/' > libs.log
-
-	echo "==============================================================="
-	cat libs.log
-	echo "==============================================================="
 
 	libs=`sed 's/^/:nosearch /' libs.log`
 	echo "======= LIBS $libs"
@@ -88,102 +94,85 @@ get_link () {
 	firstletter=${info:0:1}
 	firsttwoletters=${info:0:2}
 	local link="https://cpan.metacpan.org/authors/id/$firstletter/$firsttwoletters/$info"
-	echo "$link"
 }
 
 print_welcome_page () {
-	echo "Welcome to the Perl/Gtk3 Installer for Mingw64/MSys2 on Windows"
+	echo "Perl/Gtk3/GCstar Installer for Mingw64/MSys2 on Windows"
 	echo "*--------------------------------------------------------------*"
 }
 
 print_welcome_page
 
 install_msys2_packages() {
-echo "*----------------------------------------"
-echo "* INSTALLING THE BUILD TOOLCHAIN "
-echo "*----------------------------------------"
-pacman -S --needed --noconfirm mingw-w64-x86_64-pkgconf
-pacman -S --needed --noconfirm mingw-w64-x86_64-binutils mingw-w64-x86_64-gcc
-pacman -S --needed --noconfirm make patch mingw-w64-x86_64-make
-pacman -S --needed --noconfirm mingw-w64-x86_64-perl
+  echo "*----------------------------------------"
+  echo "* INSTALLING THE BUILD TOOLCHAIN "
+  echo "*----------------------------------------"
+  pacman -S --needed --noconfirm mingw-w64-x86_64-pkgconf
+  pacman -S --needed --noconfirm mingw-w64-x86_64-binutils mingw-w64-x86_64-gcc
+  pacman -S --needed --noconfirm make patch mingw-w64-x86_64-make
+  pacman -S --needed --noconfirm mingw-w64-x86_64-perl
 
-echo "*----------------------------------------"
-echo "* INSTALLING NATIVE DEPENDENCIES "
-echo "*----------------------------------------"
+  echo "*----------------------------------------"
+  echo "* INSTALLING NATIVE DEPENDENCIES "
+  echo "*----------------------------------------"
 
-pacman -S --needed --noconfirm mingw-w64-x86_64-gobject-introspection
-pacman -S --needed --noconfirm mingw-w64-x86_64-cairo
-pacman -S --needed --noconfirm mingw-w64-x86_64-gtk3
-pacman -S --needed --noconfirm mingw-w64-x86_64-libgd
+  pacman -S --needed --noconfirm mingw-w64-x86_64-gobject-introspection
+  pacman -S --needed --noconfirm mingw-w64-x86_64-cairo
+  pacman -S --needed --noconfirm mingw-w64-x86_64-gtk3
+  pacman -S --needed --noconfirm mingw-w64-x86_64-libgd
 }
 
 install_perl_dependencies() {
-echo "*----------------------------------------"
-echo "* INSTALLING PERL DEPENDENCIES "
-echo "*----------------------------------------"
+  echo "*----------------------------------------"
+  echo "* INSTALLING PERL DEPENDENCIES "
+  echo "*----------------------------------------"
 
-echo "Installing App::cpanminus"
+  echo "Installing App::cpanminus"
 
-which pl2bat
+  #curl -s -L https://cpanmin.us | perl - App::cpanminus
+  curl -s -L https://cpanmin.us > cpan.tar.gz
+  perl - App::cpanminus < cpan.tar.gz
 
-#curl -s -L https://cpanmin.us | perl - App::cpanminus
-curl -s -L https://cpanmin.us > cpan.tar.gz
+  cpanm -n 'ExtUtils::Depends'
+  cpanm -n 'ExtUtils::PkgConfig'
 
-ls -l cpan.tar.gz
-
-perl - App::cpanminus < cpan.tar.gz
-
-which pl2bat
-
-cpanm -n 'ExtUtils::Depends'
-cpanm -n 'ExtUtils::PkgConfig'
-
-which pl2bat
-
-for m in 'Path::Class' 'HTML::Entities' 'Net::HTTP' 'Net::SSL' 'Net::SSLeay' \
-	 'IO::Socket::SSL' 'HTTP::Cookies::Netscape' 'HTTP::Status' 'Clone' \
-	 'URI' 'HTTP::Date' 'LWP::Protocol' 'LWP::Protocol::https'
-do
-    echo install_perl_module "$m" no_hack
-done
-
-for m in Date::Calc LWP::Simple
-do
+  for m in Date::Calc LWP::Simple
+  do
     cpanm -n "$m"
-done
+  done
 
-yes n | cpanm -n "LWP::Protocol::https"
+  # installation ask if external tests need to be performed
+  yes n | cpanm -n "LWP::Protocol::https"
 
-#install_perl_module 'Encode::Locale' no_hack
+  install_perl_module 'Glib' hack_makefile
+  install_perl_module 'Cairo' hack_makefile
+  install_perl_module 'Glib::Object::Introspection' hack_makefile
+  install_perl_module 'Cairo::GObject' hack_makefile
 
-install_perl_module 'Glib' hack_makefile
-install_perl_module 'Cairo' hack_makefile
-install_perl_module 'Glib::Object::Introspection' hack_makefile
-install_perl_module 'Cairo::GObject' hack_makefile
-
-install_perl_module 'Gtk3' no_hack
-install_perl_module 'Gtk3::SimpleList' no_hack
-
+  install_perl_module 'Gtk3' no_hack
+  install_perl_module 'Gtk3::SimpleList' no_hack
 }
 
 install_optional_dependencies() {
 
-install_perl_module 'GD' hack_makefile --lib_gd_path /mingw64/lib
+  install_perl_module 'GD' hack_makefile --lib_gd_path /mingw64/lib
 
-export PERL_CANARY_STABILITY_NOPROMPT=1 # for JSON
+  # prevent interactivity in JSON module installation
+  export PERL_CANARY_STABILITY_NOPROMPT=1 # for JSON
 
-for m in Archive::Zip Date::Calc \
-       GD::Text GD::Graph MP3::Info MP3::Tag \
-	 Image::ExifTool XML::Simple JSON Locale::Codes
-do
+  for m in Archive::Zip Date::Calc \
+           GD::Text GD::Graph MP3::Info MP3::Tag \
+	       Image::ExifTool XML::Simple JSON Locale::Codes
+  do
     cpanm -n "$m"
-done
-
-for m in DateTime::Format::Strptime
-do
+  done
+  
+  # Todo : remove unused dependencies 
+  for m in DateTime::Format::Strptime
+  do
     cpanm -n "$m"
-done
+  done
 }
 
-echo "____________________________________ " $install_step 
+echo ">>>>>>>>>>    " $install_step 
 install_$install_step 
