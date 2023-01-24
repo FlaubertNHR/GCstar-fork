@@ -342,7 +342,7 @@ install_create_installer() {
 	# generate GCstar installer program using NSIS
 	#
 	pacman -S --needed --noconfirm --noprogressbar mingw-w64-x86_64-nsis
-	cd ../dist/win32_new
+	cd ../dist/win32
 	makensis gcstar.nsi
 }
 
