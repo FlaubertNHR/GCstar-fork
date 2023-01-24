@@ -11,6 +11,8 @@
 !define PRODUCT_UNINST_ROOT_KEY "HKLM"
 !define PRODUCT_STARTMENU_REGVAL "NSIS:StartMenuDir"
 
+Unicode True
+
 ; MUI 1.67 compatible ------
 !include "MUI.nsh"
 
