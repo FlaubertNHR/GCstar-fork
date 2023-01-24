@@ -147,14 +147,15 @@ Section "!GCstar" SEC02
   File /r "usr"
   
   SetOutPath "$INSTDIR\bin"
-  File "bin\gcstar.exe"
+  File "bin\wperl.exe"
+  File "bin\gcstar"
   File "bin\gcstar.bat"
   File "bin\update.bat"
 
   FileOpen $1 "$INSTDIR\bin\gcstar.bat" a
   FileSeek $1 0 END
   FileWrite $1 "$\r$\nset LANG=$(LANG_CODE)$\r$\n"
-  FileWrite $1 "start gcstar.exe %1$\r$\n"
+  FileWrite $1 "start wperl.exe gcstar %1$\r$\n"
   FileClose $1
 
   Call SetFileAssociation

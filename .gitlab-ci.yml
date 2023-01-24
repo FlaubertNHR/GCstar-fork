@@ -128,10 +128,16 @@ package_windows_msys2:
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh msys2_packages'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh perl_dependencies'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh optional_dependencies'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh custom_libgd'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh optional_GD_dependencies'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh prepare_files'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh create_installer'
     artifacts:
         name: "msys2_build"
         paths:
         - Makefile*
+        - *.exe
+        - *.txt
         
 package_windows:
     stage: build

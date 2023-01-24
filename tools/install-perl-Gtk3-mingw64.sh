@@ -65,7 +65,7 @@ no_hack () {
 }
 
 hack_makefile () {
-  #
+    #
 	# function to adapt the Perl/Gtk3 installation process to MSYS2
 	#
 	# goal :
@@ -87,6 +87,17 @@ hack_makefile () {
 	echo "======= LIBS $libs"
 	cp Makefile Makefile_nolibs_$RANDOM
 	perl ./Makefile.PL $* LIBS="$libs"
+	cp Makefile Makefile_libs_$RANDOM
+}
+
+fix_makefile () {
+	#
+	# function to fix the Makefile for some packages : Net::FreeDB
+	#
+
+	sed "/'DEFINE'/s/''/'-DPACKED='/" < Makefile.PL > tmp.PL
+	mv tmp.PL Makefile.PL 
+	perl ./Makefile.PL $* 
 	cp Makefile Makefile_libs_$RANDOM
 }
 
@@ -117,7 +128,7 @@ install_msys2_packages() {
   echo "-----------------------------------------"
   echo "- INSTALLING NATIVE DEPENDENCIES "
   echo "-----------------------------------------"
-  for p in gobject-introspection cairo gtk3 libgd
+  for p in gobject-introspection cairo gtk3
   do
     pacman -S --needed --noconfirm --noprogressbar mingw-w64-x86_64-$p
   done
@@ -157,16 +168,42 @@ install_optional_dependencies() {
 
   for m in Archive::Zip Date::Calc \
            MP3::Info MP3::Tag \
-	         Image::ExifTool XML::Simple JSON Locale::Codes
+	       Image::ExifTool XML::Simple JSON Locale::Codes \
+		   Ogg::Vorbis::Header::PurePerl CDDB::File
   do
     cpanm -n "$m"
   done
+
+  install_perl_module 'Net::FreeDB' fix_makefile
   
   # Todo : remove unused dependencies 
   for m in DateTime::Format::Strptime
   do
     cpanm -n "$m"
   done
+}
+
+install_custom_libgd() {
+
+	# libgd with minimal images formats (jpeg, png)
+
+	mkdir mingw-w64-libgd
+
+	cd mingw-w64-libgd
+	wget https://raw.githubusercontent.com/msys2/MINGW-packages/master/mingw-w64-libgd/PKGBUILD
+	wget https://raw.githubusercontent.com/msys2/MINGW-packages/master/mingw-w64-libgd/libgd-export-pkg-config-build-in-subdirs.patch
+	wget https://raw.githubusercontent.com/msys2/MINGW-packages/master/mingw-w64-libgd/mingw-getline-link.patch
+	wget https://raw.githubusercontent.com/msys2/MINGW-packages/master/mingw-w64-libgd/mingw-replace-posix_memalign.patch 
+
+	grep -v libtiff PKGBUILD | grep -v libavif | grep -v libheif | grep -v libwebp | grep -v xpm-nox |\
+		sed 's/_AVIF=ON/_AVIF=OFF/' | sed 's/_HEIF=ON/_HEIF=OFF/' | sed 's/_XPM=ON/_XPM=OFF/' | \
+		sed 's/_TIFF=ON/_TIFF=OFF/' | sed 's/_WEBP=ON/_WEBP=OFF/' > tmp.txt
+
+	mv tmp.txt PKGBUILD
+
+	pacman  -S --needed --noconfirm --noprogressbar patch
+	MINGW_ARCH=mingw64 makepkg-mingw --noconfirm --needed --noprogressbar -sLf
+	pacman -U --needed --noconfirm --noprogressbar *.pkg.tar.zst
 }
 
 install_optional_GD_dependencies() {
@@ -180,6 +217,133 @@ install_optional_GD_dependencies() {
   do
     cpanm -n "$m"
   done
+}
+
+cat > ../list_dll_dependencies.txt <<EOFEOFEOF
+imagequant.dll
+libLerc.dll
+libatk-1.0-0.dll
+libbrotlicommon.dll
+libbrotlidec.dll
+libbz2-1.dll
+libcairo-2.dll
+libcairo-gobject-2.dll
+libcairo-script-interpreter-2.dll
+libcharset-1.dll
+libcrypto-*.dll
+libdatrie-1.dll
+libdeflate.dll
+libepoxy-0.dll
+libexpat-1.dll
+libfeature_support.dll
+libffi-8.dll
+libfontconfig-1.dll
+libformw6.dll
+libfreetype-6.dll
+libfribidi-0.dll
+libgcc_s_seh-1.dll
+libgd.dll
+libgdk-3-0.dll
+libgdk_pixbuf-2.0-0.dll
+libgio-2.0-0.dll
+libgirepository-1.0-1.dll
+libglib-2.0-0.dll
+libgmodule-2.0-0.dll
+libgobject-2.0-0.dll
+libgraphite2.dll
+libgtk-3-0.dll
+libharfbuzz-0.dll
+libiconv-2.dll
+libintl-8.dll
+libjbig-0.dll
+libjpeg-8.dll
+liblzma-5.dll
+libpango-1.0-0.dll
+libpangocairo-1.0-0.dll
+libpangoft2-1.0-0.dll
+libpangowin32-1.0-0.dll
+libpcre2-8-0.dll
+libpixman-1-0.dll
+libpng16-16.dll
+libssl-*-x64.dll
+libstdc++-6.dll
+libthai-0.dll
+libwinpthread-1.dll
+libzstd.dll
+perl532.dll
+zlib1.dll
+EOFEOFEOF
+
+remove_unused_files() {
+	find . -name '*.pod' -exec rm -f {} \;
+	find . -name '*.a' | grep -v dll | while read f
+	do
+		rm $f
+	done
+	find . -name '*.h' -exec rm -f {} \;
+	rm -r -f perl5/site_perl/5.32.1/MSWin32-x64-multi-thread/.meta
+	for f in App CPAN perl5db.pl Pod TAP Test2
+	do
+	    rm -r -f perl5/core_perl/$f
+	done
+    for f in App 
+	do
+	    rm -r -f perl5/site_perl/*/$f
+	done
+}
+
+install_prepare_files() {
+    #
+    # prepare the GCstar files for the Win32 distribution
+    #
+    DEST=../dist/win32
+    SRC=/mingw64	
+    pwd
+
+  	# copy GCstar 
+ 	 mkdir -p $DEST
+  	cd ../gcstar
+  	cp -a LICENSE $DEST
+  	cp -a lib share $DEST
+  	mkdir $DEST/bin
+  	cp -a bin/gcstar bin/gcstar_test.sh bin/gcstar_test.bat $DEST/bin/
+  
+  	# copy Perl runtime and dependencies
+  	mkdir -p $DEST/usr/bin $DEST/usr/lib $DEST/usr/share/icons
+  	cp -a $SRC/bin/perl.exe $SRC/bin/wperl.exe $DEST/bin/
+  	cat ../list_dll_dependencies.txt | while read f
+	do
+		cp -a $SRC/bin/$f $DEST/usr/bin/
+	done
+  	cp -a $SRC/lib/gdk-pixbuf-2.0 $SRC/lib/girepository-1.0 $SRC/lib/perl5 $DEST/usr/lib/
+  	cp -a $SRC/share/glib-2.0 $DEST/usr/share/
+	
+	# copy icons
+	cp -a $SRC/share/icons/hicolor $DEST/usr/share/icons/
+	
+	# copy locale for localisation
+	for d in $SRC/share/locale/*
+    do
+		l=${d/*\//}   # find language
+	    mkdir -p $DEST/usr/share/locale/$l/LC_MESSAGES
+		cp -a $SRC/share/locale/$l/LC_MESSAGES/gtk30.mo $DEST/usr/share/locale/$l/LC_MESSAGES/
+	done
+
+  	# copy packaging tool
+  	cp -a packages/win32/* $DEST
+  	mv $DEST/*.bat $DEST/*.pl $DEST/bin
+
+	# remove unused files
+	( cd $DEST/usr/lib ; remove_unused_files )
+}
+
+install_create_installer() {
+	#
+	# generate GCstar installer program using NSIS
+	#
+	pacman -S --needed --noconfirm --noprogressbar mingw-w64-x86_64-nsis
+	cd ../dist/win32_new
+	makensis gcstar.nsi
 }
 
 echo "Installation step: $install_step"
