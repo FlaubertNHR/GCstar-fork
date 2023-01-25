@@ -344,6 +344,16 @@ install_create_installer() {
 	pacman -S --needed --noconfirm --noprogressbar mingw-w64-x86_64-nsis
 	cd ../dist/win32
 	makensis gcstar.nsi
+	cp GCstar*.exe ../..
+}
+
+install_upload_installer() {
+	#
+	# upload installer program to the Gitlab package registry
+	#
+	cd ..
+	curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file GCstar*.exe \
+	    "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/1.7.3/GCstar_1.7.3_Setup.exe?select=package_file"
 }
 
 echo "Installation step: $install_step"
