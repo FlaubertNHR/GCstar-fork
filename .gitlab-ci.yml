@@ -132,6 +132,8 @@ package_windows_msys2:
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh optional_GD_dependencies'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh prepare_files'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh create_installer'
+        - cp dist/win32/*.exe .
+        - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file *.exe "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/1.7.3/GCstar_1.7.3_Setup.exe?select=package_file"'       
     artifacts:
         name: "msys2_build"
         paths:
