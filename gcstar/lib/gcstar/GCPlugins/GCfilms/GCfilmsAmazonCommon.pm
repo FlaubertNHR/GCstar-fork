@@ -349,10 +349,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{curInfo}->{audio} .= $origtext;
                 $self->{insideAudio} = 0;
             }
-            elsif ($self->{insideSubTitle})
+            elsif ($self->{insideSubtitles})
             {
                 $self->{curInfo}->{subt} = $origtext;
-                $self->{insideSubTitle} = 0;
+                $self->{insideSubtitles} = 0;
             }
             elsif ($self->{insideGenre} eq 1)
             {
@@ -370,7 +370,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($self->{insideField})
             {
-                foreach my $field (('Actors', 'Age', 'Audio', 'Date', 'Director', 'Genre', 'SubTitle', 'Time', 'Video'))
+                foreach my $field (('Actors', 'Age', 'Audio', 'Date', 'Director', 'Genre', 'Subtitles', 'Video'))
                 {
                     $self->{"inside$field"}   = 1 if $origtext =~ /^$self->{translations}->{"$field"}$self->{fieldEnd}/i;
                 }
