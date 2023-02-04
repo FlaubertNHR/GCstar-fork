@@ -25,6 +25,7 @@ use utf8;
 use Gtk3;
 
 use strict;
+use File::Spec;
 
 our $statisticsActivated;
 BEGIN {
@@ -112,19 +113,14 @@ BEGIN {
         my $scaledWidth = $options{width} * 2;
         my $scaledHeight = $options{height} * 2;   
         my $scaledFontSize = $options{fontSize} * 2;
-        
+        my $font = ['LiberationSans-Regular.ttf',GD::gdGiantFont];
+
         if ($options{type} eq 'bars')
         {
             $graph = GD::Graph::bars->new($scaledWidth, $scaledHeight);
             $graph->set(
                 x_labels_vertical => 1,
             );
-            $graph->set_x_label_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_y_label_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_x_axis_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_y_axis_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_legend_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_values_font('LiberationSans-Regular.ttf', $scaledFontSize);
         }
         elsif ($options{type} eq 'area')
         {
@@ -132,23 +128,10 @@ BEGIN {
             $graph->set(
                 x_labels_vertical => 1,
             );
-            $graph->set_x_label_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_y_label_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_x_axis_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_y_axis_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_legend_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_values_font('LiberationSans-Regular.ttf', $scaledFontSize);
         }
         elsif ($options{type} eq 'history')
         {
             $graph = GD::Graph::area->new($scaledWidth, $scaledHeight);
-            $graph->set_x_label_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_y_label_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_x_axis_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_y_axis_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_legend_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_values_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            
             # Modify data to accumulate
             if ($options{accumulate})
             {
@@ -243,11 +226,21 @@ BEGIN {
         else
         {
             $graph = GD::Graph::pie->new($scaledWidth, $scaledHeight);
-            $graph->set_value_font('LiberationSans-Regular.ttf', $scaledFontSize);
-            $graph->set_label_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_value_font($font, $scaledFontSize);
+            $graph->set_label_font($font, $scaledFontSize);
             $graph->set('3d' => ($options{type} eq '3dpie'));
         }
-        $graph->set_title_font('LiberationSans-Regular.ttf', $scaledFontSize);
+        if (! $graph->isa('GD::Graph::pie'))
+        {
+            $graph->set_x_label_font($font, $scaledFontSize);
+            $graph->set_y_label_font($font, $scaledFontSize);
+            $graph->set_x_axis_font($font, $scaledFontSize);
+            $graph->set_y_axis_font($font, $scaledFontSize);
+            $graph->set_legend_font($font, $scaledFontSize);
+            $graph->set_values_font($font, $scaledFontSize);
+
+        }
+        $graph->set_title_font($font, $scaledFontSize);
         $graph->set(
             title       => $options{title},
             show_values => $options{showValues},
@@ -271,7 +264,8 @@ BEGIN {
 
         #GTK : replace GC by Cairo
         #TODO : avoid creating a temporary file
-        open (TEST,">GCstar_statistics_image.png") || die;
+        my $fileName = File::Spec->tmpdir()."/GCstar_statistics_image.png";
+        open (TEST,">$fileName") || die;
         binmode TEST;
         print TEST $aaImage->png;
         close TEST;
@@ -482,7 +476,8 @@ BEGIN {
         #GTK $loader->write($png);
         #GTK $loader->close;
         #GTK $self->{pixbuf} = $loader->get_pixbuf;
-        $self->{pixbuf} = Gtk3::Gdk::Pixbuf->new_from_file('GCstar_statistics_image.png');
+        my $fileName = File::Spec->tmpdir()."/GCstar_statistics_image.png";
+        $self->{pixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($fileName);
         $self->{image}->set_from_pixbuf($self->{pixbuf});
         ($self->get_action_area->get_children)[1]->set_sensitive(1);
     }
