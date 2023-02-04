@@ -153,6 +153,7 @@ use filetest 'access';
         
         if (exists $self->{version})
         {
+            $self->{version} =~ s/-.*//;
             $versionString = ' version="'.$self->{version}.'"';
         }
         if (($self->{modelLoader}->{model}->isInline)

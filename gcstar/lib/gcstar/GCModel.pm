@@ -1612,9 +1612,12 @@ our $linkNameSeparator = '##';
     sub applyChanges
     {
         my($self,$data,$fileversion,$gcstarversion)=@_;
+        $fileversion =~ s/-.*//;
+        $gcstarversion =~ s/-.*//;
         my @fileVersionSplited=split /\./,$fileversion;
         my @gcstarVersionSplited=split /\./,$gcstarversion;
-        my $modelChanges=$versionwithchanges{$self->{model}};
+        print "\nDBG Model applyChanges $fileversion $gcstarversion";
+        my $modelChanges=$self->{versionwithchanges}->{$self->{model}};
         sub compare
         {
             my ($arr1,$arr2,$i)=@_;
@@ -1649,7 +1652,7 @@ our $linkNameSeparator = '##';
         # example : "1.4.4"=>sub {
         #                        $_[0]->{title}=lc $_[0]->{title};
         #                    };
-        $versionwithchanges{GCfilms}={
+        $self->{versionwithchanges}->{GCfilms}={
             };
         # TODO sort version changes asc
     }
