@@ -341,10 +341,17 @@ install_create_installer() {
 	#
 	# generate GCstar installer program using NSIS
 	#
-	pacman -S --needed --noconfirm --noprogressbar mingw-w64-x86_64-nsis
+	pacman -S --needed --noconfirm --noprogressbar mingw-w64-x86_64-nsis git
 	cd ../dist/win32
+	# append short commit sha to version number if not already done
+	shortsha=$(git rev-parse --short HEAD)
+	export CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHORT_SHA:-$shortsha}
+	sed "/my \$VERSION[^-]*;/s/';/-$CI_COMMIT_SHORT_SHA';/" < bin/gcstar > tmp.txt
+	mv tmp.txt bin/gcstar
+	export version=$(grep "my  *\$VERSION *=" bin/gcstar | sed "s/.*'\(.*\)';.*/\1/")
+	echo "version=$version"
 	makensis gcstar.nsi
-	cp GCstar*.exe ../..
+	cp GCstar*.exe ../../GCstar_$version.exe
 }
 
 install_upload_installer() {
@@ -352,8 +359,10 @@ install_upload_installer() {
 	# upload installer program to the Gitlab package registry
 	#
 	cd ..
-	curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file GCstar*.exe \
-	    "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/1.7.3/GCstar_1.7.3_Setup.exe?select=package_file"
+	f=$(echo GCstar*.exe)
+	echo "version=$version"
+	curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file $f \
+	    "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/1.7.3/$f?select=package_file"
 }
 
 echo "Installation step: $install_step"
