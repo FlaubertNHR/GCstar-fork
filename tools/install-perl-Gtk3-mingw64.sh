@@ -169,7 +169,7 @@ install_optional_dependencies() {
   for m in Archive::Zip Date::Calc \
            MP3::Info MP3::Tag \
 	       Image::ExifTool XML::Simple JSON Locale::Codes \
-		   Ogg::Vorbis::Header::PurePerl CDDB::File
+		   Ogg::Vorbis::Header::PurePerl CDDB::File Moo
   do
     cpanm -n "$m"
   done
