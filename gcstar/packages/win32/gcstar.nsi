@@ -157,7 +157,7 @@ Section "!GCstar" SEC02
   FileOpen $1 "$INSTDIR\bin\gcstar.bat" a
   FileSeek $1 0 END
   FileWrite $1 "$\r$\nset LANG=$(LANG_CODE)$\r$\n"
-  FileWrite $1 "start wperl.exe gcstar %1$\r$\n"
+  FileWrite $1 '"%GCSTAR_DIR%\bin\wperl.exe"  "%GCSTAR_DIR%\bin\gcstar" $\r$\n'
   FileClose $1
 
   Call SetFileAssociation
