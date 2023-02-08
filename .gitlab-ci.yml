@@ -9,8 +9,9 @@ stages:
 
 digests:
     stage: prepare
-    rules:
-        - if: $CI_PIPELINE_SOURCE == "schedule"
+    # rules:
+    #    - if: $CI_PIPELINE_SOURCE == "schedule"
+    when: manual
     script:
         - echo "Computing digests"
         - ls -l .
