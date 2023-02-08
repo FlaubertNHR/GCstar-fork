@@ -24,7 +24,8 @@ digests:
 
 packages:
     stage: build
-    needs: 
+    needs:
+        - digests
         - debian_package
     when: manual
     script:
@@ -110,6 +111,8 @@ debian_package_test:
 
 package_windows_msys2:
     stage: build
+    needs:
+        - digests
     tags:
         - shared-windows
         - windows
