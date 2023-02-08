@@ -2,12 +2,13 @@ image: alpine:3.7
 #image: avastsoftware/alpine-perl-extended
 #image: inikolaev/jdk-ant
 
-stages: 
+stages:
+    - prepare
     - build
     - test
 
 digests:
-    stage: build
+    stage: prepare
     rules:
         - if: $CI_PIPELINE_SOURCE == "schedule"
     script:
@@ -23,10 +24,7 @@ digests:
         - list_file_digests.txt
 
 packages:
-    stage: build
-    needs:
-        - digests
-        - debian_package
+    stage: prepare
     when: manual
     script:
         - echo "Start building packages"
@@ -73,6 +71,9 @@ packages:
 debian_package:
     stage: build
     image: bitnami/minideb:latest
+    needs:
+        - packages
+        - digests
     when: manual
     script:
         - echo "Start building Debian package"
