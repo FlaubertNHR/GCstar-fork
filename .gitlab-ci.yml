@@ -129,14 +129,14 @@ package_windows_msys2:
         - $env:CHERE_INVOKING = 'yes'                            # Preserve the current working directory
         - $env:MSYSTEM = 'MINGW64'                               # Start a 64 bit Mingw environment
         - C:\msys64\usr\bin\bash -lc 'ls -l /usr/lib/perl5/core_perl/Config.pm'
-        - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh msys2_packages'
-        - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh perl_dependencies'
-        - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh optional_dependencies'
-        - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh custom_libgd'
-        - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh optional_GD_dependencies'
-        - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh prepare_files'
-        - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh create_installer'
-        - C:\msys64\usr\bin\bash -lc 'sh -x tools/install-perl-Gtk3-mingw64.sh upload_installer'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh msys2_packages'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh perl_dependencies'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh optional_dependencies'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh custom_libgd'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh optional_GD_dependencies'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh prepare_files'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh create_installer'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh upload_installer'
     artifacts:
         name: "msys2_package"
         paths:
