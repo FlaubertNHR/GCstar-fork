@@ -618,7 +618,7 @@ sub downloadFile
             $ua->ssl_opts(verify_hostname => 0);
             $ua->default_headers->referer($url);
             $ua->default_header('Accept-Encoding' => 'x-gzip');
-            $ua->default_header('Accept' => 'text/html, application/xml, application/json');
+            $ua->default_header('Accept' => 'text/html,application/xhtml+xml,application/xml,application/json;q=0.9,image/avif,image/webp,*/*;q=0.8');
 
             #$ua->get($url, ':content_file' => $dest);
             if ($post)
