@@ -343,7 +343,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{curInfo}->{title} = $origtext;
                 $self->{isEdition} = 1;
             }
-            elsif ($self->{isEdition} && $origtext eq $self->{translations}->{by})
+            elsif ($self->{isEdition} && $origtext ne $self->{translations}->{by})
             {
                 $self->{isEdition} = 0;
                 $self->{isPublication} = 1;
