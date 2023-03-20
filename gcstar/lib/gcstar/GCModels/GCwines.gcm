@@ -26,13 +26,13 @@ name="GCwines">
 				<field>tags</field>
 			</summary>
 		</fields>
-                <overlay>
-                        <image>subtle.png</image>
-                        <paddingLeft>12</paddingLeft>
-                        <paddingRight>16</paddingRight>
-                        <paddingTop>16</paddingTop>
-                        <paddingBottom>2</paddingBottom>
-                </overlay>
+        <overlay>
+            <image>subtle.png</image>
+            <paddingLeft>12</paddingLeft>
+            <paddingRight>16</paddingRight>
+            <paddingTop>16</paddingTop>
+            <paddingBottom>2</paddingBottom>
+        </overlay>
 
 		<values id="tasted">
 			<value displayed="TastedNo">0</value>
@@ -42,7 +42,6 @@ name="GCwines">
 			<value displayed="">0</value>
 			<value displayed="PanelFavourite">1</value>
 		</values>
-
 	</options>
 
 	<groups>
@@ -123,7 +122,11 @@ name="GCwines">
 				init=""
 				group="Main"
 				label="Distinction"/>
-
+        <field value="description"
+                type="long text"
+                group="Main"
+                init=""
+                label="Description"/>
 		<field value="location"
 				type="history text"
 				init=""
@@ -159,7 +162,7 @@ name="GCwines">
 				group="Details"
 				label="BottleLabel"
 				type="image"
-		                init=""
+		        init=""
 				default="view"/>
 		<field value="website"
 				group="Details"
@@ -240,34 +243,36 @@ name="GCwines">
 							<item type="value" for="grapes"/>
 						</item>
 						<item col="0" for="soil" row="5" type="label" />
-						<item col="1" for="soil" row="5" type="value" colspan="3" />
-						<item col="0" for="country" row="6" type="label" />
-						<item col="1" for="country" row="6" type="value" colspan="3" />
-						<item col="0" for="producer" row="7" type="label" />
-						<item col="1" for="producer" row="7" type="value" colspan="3" />
-						<item col="0" for="medal" row="8" type="label" />
-						<item col="1" for="medal" row="8" type="value" colspan="3" />
+						<item col="1" for="soil" row="5" type="value" />
+						<item col="2" for="country" row="5" type="label" />
+						<item col="3" for="country" row="5" type="value" />
+						<item col="0" for="producer" row="6" type="label" />
+						<item col="1" for="producer" row="6" type="value" colspan="3" />
+						<item col="0" for="medal" row="7" type="label" />
+						<item col="1" for="medal" row="7" type="value" colspan="3" />
+                        <item col="0" for="description" row="8" type="label" />
+                        <item col="1" for="description" row="8" type="value" colspan="3" rowspan="4" />
 					</item>
 				</item>
 				<item expand="true" title="Details" type="tab" value="details">
 					<item type="box">
-						<item type="table" cols="4" expand="true" rows="4">
+						<item type="table" cols="6" expand="true" rows="4">
 							<item col="0" for="location" row="0" type="label" />
 							<item col="1" for="location" row="0" type="value" />
 							<item col="2" for="shelfindex" row="0" type="label" />
 							<item col="3" for="shelfindex" row="0" type="value" />
-							<item col="0" for="quantity" row="1" type="label" />
-							<item col="1" for="quantity" row="1" type="value" />
+							<item col="4" for="quantity" row="0" type="label" />
+							<item col="5" for="quantity" row="0" type="value" />
 							<item col="0" for="purchasedate" row="2" type="label" />
 							<item col="1" for="purchasedate" row="2" type="value" />
 							<item col="2" for="purchaseprice" row="2" type="label" />
 							<item col="3" for="purchaseprice" row="2" type="value" />
-							<item col="0" for="gift" row="3" type="label" />
-							<item col="1" for="gift" row="3" type="value" />
+							<item col="4" for="gift" row="2" type="label" />
+							<item col="5" for="gift" row="2" type="value" />
 						</item>
 						<item type="box">
 							<item for="bottlelabel" type="label" expand="horizontal" align="center" />
-							<item for="bottlelabel" height="200" type="value" expand="horizontal" align="center" />
+							<item for="bottlelabel" height="200" type="value" align="right" />
 						</item>
 						<item type="line" expand="true">
 							<item for="website" type="label" />
