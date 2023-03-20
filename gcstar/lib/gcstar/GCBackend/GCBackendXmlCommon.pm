@@ -111,16 +111,14 @@ use filetest 'access';
         my $col;
         foreach (@{$value})
         {
-            $xml .= '   <line>
-';
+            $xml .= "   <line>\n";
             foreach $col(@{$_})
             {
                 (my $newCol = $col) =~ s/([$toBeReplaced])/$xmlConv{$1}/go;
                 #"
                 $xml .= "    <col>$newCol</col>\n";
             }
-            $xml .= '   </line>
-';
+            $xml .= "   </line>\n";
         }
         return $xml;
     }
@@ -168,8 +166,7 @@ use filetest 'access';
             $collectionType = $self->{modelLoader}->{model}->getName;
             $xmlModel = $self->{modelLoader}->{model}->toStringAddedFields('userCollection');
         }
-        my $information = ' <information>
-';
+        my $information = " <information>\n";
         $information .= "  <$_>".GCUtils::encodeEntities($info->{$_})."</$_>\n"
             foreach (sort keys %{$info});
         $information .= ' </information>';
@@ -180,8 +177,7 @@ use filetest 'access';
         my $histories;
         if ($withHistory)
         {
-            $histories = ' <histories>
-';
+            $histories = " <histories>\n";
             foreach (keys %{$self->{histories}})
             {
                 $histories .= "  <history name=\"$_\">\n";
@@ -189,16 +185,14 @@ use filetest 'access';
                 {
                     if (ref($value) eq 'ARRAY')
                     {
-                        $histories .= '   <values>
-';
+                        $histories .= "   <values>\n";
                         foreach my $entry(@$value)
                         {
                             next if $entry eq '';
                             $entry =~ GCUtils::encodeEntities($entry);
                             $histories .= "    <value>$entry</value>\n";
                         }
-                        $histories .= '   </values>
-';
+                        $histories .= "   </values>\n";
                     }
                     else
                     {
@@ -206,22 +200,18 @@ use filetest 'access';
                         $histories .= '   <value>'.GCUtils::encodeEntities($value)."</value>\n";
                     }
                 }
-                $histories .= '  </history>
-';
+                $histories .= "  </history>\n";
             }
-            $histories .= ' </histories>';
+            $histories .= " </histories>\n";
         }
 
         my $number = 0;
         $number = scalar @$data;
 
-        print $tmpFd '<?xml version="1.0" encoding="UTF-8"?>
-<collection type="',$collectionType,'" items="',$number,'"', $versionString,'>
-',$information,'
-',$xmlModel,'
-',$xmlPreferences,'
-',$histories,'
-';
+        print $tmpFd '<?xml version="1.0" encoding="UTF-8"?>'."\n";
+        print $tmpFd '<collection type="',$collectionType,'" items="',$number,'"', $versionString,">\n";
+        print $tmpFd $information,"\n", $xmlModel,"\n", $xmlPreferences,"\n", $histories,"\n";
+
         my $i = 1;
         foreach (@$data)
         {
@@ -243,8 +233,7 @@ use filetest 'access';
                 #    = $self->{modelLoader}->transformPicturePath($_->{$pic}, undef, $_, $pic);
             }
 
-            print $tmpFd ' <item
-';
+            print $tmpFd " <item\n";
             my @complexFields;
             my @longFields;
             foreach my $field(@{$self->{modelLoader}->{model}->{fieldsNames}})
@@ -258,8 +247,9 @@ use filetest 'access';
                 {
                     push @longFields, $field;
                 }
-                else
+                elsif ($_->{$field})
                 {
+                	print "\n=== ".$field." - ".$_->{$field};
                     (my $data = $_->{$field}) =~ s/([$toBeReplaced])/$xmlConv{$1}/go;
                     if (($self->{modelLoader}->{model}->{fieldsInfo}->{$field}->{type} eq 'date')
                      && ($data eq 'current')
@@ -271,28 +261,21 @@ use filetest 'access';
                     print $tmpFd '  ', $field, '="', $data, "\"\n" if $data || $saveEmptyFields;
                 }
             }
-            print $tmpFd ' >
-';
+            print $tmpFd " >\n";
             foreach my $field(@longFields)
             {
-                #(my $data = $_->{$field}) =~ s/&/&amp;/g;
-                #$data =~ s/</&lt;/g;
-                #$data =~ s/>/&gt;/g;
-                #$data =~ s/"/&quot;/g;
-                (my $data = $_->{$field}) =~ s/([$toBeReplaced])/$xmlConv{$1}/go;
-                #"
-                print $tmpFd '  <', $field, '>', $data, '</', $field, '>
-';
+            	if ($_->{$field})
+            	{
+                    (my $data = $_->{$field}) =~ s/([$toBeReplaced])/$xmlConv{$1}/go;
+                    print $tmpFd '  <', $field, '>', $data, '</', $field, ">\n";
+            	}
             }
             foreach my $field(@complexFields)
             {
-                print $tmpFd '  <', $field, '>
-', listToXml($_->{$field}), '  </', $field, '>
-';
+                print $tmpFd '  <', $field, ">\n", listToXml($_->{$field}), '  </', $field, ">\n";
             }
 
-            print $tmpFd ' </item>
-';
+            print $tmpFd " </item>\n";
             $splash->setProgressForItemsDisplay($i) if $splash;
 
             $self->{modelLoader}->restoreInfo($_)
@@ -300,8 +283,7 @@ use filetest 'access';
 
             $i++;
         }
-        print $tmpFd '</collection>
-';
+        print $tmpFd "</collection>\n";
         close $tmpFd;
 
         # Now everything is OK, we move the temporary file over the correct one
