@@ -97,7 +97,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
         }
         else
         {
-            if (($tagname eq "img") && ($attr->{id} eq 'landingImage' || $attr->{id} eq 'atf-full') && (!$self->{curInfo}->{image}))
+            if (($tagname eq "img") && $attr->{id} && ($attr->{id} eq 'landingImage' || $attr->{id} eq 'atf-full' || $attr->{id} eq 'imgBlkFrontg') && (!$self->{curInfo}->{image}))
             {
                 if ($attr->{src} =~ m/data:image/)
                 {
@@ -110,7 +110,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{insideSynopsis} = 2;
             }
-            elsif ($tagname eq 'div' && $attr->{id} eq 'descriptionAndDetails')
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} eq 'descriptionAndDetails')
             {
                 $self->{insideSynopsis} = 2;
             }
@@ -123,16 +123,16 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{curInfo}->{synopsis} .= "\n" if $self->{curInfo}->{synopsis};
             }
-            elsif ($tagname eq 'span' && $attr->{'data-automation-id'} =~  m/maturity-rating/ && ! $self->{curInfo}->{age})
+            elsif ($tagname eq 'span' && $attr->{'data-automation-id'} && $attr->{'data-automation-id'} =~  m/maturity-rating/ && ! $self->{curInfo}->{age})
             {
                 $attr->{title} =~ s/\s*$//;
                 $self->{curInfo}->{age} = $self->decodeAge($attr->{title});
             }
-            elsif ($tagname eq 'div' && ($attr->{class} =~  m/bgimg-desktop/ || $attr->{class} =~  m/fallback-packshot/) )
+            elsif ($tagname eq 'div' && $attr->{class} && ($attr->{class} =~  m/bgimg-desktop/ || $attr->{class} =~  m/fallback-packshot/) )
             {
                 $self->{insideImage} = 1;
             }
-            elsif ($tagname eq 'div' && $attr->{class} =~ m/bgimg__div/ && $self->{insideImage})
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/bgimg__div/ && $self->{insideImage})
             {
                 if ($attr->{style} =~ m/url\((.*)\)/)
                 {
@@ -145,15 +145,15 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{curInfo}->{image} = $attr->{src};
                 $self->{insideImage} = 0;
             }
-            elsif ($tagname eq 'div' && $attr->{id} =~ m/detailBullets/) # Products Details zone
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ m/detailBullets/) # Products Details zone
             {
                 $self->{insideField} = 1;
             }
-            elsif ($tagname eq 'div' && $attr->{id} eq 'bylineInfo') # Detail line after title
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} eq 'bylineInfo') # Detail line after title
             {
                 $self->{insideField} = 1;
             }
-            elsif ($tagname eq 'div' && $attr->{'data-automation-id'} =~ m/meta-info/) # US Prime video
+            elsif ($tagname eq 'div' && $attr->{'data-automation-id'} && $attr->{'data-automation-id'} =~ m/meta-info/) # US Prime video
             {
                 $self->{insideField} = 1;
                 $self->{insideSynopsis} = 3; # stop scanning for synopsis
@@ -164,25 +164,25 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($tagname eq "span")
             {
-                $self->{insideGenre} = 1 if ($attr->{class} eq "zg_hrsr_ladder");
-                $self->{isTitle} = 1 if ($attr->{id} eq 'productTitle');
-                $self->{insideDate} = 1 if ($attr->{'data-automation-id'} =~ m/release-year/); # US Prime video
-                $self->{insideTime} = 1 if ($attr->{'data-automation-id'} =~ m/runtime/);      # US Prime video
+                $self->{insideGenre} = 1 if ($attr->{class} && $attr->{class} eq "zg_hrsr_ladder");
+                $self->{isTitle} = 1 if ($attr->{id} && $attr->{id} eq 'productTitle');
+                $self->{insideDate} = 1 if ($attr->{'data-automation-id'} && $attr->{'data-automation-id'} =~ m/release-year/); # US Prime video
+                $self->{insideTime} = 1 if ($attr->{'data-automation-id'} && $attr->{'data-automation-id'} =~ m/runtime/);      # US Prime video
                 $self->{insideAge}  = 1
-                    if ($attr->{'data-automation-id'} =~ m/^rating-badge/ && !$self->{curInfo}->{age}); # US Prime video
-                $self->{insideDate} = 1 if ($attr->{id} =~ /tmmSpinnerDiv_/);
+                    if ($attr->{'data-automation-id'} && $attr->{'data-automation-id'} =~ m/^rating-badge/ && !$self->{curInfo}->{age}); # US Prime video
+                $self->{insideDate} = 1 if ($attr->{id} && $attr->{id} =~ /tmmSpinnerDiv_/);
             }
-            elsif ($tagname eq "h1" && $attr->{'data-automation-id'} eq "title")
+            elsif ($tagname eq "h1" && $attr->{'data-automation-id'} && $attr->{'data-automation-id'} eq "title")
             {
                 # US Prim video
                 $self->{fieldEnd} = '';
                 $self->{isTitle} = 1;
             }
-            elsif ($tagname eq 'li' && $attr->{class} eq "swatchElement selected")
+            elsif ($tagname eq 'li' && $attr->{class} && $attr->{class} eq "swatchElement selected")
             {
                 $self->{insideFormat} = 1;
             }
-            elsif ($tagname eq 'i' && $attr->{class} =~ m/a-icon-star/ && ! $self->{curInfo}->{ratingpress})
+            elsif ($tagname eq 'i' && $attr->{class} && $attr->{class} =~ m/a-icon-star/ && ! $self->{curInfo}->{ratingpress})
             {
                 $self->{insideField} = 0;
                 $self->{insideRatingPress} = 1;
