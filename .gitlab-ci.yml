@@ -90,6 +90,13 @@ debian_package:
         - ls -l packages/debian
         - cp -r packages/debian .
         - ls -l debian
+        # append short commit sha to version number if not already done
+        - shortsha=$(git rev-parse --short HEAD)
+        - export CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHORT_SHA:-$shortsha}
+        - sed "/my \$VERSION[^-]*;/s/';/-$CI_COMMIT_SHORT_SHA';/" < bin/gcstar > tmp.txt
+        - mv tmp.txt bin/gcstar
+        - export version=$(grep "my  *\$VERSION *=" bin/gcstar | sed "s/.*'\(.*\)';.*/\1/")
+        - echo "version=$version"
         - chmod +x install
         - dpkg-buildpackage -rfakeroot -b -nc -uc -us --no-sign
         - cd ..
