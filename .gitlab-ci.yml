@@ -115,7 +115,7 @@ debian_package_test:
     when: manual
     script:
         - ls -l gcstar*.deb
-        - apt-get --fix-broken install gcstar*.deb
+        - apt-get --fix-broken install ./gcstar*.deb
         - which gcstar
 
 package_windows_msys2:
