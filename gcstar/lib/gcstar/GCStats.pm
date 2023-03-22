@@ -113,7 +113,7 @@ BEGIN {
         my $scaledWidth = $options{width} * 2;
         my $scaledHeight = $options{height} * 2;   
         my $scaledFontSize = $options{fontSize} * 2;
-        my $font = ['LiberationSans-Regular.ttf',GD::gdGiantFont];
+        my $font = ['LiberationSans-Regular.ttf', GD::Font->Giant];
 
         if ($options{type} eq 'bars')
         {
