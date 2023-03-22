@@ -3391,7 +3391,6 @@ use Gtk3;
 
         return $title if ! $self->{options}->{options}->{transform};
 
-print "\nDBG MainWindow transformTitle ".$title;
         return $title if $title !~ $self->{articlesRegexp};
         my $sep = ($2 eq '\'') ? '\'' : '';
         return ucfirst($3)." ($1$sep)";
