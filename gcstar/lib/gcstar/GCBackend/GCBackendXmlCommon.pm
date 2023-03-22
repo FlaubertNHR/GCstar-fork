@@ -249,7 +249,6 @@ use filetest 'access';
                 }
                 elsif ($_->{$field})
                 {
-                	print "\n=== ".$field." - ".$_->{$field};
                     (my $data = $_->{$field}) =~ s/([$toBeReplaced])/$xmlConv{$1}/go;
                     if (($self->{modelLoader}->{model}->{fieldsInfo}->{$field}->{type} eq 'date')
                      && ($data eq 'current')
