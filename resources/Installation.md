@@ -40,7 +40,7 @@ wget -O - https://gitlab.com/GCstar/GCstar/-/archive/main/GCstar-main.tar.gz | t
 mv GCstar-main GCstar
 ````
 
-You may test GCstar by
+You may test GCstar (without the statistics function) with
 
 ````
 cd GCstar/gcstar/bin
@@ -49,6 +49,14 @@ cd ..
 ````
 
 #### Installation using a deb package ####
+
+Visit the [GCstar package registry page](https://gitlab.com/GCstar/GCstar/-/packages/10814845) and download the latest .deb file then execute
+
+````
+sudo apt install ./gcstar*.deb
+````
+
+#### Installation by locally building a deb package ####
 
 In the *GCstar/gcstar* directory
 
