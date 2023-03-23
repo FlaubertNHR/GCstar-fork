@@ -128,7 +128,7 @@ install_msys2_packages() {
   echo "-----------------------------------------"
   echo "- INSTALLING NATIVE DEPENDENCIES "
   echo "-----------------------------------------"
-  for p in gobject-introspection cairo gtk3
+  for p in gobject-introspection cairo gtk3 webp-pixbuf-loader
   do
     pacman -S --needed --noconfirm --noprogressbar mingw-w64-x86_64-$p
   done
@@ -265,9 +265,14 @@ libpangowin32-1.0-0.dll
 libpcre2-8-0.dll
 libpixman-1-0.dll
 libpng16-16.dll
+libsharpyuv-0.dll
 libssl-*-x64.dll
 libstdc++-6.dll
 libthai-0.dll
+libwebp-7.dll
+libwebpdecoder-3.dll
+libwebpdemux-2.dll
+libwebpmux-3.dll
 libwinpthread-1.dll
 libzstd.dll
 perl532.dll
