@@ -12,7 +12,23 @@ On some Linux distributions, GCstar is available as a package and can be install
 
 ### Debian based distributions
 
-#### Dependencies installation with *apt* (Debian based distributions)
+#### Installation using a deb package ####
+
+Visit the [GCstar package registry page](https://gitlab.com/GCstar/GCstar/-/packages/10814845) and download the latest .deb file then execute
+
+````
+sudo apt install ./gcstar*.deb
+````
+On Bullseye, the *webp-pixbuf-loader* package is not included but is available in the Bullseye-Backport repository. Before installing GCstar, execute
+
+````
+sudo cat >> /etc/apt/sources.list <<EOFEOFEOF
+deb http://deb.debian.org/debian bullseye-backports main contrib non-free
+EOFEOFEOF
+apt update
+````
+
+#### Manual dependencies installation with *apt* 
 
 Execute the following commands (or similar commands according to the Linux distribution) to install Perl and the mandatory libraries for a minimalistic GCstar (no plugins)
 
@@ -48,15 +64,7 @@ perl gcstar
 cd ..
 ````
 
-#### Installation using a deb package ####
-
-Visit the [GCstar package registry page](https://gitlab.com/GCstar/GCstar/-/packages/10814845) and download the latest .deb file then execute
-
-````
-sudo apt install ./gcstar*.deb
-````
-
-#### Installation by locally building a deb package ####
+#### Manual installation by locally building a deb package ####
 
 In the *GCstar/gcstar* directory
 
@@ -75,9 +83,39 @@ gcstar
 
 If GCstar was already installed, copy the **gcstar** script in the appropriate binaries directory (probably **/usr/bin**, check with the "which gcstar" command) and copy the **lib** directory in the libraries directory (probably **/usr/lib/gcstar** or **/usr/share/gcstar/lib**).
 
+
+## Windows 
+
+Windows installers for GCstar are available for [1.7.2](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.2) and [1.7.3](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.3) versions oor from the [Package Registry](https://gitlab.com/GCstar/GCstar/-/packages/10814845) to benefit from the latest developments.
+
+After being developped on Windows using ActivePerl then Strawberry Perl, as these environment don't provide a reliable support of Gtk, the MSYS2/mingw64 is now used. The installation of all the dependencies requires some tweaking that was implemented in the [build-GCstar-mingw64.sh](https://gitlab.com/GCstar/GCstar/-/blob/main/tools/build-GCstar-mingw64.sh) script.
+
+From a Mingw64 shell, run the following commands (taken from the [Gitlab's Continuous Integration recipe](https://gitlab.com/GCstar/GCstar/-/blob/main/.gitlab-ci.yml#L131) in the GCstar root directory : 
+
+````
+sh tools/build-GCstar-mingw64.sh msys2_packages
+sh tools/build-GCstar-mingw64.sh perl_dependencies
+sh tools/build-GCstar-mingw64.sh optional_dependencies
+sh tools/build-GCstar-mingw64.sh custom_libgd
+sh tools/build-GCstar-mingw64.sh optional_GD_dependencies
+````
+
+## Updating after installation ##
+
+Once a GCstar version is installed, the plugins and some other files can be updated from the current commit from this repository.
+
+On Windows, use the "Update plugins" entry in the GCstar launch group. On other systems, run "gcstar -u" from the commande line.
+
+GCstar can also be manually updated from this repository
+
+- Download the [latest source code](https://gitlab.com/GCstar/GCstar/-/archive/main/GCstar-main.zip for the Gtk3 version) from Gitlab
+- Unzip the archive in a temporary folder
+- Copy the sub-folder **gcstar/lib/gcstar** under this folder to the sub-folder **lib** under the folder where you installed GCstar (for example "c:\Program Files\GCstar\lib" on Windows)
+- Run GCstar to benefit from the updates and latest plugins
+
 ## Dependencies
 
-To run a minimal GCstar, the following *Perl* modules are required
+On all platforms, to run a minimal GCstar, the following *Perl* modules are required
 
 ````
 Gtk3
@@ -114,32 +152,5 @@ cpan install DateTime::Format::Strptime
 cpan install JSON
 ````
 
-## Windows 
-
-Windows installers for GCstar are available for [1.7.2](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.2) and [1.7.3](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.3) versions. GCstar used to be installed from the source code using the following instructions but some external libraries are no longer available.
-
-
-### Manual installation using *ActivePerl* 
-
-*Warning: the repository www.sisyphusion.tk is currently unavailable!*
-
-- Install Perl from the ActivePerl website
-- Add a package repository: ````ppm repo add http://www.sisyphusion.tk/ppm/````
-- Install the GTK3 library :  ````ppm install gtk3````
-- Extract an archive of the current dev version ````https://gitlab.com/Kerenoc/GCstar/repository/Test/archive.zip````
-- From the newly created directory go into the ````gcstar\bin```` sub-directory
-- Execute ````perl gcstar````
-
-### Manual installation using *Strawberry Perl*
-
-- Follow the first part of the instructions available on GitHub ````https://github.com/tothi/gcstar-win32````
- 
-### Updating after installation ###
-
-- Install GCstar using the installer
-- Download the [latest source code](https://gitlab.com/GCstar/GCstar/-/archive/main/GCstar-main.zip for the Gtk3 version) from Gitlab
-- Unzip the archive in a temporary folder
-- Copy the sub-folder **gcstar/lib/gcstar** under this folder to the sub-folder **lib** under the folder where you installed GCstar (for example "c:\Program Files\GCstar\lib")
-- Run GCstar to benefit from the updates and latest plugins
 
 
