@@ -533,8 +533,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 my $numero = $origtext;
                 $numero =~ s/,.*//;
                 $numero =~ s/.*\. *//;
-                return if ! ($numero =~ m/[0-9]+/);
-                $self->{curInfo}->{volume} = $numero;
+                return if ! ($numero =~ m/([0-9]+)/);
+                $self->{curInfo}->{volume} = $1;
             }
             elsif ($self->{isTranslator} > 0)
             {
