@@ -443,7 +443,7 @@ use Gtk3;
             # Loop through selection to see if current row is selected
             foreach my $row(@{$rows})
             {
-                if ($row->to_string eq $path->to_string)
+                if ($path && $row->to_string eq $path->to_string)
                 {
                     $clickedOnSelection = 1;
                 }
