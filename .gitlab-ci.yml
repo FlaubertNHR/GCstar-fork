@@ -72,9 +72,6 @@ packages:
 debian_package:
     stage: build
     image: bitnami/minideb:latest
-    needs:
-        - packages
-        - digests
     when: manual
     script:
         - echo "Start building Debian package"
@@ -120,8 +117,6 @@ debian_package_test:
 
 package_windows_msys2:
     stage: build
-    needs:
-        - digests
     tags:
         - shared-windows
         - windows
