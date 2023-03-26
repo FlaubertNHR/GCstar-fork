@@ -35,6 +35,8 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
 
     use base qw(GCPlugins::GCTVepisodes::GCPluginThemoviedb);
 
+    use JSON;
+
     sub getName
     {
         return "The Movie DB (FR)";
