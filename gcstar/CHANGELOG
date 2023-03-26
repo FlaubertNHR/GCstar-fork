@@ -4,6 +4,7 @@
     * Release based Gtk3 as the default version (main Gitlab branch)
 
     * New features for users
+        - Support for Webp images (dependency on webp-pixbuf-loader package)
         - Option to cache the web pages used by plugins
         - Flat_Colors HTML template for games
         - Option to create a backup of a collection when saving
@@ -14,6 +15,7 @@
         - Support of backpics in Tellico import and export
         - Improvement of Coins model (thanks to Michel_P)
         - CSV exports : allow vertical bar separator
+        - Migration to GTK3 as GTK2 is deprecated on some Linux distros
         - Improved imports from Alexandria and DataCrow
         - Option to import CSV with quoted fields
         - Option to overwrite items when importing (from GCstar collection or
@@ -70,15 +72,18 @@
         - Small changes in builders (Windows)
         - Use of URL local:// for plugins with a common pass for lists and
           items (Gadgets UPCitemDB)
-        - Update for Debian packaging (thanks to Varkolak)
-        - Use of GitLab CI/CD to generate some packages (tar.gz, RPM)
-        - Use of Gitlab CI/CD to generate hash digests of files for the updater
+        - Use of GitLab CI to generate some packages (tar.gz, RPM, DEB)
+        - Use of Gitlab CI to generate hash digests of files for the updater
+        - Use of Gitlab CI to generate the Windows installer based on MSYS2/Mingw64
         - Tool to generate files to check translatios : tools/checkLang.sh
 
     * Packaging
-        - Dependency on JSON library for GBooks, Douban and MusicBrainz plugin
+        - Dependency on JSON library for GBooks, Douban and MusicBrainz, Themoviedb plugins
+        - Dependency on webp-pixbuf-loader to support Webp in GTK3
+        - Updates for Debian packaging (thanks to Varkolak)
 
     * Bugs fixed
+        - Errors when GCstar is used in minimum configuration (no optional dependencies)
         - Workaround to avoid a bug in Perl/GTk for scanner support on Windows
         - Change dependency for Liberation font (pb of licensing for Debian)
         - Change source for updates : Gitlab instead of SVN
@@ -88,7 +93,8 @@
         - Missing images in CSV imports
         - Support of double or multiple lists in CSV imports (actors for example)
         - Default min and max values for numbers
-        - Bug in image list : sorting, columns, selections
+        - Bugs in image list : sorting, columns, selections
+        - Bugs in text list : sorting, grouping, selections
         - Problem in titles with articles for some languages
         - Fix duration for extracted music
         - Inconsistencies in images list view
