@@ -875,8 +875,8 @@ BEGIN {
 
         $self->{parent} = $parent;
         $self->{readonly} = $readonly;
-        $self->{itemsPerRow} = $info->{itemsPerRow};
-        $self->{pictureHeight} = $info->{pictureHeight};
+        $self->{itemsPerRow} = 2;
+        $self->{pictureHeight} = 50;
         $self->{nbLines} = 0;
         
 		my $hboxActions = new Gtk3::HBox(0,0);
@@ -1013,6 +1013,12 @@ BEGIN {
         return $self->getValue eq '';
     }
     
+    sub setHeight
+    {
+        my ($self, $value) = @_;
+        $self->{pictureHeight} = $value;
+    }
+
     sub getOrderedChildren
     {
         my $self = shift;

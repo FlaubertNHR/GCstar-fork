@@ -543,6 +543,7 @@ use strict;
                 {
                     $widget->setWidth($_->{width}) if $_->{width};
                     $widget->setHeight($_->{height}) if $_->{height};
+                    $widget->{itemsPerRow} = $_->{cols} if $_->{cols};
                     $widget->expand if (exists $_->{expand}) && ($_->{expand} eq 'true');
                     if ($_->{values} || $self->{model}->{fieldsInfo}->{$_->{for}}->{values})
                     {
