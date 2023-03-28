@@ -1,10 +1,10 @@
 GCstar, personal collections manager
 
 Application useful to manage your collections.
-More information available on http://www.gcstar.org/
+More information available on http://www.gcstar.org/ or https://gitlab.com/GCstar/GCstar
 
-Install
--------
+Install from sources
+--------------------
 
 You need to have Gtk3, perl and perl-gtk3 on your system.
 
@@ -26,7 +26,7 @@ Contribution
 
 If you want to contribute to GCstar, consult this page:
 
-http://gcstar.org/contribute
+https://gitlab.com/GCstar/GCstar
 
 
 Bug submission
@@ -34,4 +34,4 @@ Bug submission
 
 To submit a bug, go there:
 
-http://forums.gcstar.org/viewforum.php?id=4
+https://gitlab.com/GCstar/GCstar/-/issues

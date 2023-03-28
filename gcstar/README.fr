@@ -1,10 +1,10 @@
 GCstar, gestionnaire de collections personnelles
 
 Application permettant de gérer ses collections.
-Plus d'informations : http://www.gcstar.org/
+Plus d'informations : http://www.gcstar.org/ ou https://gitlab.com/GCstar/GCstar
 
-Installation
-------------
+Installation à partir des sources
+---------------------------------
 
 Vous devez avoir au préalable installé Gtk3, perl et perl-gtk3.
 Puis lancez le script install comme indiqué ci-dessous.
@@ -25,7 +25,7 @@ Contribution
 
 Si vous souhaitez contribuer à GCstar, consultez cette page :
 
-http://gcstar.org/contribute
+https://gitlab.com/GCstar/GCstar
 
 
 Rapport d'anomalie
@@ -33,5 +33,5 @@ Rapport d'anomalie
 
 Pour soumettre un rapport d'anomalie, rendez vous ici :
 
-http://forums.gcstar.org/viewforum.php?id=9
+https://gitlab.com/GCstar/GCstar/-/issues
 

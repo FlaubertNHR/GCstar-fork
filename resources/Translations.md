@@ -2,7 +2,7 @@
 
 Thanks to several contributors, GCstar is available in many languages in addition to English.
 
-The GCstar site has a [documentation page](http://wiki.gcstar.org/en/translators) on adding new languages or contributing missing translations.
+The GCstar site (now unavailable) had a [documentation page](http://wiki.gcstar.org/en/translators) on adding new languages or contributing missing translations. Check the [new documentation](https://gcstar.gitlab.io/gcstar_docs/en/)
 
 Below is a set of links to files listing for each language the texts that are either missing (errors) or need to be checked as the translation is similar to English (warnings). There may be false positives if there is no difference from English. Feel free to contribute to the translation by proposing merge requests on Gitlab or posting your translation file in the [GCstar forum](http://forums.gcstar.org/) or contacting kerenoc01 on Google.
 

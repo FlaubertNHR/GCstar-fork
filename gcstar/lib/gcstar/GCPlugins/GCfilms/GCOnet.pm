@@ -1,11 +1,3 @@
-#
-# More information here: http://wiki.gcstar.org/en/websites_plugins
-#
-# GCcollection should be replaced with the kind of collection your
-# plugin deals with. e.g. GCfilms, GCgames, GCbooks,...
-
-# Replace SiteTemplate with your plugin name.
-# The package name must exactly match the file name (.pm)
 package GCPlugins::GCcollection::GCOnet;
 
 ###################################################

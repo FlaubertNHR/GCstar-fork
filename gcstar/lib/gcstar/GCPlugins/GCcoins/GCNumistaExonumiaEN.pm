@@ -1,7 +1,3 @@
-#
-# More information here: http://wiki.gcstar.org/en/websites_plugins
-#
-
 package GCPlugins::GCcoins::GCNumistaExonumiaEN;
 
 ###################################################

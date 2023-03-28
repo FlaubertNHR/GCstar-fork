@@ -165,8 +165,8 @@ Environment variables:
 
 Bugs reporting:
 
-  To report bugs, please use this forum:
-    http://forums.gcstar.org/viewforum.php?id=4
+  To report bugs by opening a new issue on Gitlab
+    https://gitlab.com/GCstar/GCstar/-/issues
   
 ";
 }

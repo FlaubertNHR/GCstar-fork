@@ -1,5 +1,5 @@
 #
-# More information here: http://wiki.gcstar.org/en/websites_plugins
+# More information here: https://gcstar.gitlab.io/gcstar_docs/
 #
 # GCcollection should be replaced with the kind of collection your
 # plugin deals with. e.g. GCfilms, GCgames, GCbooks,...
