@@ -2623,8 +2623,8 @@ use Gtk3;
     {
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
-
-        $self->launch('http://wiki.gcstar.org/', 'url');
+        my $lang = ($self->{options}->lang eq 'FR') ? 'fr' : 'en';
+        $self->launch('https://gcstar.gitlab.io/gcstar_docs/'.$lang, 'url');
     }
 
     sub reportBug
@@ -2640,8 +2640,7 @@ use Gtk3;
         my $id = $topicIds{$self->{options}->lang} || $topicIds{EN};
 
         my $url;
-        # TODO: Move this part across to launchpad when https://bugs.launchpad.net/malone/+bug/552142 is fixed
-        $url = 'http://forums.gcstar.org/postbug.php?req_subject='.uri_escape($subject).'&req_message='.uri_escape($message).'&fid='.$id;
+        $url = 'https://gitlab.com/GCstar/GCstar/-/issues/new?issue[title]='.uri_escape($subject).'&issue[description]='.uri_escape($message);
         $url =~ s/\(/%28/g;
         $url =~ s/\)/%29/g;
         $self->launch($url, 'url');
