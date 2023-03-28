@@ -16,8 +16,8 @@ name="GCwines">
 			<cover>bottlelabel</cover>
 			<url>website</url>
 			<results>
-			     <field>vineyard</field>
-			     <field>name</field>
+				<field>vineyard</field>
+				<field>name</field>
 			</results>
 			<summary>
 				<field>vineyard</field>
@@ -26,13 +26,13 @@ name="GCwines">
 				<field>tags</field>
 			</summary>
 		</fields>
-        <overlay>
-            <image>subtle.png</image>
-            <paddingLeft>12</paddingLeft>
-            <paddingRight>16</paddingRight>
-            <paddingTop>16</paddingTop>
-            <paddingBottom>2</paddingBottom>
-        </overlay>
+		<overlay>
+			<image>subtle.png</image>
+			<paddingLeft>12</paddingLeft>
+			<paddingRight>16</paddingRight>
+			<paddingTop>16</paddingTop>
+			<paddingBottom>2</paddingBottom>
+		</overlay>
 
 		<values id="tasted">
 			<value displayed="TastedNo">0</value>
@@ -118,15 +118,15 @@ name="GCwines">
 				group="Main"
 				label="Alcohol"/>
 		<field value="medal"
-				type="short text"
+				type="long text"
 				init=""
 				group="Main"
 				label="Distinction"/>
-        <field value="description"
-                type="long text"
-                group="Main"
-                init=""
-                label="Description"/>
+		<field value="description"
+				type="long text"
+				group="Main"
+				init=""
+				label="Description"/>
 		<field value="location"
 				type="history text"
 				init=""
@@ -162,7 +162,7 @@ name="GCwines">
 				group="Details"
 				label="BottleLabel"
 				type="image"
-		        init=""
+				init=""
 				default="view"/>
 		<field value="website"
 				group="Details"
@@ -248,10 +248,10 @@ name="GCwines">
 						<item col="3" for="country" row="5" type="value" />
 						<item col="0" for="producer" row="6" type="label" />
 						<item col="1" for="producer" row="6" type="value" colspan="3" />
-						<item col="0" for="medal" row="7" type="label" />
+						<item col="0" for="medal" row="7" type="label" align="top"/>
 						<item col="1" for="medal" row="7" type="value" colspan="3" />
-                        <item col="0" for="description" row="8" type="label" />
-                        <item col="1" for="description" row="8" type="value" colspan="3" rowspan="4" />
+						<item col="0" for="description" row="8" type="label" align="top"/>
+						<item col="1" for="description" row="8" type="value" colspan="3" expand="true" />
 					</item>
 				</item>
 				<item expand="true" title="Details" type="tab" value="details">

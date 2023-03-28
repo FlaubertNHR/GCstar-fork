@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision4.xsd"
+xsi:noNamespaceSchemaLocation="https://gitlab.com/Kerenoc/GCstar/raw/Test/gcstar/share/gcstar/schemas/gcm-revision5.xsd"
 name="GCcoins">
     <lang>GCcoins</lang>
     <options>
@@ -30,6 +30,15 @@ name="GCcoins">
                 <field>metal</field>
             </results>
         </fields>
+
+        <overlay>
+            <image>subtle.png</image>
+            <paddingLeft>12</paddingLeft>
+            <paddingRight>11</paddingRight>
+            <paddingTop>12</paddingTop>
+            <paddingBottom>0</paddingBottom>
+        </overlay>
+
         <values id="favouriteYesno">
             <value displayed="">0</value>
             <value displayed="PanelFavourite">1</value>
@@ -463,9 +472,6 @@ name="GCcoins">
     <filters>
         <group label="Main">
             <filter field="type" comparison="contain" quick="true" />
-        </group>
-        <group label="Description">
-
         </group>
         <group label="Other">
             <filter field="catalogue1" comparison="contain" quick="true" />

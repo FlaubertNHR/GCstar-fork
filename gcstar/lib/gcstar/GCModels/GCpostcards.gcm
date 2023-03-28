@@ -1,18 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<collection description="GCpostcards" name="GCpostcards">
+<collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:noNamespaceSchemaLocation="https://gitlab.com/Kerenoc/GCstar/raw/Test/gcstar/share/gcstar/schemas/gcm-revision5.xsd"
+name="GCpostcards">
 
     <lang>GCpostcards</lang>
 
     <options>
-        <defaults image="no.png" />
+        <defaults>
+            <image>no.png</image>
+        </defaults>
         <fields>
             <id>gcsautoid</id>
             <cover>front</cover>
             <title>legend</title>
             <play></play>
-            <search></search>
-            <results></results>
-            <summary></summary>
+            <search>
+                <field>legend</field>
+            </search>
+            <results>
+                <field>legend</field>
+                <field>country</field>
+            </results>
+            <summary>
+                <field>legend</field>
+            </summary>
         </fields>
         <overlay>
             <image>subtle.png</image>
@@ -190,18 +201,18 @@
             type="number"
             group="Collection Management"
             displayas="text"
-            max=""
-            min="0.00"
+            max="9999999"
+            min="0"
             step="0.10"
-            init="0.00" />
+            init="0" />
         <field value="estimatedprice" label="EstimatedPrice"
             type="number"
             group="Collection Management"
             displayas="text"
-            max=""
-            min="0.10"
-            step="0.10"
-            init="0.10"/>
+            max="9999999"
+            min="0"
+            step="1"
+            init="0"/>
         <field value="remarks" label="Remarks"
             type="long text"
             group="Collection Management"

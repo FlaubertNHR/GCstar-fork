@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision4.xsd" name="GCmusiccourses">
+<collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://gitlab.com/Kerenoc/GCstar/raw/Test/gcstar/share/gcstar/schemas/gcm-revision5.xsd" name="GCmusiccourses">
 	<lang>GCmusiccourses</lang>
 	<options>
 		<defaults>
@@ -887,82 +887,52 @@
 				</item>
 			</item>
 		</panel>
-		<panel name="readonly" label="PanelReadOnly" editable="false">
-			<item type="table" rows="2" cols="3">
-				<item type="value" for="title" style="header" row="0" col="0" colspan="3" expand="true"/>
-				<item type="box" row="1" col="0" width="100" expand="false" style="page"/>
-				<item type="box" row="1" col="2" width="100" expand="false" style="box">
-					<item type="formatted" name="fullrating" value="%rating%/10" style="box" nomargin="true"/>
-					<item type="value" for="seen" style="box" nomargin="true" values="seen"/>
-				</item>
-			</item>
-			<item type="line">
-				<item type="box" width="150" style="page">
-					<item type="value" for="image"/>
-				</item>
-				<item type="box" expand="true">
-					<item type="table" rows="6" cols="2" expand="true">
-						<item type="label" for="date" row="0" col="0"/>
-						<item type="value" for="date" row="0" col="1" expand="true"/>
-						<item type="label" for="director" row="1" col="0"/>
-						<item type="value" for="director" row="1" col="1" expand="true"/>
-						<item type="label" for="time" row="2" col="0"/>
-						<item type="value" for="time" row="2" col="1" expand="true"/>
-						<item type="label" for="genre" row="3" col="0"/>
-						<item type="value" for="genre" flat="true" row="3" col="1" expand="true"/>
-						<!--<item type="label" for="ratingpress" row="6" col="0"/>
-						<item type="formatted" name="fullRatingpress" value="%ratingpress%/10" row="6" col="1"/>-->
-					</item>
-				</item>
-			</item>
-			<item type="box">
-				<item type="table" rows="4" cols="2" expand="true">
-					<item type="label" for="actors" row="1" col="0"/>
-					<item type="value" for="actors" row="1" col="1" expand="true" flat="true" height="100"/>
-					<item type="label" for="synopsis" row="2" col="0"/>
-					<item type="value" for="synopsis" row="2" col="1" height="100" expand="true"/>
-					<item type="label" for="comment" row="3" col="0"/>
-					<item type="value" for="comment" row="3" col="1" height="100" expand="true"/>
-				</item>
-				<!--<item type="expander" title="Details">
-					<item type="table" rows="8" cols="2" expand="true">
-						<item type="label" for="video1Format" row="0" col="0"/>
-						<item type="formatted" name="fullformat" value="%format% (%number%)" row="0" col="1" expand="true"/>
-						<item type="label" for="region" row="1" col="0"/>
-						<item type="value" for="region" row="1" col="1" expand="true"/>
-						<item type="label" for="place" row="2" col="0"/>
-						<item type="value" for="place" row="2" col="1" expand="true"/>
-						<item type="label" for="identifier" row="3" col="0"/>
-						<item type="value" for="identifier" row="3" col="1" expand="true"/>
-						<item type="label" for="serie" row="4" col="0"/>
-						<item type="value" for="serie" row="4" col="1" expand="true"/>
-						<item type="label" for="audio" row="5" col="0"/>
-						<item type="value" for="audio" flat="true" row="5" col="1" expand="true"/>
-						<item type="label" for="subt" row="6" col="0"/>
-						<item type="value" for="subt" flat="true" row="6" col="1" expand="true"/>
-						<item type="label" for="video1Path" row="7" col="0"/>
-						<item type="value" for="video1Path" row="7" col="1" expand="true"/>
-					</item>
-				</item>-->
-				<!--<item type="expander" title="PanelLending">
-					<item type="table" rows="4" cols="2" expand="true">
-						<item type="label" for="borrower" row="0" col="0"/>
-						<item type="value" for="borrower" row="0" col="1" expand="true"/>
-						<item type="label" for="lendDate" row="1" col="0"/>
-						<item type="value" for="lendDate" row="1" col="1" expand="true"/>
-						<item type="line" row="2" col="0" colspan="2" height="12" expand="true"/>
-						<item type="line"  row="3" col="0" colspan="2" expand="true">
-							<item type="box" width="50" style="page"/>
-							<item type="value" for="borrowings" expand="true"/>
-							<item type="box" width="50" style="page"/>
-						</item>
-					</item>
-				</item>
-				<item type="expander" title="PanelTags">
-					<item expand="true" for="tags" type="value" />
-					<item type="value" for="favourite" values="favouriteYesno" collapse="true"/>
-				</item> -->
-			</item>
-		</panel> -->
+        <panel name="readonly" label="PanelReadOnly" editable="false">
+            <item type="table" rows="2" cols="3">
+                <item type="value" for="title" style="header" row="0" col="0" colspan="3" expand="true"/>
+                <item type="box" row="1" col="0" width="100" expand="false" style="page"/>
+                <item type="box" row="1" col="2" width="100" expand="false" style="box">
+                    <item type="formatted" name="fullrating" value="%rating%/10" style="box" nomargin="true"/>
+                    <item type="value" for="seen" style="box" nomargin="true" values="seen"/>
+                </item>
+            </item>
+            <item type="line">
+                <item type="box" width="150" style="page">
+                    <item type="value" for="image"/>
+                </item>
+                <item type="box" expand="true">
+                    <item type="table" rows="6" cols="2" expand="true">
+                        <item type="label" for="date" row="0" col="0"/>
+                        <item type="value" for="date" row="0" col="1" expand="true"/>
+                        <item type="label" for="director" row="1" col="0"/>
+                        <item type="value" for="director" row="1" col="1" expand="true"/>
+                        <item type="label" for="time" row="2" col="0"/>
+                        <item type="value" for="time" row="2" col="1" expand="true"/>
+                        <item type="label" for="genre" row="3" col="0"/>
+                        <item type="value" for="genre" flat="true" row="3" col="1" expand="true"/>
+                        <!--<item type="label" for="ratingpress" row="6" col="0"/>
+                        <item type="formatted" name="fullRatingpress" value="%ratingpress%/10" row="6" col="1"/>-->
+                    </item>
+                </item>
+            </item>
+            <item type="box">
+                <item type="table" rows="4" cols="2" expand="true">
+                    <item type="label" for="actors" row="1" col="0" align="top"/>
+                    <item type="value" for="actors" row="1" col="1" expand="true" flat="true" height="100"/>
+                    <item type="label" for="synopsis" row="2" col="0" align="top"/>
+                    <item type="value" for="synopsis" row="2" col="1" height="100" expand="true"/>
+                    <item type="label" for="comment" row="3" col="0" align="top"/>
+                    <item type="value" for="comment" row="3" col="1" height="100" expand="true"/>
+                </item>
+                <item type="table" rows="3" cols="2" expand="true">
+                    <item type="label" for="identifier" row="0" col="0"/>
+                    <item type="value" for="identifier" row="0" col="1" expand="true"/>
+                    <item type="label" for="series" row="1" col="0"/>
+                    <item type="value" for="series" row="1" col="1" expand="true"/>
+                    <item type="label" for="song" row="2" col="0" align="top"/>
+                    <item type="value" for="song" row="2" col="1" expand="true"/>
+                </item>
+            </item>
+        </panel>
 	</panels>
 </collection>

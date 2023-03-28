@@ -53,13 +53,15 @@ name="GCbuildingtoys">
 		</values>
 	</options>
 
-
 	<groups>
 		<group id="info" label="SetDescription"/>
 		<group id="details" label="Details"/>
 		<group id="pictures" label="Pictures"/>
 		<group id="minifigs" label="Minifigures"/>
 	</groups>
+
+    <random>
+    </random>
 
 	<fields lending="false" tags="true">
 		<field value="id"
@@ -212,16 +214,12 @@ name="GCbuildingtoys">
 				label="Images"
 				init=""
 				group="pictures"
-				itemsPerRow="2"
-				pictureHeight="200"
 				imported="true"/>
 		<field value="minifigpics"
 				type="images"
 				label="MinifiguresPics"
 				init=""
 				group="minifigs"
-				itemsPerRow="6"
-				pictureHeight="150"
 				imported="true"/>
 		<field value="instructions"
 				type="file"
@@ -309,10 +307,10 @@ name="GCbuildingtoys">
 					</item>
 				</item>
 				<item type="tab" value="minifigures" title="Minifigures">
-					<item type="value" for="minifigpics" expand="true"/>
+					<item type="value" for="minifigpics" expand="true" cols="2" height="200" />
 				</item>
 				<item type="tab" value="pictures" title="Pictures">
-					<item type="value" for="images" expand="true"/>
+					<item type="value" for="images" expand="true" cols="6" height="150" />
 				</item>
 				<item type="tab" value="tagpanel" title="PanelTags">
 					<item type="line">

@@ -217,6 +217,7 @@
                                                 <xs:enumeration value="images" />
                                                 <xs:enumeration value="checked text" />
                                                 <xs:enumeration value="triple list" />
+                                                <xs:enumeration value="quadruple list" />
                                                 <xs:enumeration value="formatted" />
                                                 <xs:enumeration value="url" />
                                             </xs:restriction>
@@ -226,6 +227,7 @@
                                     <xs:attribute name="notnull" type="xs:boolean" />
                                     <xs:attribute name="min" type="xs:integer" />
                                     <xs:attribute name="max" type="xs:integer"/>
+                                    <xs:attribute name="label4" type="xs:string" />
                                     <xs:attribute name="label3" type="xs:string" />
                                     <xs:attribute name="label2" type="xs:string" />
                                     <xs:attribute name="label1" type="xs:string" />

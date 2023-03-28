@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-xsi:noNamespaceSchemalocation="https://gitlab.com/Kerenoc/GCstar/raw/Test/gcstar/share/gcstar/schemas/gcm-revision5.xsd"
+xsi:noNamespaceSchemaLocation="https://gitlab.com/Kerenoc/GCstar/raw/Test/gcstar/share/gcstar/schemas/gcm-revision5.xsd"
 name="GCgadgets">
     <lang>GCgadgets</lang>
 
@@ -23,6 +23,13 @@ name="GCgadgets">
                 <field>brand</field>
             </results>
         </fields>
+        <overlay>
+            <image>subtle.png</image>
+            <paddingLeft>12</paddingLeft>
+            <paddingRight>11</paddingRight>
+            <paddingTop>12</paddingTop>
+            <paddingBottom>0</paddingBottom>
+        </overlay>
     </options>
     <fields lending="true" tags="true">
         <field value="title"
@@ -66,9 +73,9 @@ name="GCgadgets">
             displayas="text"
             init=""
             label="Quantity"
-            max=""
-            min=""
-            step=""
+            max="99999"
+            min="0"
+            step="1"
             type="number" />
         <field value="purchasedate"
             displayed="PurchaseDate"
@@ -81,9 +88,10 @@ name="GCgadgets">
             group="Main"
             displayas="text"
             init="" label="Price"
-            max=""
-            min=""
-            step="" type="number"
+            max="9999999"
+            min="0"
+            step="1"
+            type="number"
             imported="true" />
 		<field value="added"
 			type="date"

@@ -41,8 +41,8 @@ name="GCperiodicals">
     <field default="view" label="Cover" group="main" init="" type="image" value="gcsfield6" />
     <field label="Articles" history="false" group="main" init="" label1="Article" label2="Page" label3="Résumé" type="triple list" value="gcsfield7" />
     <field label="" group="" imported="false" init="" type="number" value="gcsautoid" />
-    <field label="ISSN" value="ean" init="" type="checked text" format="0-9\- " imported="true" />
-    <field value="web" type="file" format="url" label="Web" init="" group="info" imported="false" />
+    <field label="ISSN" group="main" value="ean" init="" type="checked text" format="0-9\- " imported="true" />
+    <field value="web" type="file" format="url" label="Web" init="" group="main" imported="false" />
   </fields>
   <groups>
     <group id="main" label="General" />
