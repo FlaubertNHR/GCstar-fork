@@ -1,14 +1,14 @@
 Source: gcstar
 Section: x11
 Priority: optional
-Maintainer: Alexander Wirt <formorer@debian.org>, Nyall <nyall@zombiepigs.net>
+Maintainer: Alexander Wirt <formorer@debian.org>, Nyall <nyall@zombiepigs.net>, Kerenoc
 Build-Depends-Indep: libgtk3-perl, libgtk3-simplelist-perl,
     libwww-perl, libxml-parser-perl, libxml-simple-perl
 Build-Depends: debhelper (>= 7), dpatch
 Standards-Version: 4.6.0
 Homepage: https://gcstar.gitlab.io/gcstar_docs/en/
-Vcs-Browser: https://gitlab.com/Kerenoc/GCstar/
-Vcs-Git: https://gitlab.com/Kerenoc/GCstar.git
+Vcs-Browser: https://gitlab.com/GCstar/GCstar/
+Vcs-Git: https://gitlab.com/GCstar/GCstar.git
 
 Package: gcstar
 Architecture: all
@@ -32,3 +32,4 @@ Description: Manage your collections of movies, games, books, music and more
  from the internet using plugins and you can store additional data, such as the 
  location or who you've lent it to. You may also search and filter 
  your collections by many criteria.
+ Installed-Size: 75

@@ -23,10 +23,16 @@ There's also the option to be under Databases, where there's no office section.
 FreeDesktop.org (GNOME/KDE/.desktop)	-> Categories=Office;
 Debian (and related, debian/menu)		-> section="Apps/Databases"
 
+-= 5. DEPENDENCIES
+GCstar can run in a minimal configuration (required dependencies) but to be able to download information from web sites or display statistics, additional dependencies are required. On modern computers, a full install with all dependencies is preferable.
 
+-= 6. DOCUMENTATION
+The GCstar documentation is available at https://gcstar.gitlab.io/gcstar_docs/
 
 -= ChangeLog =-
 
+2023-03-28 Kerenoc
+    * Additional section on dependencies
 2007-02-11  Christian Jodar <tian@gcstar.org>
 	* Adaptation to GCstar
 2005-08-27  19:21  Adolfo González Blázquez <agblazquez@telefonica.net>

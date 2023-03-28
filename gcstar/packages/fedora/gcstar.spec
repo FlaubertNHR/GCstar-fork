@@ -7,7 +7,7 @@ Summary:	Personal collections manager
 
 Group:		Applications/Internet
 License:	GPLv2+
-URL:		http://www.gcstar.org/
+URL:		https://gitlab.com/GCstar/GCstar
 Source:         gcstar-%{version}.tar.gz 
 BuildArch:	noarch
 
@@ -16,34 +16,25 @@ Patch1:		patch-gcstar
 
 BuildRequires:	perl-interpreter, perl-Gtk3, perl-HTML-Parser, perl-libwww-perl
 BuildRequires:	perl-LWP-Protocol-https, perl-Date-Calc, perl-GDGraph
-BuildRequires:	perl-DateTime-Format-Strptime, perl-MP3-Info, perl-XML-Parser
+BuildRequires:	perl-DateTime-Format-Strptime, perl-XML-Parser
 BuildRequires:	perl-XML-Simple, perl-GDGraph, perl-Archive-Tar
-BuildRequires:	perl-Archive-Zip, perl-Date-Calc, perl-GDTextUtil
+BuildRequires:	perl-Archive-Zip, perl-GDTextUtil
 BuildRequires:	perl-MP3-Info, perl-Time-Piece
-
-Provides:	perl(GCGraphicComponents::GCBasicWidgets) = %{version}
-Provides:	perl(GCGraphicComponents::GCCustomWidgets) = %{version}
-Provides:	perl(GCGraphicComponents::GCPictureWidgets) = %{version}
-Provides:	perl(GCGraphicComponents::GCWidgets) = %{version}
-Provides:	perl(GCGraphicComponents::GCDoubleLists) = %{version}
-Provides:	perl(GCItemsLists::GCImageListComponents) = %{version}
-Provides:	perl(GCItemsLists::GCImageLists) = %{version}
-Provides:	perl(GCItemsLists::GCListOptions) = %{version}
-Provides:	perl(GCItemsLists::GCTextLists) = %{version}
-Provides:	perl(GCPlugins::GCfilms::GCThemoviedb) = %{version}
+BuildRequires:  perl-Gtk3-SimpleList
 
 Requires:	perl-interpreter, perl-Gtk3, perl-HTML-Parser, perl-libwww-perl
 Requires:	perl-LWP-Protocol-https, perl-Date-Calc, perl-GDGraph
-Requires:	perl-DateTime-Format-Strptime, perl-MP3-Info, perl-XML-Parser
+Requires:	perl-DateTime-Format-Strptime, perl-XML-Parser
 Requires:	perl-XML-Simple, perl-GDGraph, perl-Archive-Tar
-Requires:	perl-Archive-Zip, perl-Date-Calc, perl-GDTextUtil
+Requires:	perl-Archive-Zip, perl-GDTextUtil
 Requires:	perl-MP3-Info, perl-Time-Piece, perl-Image-ExifTool, perl-JSON
+Requires:   perl-Gtk3-SimpleList, webp-pixbuf-loader
 
 %description
 GCstar is an application for managing your personal collections.
 Detailed information on each item can be automatically retrieved
 from the internet and you can store additional data, depending on
-the collection type. And also who you've lent your them to. You
+the collection type. You can also lent items (date, persons, status). You
 may also search and filter your collection by criteria.
 
 %prep
@@ -393,8 +384,13 @@ update-mime-database %{_datadir}/mime
 
 
 %changelog
+* Tue Mar 28 2023 Kerenoc
+- remove Provides fields
+- remove duplicatesv
+
 * Mon Dec 9 2019 Kerenoc
 - Adaptation for version 1.7.3 Gtk3
+
 * Thu Nov 8 2018 Nuno Dias <Nuno.Dias@gmail.com> - 1.7.2-1.ndias
 - Release Version 1.7.2 from gitlab
 
