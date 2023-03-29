@@ -1,4 +1,4 @@
-image: alpine:3.7
+image: alpine:latest
 #image: avastsoftware/alpine-perl-extended
 #image: inikolaev/jdk-ant
 
