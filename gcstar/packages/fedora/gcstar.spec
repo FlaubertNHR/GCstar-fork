@@ -1,4 +1,5 @@
 %global debug_package %{nil}
+%define _arch noarch
 
 Name:		gcstar
 Version:        1.7.3
