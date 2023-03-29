@@ -1208,6 +1208,7 @@ my $timeOutBetweenEnhancements = 50;
 
     use base "Gtk3::VBox";
     use File::Temp qw/ tempfile /;
+    use File::Copy qw/ copy /;
 
     my $defaultGroup = 'GCMAINDEFAULTGROUP';
 
@@ -1485,17 +1486,17 @@ my $timeOutBetweenEnhancements = 50;
                                                  $self->{style}->{vboxWidth},
                                                  $self->{style}->{vboxHeight},
                                                  1);
-            (my $fh, $self->{style}->{tmpBgPixmapFile}) = tempfile(UNLINK => 1);
-            close $fh;
+
             if ($^O =~ /win32/i)
             {
-                # It looks like Win32 version only supports JPEG pictures for background
-                $tmpPixbuf->save($self->{style}->{tmpBgPixmapFile}, 'jpeg', quality => '100');
+                $self->{style}->{tmpBgPixmapFile} = 'gcstar_tmp_bg.png';
             }
             else
             {
-                $tmpPixbuf->save($self->{style}->{tmpBgPixmapFile}, 'png');
+                (my $fh, $self->{style}->{tmpBgPixmapFile}) = tempfile(UNLINK => 1);
+                close $fh;
             }
+            $tmpPixbuf->save($self->{style}->{tmpBgPixmapFile}, 'png');
 
             #($self->{style}->{tmpBgPixmap}, $self->{style}->{tmpBgMask}) = $tmpPixbuf->render_pixmap_and_mask(255);
 
@@ -1516,7 +1517,15 @@ my $timeOutBetweenEnhancements = 50;
                                                                     1);
             }
 
-            $self->{groupBgFile} = $bgdir.'/group.png';
+            if ($^O =~ /win32/i)
+            {
+                copy($bgdir.'/group.png','gcstar_tmp_group.png');
+                $self->{groupBgFile} = 'gcstar_tmp_group.png';
+            }
+            else
+            {
+                $self->{groupBgFile} = $bgdir.'/group.png';
+            }
         }
         else
         {
