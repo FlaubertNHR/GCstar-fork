@@ -88,7 +88,7 @@ name="GCgadgets">
             group="Main"
             displayas="text"
             init="" label="Price"
-            max="9999999"
+            max="999999"
             min="0"
             step="1"
             type="number"
