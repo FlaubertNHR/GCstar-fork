@@ -2,7 +2,7 @@
 #
 # Manual installation Linux Mint
 #
-git clone http://www.gitlab.com/Kerenoc/GCstar.git
+git clone http://gitlab.com/GCstar/GCstar.git
 
 cd GCstar/gcstar/bin
 
