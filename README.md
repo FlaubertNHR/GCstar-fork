@@ -7,10 +7,11 @@ Desktop application to manage of various types of collections (books, comics, fi
 
 The application is written in Perl with Gtk modules : it runs on Linux, Windows and MacOS. 
 
-GCstar can be used with 3 companion Android apps:
+GCstar can be used with 4 companion apps:
 
-* [GCstar Viewer](https://f-droid.org/fr/packages/com.gcstar.viewer/) to browse collections
-* [GCstar Scanner](https://f-droid.org/fr/packages/com.gcstar.scanner/) and [GCstar Scan NG](https://gitlab.com/GCstar/GCstar_Scan_NG) (newer version) to add items to a collection by scanning their barcode
+* [GCstar Viewer](https://f-droid.org/fr/packages/com.gcstar.viewer/), an Android application to browse collections
+* [GCstar Scan NG](https://gitlab.com/GCstar/GCstar_Scan_NG) and [GCstar Scanner](https://f-droid.org/fr/packages/com.gcstar.scanner/) (older version), two Android applications to add items to a collection by scanning their barcode
+* [GCweb](https://gitlab.com/snouf/gcweb), a web app to publish GCstar collections on the Internet.
 
 ## Project
 
@@ -46,10 +47,11 @@ Application de gestion de divers types de collections (livres, comics/bandes des
 
 GCstar est écrit en Perl avec des extension Gtk : il tourne sur Linux, Windows et MacOS.
 
-GCstar peut être utilisé avec trois applications Android :
+GCstar peut être utilisé avec quatre applications complémentaires :
 
-* [GCstar Viewer](https://f-droid.org/fr/packages/com.gcstar.viewer/) pour visualiser une collection
-* [GCstar Scanner](https://f-droid.org/fr/packages/com.gcstar.scanner/) et [GCstar Scan NG](https://gitlab.com/GCstar/GCstar_Scan_NG) (version plus récente) pour entrer des éléments dans une collection à partir de leur code barre.
+* [GCstar Viewer](https://f-droid.org/fr/packages/com.gcstar.viewer/), une application Android pour visualiser une collection
+* [GCstar Scan NG](https://gitlab.com/GCstar/GCstar_Scan_NG) et [GCstar Scanner](https://f-droid.org/fr/packages/com.gcstar.scanner/) (version plus ancienne), deux applications Android pour entrer des éléments dans une collection à partir de leur code barre
+* [GCweb](https://gitlab.com/snouf/gcweb), une application web pour publier ses collections GCstar sur Internet.
 
 ## Projet
 
