@@ -191,7 +191,7 @@ use strict;
                                                                           $self->{currentItem},
                                                                           $withSelect);
                 # If we didn't selected the same, the selection didn't change
-                if ($current != $self->{currentItem} || $self->{parent}->{itemsView}->{groupItems})
+                if ($current != $self->{currentItem})
                 {
                     $self->{currentItem} = $current;
                     $self->displayCurrent if $withSelect;
