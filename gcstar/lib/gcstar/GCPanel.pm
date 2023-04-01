@@ -210,7 +210,7 @@ use strict;
                     {
                         $parentsToHide{$parent} = $parent if ! exists $parentsToHide{$parent};
                         $parent = $parent->{realParent};
-                        undef $parent if $parent && $parent->isa('Gtk2::Notebook');
+                        undef $parent if $parent && $parent->isa('Gtk3::Notebook');
                     }
                     foreach my $dependency(@{$self->{dependencies}->{$_}})
                     {

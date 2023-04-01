@@ -105,15 +105,8 @@ use strict;
     sub refreshPopup
     {
         my $self = shift;
-        # Old versions of Gtk2 don't support set_tooltip_markup
-        eval {
-            $self->set_tooltip_markup($self->{dataManager}->getSummary($self->{info}->{idx}));
-        };
-        if ($@)
-        {
-            # So we do it the old way for them
-            $self->set_tooltip_text($self->{info}->{title}, '');
-        }
+
+        $self->set_tooltip_markup($self->{dataManager}->getSummary($self->{info}->{idx}));
     }
 
     sub savePicture
@@ -172,7 +165,6 @@ use strict;
             if (($event->type ne '2button-press') && !(($event->button eq 3) && ($widget->{selected})))
             {
                 my $state = $event->get_state;
-                my $keepPrevious = 0;
                 if ($state =~ /control-mask/)
                 {
                     $widget->{container}->select($widget->{idx}, 0, 1);
@@ -261,7 +253,6 @@ use strict;
                 return 1 if ($displayed < 0) || ($displayed >= $widget->{container}->getNbItems);
                 my $column = $displayed % $columns;
                 my $valueIdx = $widget->{container}->convertDisplayedToIdx($displayed);
-#                my $keepPrevious = 0;
                 my $state = $event->get_state;
                 if ($state =~ /control-mask/)
                 {
@@ -287,12 +278,12 @@ use strict;
             return 1;
 
         });
-
     }
 
     sub highlight
     {
-        my ($self, $keepPrevious) = @_;
+        my ($self) = @_;
+
         return if $self->{selected};
         $self->{selected} = 1;
         $self->set_sensitive(1);
@@ -300,9 +291,6 @@ use strict;
         {
             $self->override_background_color('normal', $self->{style}->{activeBg});
         }
-        # $self->savePicture
-        #     unless $keepPrevious;
-        # $self->{info}->{picture} = '';
         my $pixbuf = $self->createPixbuf($self->{info}, 0, 1.1);
 
         $pixbuf->saturate_and_pixelate($pixbuf, 1.5, 0);
