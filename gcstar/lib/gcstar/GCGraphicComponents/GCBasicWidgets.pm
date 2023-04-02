@@ -1126,8 +1126,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
     @GCFile::ISA = ('Gtk3::HBox', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
 
-    use File::Basename;
-
     sub new
     {
         my ($proto, $parent, $title, $type, $withFilter, $defaultValue, $allowContextMenu, $fieldType) = @_;

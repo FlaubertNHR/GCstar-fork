@@ -29,7 +29,6 @@ use strict;
 
     use GCStyle;
     use base "Gtk3::EventBox";
-    use File::Temp qw/ tempfile /;
 
     @GCImageListItem::ISA = ('Gtk3::EventBox');
 
