@@ -502,8 +502,17 @@ sub setWidgetPixmap
     $imageFile = localName($imageFile);
     my $cssProvider = Gtk3::CssProvider->new();
     my $cssTheme = "#backgroundImage { background-image: url(\"$imageFile\"); }";
-    $cssTheme =~ s/\\/\/\//g if ($^O =~ /win32/i);
+    $cssTheme =~ s/\\/\//g if ($^O =~ /win32/i);
     $cssProvider->load_from_data ($cssTheme);
+    my $cssString = $cssProvider->to_string;
+    if ($^O =~ /win32/i && $cssString =~ /base64,"/)
+    {
+        # the image file was not correctly read
+        # reason : CSS bug in GTK3 with file for background containing a drive letter
+        $cssTheme =~ s/url\("[A-Z]:/url\("/;
+        $cssProvider->load_from_data ($cssTheme);
+        $cssString = $cssProvider->to_string;
+    }
     $widget->set_name("backgroundImage");
     my $styleContext = $widget->get_style_context();
     $styleContext->add_provider($cssProvider, 700);

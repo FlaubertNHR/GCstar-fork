@@ -36,7 +36,6 @@ my $timeOutBetweenEnhancements = 50;
     use GCUtils;
     use GCStyle;
     use base "Gtk3::VBox";
-    use File::Temp qw/ tempfile /;
 
     sub new
     {
@@ -1208,7 +1207,6 @@ my $timeOutBetweenEnhancements = 50;
 
     use base "Gtk3::VBox";
     use File::Temp qw/ tempfile /;
-    use File::Copy qw/ copy /;
 
     my $defaultGroup = 'GCMAINDEFAULTGROUP';
 
@@ -1487,18 +1485,9 @@ my $timeOutBetweenEnhancements = 50;
                                                  $self->{style}->{vboxHeight},
                                                  1);
 
-            if ($^O =~ /win32/i)
-            {
-                $self->{style}->{tmpBgPixmapFile} = 'gcstar_tmp_bg.png';
-            }
-            else
-            {
-                (my $fh, $self->{style}->{tmpBgPixmapFile}) = tempfile(UNLINK => 1);
-                close $fh;
-            }
+            (my $fh, $self->{style}->{tmpBgPixmapFile}) = tempfile(UNLINK => 1);
+            close $fh;
             $tmpPixbuf->save($self->{style}->{tmpBgPixmapFile}, 'png');
-
-            #($self->{style}->{tmpBgPixmap}, $self->{style}->{tmpBgMask}) = $tmpPixbuf->render_pixmap_and_mask(255);
 
             GCUtils::setWidgetPixmap($self->{mainList}->get_parent, $self->{style}->{tmpBgPixmapFile});
 
@@ -1507,7 +1496,6 @@ my $timeOutBetweenEnhancements = 50;
                                                                 $self->{style}->{vboxWidth},
                                                                 $self->{style}->{vboxHeight},
                                                                 1);
-
             if ($self->{style}->{withReflect})
             {
                 $self->{style}->{foregroundPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($bgdir.'/list_fg.png');
@@ -1516,16 +1504,7 @@ my $timeOutBetweenEnhancements = 50;
                                                                     $self->{style}->{vboxHeight},
                                                                     1);
             }
-
-            if ($^O =~ /win32/i)
-            {
-                copy($bgdir.'/group.png','gcstar_tmp_group.png');
-                $self->{groupBgFile} = 'gcstar_tmp_group.png';
-            }
-            else
-            {
-                $self->{groupBgFile} = $bgdir.'/group.png';
-            }
+            $self->{groupBgFile} = $bgdir.'/group.png';
         }
         else
         {
