@@ -59,8 +59,6 @@ use strict;
         $self->{layout} = $layout;
         $self->set_shadow_type('none');
 
-        #$self->{defaultImage} = $parent->getDefaultImage;
-
         $self->{infoBox} = new Gtk3::VBox(1,0);
         $self->{viewAllBox} = new Gtk3::EventBox;
         $self->{viewAllVBox} = new Gtk3::VBox(0,0);
@@ -454,7 +452,7 @@ use strict;
             else
             {
                 $container->attach($widget, $left, $top, $right-$left, $bottom-$top);
-                #$widget->set_vexpand(1) if $info->{expand} eq 'true';
+                $widget->set_vexpand(1) if $info->{expand} eq 'true';
                 $widget->set_valign('fill') if $info->{expand} ne 'false';
             }
             $container->queue_resize();
@@ -627,7 +625,6 @@ use strict;
                 my $homogeneous = (exists $_->{homogeneous} && ($_->{homogeneous} eq 'true'))
                                 ? 1 : 0;
                 $widget = new Gtk3::HBox($homogeneous, $self->{margin});
-                #$widget->set_border_width($self->{halfMargin});
                 $widget->set_size_request(-1, $_->{height}) if $_->{height};
                 $box = $widget;
                 $isContainer = 1;
@@ -635,12 +632,9 @@ use strict;
             elsif ($_->{type} eq 'box')
             {
                 $widget = new Gtk3::VBox(0,0);
-                #$widget->set_border_width($self->{halfMargin});
                 $box = $widget;
                 if ($_->{width})
                 {
-#                    $widget = new Gtk3::EventBox;
-#                    $widget->add($box);
                     $widget->set_size_request($_->{width}, -1);
                 }
                 $isContainer = 1;
@@ -710,7 +704,6 @@ use strict;
             }
             elsif ($_->{type} eq 'expander')
             {
-                #$widget = new GCExpander($self->{model}->getDisplayedText($_->{title}));
                 $widget = $self->createExpander($self->{model}->getDisplayedText($_->{title}));
                 $widget->setMode($self->{parent}->{options}->expandersMode);
                 $widget->{originalLabel} = $self->{model}->getDisplayedText($_->{title});
@@ -788,12 +781,7 @@ use strict;
 
         my $realMain = new Gtk3::VBox(0,0);
 
-#        GCUtils::setWidgetPixmap($self->{mainBox},$ENV{GCS_SHARE_DIR}.'/logos/splash.png');
-
-#        $self->{backgroundPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/logos/splash.png');
-#        $self->{mainBox}->signal_connect('expose-event' => sub {
-#            $self->paintBg;
-#        });
+        # GCUtils::setWidgetPixmap($self->{mainBox},$ENV{GCS_SHARE_DIR}.'/logos/splash.png');
 
         $realMain->pack_start($self->{mainBox},1,1,0);
 
@@ -801,7 +789,6 @@ use strict;
 
         $self->add($realMain);
         $self->show_all;
-
 
         $self->{warning} = new Gtk3::Label;
 
@@ -839,7 +826,6 @@ use strict;
             $self->{styles}->{$_}->{style} = $self->{styles}->{$_}->{style}
                                            . " foreground='".$self->{styles}->{$_}->{color}."'";
         }
-        #$self->{styles}->{invisible}->{}
     }
 
     sub deactivate
@@ -868,18 +854,6 @@ use strict;
         my $self = shift;
         $self->myRealize;
     }
-
-#    sub paintBg
-#    {
-#        my $self = shift;
-#        my $window = $self->{mainBox}->window;
-#        $self->{mainBox}->set_app_paintable(1);
-#        if (! $self->{gcMain})
-#        {
-#            $self->{gcMain} = Gtk3::Gdk::GC->new($window);
-#        }
-#        $window->draw_pixbuf($self->{gcMain}, $self->{backgroundPixbuf}, 0, 0, 0, 0, -1, -1, "none", 5, 5);
-#    }
 
     sub setBorrowers
     {
@@ -1220,7 +1194,6 @@ use strict;
     {
         my ($self, $pluginType) = @_;
 
-        #$self->{parent}->searchItemForPanel($self->{$self->{model}->{commonFields}->{title}}->getValue, $self);
         if ($pluginType eq 'refresh')
         {
             $self->{parent}->refreshItemForPanel($self, $self->{$self->{model}->{commonFields}->{url}}->getValue);
@@ -1354,7 +1327,6 @@ use strict;
     {
         my $self = shift;
         my $titleField = $self->{model}->{commonFields}->{title};
-        #$self->{$titleField}->select_region(0, length($self->{$titleField}->getValue));
         $self->{$titleField}->selectAll;
     }
 
