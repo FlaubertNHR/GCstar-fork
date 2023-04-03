@@ -366,7 +366,7 @@ install_upload_installer() {
 	cd ..
 	f=$(echo GCstar*.exe)
 	echo "version=$version"
-	curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file $f \
+	curl -v --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file $f \
 	    "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/1.7.3/$f?select=package_file"
 }
 
