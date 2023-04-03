@@ -86,9 +86,9 @@ If GCstar was already installed, copy the **gcstar** script in the appropriate b
 
 ## Windows 
 
-Windows installers for GCstar are available for [1.7.2](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.2) and [1.7.3](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.3) versions oor from the [Package Registry](https://gitlab.com/GCstar/GCstar/-/packages/10814845) to benefit from the latest developments.
+Windows installers for GCstar are available for [1.7.2](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.2) and [1.7.3](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.3) versions or from the [Package Registry](https://gitlab.com/GCstar/GCstar/-/packages/10814845) for later versions.
 
-After being developped on Windows using ActivePerl then Strawberry Perl, as these environment don't provide a reliable support of Gtk, the MSYS2/mingw64 is now used. The installation of all the dependencies requires some tweaking that was implemented in the [build-GCstar-mingw64.sh](https://gitlab.com/GCstar/GCstar/-/blob/main/tools/build-GCstar-mingw64.sh) script.
+After being developped on Windows using ActivePerl then Strawberry Perl, as these environment don't provide a reliable support of Gtk, GCstar is now based on MSYS2/mingw64. The installation of all the dependencies requires some tweaking that was implemented in the [build-GCstar-mingw64.sh](https://gitlab.com/GCstar/GCstar/-/blob/main/tools/build-GCstar-mingw64.sh) script.
 
 From a Mingw64 shell, run the following commands (taken from the [Gitlab's Continuous Integration recipe](https://gitlab.com/GCstar/GCstar/-/blob/main/.gitlab-ci.yml#L131) in the GCstar root directory : 
 
@@ -104,7 +104,7 @@ sh tools/build-GCstar-mingw64.sh optional_GD_dependencies
 
 Once a GCstar version is installed, the plugins and some other files can be updated from the current commit from this repository.
 
-On Windows, use the "Update plugins" entry in the GCstar launch group. On other systems, run "gcstar -u" from the commande line.
+On Windows, use the "Update plugins" entry in the GCstar launch group. Depending on our installation, it may require elevated privileges (run as admin). On other systems, run "gcstar -u" or "sudo gcstar -u" from the commande line.
 
 GCstar can also be manually updated from this repository
 

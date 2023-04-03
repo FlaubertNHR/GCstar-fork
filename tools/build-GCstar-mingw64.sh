@@ -451,6 +451,7 @@ install_upload_installer() {
 	test -f $t && curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file $t \
 		"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/$version/$t?select=package_file"
 	echo "====== Packages uploaded"
+
 }
 
 echo "Installation step: $install_step"

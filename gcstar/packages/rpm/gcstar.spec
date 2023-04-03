@@ -2,7 +2,7 @@
 
 Summary: GCstar, Collection manager
 Name: gcstar
-Version: 1.7.3
+Version: 1.8.0
 Release: 1
 Group: Applications/Databases
 License: GPLv2
@@ -47,6 +47,8 @@ rm ${RPM_BUILD_ROOT}/usr/share/applications/mimeinfo.cache || echo "Cleaning mim
 %attr(0755,root,root) /usr/bin/gcstar
 
 %changelog
+* Mon Apr 03 2023 Kerenoc
+  - Prepare 1.8.0 version
 * Wed Dec 09 2019 Kerenoc
   - Fix build process
 * Tue Feb 08 2005 Tian <tian@c-sait.net>
