@@ -1,5 +1,5 @@
 <collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-xsi:noNamespaceSchemaLocation="https://gitlab.com/Kerenoc/GCstar/raw/Test/gcstar/share/gcstar/schemas/gcm-revision5.xsd"
+xsi:noNamespaceSchemaLocation="https://gitlab.com/GCstar/GCstar/raw/Test/gcstar/share/gcstar/schemas/gcm-revision5.xsd"
 name="GCTVepisodes">
 
 	<lang>GCTVepisodes</lang>

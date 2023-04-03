@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright 2007 Yves Martin -->
 <collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-xsi:noNamespaceSchemaLocation="https://gitlab.com/Kerenoc/GCstar/raw/Test/gcstar/share/gcstar/schemas/gcm-revision5.xsd"
+xsi:noNamespaceSchemaLocation="https://gitlab.com/GCstar/GCstar/raw/Test/gcstar/share/gcstar/schemas/gcm-revision5.xsd"
 name="GCwines">
 	<lang>GCwines</lang>
 
