@@ -3,10 +3,10 @@
 # script to build GCstar on Windows/MSYS2/Mingw64 environment
 # 
 # steps: 
-#    msys2_packages : all binary packages
-#    perl_dependencies : generic Perl modules to build and run GCstar
-#    optional_dependencies : for a more functional GCstar
-#    optional_GD_dependencies : to add statistics
+#	msys2_packages : all binary packages
+#	perl_dependencies : generic Perl modules to build and run GCstar
+#	optional_dependencies : for a more functional GCstar
+#	optional_GD_dependencies : to add statistics
 #
 
 install_step=$1
@@ -61,27 +61,27 @@ install_perl_module () {
 }
 
 no_hack () {
-    perl ./Makefile.PL
+	perl ./Makefile.PL
 }
 
 hack_makefile () {
-    #
+	#
 	# function to adapt the Perl/Gtk3 installation process to MSYS2
 	#
 	# goal :
-	#      patch the libraries refernces to prevent linking errors
+	#	  patch the libraries refernces to prevent linking errors
 	#
 	# sources :
-	#      https://github.com/MaxPerl/perl-Gtk3-windows-installer
-	#      https://github.com/orbital-transfer-example/perl-gtk3-starter-basic
-	#      https://project-renard.github.io/doc/development/meeting-log/posts/2016/05/03/windows-build-with-msys2/
-    
+	#	  https://github.com/MaxPerl/perl-Gtk3-windows-installer
+	#	  https://github.com/orbital-transfer-example/perl-gtk3-starter-basic
+	#	  https://project-renard.github.io/doc/development/meeting-log/posts/2016/05/03/windows-build-with-msys2/
+	
 	perl Makefile.PL verbose $* > hack.log
 
 	grep " LIBS =>" hack.log | sed 's/ *LIBS => \[*q\[*//' | sed 's/\]//g' | \
-	    sed 's/-lGlib/-l:Glib.dll/' | sed 's/-lCairo/-l:Cairo.dll/' |\
-	    #sed 's/libgd.a/libgd.dll.a/' | \
-        sed 's/-lgd/-lgd/' > libs.log
+		sed 's/-lGlib/-l:Glib.dll/' | sed 's/-lCairo/-l:Cairo.dll/' |\
+		#sed 's/libgd.a/libgd.dll.a/' | \
+		sed 's/-lgd/-lgd/' > libs.log
 
 	libs=`sed 's/^/:nosearch /' libs.log`
 	echo "======= LIBS $libs"
@@ -105,7 +105,7 @@ get_link () {
 	info=$1
 	firstletter=${info:0:1}
 	firsttwoletters=${info:0:2}
-    #result="get_link $info $firstletter $firsttwoletters"
+	#result="get_link $info $firstletter $firsttwoletters"
 	echo "https://cpan.metacpan.org/authors/id/$firstletter/$firsttwoletters/$info"
 }
 
@@ -122,7 +122,7 @@ install_msys2_packages() {
   echo "-----------------------------------------"
   for p in pkgconf binutils gcc make perl
   do
-    pacman -S --needed --noconfirm --noprogressbar mingw-w64-x86_64-$p
+	pacman -S --needed --noconfirm --noprogressbar mingw-w64-x86_64-$p
   done
 
   echo "-----------------------------------------"
@@ -130,7 +130,7 @@ install_msys2_packages() {
   echo "-----------------------------------------"
   for p in gobject-introspection cairo gtk3 webp-pixbuf-loader
   do
-    pacman -S --needed --noconfirm --noprogressbar mingw-w64-x86_64-$p
+	pacman -S --needed --noconfirm --noprogressbar mingw-w64-x86_64-$p
   done
 }
 
@@ -149,7 +149,7 @@ install_perl_dependencies() {
 
   for m in Date::Calc LWP::Simple
   do
-    cpanm -n "$m"
+	cpanm -n "$m"
   done
 
   # installation ask if external tests need to be performed
@@ -157,7 +157,7 @@ install_perl_dependencies() {
 
   for m in 'Glib' 'Cairo' 'Cairo' 'Glib::Object::Introspection' 'Cairo::GObject'
   do
-    install_perl_module $m hack_makefile
+	install_perl_module $m hack_makefile
   done
 
   install_perl_module 'Gtk3' no_hack
@@ -167,11 +167,11 @@ install_perl_dependencies() {
 install_optional_dependencies() {
 
   for m in Archive::Zip Date::Calc \
-           MP3::Info MP3::Tag \
-	       Image::ExifTool XML::Simple JSON Locale::Codes \
+		   MP3::Info MP3::Tag \
+		   Image::ExifTool XML::Simple JSON Locale::Codes \
 		   Ogg::Vorbis::Header::PurePerl CDDB::File Moo
   do
-    cpanm -n "$m"
+	cpanm -n "$m"
   done
 
   install_perl_module 'Net::FreeDB' fix_makefile
@@ -179,7 +179,7 @@ install_optional_dependencies() {
   # Todo : remove unused dependencies 
   for m in DateTime::Format::Strptime
   do
-    cpanm -n "$m"
+	cpanm -n "$m"
   done
 }
 
@@ -215,7 +215,7 @@ install_optional_GD_dependencies() {
 
   for m in GD::Text GD::Graph GD::Image GD::Simple
   do
-    cpanm -n "$m"
+	cpanm -n "$m"
   done
 }
 
@@ -289,21 +289,21 @@ remove_unused_files() {
 	rm -r -f perl5/site_perl/5.32.1/MSWin32-x64-multi-thread/.meta
 	for f in App CPAN perl5db.pl Pod TAP Test2
 	do
-	    rm -r -f perl5/core_perl/$f
+		rm -r -f perl5/core_perl/$f
 	done
-    for f in App 
+	for f in App 
 	do
-	    rm -r -f perl5/site_perl/*/$f
+		rm -r -f perl5/site_perl/*/$f
 	done
 }
 
 install_prepare_files() {
-    #
-    # prepare the GCstar files for the Win32 distribution
-    #
-    DEST=../dist/win32
-    SRC=/mingw64	
-    pwd
+	#
+	# prepare the GCstar files for the Win32 distribution
+	#
+	DEST=../dist/win32
+	SRC=/mingw64	
+	pwd
 
   	# copy GCstar 
  	 mkdir -p $DEST
@@ -328,9 +328,9 @@ install_prepare_files() {
 	
 	# copy locale for localisation
 	for d in $SRC/share/locale/*
-    do
+	do
 		l=${d/*\//}   # find language
-	    mkdir -p $DEST/usr/share/locale/$l/LC_MESSAGES
+		mkdir -p $DEST/usr/share/locale/$l/LC_MESSAGES
 		cp -a $SRC/share/locale/$l/LC_MESSAGES/gtk30.mo $DEST/usr/share/locale/$l/LC_MESSAGES/
 	done
 
@@ -353,10 +353,10 @@ install_create_installer() {
 	export CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHORT_SHA:-$shortsha}
 	sed "/my \$VERSION[^-]*;/s/';/-$CI_COMMIT_SHORT_SHA';/" < bin/gcstar > tmp.txt
 	mv tmp.txt bin/gcstar
-	export version=$(grep "my  *\$VERSION *=" bin/gcstar | sed "s/.*'\(.*\)';.*/\1/")
-	echo "version=$version"
+	grep "my  *\$VERSION *=" bin/gcstar | sed "s/.*'\(.*\)';.*/\1/" > version.txt
+	export version=$(cat version.txt)
 	makensis gcstar.nsi
-	cp GCstar*.exe ../../GCstar_$version.exe
+	cp GCstar*.exe version.txt ../../GCstar_$version.exe
 }
 
 install_upload_installer() {
@@ -365,9 +365,13 @@ install_upload_installer() {
 	#
 	cd ..
 	f=$(echo GCstar*.exe)
-	echo "version=$version"
+	ls -l
+	export version=$(cat version.txt | sed "s/-.*//")
 	curl -v --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file $f \
-	    "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/1.7.3/$f?select=package_file"
+		"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/$version/$f?select=package_file"
+	f=GCstar_$version-latest.exe
+	curl -v --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file $f \
+		"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/$version/$f?select=package_file"
 }
 
 echo "Installation step: $install_step"
