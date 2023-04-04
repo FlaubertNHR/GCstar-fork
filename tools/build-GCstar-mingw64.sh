@@ -352,7 +352,7 @@ install_create_installer() {
 	shortsha=$(git rev-parse --short HEAD)
 	export CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHORT_SHA:-$shortsha}
 	sed "/my \$VERSION[^-]*;/s/';/-$CI_COMMIT_SHORT_SHA';/" < bin/gcstar > tmp.txt
-	 tmp.txt bin/gcstar
+	mv tmp.txt bin/gcstar
 	grep "my  *\$VERSION *=" bin/gcstar | sed "s/.*'\(.*\)';.*/\1/" > GCstar_version.txt
 	export version=$(cat GCstar_version.txt)
 	makensis gcstar.nsi
@@ -375,6 +375,9 @@ install_upload_installer() {
 	fl=GCstar_$version-latest.exe
 	curl -v --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file $f \
 		"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/$version/$fl?select=package_file"
+	t=GCstar_win32.tgz
+	curl -v --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file $t \
+		"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/$version/$t?select=package_file"
 }
 
 echo "Installation step: $install_step"
