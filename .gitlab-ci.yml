@@ -6,6 +6,7 @@ stages:
     - prepare
     - build
     - test
+    - deploy
 
 digests:
     stage: prepare
@@ -136,12 +137,21 @@ package_windows_msys2:
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh optional_GD_dependencies'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh prepare_files'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh create_installer'
-        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh upload_installer'
     artifacts:
-        name: "msys2_package"
+        name: "msys2_packages"
         paths:
         - GCstar*.exe
-        
+        - GCstar*.tgz
+        - GCstar_version.txt
+
+upload_windows_msys2:
+    stage: deploy
+    image: alpine:latest
+    needs:
+        - package_windows_msys2
+    script:
+        - sh -x tools/build-GCstar-mingw64.sh upload_installer
+
 package_windows:
     stage: build
     tags:
