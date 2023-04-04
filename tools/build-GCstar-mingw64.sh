@@ -356,7 +356,8 @@ install_create_installer() {
 	grep "my  *\$VERSION *=" bin/gcstar | sed "s/.*'\(.*\)';.*/\1/" > version.txt
 	export version=$(cat version.txt)
 	makensis gcstar.nsi
-	cp GCstar*.exe version.txt ../../GCstar_$version.exe
+	cp GCstar*.exe ../../GCstar_$version.exe
+    cp version.txt ../..
 }
 
 install_upload_installer() {
