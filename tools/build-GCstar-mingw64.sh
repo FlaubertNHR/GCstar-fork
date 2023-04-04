@@ -352,14 +352,14 @@ install_create_installer() {
 	shortsha=$(git rev-parse --short HEAD)
 	export CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHORT_SHA:-$shortsha}
 	sed "/my \$VERSION[^-]*;/s/';/-$CI_COMMIT_SHORT_SHA';/" < bin/gcstar > tmp.txt
-	mv tmp.txt bin/gcstar
+	 tmp.txt bin/gcstar
 	grep "my  *\$VERSION *=" bin/gcstar | sed "s/.*'\(.*\)';.*/\1/" > GCstar_version.txt
 	export version=$(cat GCstar_version.txt)
 	makensis gcstar.nsi
-	cp GCstar*.exe ../../GCstar_$version.exe
-    cp GCstar_version.txt ../..
-    cd ..
-    tar cfz ../GCstar_win32.tgz win32  
+	mv GCstar*.exe ../../GCstar_$version.exe
+	mv GCstar_version.txt ../..
+	cd ..
+	tar cfz ../GCstar_win32.tgz win32  
 }
 
 install_upload_installer() {
