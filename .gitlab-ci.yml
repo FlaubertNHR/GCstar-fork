@@ -150,6 +150,8 @@ upload_windows_msys2:
     needs:
         - package_windows_msys2
     script:
+        - apk -U update
+        - apk add --no-cache curl
         - sh -x tools/build-GCstar-mingw64.sh upload_installer
 
 package_windows:
