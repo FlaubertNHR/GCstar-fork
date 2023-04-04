@@ -370,9 +370,9 @@ install_upload_installer() {
 	export version=$(cat version.txt | sed "s/-.*//")
 	curl -v --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file $f \
 		"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/$version/$f?select=package_file"
-	f=GCstar_$version-latest.exe
+	fl=GCstar_$version-latest.exe
 	curl -v --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file $f \
-		"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/$version/$f?select=package_file"
+		"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/$version/$fl?select=package_file"
 }
 
 echo "Installation step: $install_step"
