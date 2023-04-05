@@ -10,8 +10,6 @@ stages:
 
 digests:
     stage: prepare
-    # rules:
-    #    - if: $CI_PIPELINE_SOURCE == "schedule"
     when: manual
     script:
         - echo "Computing digests"
@@ -25,8 +23,8 @@ digests:
         paths:
         - list_file_digests.txt
 
-packages:
-    stage: prepare
+linux_packages:
+    stage: build
     when: manual
     script:
         - echo "Start building packages"
@@ -82,7 +80,6 @@ debian_package:
         - apt-get -y install libgtk3-simplelist-perl
         - apt-get -y install libxml-simple-perl
         - cd gcstar
-        - ls -l
         - ls -l packages/debian
         - cp -r packages/debian .
         - ls -l debian
@@ -114,58 +111,27 @@ debian_package_test:
         - apt-get --fix-broken install ./gcstar*.deb
         - which gcstar
 
-package_windows_msys2_latest:
+.windows_job:
+    # initialisation of Windows/MSYS2 environment
     stage: build
     tags:
         - shared-windows
         - windows
         - windows-1809
-    when: manual
-    script:
+    before_script:
         - wget -O msys2.exe https://github.com/msys2/msys2-installer/releases/download/nightly-x86_64/msys2-base-x86_64-latest.sfx.exe
         - .\msys2.exe -y -oC:\
         - C:\msys64\usr\bin\bash -lc ' '
-        - C:\msys64\usr\bin\bash -lc 'pacman --noconfirm -Syuu'  # Core update (in case any core packages are outdated)
+        - C:\msys64\usr\bin\bash -lc 'pacman --noconfirm -Syuu'  # Core update 
         - C:\msys64\usr\bin\bash -lc 'pacman --noconfirm -Syuu'  # Normal update
         - $env:CHERE_INVOKING = 'yes'                            # Preserve the current working directory
         - $env:MSYSTEM = 'MINGW64'                               # Start a 64 bit Mingw environment
-        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh restore_dependencies'
-        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh prepare_files'
-        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh create_installer'
-    artifacts:
-        name: "msys2_packages"
-        paths:
-        - GCstar*.exe
-        - GCstar*.tgz
-        - GCstar_version.txt
-        when: always
 
-upload_windows_msys2_latest:
-    stage: deploy
-    image: alpine:latest
-    needs:
-        - package_windows_msys2_latest
-    script:
-        - apk -U update
-        - apk add --no-cache curl
-        - sh -x tools/build-GCstar-mingw64.sh upload_installer
-
-package_windows_msys2:
-    stage: build
-    tags:
-        - shared-windows
-        - windows
-        - windows-1809
+windows_package:
+    # create an archive of the execution runtime (Perl+Gtk) and generate a installer program
+    extends: .windows_job
     when: manual
     script:
-        - wget -O msys2.exe https://github.com/msys2/msys2-installer/releases/download/nightly-x86_64/msys2-base-x86_64-latest.sfx.exe
-        - .\msys2.exe -y -oC:\
-        - C:\msys64\usr\bin\bash -lc ' '
-        - C:\msys64\usr\bin\bash -lc 'pacman --noconfirm -Syuu'  # Core update (in case any core packages are outdated)
-        - C:\msys64\usr\bin\bash -lc 'pacman --noconfirm -Syuu'  # Normal update
-        - $env:CHERE_INVOKING = 'yes'                            # Preserve the current working directory
-        - $env:MSYSTEM = 'MINGW64'                               # Start a 64 bit Mingw environment
-        - C:\msys64\usr\bin\bash -lc 'ls -l /usr/lib/perl5/core_perl/Config.pm'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh msys2_packages'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh perl_dependencies'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh optional_dependencies'
@@ -174,60 +140,35 @@ package_windows_msys2:
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh prepare_dependencies'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh prepare_files'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh create_installer'
+
+windows_package_latest:
+    extends: .windows_job
+    when: manual
+    script:
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh restore_dependencies'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh prepare_files'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh create_installer'
     artifacts:
         name: "msys2_packages"
         paths:
         - GCstar*.exe
-        - GCstar*.tgz
         - GCstar_version.txt
         when: always
 
-upload_windows_msys2:
+.windows_upload_job:
     stage: deploy
     image: alpine:latest
-    needs:
-        - package_windows_msys2
     script:
         - apk -U update
         - apk add --no-cache curl
         - sh -x tools/build-GCstar-mingw64.sh upload_installer
 
-package_windows:
-    stage: build
-    tags:
-        - shared-windows
-        - windows
-        - windows-1809
-    when: manual
-    script:
-        - dir
-        - choco install -y ant
-        - wget https://nav.dl.sourceforge.net/project/ant-contrib/ant-contrib/1.0b3/ant-contrib-1.0b3-bin.tar.gz -O ant-contrib-1.0b3-bin.tar.gz 
-        - 7z e ant-contrib-1.0b3-bin.tar.gz
-        - 7z x ant-contrib-1.0b3-bin.tar
-        - cp ant-contrib/ant-*.jar tools
-        - dir ant-contrib
-        - Get-Command ant
-        #- cp ant-contrib\ant-contrib-1.0b3.jar %ANT_HOME%\lib
-        #- dir %ANT_HOME%\lib
-        - dir "env:"
-        - choco install -y nsis
-        - choco install -y strawberryperl
-        - C:\Strawberry\perl\bin\perl --version
-        - C:\Strawberry\perl\bin\cpan install PAR::Packer
-        - $env:PERL = "C:\Strawberry\perl"
-        - dir "env:"
-        - cd tools
-        - ant -lib . -f build_win32.xml
-        - dir ..\dist\win32
-        - cd ..\gcstar\bin
-        - ..\packages\win32\createExe.bat
+windows_upload:
+    extends: .windows_upload_job
+    needs:
+        - windows_package
 
-
-
-        
-
-        
-
-
-    
+windows_upload_latest:
+    extends: .windows_upload_job
+    needs:
+        - windows_package_latest
