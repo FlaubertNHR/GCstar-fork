@@ -68,19 +68,21 @@
         - FNAC (FR) : protection system based on Javascript
 
     * New features for developers
-        - main branch is the Gtk3 version, master branch is the original version (1.7.1)
+        - Main branch is the Gtk3 version, master branch is the original version (1.7.1)
         - Small changes in builders (Windows)
         - Use of URL local:// for plugins with a common pass for lists and
           items (Gadgets UPCitemDB)
         - Use of GitLab CI to generate some packages (tar.gz, RPM, DEB)
         - Use of Gitlab CI to generate hash digests of files for the updater
         - Use of Gitlab CI to generate the Windows installer based on MSYS2/Mingw64
-        - Tool to generate files to check translatios : tools/checkLang.sh
+        - Archive of Windows dependencies (Perl, Gtk3, modules) to speed up incremental builds
+        - Tool to generate files to check translations : tools/checkLang.sh
 
     * Packaging
         - Dependency on JSON library for GBooks, Douban and MusicBrainz, Themoviedb plugins
         - Dependency on webp-pixbuf-loader to support Webp in GTK3
         - Updates for Debian packaging (thanks to Varkolak)
+        - Upload of installer and archives to  Gitlab's Package Registry
 
     * Bugs fixed
         - Errors when GCstar is used in minimum configuration (no optional dependencies)

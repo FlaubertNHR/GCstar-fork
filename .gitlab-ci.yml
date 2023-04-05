@@ -114,6 +114,42 @@ debian_package_test:
         - apt-get --fix-broken install ./gcstar*.deb
         - which gcstar
 
+package_windows_msys2_latest:
+    stage: build
+    tags:
+        - shared-windows
+        - windows
+        - windows-1809
+    when: manual
+    script:
+        - wget -O msys2.exe https://github.com/msys2/msys2-installer/releases/download/nightly-x86_64/msys2-base-x86_64-latest.sfx.exe
+        - .\msys2.exe -y -oC:\
+        - C:\msys64\usr\bin\bash -lc ' '
+        - C:\msys64\usr\bin\bash -lc 'pacman --noconfirm -Syuu'  # Core update (in case any core packages are outdated)
+        - C:\msys64\usr\bin\bash -lc 'pacman --noconfirm -Syuu'  # Normal update
+        - $env:CHERE_INVOKING = 'yes'                            # Preserve the current working directory
+        - $env:MSYSTEM = 'MINGW64'                               # Start a 64 bit Mingw environment
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh restore_dependencies'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh prepare_files'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh create_installer'
+    artifacts:
+        name: "msys2_packages"
+        paths:
+        - GCstar*.exe
+        - GCstar*.tgz
+        - GCstar_version.txt
+        when: always
+
+upload_windows_msys2_latest:
+    stage: deploy
+    image: alpine:latest
+    needs:
+        - package_windows_msys2_latest
+    script:
+        - apk -U update
+        - apk add --no-cache curl
+        - sh -x tools/build-GCstar-mingw64.sh upload_installer
+
 package_windows_msys2:
     stage: build
     tags:
@@ -135,6 +171,7 @@ package_windows_msys2:
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh optional_dependencies'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh custom_libgd'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh optional_GD_dependencies'
+        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh prepare_dependencies'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh prepare_files'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh create_installer'
     artifacts:
@@ -143,6 +180,7 @@ package_windows_msys2:
         - GCstar*.exe
         - GCstar*.tgz
         - GCstar_version.txt
+        when: always
 
 upload_windows_msys2:
     stage: deploy

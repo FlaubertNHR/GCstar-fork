@@ -1,8 +1,8 @@
 #! /usr/bin/bash
 #
 # script to build GCstar on Windows/MSYS2/Mingw64 environment
-# 
-# steps: 
+#
+# steps:
 #	msys2_packages : all binary packages
 #	perl_dependencies : generic Perl modules to build and run GCstar
 #	optional_dependencies : for a more functional GCstar
@@ -40,7 +40,7 @@ install_perl_module () {
 	dirname=${dirname/.tar.gz//}
 
 	echo "Download $module from $link"
-	test -f ".$filename" || wget -q $link 
+	test -f ".$filename" || wget -q $link
 
 	echo "Extract $module"
  	tar xzf ".$filename"
@@ -96,8 +96,8 @@ fix_makefile () {
 	#
 
 	sed "/'DEFINE'/s/''/'-DPACKED='/" < Makefile.PL > tmp.PL
-	mv tmp.PL Makefile.PL 
-	perl ./Makefile.PL $* 
+	mv tmp.PL Makefile.PL
+	perl ./Makefile.PL $*
 	cp Makefile Makefile_libs_$RANDOM
 }
 
@@ -175,8 +175,8 @@ install_optional_dependencies() {
   done
 
   install_perl_module 'Net::FreeDB' fix_makefile
-  
-  # Todo : remove unused dependencies 
+
+  # Todo : remove unused dependencies
   for m in DateTime::Format::Strptime
   do
 	cpanm -n "$m"
@@ -193,7 +193,7 @@ install_custom_libgd() {
 	wget https://raw.githubusercontent.com/msys2/MINGW-packages/master/mingw-w64-libgd/PKGBUILD
 	wget https://raw.githubusercontent.com/msys2/MINGW-packages/master/mingw-w64-libgd/libgd-export-pkg-config-build-in-subdirs.patch
 	wget https://raw.githubusercontent.com/msys2/MINGW-packages/master/mingw-w64-libgd/mingw-getline-link.patch
-	wget https://raw.githubusercontent.com/msys2/MINGW-packages/master/mingw-w64-libgd/mingw-replace-posix_memalign.patch 
+	wget https://raw.githubusercontent.com/msys2/MINGW-packages/master/mingw-w64-libgd/mingw-replace-posix_memalign.patch
 
 	grep -v libtiff PKGBUILD | grep -v libavif | grep -v libheif | grep -v libwebp | grep -v xpm-nox |\
 		sed 's/_AVIF=ON/_AVIF=OFF/' | sed 's/_HEIF=ON/_HEIF=OFF/' | sed 's/_XPM=ON/_XPM=OFF/' | \
@@ -291,7 +291,7 @@ remove_unused_files() {
 	do
 		rm -r -f perl5/core_perl/$f
 	done
-	for f in App 
+	for f in App
 	do
 		rm -r -f perl5/site_perl/*/$f
 	done
@@ -305,14 +305,6 @@ install_prepare_files() {
 	SRC=/mingw64	
 	pwd
 
-  	# copy GCstar 
- 	 mkdir -p $DEST
-  	cd ../gcstar
-  	cp -a LICENSE $DEST
-  	cp -a lib share $DEST
-  	mkdir $DEST/bin
-  	cp -a bin/gcstar bin/gcstar_test.sh bin/gcstar_test.bat $DEST/bin/
-  
   	# copy Perl runtime and dependencies
   	mkdir -p $DEST/usr/bin $DEST/usr/lib $DEST/usr/share/icons
   	cp -a $SRC/bin/perl.exe $SRC/bin/wperl.exe $DEST/bin/
@@ -340,6 +332,88 @@ install_prepare_files() {
 
 	# remove unused files
 	( cd $DEST/usr/lib ; remove_unused_files )
+
+	# copy GCstar
+	mkdir -p $DEST
+	cd ../gcstar
+	cp -a LICENSE $DEST
+	cp -a lib share $DEST
+	mkdir $DEST/bin
+	cp -a bin/gcstar bin/gcstar_test.sh bin/gcstar_test.bat $DEST/bin/	
+}
+
+install_prepare_dependencies() {
+	#
+	# prepare the GCstar files for the Win32 distribution
+	#
+	DEST=../dist/win32
+	SRC=/mingw64	
+	pwd
+
+	# copy GCstar
+	mkdir -p $DEST
+	cd ../gcstar
+
+	# copy Perl runtime and dependencies
+  	mkdir -p $DEST/usr/bin $DEST/usr/lib $DEST/usr/share/icons
+  	cp -a $SRC/bin/perl.exe $SRC/bin/wperl.exe $DEST/bin/
+  	cat ../list_dll_dependencies.txt | while read f
+	do
+		cp -a $SRC/bin/$f $DEST/usr/bin/
+	done
+  	cp -a $SRC/lib/gdk-pixbuf-2.0 $SRC/lib/girepository-1.0 $SRC/lib/perl5 $DEST/usr/lib/
+  	cp -a $SRC/share/glib-2.0 $DEST/usr/share/
+	
+	# copy icons
+	cp -a $SRC/share/icons/hicolor $DEST/usr/share/icons/
+	
+	# copy locale for localisation
+	for d in $SRC/share/locale/*
+	do
+		l=${d/*\//}   # find language
+		mkdir -p $DEST/usr/share/locale/$l/LC_MESSAGES
+		cp -a $SRC/share/locale/$l/LC_MESSAGES/gtk30.mo $DEST/usr/share/locale/$l/LC_MESSAGES/
+	done
+
+	# remove unused files
+	( cd $DEST/usr/lib ; remove_unused_files )
+}
+
+install_restore_dependencies() {
+	#
+	# restore GCstar dependencies from an archive
+	#
+	mkdir ../dist
+	cd ../dist
+	
+	pwd
+	grep "my  *\$VERSION *=" ../gcstar/bin/gcstar | sed "s/.*'\(.*\)';.*/\1/" > GCstar_version.txt
+	export version=$(cat GCstar_version.txt)
+	curl -o GCstar_win32.tgz "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/$version/GCstar_win32.tgz"
+	#curl -o GCstar_win32.tgz https://gitlab.com/GCstar/GCstar/-/package_files/74103308/download
+	tar xfz GCstar_win32.tgz
+}
+
+install_prepare_files() {
+	#
+	# prepare the GCstar files for the Win32 distribution
+	#
+	DEST=../dist/win32
+	pwd
+
+	# copy GCstar
+	mkdir -p $DEST
+
+	cd ../gcstar
+	# copy GCstar
+	cp -a LICENSE $DEST
+	cp -a lib share $DEST
+	mkdir $DEST/bin
+	cp -a bin/gcstar bin/gcstar_test.sh bin/gcstar_test.bat $DEST/bin/	
+	
+  	# copy packaging tool
+  	cp -a packages/win32/* $DEST
+  	mv $DEST/*.bat $DEST/*.pl $DEST/bin
 }
 
 install_create_installer() {
@@ -358,8 +432,6 @@ install_create_installer() {
 	makensis gcstar.nsi
 	mv GCstar*.exe ../../GCstar_$version.exe
 	mv GCstar_version.txt ../..
-	cd ..
-	tar cfz ../GCstar_win32.tgz win32  
 }
 
 install_upload_installer() {
@@ -376,9 +448,9 @@ install_upload_installer() {
 	curl -v --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file $f \
 		"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/$version/$fl?select=package_file"
 	t=GCstar_win32.tgz
-	curl -v --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file $t \
+	test -f $t && curl -v --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file $t \
 		"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/$version/$t?select=package_file"
 }
 
 echo "Installation step: $install_step"
-install_$install_step 
+install_$install_step
