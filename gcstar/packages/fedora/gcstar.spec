@@ -1,6 +1,3 @@
-%global debug_package %{nil}
-%define _arch noarch
-
 Name:		gcstar
 Version:        1.7.3
 Release:	1%{?dist}
@@ -15,13 +12,7 @@ BuildArch:	noarch
 Patch0:		patch-install
 Patch1:		patch-gcstar
 
-BuildRequires:	perl-interpreter, perl-Gtk3, perl-HTML-Parser, perl-libwww-perl
-BuildRequires:	perl-LWP-Protocol-https, perl-Date-Calc, perl-GDGraph
-BuildRequires:	perl-DateTime-Format-Strptime, perl-XML-Parser
-BuildRequires:	perl-XML-Simple, perl-GDGraph, perl-Archive-Tar
-BuildRequires:	perl-Archive-Zip, perl-GDTextUtil
-BuildRequires:	perl-MP3-Info, perl-Time-Piece
-BuildRequires:  perl-Gtk3-SimpleList
+
 
 Requires:	perl-interpreter, perl-Gtk3, perl-HTML-Parser, perl-libwww-perl
 Requires:	perl-LWP-Protocol-https, perl-Date-Calc, perl-GDGraph
@@ -29,7 +20,7 @@ Requires:	perl-DateTime-Format-Strptime, perl-XML-Parser
 Requires:	perl-XML-Simple, perl-GDGraph, perl-Archive-Tar
 Requires:	perl-Archive-Zip, perl-GDTextUtil
 Requires:	perl-MP3-Info, perl-Time-Piece, perl-Image-ExifTool, perl-JSON
-Requires:   perl-Gtk3-SimpleList, webp-pixbuf-loader
+Requires:       perl-Gtk3-SimpleList, webp-pixbuf-loader
 
 %description
 GCstar is an application for managing your personal collections.
@@ -82,6 +73,7 @@ install -d %{buildroot}%{_prefix}/share/mime/packages
 %dir %{_datadir}/%{name}/html_models/GCbooks
 %dir %{_datadir}/%{name}/html_models/GCcoins
 %dir %{_datadir}/%{name}/html_models/GCfilms
+%dir %{_datadir}/%{name}/html_models/GCgadgets
 %dir %{_datadir}/%{name}/html_models/GCgames
 %dir %{_datadir}/%{name}/html_models/GCminicars
 %dir %{_datadir}/%{name}/html_models/GCmusics
@@ -283,6 +275,7 @@ install -d %{buildroot}%{_prefix}/share/mime/packages
 %{_datadir}/%{name}/xml_models/GCfilms/DVDProfiler
 
 %{_datadir}/%{name}/style/*/gtkrc
+%{_datadir}/%{name}/style/Gtk/gtk-3.0/
 %{_datadir}/%{name}/style/kde/gtkrcold
 
 %{_datadir}/%{name}/lib/*.pm
@@ -329,6 +322,8 @@ install -d %{buildroot}%{_prefix}/share/mime/packages
 %{_datadir}/%{name}/html_models/GCbooks/NellistosDark
 %{_datadir}/%{name}/html_models/GCbooks/NellistosLight
 %{_datadir}/%{name}/html_models/GCcoins/Mancoliste
+%{_datadir}/%{name}/html_models/GCgadgets/*
+%{_datadir}/%{name}/html_models/GCgames/*
 %{_datadir}/%{name}/html_models/GCmusiccourses/Flat
 %{_datadir}/%{name}/html_models/GCmusiccourses/Tabs
 %{_datadir}/%{name}/html_models/GCmusiccourses/Tian
