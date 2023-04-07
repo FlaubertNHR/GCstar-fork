@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-xsi:noNamespaceSchemaLocation="https://gitlab.com/GCstar/GCstar/raw/Test/gcstar/share/gcstar/schemas/gcm-revision5.xsd"
+xsi:noNamespaceSchemaLocation="https://gitlab.com/GCstar/GCstar/raw/main/gcstar/share/gcstar/schemas/gcm-revision5.xsd"
 name="GCperiodicals">
 
 	<lang>GCperiodicals</lang>
@@ -10,16 +10,16 @@ name="GCperiodicals">
 			<image>no.png</image>
 		</defaults>
 		<fields>
-			<cover>gcsfield6</cover>
+			<cover>cover</cover>
 			<id>gcsautoid</id>
 			<play></play>
-			<title>gcsfield1</title>
+			<title>title</title>
 			<url>web</url>
 			<search>
-				<field>gcsfield1</field>
+				<field>title</field>
 			</search>
 			<results>
-				<field>gcsfield1</field>
+				<field>title</field>
 			</results>
 		</fields>
 
@@ -33,13 +33,13 @@ name="GCperiodicals">
 	</options>
 
   <fields lending="true" tags="true">
-    <field label="Title" group="main" init="NewItem"  type="short text" value="gcsfield1" />
-    <field label="Periodical" group="main" init="" type="history text" value="gcsfield2" />
-    <field label="Number" group="main" init="" type="short text" value="gcsfield3" />
-    <field label="Date" group="main" init="" type="date" value="gcsfield4" />
-    <field label="Subject" flat="true" group="main" history="true" init="" type="single list" value="gcsfield5" />
-    <field default="view" label="Cover" group="main" init="" type="image" value="gcsfield6" />
-    <field label="Articles" history="false" group="main" init="" label1="Article" label2="Page" label3="Résumé" type="triple list" value="gcsfield7" />
+    <field label="Title" group="main" init="NewItem"  type="short text" value="title" />
+    <field label="Periodical" group="main" init="" type="history text" value="periodical" />
+    <field label="Number" group="main" init="" type="short text" value="number" />
+    <field label="Date" group="main" init="" type="date" value="date" />
+    <field label="Subject" flat="true" group="main" history="true" init="" type="single list" value="subjects" />
+    <field default="view" label="Cover" group="main" init="" type="image" value="cover" />
+    <field label="Articles" history="false" group="main" init="" label1="Article" label2="Page" label3="Résumé" type="triple list" value="articles" />
     <field label="" group="" imported="false" init="" type="number" value="gcsautoid" />
     <field label="ISSN" group="main" value="ean" init="" type="checked text" format="0-9\- " imported="true" />
     <field value="web" type="file" format="url" label="Web" init="" group="main" imported="false" />
@@ -54,29 +54,29 @@ name="GCperiodicals">
       <item expand="true" type="notebook">
         <item expand="true" title="Main" type="tab" value="bla">
       <item type="line">
-        <item expand="true" for="gcsfield1" type="value" />
+        <item expand="true" for="title" type="value" />
       </item>
       <item expand="true" type="box">
         <item type="line">
-          <item for="gcsfield6" height="150" type="value" width="150" />
+          <item for="cover" height="150" type="value" width="150" />
           <item cols="5" type="frame" nomargin="true">
-            <item col="0" for="gcsfield2" row="0" type="label" nomargin="true"/>
-            <item col="1" colspan="4" expand="true" for="gcsfield2" row="0" type="value" />
-            <item col="0" for="gcsfield3" row="1" type="label" nomargin="true"/>
-            <item col="1" colspan="1" expand="true" for="gcsfield3" row="1" type="value" />
+            <item col="0" for="periodical" row="0" type="label" nomargin="true"/>
+            <item col="1" colspan="4" expand="true" for="periodical" row="0" type="value" />
+            <item col="0" for="number" row="1" type="label" nomargin="true"/>
+            <item col="1" colspan="1" expand="true" for="number" row="1" type="value" />
             <item col="2" type="label" for="web" row="1" expand="false"/>
             <item type="value" for="web" col="3" row="1" expand="true" nomargin="true"/>
             <item type="launcher" for="web" col="4" row="1" nomargin="true"/>
             <item col="0" for="ean" row="2" type="label" nomargin="true"/>
             <item col="1" colspan="1" expand="true" for="ean" row="2" type="value" />
-            <item col="2" for="gcsfield4" row="2" type="label" />
-            <item col="3" colspan="2" expand="true" for="gcsfield4" row="2" type="value" />
-            <item col="0" for="gcsfield7" row="3" type="label" nomargin="true"/>
-            <item col="1" colspan="4" expand="true" for="gcsfield7" row="3" type="value" />
+            <item col="2" for="date" row="2" type="label" />
+            <item col="3" colspan="2" expand="true" for="date" row="2" type="value" />
+            <item col="0" for="articles" row="3" type="label" nomargin="true"/>
+            <item col="1" colspan="4" expand="true" for="articles" row="3" type="value" />
           </item>
         </item>
-        <item collapsed="%gcsfield5%" title="Subject" type="expander" >
-            <item for="gcsfield5" type="value" expand="true" />
+        <item collapsed="%subjects%" title="Subject" type="expander" >
+            <item for="subjects" type="value" expand="true" />
         </item>
       </item>
       <item type="line">
@@ -109,28 +109,28 @@ name="GCperiodicals">
     </panel>
     <panel editable="false" label="PanelReadOnly" name="readonly">
       <item type="line">
-        <item col="0" colspan="3" expand="true" for="gcsfield1" row="0" style="header" type="value" />
+        <item col="0" colspan="3" expand="true" for="title" row="0" style="header" type="value" />
       </item>
       <item type="line">
         <item style="page" type="box" width="150">
-          <item for="gcsfield6" type="value" width="140" />
+          <item for="cover" type="value" width="140" />
         </item>
         <item expand="true" type="box">
           <item cols="2" rows="4" expand="true" type="table">
-            <item col="0" for="gcsfield2" row="0" type="label" />
-            <item col="1" colspan="1" expand="true" flat="false" for="gcsfield2" row="0" type="value" />
-            <item col="0" for="gcsfield3" row="1" type="label" />
-            <item col="1" colspan="1" expand="true" flat="false" for="gcsfield3" row="1" type="value" />
-            <item col="0" for="gcsfield4" row="2" type="label" />
-            <item col="1" colspan="1" expand="true" flat="false" for="gcsfield4" row="2" type="value" />
-            <item col="0" for="gcsfield7" row="3" type="label" />
-            <item col="1" colspan="1" expand="true" flat="false" for="gcsfield7" row="3" type="value" />
+            <item col="0" for="periodical" row="0" type="label" />
+            <item col="1" colspan="1" expand="true" flat="false" for="periodical" row="0" type="value" />
+            <item col="0" for="number" row="1" type="label" />
+            <item col="1" colspan="1" expand="true" flat="false" for="number" row="1" type="value" />
+            <item col="0" for="date" row="2" type="label" />
+            <item col="1" colspan="1" expand="true" flat="false" for="date" row="2" type="value" />
+            <item col="0" for="articles" row="3" type="label" />
+            <item col="1" colspan="1" expand="true" flat="false" for="articles" row="3" type="value" />
           </item>
         </item>
       </item>
       <item cols="2" expand="true" rows="1" type="table">
-        <item col="0" for="gcsfield5" row="0" type="label" />
-        <item col="1" colspan="1" expand="true" flat="false" for="gcsfield5" row="0" type="value" />
+        <item col="0" for="subjects" row="0" type="label" />
+        <item col="1" colspan="1" expand="true" flat="false" for="subjects" row="0" type="value" />
       </item>
     </panel>
   </panels>

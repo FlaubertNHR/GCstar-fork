@@ -1654,6 +1654,17 @@ our $linkNameSeparator = '##';
         #                    };
         $self->{versionwithchanges}->{GCfilms}={
             };
+        $self->{versionwithchanges}->{GCperiodicals}={
+        	"1.7.3"=>sub {
+        		$_[0]->{title}=$_[0]->{gcsfield1};
+                $_[0]->{periodical}=$_[0]->{gcsfield2};
+                $_[0]->{number}=$_[0]->{gcsfield3};
+                $_[0]->{date}=$_[0]->{gcsfield4};
+                $_[0]->{subjects}=$_[0]->{gcsfield5};
+                $_[0]->{cover}=$_[0]->{gcsfield6};
+                $_[0]->{articles}=$_[0]->{gcsfield7};
+        	}
+            };
         # TODO sort version changes asc
     }
 }
