@@ -1641,6 +1641,12 @@ our $linkNameSeparator = '##';
                     $modelChanges->{$vers}($item);
                 }
                 $self->{parent}->{parent}->markAsUpdated;
+                Glib::Timeout->add(1000 , sub {
+                    my $warningDialog = new GCWarningDialog($self->{parent}->{parent}, "!!!  Important Warning  !!!",
+                    "<b><span foreground=\"red\">The collection was created by an earlier version :\n check it before saving it!</span></b>");
+                    $warningDialog->show;
+                    return 0;
+                });
             }
         }
     }
