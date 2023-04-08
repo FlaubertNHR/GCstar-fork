@@ -1614,10 +1614,9 @@ our $linkNameSeparator = '##';
         my($self,$data,$fileversion,$gcstarversion)=@_;
         $fileversion =~ s/-.*//;
         $gcstarversion =~ s/-.*//;
-        my @fileVersionSplited=split /\./,$fileversion;
-        my @gcstarVersionSplited=split /\./,$gcstarversion;
-        print "\nDBG Model applyChanges $fileversion $gcstarversion";
-        my $modelChanges=$self->{versionwithchanges}->{$self->{model}};
+        my @fileVersionSplited = split /\./, $fileversion;
+        my @gcstarVersionSplited = split /\./, $gcstarversion;
+        my $modelChanges = $self->{versionwithchanges}->{$self->{model}};
         sub compare
         {
             my ($arr1,$arr2,$i)=@_;
@@ -1629,33 +1628,33 @@ our $linkNameSeparator = '##';
             return 1 if $arr1->[$i]>$arr2->[$i];
             return compare($arr1,$arr2,$i+1);
         }
-        # Warning : we assume that versions are sorted ascend
+        # Warning : we assume that versions are sorted by ascending order
         for my $vers(keys %$modelChanges)
         {
-            my @versSplited=split /\./,$vers;
-            my $isConcerned=(compare \@fileVersionSplited,\@versSplited)<0;
-            $isConcerned&=(compare \@versSplited,\@gcstarVersionSplited)<=0;
-            foreach my $item(@$data)
+            my @versSplited = split /\./,$vers;
+            my $isConcerned = (compare \@fileVersionSplited, \@versSplited, 0) < 0;
+            $isConcerned &= (compare \@versSplited, \@gcstarVersionSplited, 0) <= 0;
+            if ($isConcerned)
             {
-                $modelChanges->{$vers}($item);
+                foreach my $item(@$data)
+                {
+                    $modelChanges->{$vers}($item);
+                }
+                $self->{parent}->{parent}->markAsUpdated;
             }
-            $self->{parent}->{parent}->markAsUpdated if ($modelChanges->{$vers});
         }
     }
 
     sub loadChangedVersionNumber
     {
-        my($self)=@_;
+        my($self) = @_;
         # TODO load from files
         
-        # Here is, for each model, a hash "versionNumber"=>sub
-        # example : "1.4.4"=>sub {
-        #                        $_[0]->{title}=lc $_[0]->{title};
-        #                    };
+        # Describe the changes a version does to the fields of a model
         $self->{versionwithchanges}->{GCfilms}={
             };
         $self->{versionwithchanges}->{GCperiodicals}={
-            "1.7.3"=>sub {
+            "1.8.0"=>sub {
         		$_[0]->{title}=$_[0]->{gcsfield1};
                 $_[0]->{periodical}=$_[0]->{gcsfield2};
                 $_[0]->{number}=$_[0]->{gcsfield3};
@@ -1666,7 +1665,7 @@ our $linkNameSeparator = '##';
                 }
             };
         $self->{versionwithchanges}->{GCstamps}={
-            "1.7.3"=>sub {
+            "1.8.0"=>sub {
                 $_[0]->{name} = $_[0]->{gcsfield1};
                 $_[0]->{country} = $_[0]->{gcsfield2};
                 $_[0]->{year} = $_[0]->{gcsfield42};
