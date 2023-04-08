@@ -1639,7 +1639,7 @@ our $linkNameSeparator = '##';
             {
                 $modelChanges->{$vers}($item);
             }
-            
+            $self->{parent}->{parent}->markAsUpdated if ($modelChanges->{$vers});
         }
     }
 
@@ -1655,7 +1655,7 @@ our $linkNameSeparator = '##';
         $self->{versionwithchanges}->{GCfilms}={
             };
         $self->{versionwithchanges}->{GCperiodicals}={
-        	"1.7.3"=>sub {
+            "1.7.3"=>sub {
         		$_[0]->{title}=$_[0]->{gcsfield1};
                 $_[0]->{periodical}=$_[0]->{gcsfield2};
                 $_[0]->{number}=$_[0]->{gcsfield3};
@@ -1663,7 +1663,55 @@ our $linkNameSeparator = '##';
                 $_[0]->{subjects}=$_[0]->{gcsfield5};
                 $_[0]->{cover}=$_[0]->{gcsfield6};
                 $_[0]->{articles}=$_[0]->{gcsfield7};
-        	}
+                }
+            };
+        $self->{versionwithchanges}->{GCstamps}={
+            "1.7.3"=>sub {
+                $_[0]->{name} = $_[0]->{gcsfield1};
+                $_[0]->{country} = $_[0]->{gcsfield2};
+                $_[0]->{year} = $_[0]->{gcsfield42};
+                $_[0]->{catalog} = $_[0]->{gcsfield4};
+                $_[0]->{number} = $_[0]->{gcsfield5};
+                $_[0]->{topic} = $_[0]->{gcsfield15};
+                $_[0]->{serie} = $_[0]->{gcsfield17};
+                $_[0]->{designer} = $_[0]->{gcsfield20};
+                $_[0]->{engraver} = $_[0]->{gcsfield21};
+                $_[0]->{type} = $_[0]->{gcsfield6};
+                $_[0]->{format} = $_[0]->{gcsfield7};
+                $_[0]->{description} = $_[0]->{gcsfield8};
+                $_[0]->{color} = $_[0]->{gcsfield11};
+                $_[0]->{gum} = $_[0]->{gcsfield10};
+                $_[0]->{paper} = $_[0]->{gcsfield12};
+                $_[0]->{perforation} = $_[0]->{gcsfield28};
+                $_[0]->{perforationsize} = $_[0]->{gcsfield29};
+                $_[0]->{cancellationtype} = $_[0]->{gcsfield43};
+                $_[0]->{issue} = $_[0]->{gcsfield80};
+                $_[0]->{issuedate} = $_[0]->{gcsfield81};
+                $_[0]->{printingvariety} = $_[0]->{gcsfield83};
+                $_[0]->{endofissue} = $_[0]->{gcsfield82};
+                $_[0]->{comments} = $_[0]->{gcsfield41};
+                $_[0]->{grade} = $_[0]->{gcsfield23};
+                $_[0]->{status} = $_[0]->{gcsfield16};
+                $_[0]->{adjusted} = $_[0]->{gcsfield22};
+                $_[0]->{cancellation} = $_[0]->{gcsfield13};
+                $_[0]->{cancellationcondition} = $_[0]->{gcsfield27};
+                $_[0]->{gumcondition} = $_[0]->{gcsfield25};
+                $_[0]->{perforationcondition} = $_[0]->{gcsfield14};
+                $_[0]->{conditionnotes} = $_[0]->{gcsfield49};
+                $_[0]->{error} = $_[0]->{gcsfield44};
+                $_[0]->{errornotes} = $_[0]->{gcsfield45};
+                $_[0]->{facevalue} = $_[0]->{gcsfield35};
+                $_[0]->{mintvalue} = $_[0]->{gcsfield36};
+                $_[0]->{usedvalue} = $_[0]->{gcsfield46};
+                $_[0]->{purchaseddate} = $_[0]->{gcsfield33};
+                $_[0]->{quantity} = $_[0]->{gcsfield34};
+                $_[0]->{history} = $_[0]->{gcsfield31};
+                $_[0]->{notes} = $_[0]->{gcsfield32};
+                $_[0]->{picture1} = $_[0]->{gcsfield38};
+                $_[0]->{picture2} = $_[0]->{gcsfield39};
+                $_[0]->{picture3} = $_[0]->{gcsfield47};
+                $_[0]->{image} = $_[0]->{gcsfield48};
+                }
             };
         # TODO sort version changes asc
     }
