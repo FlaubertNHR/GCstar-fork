@@ -144,7 +144,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
 
     sub new
     {
-        my ($proto, $parent, $title) = @_;
+        my ($proto, $parent, $title, $msg) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new($title || $parent->{lang}->{Warning},
                                            $parent,
@@ -153,7 +153,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
                                           );
 
         my $message = new Gtk3::Label;
-        $message->set_markup('<b><span foreground="red">  Experimental Gtk3 version : save your collections and config files before using it!  </span></b>');
+        $message->set_markup($msg);
         $self->get_content_area->pack_start($message, 1, 0, 20);
         $self->get_content_area->show_all;
 

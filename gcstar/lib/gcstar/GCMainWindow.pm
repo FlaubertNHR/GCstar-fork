@@ -3501,7 +3501,8 @@ use Gtk3;
         if (0)
         {
             Glib::Timeout->add(1000 , sub {
-                my $warningDialog = new GCWarningDialog($self, "!!!!!!!!!!  Important Warning  !!!!!!!!!!");
+                my $warningDialog = new GCWarningDialog($self, "!!!  Important Warning  !!!",
+                    '<b><span foreground="red"> Experimental Gtk3 version : save your collections and config files before using it!  </span></b>');
                 $warningDialog->show;
                 return 0;
             });
