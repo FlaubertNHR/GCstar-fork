@@ -377,6 +377,8 @@ install_prepare_dependencies() {
 
 	# remove unused files
 	( cd $DEST/usr/lib ; remove_unused_files )
+	cd ../dist
+	tar cfz ../GCstar_win32.tgz win32
 }
 
 install_restore_dependencies() {
