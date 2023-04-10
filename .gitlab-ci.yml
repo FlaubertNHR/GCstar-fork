@@ -140,6 +140,13 @@ windows_package:
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh prepare_dependencies'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh prepare_files'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh create_installer'
+    artifacts:
+        name: "msys2_packages"
+        paths:
+        - GCstar*.exe
+        - GCstar_version.txt
+        - GCstar_win32.tgz
+        when: always
 
 windows_package_latest:
     extends: .windows_job
