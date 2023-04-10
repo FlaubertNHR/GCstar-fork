@@ -355,7 +355,7 @@ install_prepare_dependencies() {
 	cd ../gcstar
 
 	# copy Perl runtime and dependencies
-  	mkdir -p $DEST/usr/bin $DEST/usr/lib $DEST/usr/share/icons
+  	mkdir -p $DEST/usr/bin $DEST/usr/lib $DEST/usr/share/icons $DEST/bin
   	cp -a $SRC/bin/perl.exe $SRC/bin/wperl.exe $DEST/bin/
   	cat ../list_dll_dependencies.txt | while read f
 	do
