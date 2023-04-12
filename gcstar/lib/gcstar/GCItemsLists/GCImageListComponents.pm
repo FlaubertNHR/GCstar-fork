@@ -184,7 +184,7 @@ use strict;
             }
 
             $widget->{container}->displayDetails(1, $widget->{idx}) if $event->type eq '2button-press';
-            $widget->{container}->showPopupMenu($event->button, $event->time) if ($event->button eq 3);
+            GCUtils::showGtkMenu($widget->{container}->{parent}->{context}, $event) if ($event->button eq 3);
             $widget->grab_focus;
         });
 

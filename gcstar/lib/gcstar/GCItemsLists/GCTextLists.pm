@@ -434,7 +434,6 @@ use Gtk3;
             # process right clicks only
             return 0 if $event->button ne 3;
 
-
             # Check if row clicked on is in the current selection
             my ($path, $column, $cell_x, $cell_y) = $widget->get_path_at_pos( $event->x, $event->y );
             my $selection = $widget->get_selection;
@@ -450,7 +449,7 @@ use Gtk3;
             }
 
             # Popup the menu
-            $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
+            GCUtils::popupGtkMenu($self->{parent}->{context}, $event);
 
             # If row clicked on was in the selection, return true, else return false to clear selection
             # to clicked on item
@@ -1117,7 +1116,7 @@ use Gtk3;
             }
 
             # Popup the menu
-            $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
+            GCUtils::popupGtkMenu($self->{parent}->{context}, $event);
 
             # If row clicked on was in the selection, return true, else return false to clear selection
             # to clicked on item

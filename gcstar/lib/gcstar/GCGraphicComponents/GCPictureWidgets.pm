@@ -563,7 +563,7 @@ BEGIN {
             my ($widget, $event) = @_;
             return 0 if $event->button ne 3;
             $self->createContextMenu();
-            $self->{imgContext}->popup(undef, undef, undef, undef, $event->button, $event->time);
+            GCUtils::popupGtkMenu($self->{imgContext}, $event);
             return 0;
         });
 
@@ -616,7 +616,7 @@ BEGIN {
     sub createContextMenu
     {
         my $self = shift;
-        
+
         my $parent;
         $parent = $self->{parent};
 
@@ -730,7 +730,7 @@ BEGIN {
         $itemOpenWith->set_sensitive(0) if $self->isDefaultImage();
 
         $self->{imgContext}->append($itemOpenWith);
-        
+
         if (exists $self->{extraStock})
         {
             $self->{imgContext}->append(Gtk3::SeparatorMenuItem->new);
@@ -739,9 +739,7 @@ BEGIN {
             $self->{extraMenu}->signal_connect('activate' => $self->{extraCallback});
             $self->{imgContext}->append($self->{extraMenu});
         }
-        
         $self->{imgContext}->show_all;
-
     }
 
     sub activateStateTracking
