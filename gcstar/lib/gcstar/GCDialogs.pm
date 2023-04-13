@@ -1070,6 +1070,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
     use File::Basename;
     use File::Spec;
     use Cwd 'realpath';
+    use Encode;
     use GCUtils 'localName';
 
     sub new
@@ -1166,6 +1167,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
     {
         my $self = shift;
         my $filename = $self->{dialog}->get_filename;
+        $filename = decode('utf-8',$filename);
         $filename .= (($^O =~ /win32/i) ? '\\' : '/') if ($self->{action} eq 'select-folder');
         #$filename .= '/' if ($self->{action} eq 'select-folder');
         return $self->transformFilename($filename);
@@ -1175,6 +1177,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
     {
         my ($self, $file) = @_;
 
+print "\nDBG set_filename $file";
         my $dir = '.';
         if (! $file)
         {
@@ -1202,23 +1205,23 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
         # $file =~ s/\//\\/g if ($^O =~ /win32/i);
         $empty = 1 if $file eq '';
         eval {
-            $self->{dialog}->set_current_name(basename(localName($file)))
+            $self->{dialog}->set_current_name(encode('utf-8', basename(localName($file))))
                 if (!$empty && !(-d localName($file)) && ($self->{action} eq 'save'));
             if (($self->{type} eq 'new') &&
                 (($empty) || (-d localName($file))))
             {
-                $self->{dialog}->set_current_folder(localName($file.'/'))
+                $self->{dialog}->set_current_folder(encode('utf-8',localName($file.'/')));
             }
             else
             {
                 my $direct = dirname($file);
-                $self->{dialog}->set_current_folder(localName($direct));
+                $self->{dialog}->set_current_folder(encode('utf-8',localName($direct)));
             }
         };
         if ($self->{preview})
         {
             $self->updatePreview($self) if ($self->{type} eq 'old');
-            $self->{preview}->setValue(localName($file)) if ($self->{type} eq 'new');
+            $self->{preview}->setValue(encode('utf-8',localName($file))) if ($self->{type} eq 'new');
         }
     }
 

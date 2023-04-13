@@ -24,6 +24,7 @@ package GCUtils;
 ###################################################
 
 use strict;
+use utf8;
 use Exporter;
 use Cwd 'abs_path';
 use Gtk3;
@@ -576,14 +577,120 @@ sub color_to_string
 use File::Basename;
 use File::Path;
 use File::Copy;
+use File::Spec;
 
 sub localName
 {
 	# change file name encoding if necessary (Windows)
     my $file = shift;
+    #print "\nDBG localName ".$file." ".Encode::encode(locale_fs => $file);
+    my $hex1 = unpack("H*", $file);
+    my $hex2 = unpack("H*", Encode::encode(locale_fs => $file));
+    #print "\nDBG HEX1 ".$hex1."\nDBG HEX2 ".$hex2 if ($hex1 ne $hex2);
+    my $resu = Encode::encode(locale_fs => $file);
+    print "\nDBG localName $resu";
+    print "\nDBG HEX2 $hex2";
+    #print "\nDBG localName ".$resu if ($file ne $resu);
+    #print "\nDBG locale ".Encode::Locale::setlocale();;
     return Encode::encode(locale_fs => $file) if ($^O =~ /win32/i);
-    return $file;
+    $resu = $file;
+    return $resu;
 }
+
+sub createTmpFileName
+{
+	my $file = shift;
+	
+	#my $newFile = tempdir(CLEANUP => 1)."/".basename($file);
+    print "\nDBG _________ createTmpFileName ".$file;
+    my $newFile = File::Spec->tmpdir()."/".basename($file);
+	print "\nDBG _________ createTmpFileName ".$file." ".$newFile;
+    
+	copy localName($file), localName($newFile) if (! -r localName($newFile));
+	return $newFile;
+}
+
+#
+# GCPixbuf
+#
+# encapsulation of some operation on Gdk::Pixbuf
+#
+# workaround to avoid problems with accentuated filenames on Windows/Mingw64 with Gtk3.24
+#
+{ 
+	package GCPixbuf;
+
+    use File::Basename;
+    use File::Copy;
+    
+	sub new_from_file
+	{
+		my ($displayedImage, $defaultImage) = @_;
+		
+		my $pixbuf;
+	    eval
+	    {
+	    	print "\nDBG getPixbufFromFile ";
+	        print "\nDBG getPixbufFromFile ".dirname($displayedImage)." ".basename($displayedImage);
+	        $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file($displayedImage);
+	        print "\nDBG setPicture ".$pixbuf;
+	    };
+	    if ($@)
+	    {
+	    	eval
+	        {
+	            my $fName = GCUtils::createTmpFileName($displayedImage);
+	            $fName =~ s/\\/\//g;
+	            print "\nDBG XXXXXX ".GCUtils::localName($fName);
+	            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($fName));
+	        };
+	        if ($@)
+	        {
+	            print "\nDBG setPicture !!!!!!!!!!!!!!!!!!!!! ";
+	            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($defaultImage));
+	        }      
+	    }
+		return $pixbuf;
+	}
+	
+	sub get_file_info
+	{
+	    my ($fileName) = @_;
+	   
+	    my $picFormat; my $picWidth; my $picHeight;
+	    eval 
+	    {
+	       ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info($fileName);
+	    };
+        if ($@ || $picWidth eq 0)
+        {
+        	my $fName = GCUtils::createTmpFileName($fileName);
+        	print "\nDBG get_file_info ".$fName;
+            ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info($fName);
+        };
+        print "\nDBG get_file_info $picFormat $picWidth $picHeight";
+	    return($picFormat, $picWidth, $picHeight);
+	}
+	
+	sub save
+	{
+		my ($pixbuf, $fileName, $format) = @_;
+       
+        my $f = GCUtils::localName($fileName);
+		eval 
+		{
+			 $pixbuf->save ($f, $format);
+		};
+        if ($@)
+        {
+            my $fName = GCUtils::createTmpFileName($f.'_save');
+            $fName =~ s/\\/\//g;
+            print "\nDBG save ".$fName;
+            $pixbuf->save($fName, $format);
+            copy $fName, $f;
+        }
+	}
+};
 
 sub getDisplayedImage
 {

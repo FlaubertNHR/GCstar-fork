@@ -23,6 +23,7 @@ package GCImageListComponents;
 ###################################################
 
 use strict;
+use utf8;
 
 {
     package GCImageListItem;
@@ -331,9 +332,13 @@ use strict;
         {
             if (! exists $self->{zoomedPixbufCache}->{$zoom})
             {
+            	print "\nDBG zoomedPixbufCache 0";
                 $self->{zoomedPixbufCache}->{$zoom} = $self->{imageCache}->getPixbuf($info, $zoom);
+                print "\nDBG zoomedPixbufCache 1 ".$pixbuf;
             }
+            print "\nDBG zoomedPixbufCache 2";            
             $pixbuf = $self->{zoomedPixbufCache}->{$zoom}->copy;
+            
         }
         else
         {
@@ -621,7 +626,7 @@ use strict;
             defaultImage => $defaultImage,
             forceUpdate => 0,
         };
-
+        $self->{cacheDir} =~ s/\/\//\//g;
         # Make sure destination directory exists
         if ( ! -d localName($self->{cacheDir}))
         {
@@ -664,18 +669,25 @@ use strict;
         {
             $self->createImageCache($info);
         }
+        print "\nDBG getPixbuf ".$fileName;
         if (!$zoom)
         {
             $self->{forceUpdate} = 0;
-            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file($fileName);
+        print "\nDBG getPixbuf 1 ".$fileName;
+            $pixbuf = GCPixbuf::new_from_file($fileName, $self->{defaultImage});
         }
         else
         {
+         print "\nDBG getPixbuf 2 ".$fileName;
             # When a zoom is requested, we have to generate the picture
             # Get picture size from cached file to avoid re-computing everything
-            my ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info($fileName);
+            my ($picFormat, $picWidth, $picHeight) = GCPixbuf::get_file_info($fileName);
+            print "\nDBG";
+         print "\nDBG getPixbuf 2 0 $picWidth $picHeight $fileName $picFormat ";
             my $origFileName = localName($info->{picture});
+         print "\nDBG getPixbuf 2 1 $picWidth $picHeight $fileName $picFormat ";
             # Then open the original file
+         print "\nDBG getPixbuf 3 $picWidth $picHeight $fileName $picFormat ";
             if (! $origFileName || (! -f $origFileName) || (! -r $origFileName))
             {
                 $origFileName = localName($self->{defaultImage});
@@ -685,11 +697,14 @@ use strict;
                 $zoom -= 0.01;
             }
 
-            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file($origFileName);
+         print "\nDBG getPixbuf 4 ".$origFileName;
+            $pixbuf = GCPixbuf::new_from_file($origFileName, $self->{defaultImage});
             my $newWidth = int($picWidth * $zoom);
             my $newHeight = int($picHeight * $zoom);
             $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $newWidth, $newHeight, 1, 0);
+         print "\nDBG getPixbuf 5 ".$origFileName.$pixbuf;
         }
+        print "\nDBG $pixbuf";
         return $pixbuf;
     }
 
@@ -734,13 +749,14 @@ use strict;
         }
 
         # Load in the original source image
-        my $origPixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($srcImage));
+        my $origPixbuf = GCPixbuf::new_from_file($srcImage, $self->{defaultImage});
 
         my $gcsautoid = $info->{autoid};
         #my $title = $info->{title};
         #$title =~ s/[^a-zA-Z0-9]*//g;
         # Get original picture format
-        my ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(localName($srcImage));
+        print "\nDBG createImageCache";
+        my ($picFormat, $picWidth, $picHeight) = GCPixbuf::get_file_info(localName($srcImage));
         #GTK TODO : picFormat may sometimes be corrupted
         # Loop through possible sizes
         for (my $size = 0; $size < 5; $size++) {
@@ -763,7 +779,8 @@ use strict;
             #GTK }
             #GTK else
             #GTK {
-                $scaledPixbuf->save (localName($cacheFilename), 'png');
+        print "\nDBG createImageCache 1";
+                GCPixbuf::save($scaledPixbuf, localName($cacheFilename), 'png');
             #GTK }
         }
     }

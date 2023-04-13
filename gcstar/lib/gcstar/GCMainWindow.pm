@@ -1211,7 +1211,7 @@ use Gtk3;
 #        }
 #        $newGenres =~ s/.$//;
 #
-#        $info->{type} = $newGenres;
+#       $info->{type} = $newGenres;
 #    }
 
     sub addItem
@@ -1453,8 +1453,9 @@ use Gtk3;
     sub openFile
     {
         my ($self, $filename) = @_;
-        $filename = localName($filename);
 
+        #$filename = decode('utf-8',$filename);
+        #$filename = localName($filename);
         return if !$self->checkAndSave;
         if (! -r localName($filename))
         {
@@ -1559,6 +1560,7 @@ use Gtk3;
         if ($response eq 'ok')
         {
             my $fileName = $fileDialog->get_filename;
+            print "\nDBG openList ".$fileName;
             $fileDialog->destroy;
             $self->openFile($fileName);
         }
@@ -1630,7 +1632,8 @@ use Gtk3;
             $response = $fileDialog->run;
             if ($response eq 'ok')
             {
-                my $filename = localName($fileDialog->get_filename);
+                my $filename = $fileDialog->get_filename;
+                print "\nDBG saveAs ".$filename;
                 my $previousFile = $self->{options}->file;
                 my $prevImages = $self->getImagesDir;
                 $self->setFile($filename);
@@ -4062,8 +4065,28 @@ use Gtk3;
         my $self = shift;
         my $splash = shift;
         $self->{items}->setOptions($self->{options});
+        my $f = $self->{options}->file;
+        my $ff = localName($f);
+        my $fff = $f;
+        print "!!!!!!!!!" if ($f ne $ff);
+        print "+++++++++" if ($f ne $fff);
+        print "---------" if ($ff ne $fff);
+        print "\nDBG HEX1 ".unpack("H*", $f);
+        print "\nDBG HEX2 ".unpack("H*", $ff);
+        my $fu = unpack("H*", $f);
+        my $ffu = unpack("H*", $ff);
+        print "=========" if ($fu ne $ffu);
+        print "\nDBG loadPrevious ".$f." ".$ff." ".localName($f);
         return if !$self->{options}->file;
-        return if (! -r localName($self->{options}->file));
+        $fff = encode('utf-8',$f);
+        print "\nPB1 " if (! -r $f);
+        print "\nPB2 " if (! -r $ff);
+        print "\nREF1 ".ref(\$f);
+        print "\nREF2 ".ref(\$ff);
+        print "+++++++++" if ($f ne $fff);
+        print "\nDBG HEX2 ".unpack("H*", $fff);
+        
+        return if (! -r $ff);
 
         #my $newFilename = localName($self->{options}->file);
         #$self->{options}->{file} = $newFilename;
