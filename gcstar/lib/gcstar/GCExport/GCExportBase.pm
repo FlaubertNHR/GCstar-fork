@@ -168,7 +168,7 @@ use GCExportImport;
         {
             $format = 'jpeg';
         }
-        GCUtils::save($pixbuf, localName($dest), $format);
+        GCPixbuf::save($pixbuf, localName($dest), $format);
     }
     
     sub duplicatePicture

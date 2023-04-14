@@ -1199,30 +1199,36 @@ print "\nDBG set_filename $file";
         my $empty = 0;
 
         $file = $dir.'/'.$file if (! File::Spec->file_name_is_absolute( $file ));
-
-        $file = Cwd::realpath(localName($file))
-            if -e localName($file);
-        # $file =~ s/\//\\/g if ($^O =~ /win32/i);
+print "\nDBG set_filename 1 $file";
+        $file = localName($file);
+        $file = Cwd::realpath($file)
+            if -e $file;
+ print "\nDBG set_filename 2 $file ".localName($file);
+       # $file =~ s/\//\\/g if ($^O =~ /win32/i);
         $empty = 1 if $file eq '';
         eval {
-            $self->{dialog}->set_current_name(encode('utf-8', basename(localName($file))))
-                if (!$empty && !(-d localName($file)) && ($self->{action} eq 'save'));
+            $self->{dialog}->set_current_name( decode('utf-8',basename($file)))
+                if (!$empty && !(-d $file) && ($self->{action} eq 'save'));
+ print "\nDBG set_filename 3 $file ".$self->{action};
             if (($self->{type} eq 'new') &&
-                (($empty) || (-d localName($file))))
+                (($empty) || (-d $file)))
             {
-                $self->{dialog}->set_current_folder(encode('utf-8',localName($file.'/')));
+                $self->{dialog}->set_current_folder($file.'/');
             }
             else
             {
                 my $direct = dirname($file);
-                $self->{dialog}->set_current_folder(encode('utf-8',localName($direct)));
+                $self->{dialog}->set_current_folder($direct);
             }
         };
-        if ($self->{preview})
+         print "\nDBG set_filename 4 $file";
+       if ($self->{preview})
         {
             $self->updatePreview($self) if ($self->{type} eq 'old');
-            $self->{preview}->setValue(encode('utf-8',localName($file))) if ($self->{type} eq 'new');
+            $self->{preview}->setValue($file) if ($self->{type} eq 'new');
         }
+        print "\nDBG set_filename 5 $file";
+
     }
 
     sub case_insensitive_pattern
