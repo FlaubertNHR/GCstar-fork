@@ -1,5 +1,5 @@
 Name:		gcstar
-Version:        1.7.3
+Version:    1.8.0
 Release:	1%{?dist}
 Summary:	Personal collections manager
 
@@ -380,6 +380,9 @@ update-mime-database %{_datadir}/mime
 
 
 %changelog
+* Mon Apr 3 2023 Kerenoc
+- prepare 1.8.0
+
 * Tue Mar 28 2023 Kerenoc
 - remove Provides fields
 - remove duplicatesv

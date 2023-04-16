@@ -3,8 +3,8 @@
 
 ; Helper defines
 !define PRODUCT_NAME "GCstar"
-!define PRODUCT_VERSION "1.7.3"
-!define PRODUCT_PUBLISHER "Tian"
+!define PRODUCT_VERSION "1.8.0"
+!define PRODUCT_PUBLISHER "Kerenoc"
 !define PRODUCT_WEB_SITE "http://www.gcstar.org/"
 !define PRODUCT_DIR_REGKEY "Software\Microsoft\Windows\CurrentVersion\App Paths\${PRODUCT_NAME}"
 !define PRODUCT_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}"

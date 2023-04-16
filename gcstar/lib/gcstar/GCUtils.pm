@@ -495,6 +495,33 @@ sub inArrayTest
     return 0;
 }
 
+sub compareGtkVersion
+{
+    my ($major, $minor) = @_;
+	
+	return -1 if (Gtk3::get_major_version lt $major);
+    if (Gtk3::get_major_version eq $major)
+    {
+    	return -1 if (Gtk3::get_minor_version lt $minor);
+    	return 0 if  (Gtk3::get_minor_version eq $minor);
+    } 
+    return 1;
+}
+
+sub popupGtkMenu
+{
+	my ($self, $event) = @_;
+	
+	if (GCUtils::compareGtkVersion(3,22) eq -1)
+    {
+        $self->popup(undef, undef, undef, undef, $event->button, $event->time);
+    }
+    else 
+    {
+        $self->popup_at_pointer(undef);
+    }
+	
+}
 sub setWidgetPixmap
 {
     my ($widget, $imageFile) = @_;

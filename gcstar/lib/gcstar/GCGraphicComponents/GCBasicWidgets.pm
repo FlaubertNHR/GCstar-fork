@@ -1462,7 +1462,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{contextMenuSignalHandler}=$self->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
             return 0 if $event->button ne $button;
-            $self->{popupContextMenu}->popup(undef, undef, undef, undef, $event->button, $event->time);
+            GCUtils::popupGtkMenu($self->{popupContextMenu},$event);
             return 0;
         }) if !$self->{contextMenuSignalHandler};
     }

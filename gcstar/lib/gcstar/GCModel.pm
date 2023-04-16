@@ -1614,10 +1614,9 @@ our $linkNameSeparator = '##';
         my($self,$data,$fileversion,$gcstarversion)=@_;
         $fileversion =~ s/-.*//;
         $gcstarversion =~ s/-.*//;
-        my @fileVersionSplited=split /\./,$fileversion;
-        my @gcstarVersionSplited=split /\./,$gcstarversion;
-        print "\nDBG Model applyChanges $fileversion $gcstarversion";
-        my $modelChanges=$self->{versionwithchanges}->{$self->{model}};
+        my @fileVersionSplited = split /\./, $fileversion;
+        my @gcstarVersionSplited = split /\./, $gcstarversion;
+        my $modelChanges = $self->{versionwithchanges}->{$self->{model}};
         sub compare
         {
             my ($arr1,$arr2,$i)=@_;
@@ -1629,30 +1628,95 @@ our $linkNameSeparator = '##';
             return 1 if $arr1->[$i]>$arr2->[$i];
             return compare($arr1,$arr2,$i+1);
         }
-        # Warning : we assume that versions are sorted ascend
+        # Warning : we assume that versions are sorted by ascending order
         for my $vers(keys %$modelChanges)
         {
-            my @versSplited=split /\./,$vers;
-            my $isConcerned=(compare \@fileVersionSplited,\@versSplited)<0;
-            $isConcerned&=(compare \@versSplited,\@gcstarVersionSplited)<=0;
-            foreach my $item(@$data)
+            my @versSplited = split /\./,$vers;
+            my $isConcerned = (compare \@fileVersionSplited, \@versSplited, 0) < 0;
+            $isConcerned &= (compare \@versSplited, \@gcstarVersionSplited, 0) <= 0;
+            if ($isConcerned)
             {
-                $modelChanges->{$vers}($item);
+                foreach my $item(@$data)
+                {
+                    $modelChanges->{$vers}($item);
+                }
+                $self->{parent}->{parent}->markAsUpdated;
+                Glib::Timeout->add(1000 , sub {
+                    my $warningDialog = new GCWarningDialog($self->{parent}->{parent}, "!!!  Important Warning  !!!",
+                    "<b><span foreground=\"red\">The collection was created by an earlier version :\n check it before saving it!</span></b>");
+                    $warningDialog->show;
+                    return 0;
+                });
             }
-            
         }
     }
 
     sub loadChangedVersionNumber
     {
-        my($self)=@_;
+        my($self) = @_;
         # TODO load from files
         
-        # Here is, for each model, a hash "versionNumber"=>sub
-        # example : "1.4.4"=>sub {
-        #                        $_[0]->{title}=lc $_[0]->{title};
-        #                    };
+        # Describe the changes a version does to the fields of a model
         $self->{versionwithchanges}->{GCfilms}={
+            };
+        $self->{versionwithchanges}->{GCperiodicals}={
+            "1.8.0"=>sub {
+        		$_[0]->{title}=$_[0]->{gcsfield1};
+                $_[0]->{periodical}=$_[0]->{gcsfield2};
+                $_[0]->{number}=$_[0]->{gcsfield3};
+                $_[0]->{date}=$_[0]->{gcsfield4};
+                $_[0]->{subjects}=$_[0]->{gcsfield5};
+                $_[0]->{cover}=$_[0]->{gcsfield6};
+                $_[0]->{articles}=$_[0]->{gcsfield7};
+                }
+            };
+        $self->{versionwithchanges}->{GCstamps}={
+            "1.8.0"=>sub {
+                $_[0]->{name} = $_[0]->{gcsfield1};
+                $_[0]->{country} = $_[0]->{gcsfield2};
+                $_[0]->{year} = $_[0]->{gcsfield42};
+                $_[0]->{catalog} = $_[0]->{gcsfield4};
+                $_[0]->{number} = $_[0]->{gcsfield5};
+                $_[0]->{topic} = $_[0]->{gcsfield15};
+                $_[0]->{serie} = $_[0]->{gcsfield17};
+                $_[0]->{designer} = $_[0]->{gcsfield20};
+                $_[0]->{engraver} = $_[0]->{gcsfield21};
+                $_[0]->{type} = $_[0]->{gcsfield6};
+                $_[0]->{format} = $_[0]->{gcsfield7};
+                $_[0]->{description} = $_[0]->{gcsfield8};
+                $_[0]->{color} = $_[0]->{gcsfield11};
+                $_[0]->{gum} = $_[0]->{gcsfield10};
+                $_[0]->{paper} = $_[0]->{gcsfield12};
+                $_[0]->{perforation} = $_[0]->{gcsfield28};
+                $_[0]->{perforationsize} = $_[0]->{gcsfield29};
+                $_[0]->{cancellationtype} = $_[0]->{gcsfield43};
+                $_[0]->{issue} = $_[0]->{gcsfield80};
+                $_[0]->{issuedate} = $_[0]->{gcsfield81};
+                $_[0]->{printingvariety} = $_[0]->{gcsfield83};
+                $_[0]->{endofissue} = $_[0]->{gcsfield82};
+                $_[0]->{comments} = $_[0]->{gcsfield41};
+                $_[0]->{grade} = $_[0]->{gcsfield23};
+                $_[0]->{status} = $_[0]->{gcsfield16};
+                $_[0]->{adjusted} = $_[0]->{gcsfield22};
+                $_[0]->{cancellation} = $_[0]->{gcsfield13};
+                $_[0]->{cancellationcondition} = $_[0]->{gcsfield27};
+                $_[0]->{gumcondition} = $_[0]->{gcsfield25};
+                $_[0]->{perforationcondition} = $_[0]->{gcsfield14};
+                $_[0]->{conditionnotes} = $_[0]->{gcsfield49};
+                $_[0]->{error} = $_[0]->{gcsfield44};
+                $_[0]->{errornotes} = $_[0]->{gcsfield45};
+                $_[0]->{facevalue} = $_[0]->{gcsfield35};
+                $_[0]->{mintvalue} = $_[0]->{gcsfield36};
+                $_[0]->{usedvalue} = $_[0]->{gcsfield46};
+                $_[0]->{purchaseddate} = $_[0]->{gcsfield33};
+                $_[0]->{quantity} = $_[0]->{gcsfield34};
+                $_[0]->{history} = $_[0]->{gcsfield31};
+                $_[0]->{notes} = $_[0]->{gcsfield32};
+                $_[0]->{picture1} = $_[0]->{gcsfield38};
+                $_[0]->{picture2} = $_[0]->{gcsfield39};
+                $_[0]->{picture3} = $_[0]->{gcsfield47};
+                $_[0]->{image} = $_[0]->{gcsfield48};
+                }
             };
         # TODO sort version changes asc
     }

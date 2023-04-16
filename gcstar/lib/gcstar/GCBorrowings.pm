@@ -634,8 +634,7 @@ use GCUtils;
 
         $self->{listView}->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
-            return 0 if $event->button ne 3;
-            $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
+            GCUtils::popupGtkMenu($self->{parent}->{context}, $event) if $event->button eq 3;
             return 0;
         });
 

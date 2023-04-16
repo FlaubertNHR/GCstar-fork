@@ -78,10 +78,8 @@ my $timeOutBetweenEnhancements = 50;
 
         $self->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
-            if ($event->button eq 3)
-            {
-                $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time)
-            }
+            GCUtils::popupGtkMenu($self->{parent}->{context}, $event) if ($event->button eq 3);
+            return 0;
         });
 
         $self->set_can_focus(1);
@@ -928,13 +926,6 @@ my $timeOutBetweenEnhancements = 50;
         {
             $self->{parent}->display(@idx);
         }
-    }
-
-    sub showPopupMenu
-    {
-        my ($self, $button, $time) = @_;
-
-        $self->{parent}->{context}->popup(undef, undef, undef, undef, $button, $time);
     }
 
     sub setPreviousSelectedDisplayed

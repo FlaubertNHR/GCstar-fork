@@ -355,7 +355,7 @@ install_prepare_dependencies() {
 	cd ../gcstar
 
 	# copy Perl runtime and dependencies
-  	mkdir -p $DEST/usr/bin $DEST/usr/lib $DEST/usr/share/icons
+  	mkdir -p $DEST/usr/bin $DEST/usr/lib $DEST/usr/share/icons $DEST/bin
   	cp -a $SRC/bin/perl.exe $SRC/bin/wperl.exe $DEST/bin/
   	cat ../list_dll_dependencies.txt | while read f
 	do
@@ -377,6 +377,8 @@ install_prepare_dependencies() {
 
 	# remove unused files
 	( cd $DEST/usr/lib ; remove_unused_files )
+	cd ../dist
+	tar cfz ../GCstar_win32.tgz win32
 }
 
 install_restore_dependencies() {
@@ -451,6 +453,7 @@ install_upload_installer() {
 	test -f $t && curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file $t \
 		"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/$version/$t?select=package_file"
 	echo "====== Packages uploaded"
+
 }
 
 echo "Installation step: $install_step"
