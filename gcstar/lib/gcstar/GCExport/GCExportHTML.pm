@@ -60,7 +60,7 @@ use GCExport::GCExportBase;
     
     sub getFilePatterns
     {
-       return (['HTML (*.html)', ['.html','.htm']]);
+       return (['HTML (*.html)', ['*.html','*.htm']]);
     }
 
    sub needsUTF8

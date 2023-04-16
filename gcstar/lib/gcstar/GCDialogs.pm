@@ -1248,12 +1248,12 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
                 {
                     foreach my $pattern (@{$filterPattern->[1]})
                     {
-                        $filter->add_pattern(case_insensitive_pattern('*'.$pattern));
+                        $filter->add_pattern(case_insensitive_pattern($pattern));
                     }
                 }
                 else
                 {
-                    $filter->add_pattern(case_insensitive_pattern('*'.$filterPattern->[1]));
+                    $filter->add_pattern(case_insensitive_pattern($filterPattern->[1]));
                 }
                 push @{$self->{filters}}, $filter;
                 $self->{dialog}->add_filter($filter);
