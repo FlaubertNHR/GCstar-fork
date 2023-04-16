@@ -759,7 +759,6 @@ use Gtk3;
 
     use File::Basename;
     use base 'GCBaseTextList';
-    use GCUtils 'localName';
 
     sub new
     {
@@ -1603,12 +1602,7 @@ use Gtk3;
         if (! $self->{cache}->{$realPath})
         {
             my $pixbuf;
-            eval {
-                $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($realPath));
-            };
-            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($self->{parent}->{defaultImage}))
-                if $@;
-
+            $pixbuf = GCPixbuf::new_from_file($realPath, $self->{parent}->{defaultImage});
             $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf,
                                               $self->{imgWidth},
                                               $self->{imgHeight},

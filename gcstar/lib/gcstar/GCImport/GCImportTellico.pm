@@ -71,7 +71,7 @@ use GCImport::GCImportBase;
     {
         my $self = shift;
     
-        return (['Tellico Format (*.tc, *.xml)', ['.tc', '.xml']], ['Tellico XML (.xml)', '*.xml']);
+        return (['Tellico Format (*.tc, *.xml)', ['*.tc', '*.xml']]);
     }
     
     #Return supported models name

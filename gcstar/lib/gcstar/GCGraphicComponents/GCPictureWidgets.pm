@@ -37,6 +37,7 @@ use strict;
 
     use File::Spec;
     use File::Basename;
+    use Encode;
 
     use GCUtils 'localName';
 
@@ -87,7 +88,9 @@ use strict;
     sub setValue
     {
         my ($self, $displayedImage, $placer) = @_;
+
         $self->{displayedImage} = $displayedImage;
+
         $self->setChanged if $self->{trackState};
         if ($self->{immediate})
         {
@@ -109,20 +112,12 @@ use strict;
     sub setPicture
     {
         my $self = shift;
+
         $self->{timer} = 0;
         my $displayedImage = GCUtils::getDisplayedImage($self->{displayedImage},
                                                         $self->{parent}->{defaultImage},
                                                         $self->{options}->file);
-        my $pixbuf;
-        eval
-        {
-            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($displayedImage));
-        };
-        if ($@)
-        {
-            $displayedImage = $self->{parent}->{defaultImage};
-            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($displayedImage));
-        }
+        my $pixbuf = GCPixbuf::new_from_file($displayedImage, $self->{parent}->{defaultImage});
         $self->{realImage} = $displayedImage;
         $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $self->{width}, $self->{height});
         $self->set_from_pixbuf($pixbuf);
@@ -219,9 +214,9 @@ BEGIN {
     sub animateImg
     {
         my ($self, $from, $to) = @_;
-        my $pixbuf1 = Gtk3::Gdk::Pixbuf->new_from_file(localName($from));
+        my $pixbuf1 = GCUtils::GCPixbuf::new_from_file($from, $self->{parent}->{defaultImage});
         $pixbuf1 = GCUtils::scaleMaxPixbuf($pixbuf1, $self->{img}->{width}, $self->{img}->{height});
-        my $pixbuf2 = Gtk3::Gdk::Pixbuf->new_from_file(localName($to));
+        my $pixbuf2 = GCUtils::GCPixbuf::new_from_file($to, $self->{parent}->{defaultImage});
         $pixbuf2 = GCUtils::scaleMaxPixbuf($pixbuf2, $self->{img}->{width}, $self->{img}->{height});
         my $height = $pixbuf2->get_height;
         my $width = $pixbuf2->get_width;
@@ -299,7 +294,8 @@ BEGIN {
             $imageDialog->setWithImagePreview(1);
 
             my $currentFile = $self->{img}->getValue;
-            if ($currentFile && -r localName($currentFile))
+
+            if ($currentFile)
             {
                 $imageDialog->set_filename($currentFile);
             }
@@ -307,7 +303,7 @@ BEGIN {
             {
                 $self->{parent}->{previousDirectory} = $defaultImageDirectory
                     if ($defaultImageDirectory ne '');
-                $imageDialog->set_filename($self->{parent}->{previousDirectory});
+                $imageDialog->set_filename($self->{parent}->{parent}->getImagesDir);
             }
             my $response = $imageDialog->run;
             $fileName = $imageDialog->get_filename;

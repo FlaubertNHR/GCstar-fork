@@ -1211,7 +1211,7 @@ use Gtk3;
 #        }
 #        $newGenres =~ s/.$//;
 #
-#        $info->{type} = $newGenres;
+#       $info->{type} = $newGenres;
 #    }
 
     sub addItem
@@ -1453,8 +1453,9 @@ use Gtk3;
     sub openFile
     {
         my ($self, $filename) = @_;
-        $filename = localName($filename);
 
+        #$filename = decode('utf-8',$filename);
+        #$filename = localName($filename);
         return if !$self->checkAndSave;
         if (! -r localName($filename))
         {
@@ -1623,14 +1624,14 @@ use Gtk3;
         my $self = shift;
         my $fileDialog = new GCFileChooserDialog($self->{lang}->{SaveList}, $self, 'save', 1, 1);
         $fileDialog->set_pattern_filter([$self->{lang}->{FileGCstarFiles}, '*.gcs']);
-        $fileDialog->set_filename(localName($self->{options}->file));
+        $fileDialog->set_filename($self->{options}->file);
         my $response;
         while (1)
         {
             $response = $fileDialog->run;
             if ($response eq 'ok')
             {
-                my $filename = localName($fileDialog->get_filename);
+                my $filename = $fileDialog->get_filename;
                 my $previousFile = $self->{options}->file;
                 my $prevImages = $self->getImagesDir;
                 $self->setFile($filename);
@@ -4062,13 +4063,10 @@ use Gtk3;
         my $self = shift;
         my $splash = shift;
         $self->{items}->setOptions($self->{options});
-        return if !$self->{options}->file;
+        
         return if (! -r localName($self->{options}->file));
 
-        #my $newFilename = localName($self->{options}->file);
-        #$self->{options}->{file} = $newFilename;
-        #if ($self->{items}->setOptions($self->{options}, $splash))
-        my ($success, $error) = $self->{items}->load(localName($self->{options}->file), $splash, 0);
+        my ($success, $error) = $self->{items}->load($self->{options}->file, $splash, 0);
 
         if ($success)
         {
@@ -4079,7 +4077,8 @@ use Gtk3;
             $self->addFileHistory($self->{options}->file);
             $self->checkPanelContent;
             $self->checkBorrowers;
-#            $self->checkSpellChecking;
+            # TODO : test if spelling can be used
+            # $self->checkSpellChecking;
         }
         else
         {
@@ -4094,7 +4093,6 @@ use Gtk3;
             );
             $dialog->show;
             $self->{options}->file('');
-
         }
 
         $self->{itemsView}->setSortOrder;

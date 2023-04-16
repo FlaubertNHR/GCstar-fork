@@ -150,7 +150,7 @@ use GCExportImport;
 
         $source =~ /.*?(\.[^.]*)$/;
         my $suffix = $1;
-        my $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($source));
+        my $pixbuf = GCPixbuf::new_from_file($source, $self->{options}->{defaultImage});
         my ($width, $height) = ($pixbuf->get_width, $pixbuf->get_height);
         my $picWidth = $width * ($newHeight / $height);
         $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $picWidth, $newHeight, 1);
@@ -168,7 +168,7 @@ use GCExportImport;
         {
             $format = 'jpeg';
         }
-        $pixbuf->save(localName($dest), $format);
+        GCPixbuf::save($pixbuf, $dest, $format);
     }
     
     sub duplicatePicture

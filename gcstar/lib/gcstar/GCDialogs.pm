@@ -288,7 +288,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
         if (-f localName($file))
         {
             $self->{image} = Gtk3::Image->new;
-            $self->{originalPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file(localName($file));
+            $self->{originalPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($file);
             $self->{image}->set_from_pixbuf($self->{originalPixbuf});
             $self->{image}->set_size_request(0,0);
             $self->{scrollArea} = new Gtk3::ScrolledWindow;
@@ -1070,6 +1070,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
     use File::Basename;
     use File::Spec;
     use Cwd 'realpath';
+    use Encode;
     use GCUtils 'localName';
 
     sub new
@@ -1166,6 +1167,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
     {
         my $self = shift;
         my $filename = $self->{dialog}->get_filename;
+        $filename = decode('utf-8',$filename);
         $filename .= (($^O =~ /win32/i) ? '\\' : '/') if ($self->{action} eq 'select-folder');
         #$filename .= '/' if ($self->{action} eq 'select-folder');
         return $self->transformFilename($filename);
@@ -1194,33 +1196,28 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
                 && ($self->{parent}->{options}->file);
         }
         my $empty = 0;
-
         $file = $dir.'/'.$file if (! File::Spec->file_name_is_absolute( $file ));
-
-        $file = Cwd::realpath(localName($file))
-            if -e localName($file);
-        # $file =~ s/\//\\/g if ($^O =~ /win32/i);
         $empty = 1 if $file eq '';
         eval {
-            $self->{dialog}->set_current_name(basename(localName($file)))
+            $self->{dialog}->set_current_name(basename($file))
                 if (!$empty && !(-d localName($file)) && ($self->{action} eq 'save'));
             if (($self->{type} eq 'new') &&
                 (($empty) || (-d localName($file))))
             {
-                $self->{dialog}->set_current_folder(localName($file.'/'))
+               $self->{dialog}->set_current_folder($file);
             }
             else
             {
                 my $direct = dirname($file);
-                $self->{dialog}->set_current_folder(localName($direct));
+                $self->{dialog}->set_current_folder($direct);
             }
         };
         if ($self->{preview})
         {
             $self->updatePreview($self) if ($self->{type} eq 'old');
-            $self->{preview}->setValue(localName($file)) if ($self->{type} eq 'new');
-        }
-    }
+            $self->{preview}->setValue($file) if ($self->{type} eq 'new');
+       }
+   }
 
     sub case_insensitive_pattern
     {
@@ -1251,12 +1248,12 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
                 {
                     foreach my $pattern (@{$filterPattern->[1]})
                     {
-                        $filter->add_pattern(case_insensitive_pattern('*'.$pattern));
+                        $filter->add_pattern(case_insensitive_pattern($pattern));
                     }
                 }
                 else
                 {
-                    $filter->add_pattern(case_insensitive_pattern('*'.$filterPattern->[1]));
+                    $filter->add_pattern(case_insensitive_pattern($filterPattern->[1]));
                 }
                 push @{$self->{filters}}, $filter;
                 $self->{dialog}->add_filter($filter);
@@ -1345,6 +1342,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
             eval
             {
                 $file = $self->{dialog}->get_preview_filename;
+                $file = decode('utf-8',$file);
             }
         }
         else
