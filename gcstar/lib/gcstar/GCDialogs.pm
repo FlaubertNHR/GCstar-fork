@@ -1177,7 +1177,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
     {
         my ($self, $file) = @_;
 
-print "\nDBG set_filename $file";
+print "\nDBG ===== set_filename $file  type $self->{type}";
         my $dir = '.';
         if (! $file)
         {
@@ -1190,6 +1190,7 @@ print "\nDBG set_filename $file";
             $dir = $ENV{HOME}.'/' if (! -d localName($dir));
             $file = $dir;
         }
+print "\nDBG ===== set_filename 1 $file";
         if (! File::Spec->file_name_is_absolute( $file ))
         {
             $dir = dirname($self->{parent}->{options}->file)
@@ -1197,23 +1198,24 @@ print "\nDBG set_filename $file";
                 && ($self->{parent}->{options}->file);
         }
         my $empty = 0;
+print "\nDBG ===== set_filename 2 $file";
 
         $file = $dir.'/'.$file if (! File::Spec->file_name_is_absolute( $file ));
-print "\nDBG set_filename 1 $file";
-        $file = localName($file);
-        $file = Cwd::realpath($file)
-            if -e $file;
- print "\nDBG set_filename 2 $file ".localName($file);
-       # $file =~ s/\//\\/g if ($^O =~ /win32/i);
+
+        #$file = Cwd::realpath($file)
+        #    if -e localName($file);
+        #$file = encode('utf-8',$file);
+        # $file =~ s/\//\\/g if ($^O =~ /win32/i);
         $empty = 1 if $file eq '';
+print "\nDBG ===== set_filename 3 $file";
         eval {
-            $self->{dialog}->set_current_name( decode('utf-8',basename($file)))
-                if (!$empty && !(-d $file) && ($self->{action} eq 'save'));
- print "\nDBG set_filename 3 $file ".$self->{action};
+            $self->{dialog}->set_current_name(basename($file))
+                if (!$empty && !(-d localName($file)) && ($self->{action} eq 'save'));
             if (($self->{type} eq 'new') &&
-                (($empty) || (-d $file)))
+                (($empty) || (-d localName($file))))
             {
-                $self->{dialog}->set_current_folder($file.'/');
+print "\nDBG setting folder ################### $file";
+                $self->{dialog}->set_current_folder($file);
             }
             else
             {
@@ -1221,14 +1223,14 @@ print "\nDBG set_filename 1 $file";
                 $self->{dialog}->set_current_folder($direct);
             }
         };
-         print "\nDBG set_filename 4 $file";
-       if ($self->{preview})
+        print "\nDBG set_filename 4 $file";
+        if ($self->{preview})
         {
             $self->updatePreview($self) if ($self->{type} eq 'old');
             $self->{preview}->setValue($file) if ($self->{type} eq 'new');
+
         }
         print "\nDBG set_filename 5 $file";
-
     }
 
     sub case_insensitive_pattern
@@ -1354,12 +1356,15 @@ print "\nDBG set_filename 1 $file";
             eval
             {
                 $file = $self->{dialog}->get_preview_filename;
+                $file = decode('utf-8',$file);
+                print "\nDBG get_preview_filename";
             }
         }
         else
         {
             $file = $self->get_filename;
         }
+        print "\nDBG updatePreview file $file $self";
         $self->{preview}->setValue($file) if $file;
     }
 

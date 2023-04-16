@@ -37,6 +37,7 @@ use strict;
 
     use File::Spec;
     use File::Basename;
+    use Encode;
 
     use GCUtils 'localName';
 
@@ -88,6 +89,11 @@ use strict;
     {
         my ($self, $displayedImage, $placer) = @_;
         $self->{displayedImage} = $displayedImage;
+        print "\nDBG -=-=- setValue ".$self->{displayedImage};
+        my $resu = $self->{displayedImage};
+        $resu =~ s/o_pictu.*//;
+        $resu =~ s/.*_//;
+        print "\nDBG                  $ resu ".unpack("H*", $resu);;
         $self->setChanged if $self->{trackState};
         if ($self->{immediate})
         {
@@ -110,6 +116,7 @@ use strict;
     {
         my $self = shift;
         $self->{timer} = 0;
+        print "\nDBG ------ setPicture ".$self->{displayedImage};
         my $displayedImage = GCUtils::getDisplayedImage($self->{displayedImage},
                                                         $self->{parent}->{defaultImage},
                                                         $self->{options}->file);
@@ -290,18 +297,24 @@ BEGIN {
             $imageDialog->setWithImagePreview(1);
 
             my $currentFile = $self->{img}->getValue;
-            if ($currentFile && -r localName($currentFile))
+            print "\nDBG changeImage ".$currentFile;
+            
+            #if ($currentFile && -r $currentFile)
+            if ($currentFile)
             {
+            	print "\nDBG changeImage 1 ".$currentFile;
                 $imageDialog->set_filename($currentFile);
             }
             else
             {
                 $self->{parent}->{previousDirectory} = $defaultImageDirectory
                     if ($defaultImageDirectory ne '');
-                $imageDialog->set_filename($self->{parent}->{previousDirectory});
+                #$imageDialog->set_filename($self->{parent}->{previousDirectory});
+                $imageDialog->set_filename($self->{parent}->{parent}->getImagesDir);
             }
             my $response = $imageDialog->run;
             $fileName = $imageDialog->get_filename;
+            print "\nDBG changeImage $fileName";
             $imageDialog->destroy;
 
             $self->{parent}->showMe;

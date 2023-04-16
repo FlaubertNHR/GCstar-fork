@@ -588,11 +588,12 @@ sub localName
     my $hex2 = unpack("H*", Encode::encode(locale_fs => $file));
     #print "\nDBG HEX1 ".$hex1."\nDBG HEX2 ".$hex2 if ($hex1 ne $hex2);
     my $resu = Encode::encode(locale_fs => $file);
-    print "\nDBG localName $resu";
-    print "\nDBG HEX2 $hex2";
+    #print "\nDBG HEX2 $hex2";
     #print "\nDBG localName ".$resu if ($file ne $resu);
     #print "\nDBG locale ".Encode::Locale::setlocale();;
-    return Encode::encode(locale_fs => $file) if ($^O =~ /win32/i);
+    $resu =~ s/\\/\//g;
+    print "\nDBG localName $resu";
+    return $resu if ($^O =~ /win32/i);
     $resu = $file;
     return $resu;
 }
@@ -630,10 +631,8 @@ sub createTmpFileName
 		my $pixbuf;
 	    eval
 	    {
-	    	print "\nDBG getPixbufFromFile ";
 	        print "\nDBG getPixbufFromFile ".dirname($displayedImage)." ".basename($displayedImage);
 	        $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file($displayedImage);
-	        print "\nDBG setPicture ".$pixbuf;
 	    };
 	    if ($@)
 	    {
@@ -650,6 +649,7 @@ sub createTmpFileName
 	            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($defaultImage));
 	        }      
 	    }
+	    print "\nDBG GCPixbuf::new_from_file ".$pixbuf;
 		return $pixbuf;
 	}
 	
