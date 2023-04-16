@@ -150,7 +150,7 @@ use GCExportImport;
 
         $source =~ /.*?(\.[^.]*)$/;
         my $suffix = $1;
-        my $pixbuf = GCPixbuf::new_from_file(localName($source), $self->{options}->{defaultImage});
+        my $pixbuf = GCPixbuf::new_from_file($source, $self->{options}->{defaultImage});
         my ($width, $height) = ($pixbuf->get_width, $pixbuf->get_height);
         my $picWidth = $width * ($newHeight / $height);
         $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $picWidth, $newHeight, 1);
@@ -168,7 +168,7 @@ use GCExportImport;
         {
             $format = 'jpeg';
         }
-        GCPixbuf::save($pixbuf, localName($dest), $format);
+        GCPixbuf::save($pixbuf, $dest, $format);
     }
     
     sub duplicatePicture

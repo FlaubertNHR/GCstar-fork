@@ -332,13 +332,9 @@ use utf8;
         {
             if (! exists $self->{zoomedPixbufCache}->{$zoom})
             {
-            	print "\nDBG zoomedPixbufCache 0";
                 $self->{zoomedPixbufCache}->{$zoom} = $self->{imageCache}->getPixbuf($info, $zoom);
-                print "\nDBG zoomedPixbufCache 1 ".$pixbuf;
-            }
-            print "\nDBG zoomedPixbufCache 2";            
-            $pixbuf = $self->{zoomedPixbufCache}->{$zoom}->copy;
-            
+            }           
+            $pixbuf = $self->{zoomedPixbufCache}->{$zoom}->copy;            
         }
         else
         {
@@ -362,8 +358,8 @@ use utf8;
         if ($self->{style}->{useOverlays})
         {
             # Need to call this to get the overlay padding
-            ($imgWidth, $imgHeight, $overlay) = $self->{imageCache}->getDestinationImgSize($pixbuf->get_width,
-                                                                                      $pixbuf->get_height);
+            ($imgWidth, $imgHeight, $overlay) = 
+                $self->{imageCache}->getDestinationImgSize($pixbuf->get_width, $pixbuf->get_height);
         }
         $width = $pixbuf->get_width;
         $height = $pixbuf->get_height;
@@ -669,25 +665,18 @@ use utf8;
         {
             $self->createImageCache($info);
         }
-        print "\nDBG getPixbuf ".$fileName;
         if (!$zoom)
         {
             $self->{forceUpdate} = 0;
-        print "\nDBG getPixbuf 1 ".$fileName;
             $pixbuf = GCPixbuf::new_from_file($fileName, $self->{defaultImage});
         }
         else
         {
-         print "\nDBG getPixbuf 2 ".$fileName;
             # When a zoom is requested, we have to generate the picture
             # Get picture size from cached file to avoid re-computing everything
             my ($picFormat, $picWidth, $picHeight) = GCPixbuf::get_file_info($fileName);
-            print "\nDBG";
-         print "\nDBG getPixbuf 2 0 $picWidth $picHeight $fileName $picFormat ";
             my $origFileName = localName($info->{picture});
-         print "\nDBG getPixbuf 2 1 $picWidth $picHeight $fileName $picFormat ";
             # Then open the original file
-         print "\nDBG getPixbuf 3 $picWidth $picHeight $fileName $picFormat ";
             if (! $origFileName || (! -f $origFileName) || (! -r $origFileName))
             {
                 $origFileName = localName($self->{defaultImage});
@@ -697,14 +686,11 @@ use utf8;
                 $zoom -= 0.01;
             }
 
-         print "\nDBG getPixbuf 4 ".$origFileName;
             $pixbuf = GCPixbuf::new_from_file($origFileName, $self->{defaultImage});
             my $newWidth = int($picWidth * $zoom);
             my $newHeight = int($picHeight * $zoom);
             $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $newWidth, $newHeight, 1, 0);
-         print "\nDBG getPixbuf 5 ".$origFileName.$pixbuf;
         }
-        print "\nDBG $pixbuf";
         return $pixbuf;
     }
 
@@ -755,8 +741,7 @@ use utf8;
         #my $title = $info->{title};
         #$title =~ s/[^a-zA-Z0-9]*//g;
         # Get original picture format
-        print "\nDBG createImageCache";
-        my ($picFormat, $picWidth, $picHeight) = GCPixbuf::get_file_info(localName($srcImage));
+        my ($picFormat, $picWidth, $picHeight) = GCPixbuf::get_file_info($srcImage);
         #GTK TODO : picFormat may sometimes be corrupted
         # Loop through possible sizes
         for (my $size = 0; $size < 5; $size++) {
@@ -773,15 +758,7 @@ use utf8;
 
             # Scale pixbuf and save
             my $scaledPixbuf = GCUtils::scaleMaxPixbuf($origPixbuf, $imgWidth, $imgHeight, 0, 0);
-            #GTK if ($picFormat->{name} eq 'jpeg')
-            #GTK {
-            #GTK     $scaledPixbuf->save (localName($cacheFilename), 'jpeg', quality => '99');
-            #GTK }
-            #GTK else
-            #GTK {
-        print "\nDBG createImageCache 1";
-                GCPixbuf::save($scaledPixbuf, localName($cacheFilename), 'png');
-            #GTK }
+            GCPixbuf::save($scaledPixbuf, $cacheFilename, 'png');
         }
     }
 

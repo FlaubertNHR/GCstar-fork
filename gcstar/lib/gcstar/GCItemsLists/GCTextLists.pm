@@ -759,7 +759,6 @@ use Gtk3;
 
     use File::Basename;
     use base 'GCBaseTextList';
-    use GCUtils 'localName';
 
     sub new
     {

@@ -1560,7 +1560,6 @@ use Gtk3;
         if ($response eq 'ok')
         {
             my $fileName = $fileDialog->get_filename;
-            print "\nDBG openList ".$fileName;
             $fileDialog->destroy;
             $self->openFile($fileName);
         }
@@ -1625,7 +1624,7 @@ use Gtk3;
         my $self = shift;
         my $fileDialog = new GCFileChooserDialog($self->{lang}->{SaveList}, $self, 'save', 1, 1);
         $fileDialog->set_pattern_filter([$self->{lang}->{FileGCstarFiles}, '*.gcs']);
-        $fileDialog->set_filename(localName($self->{options}->file));
+        $fileDialog->set_filename($self->{options}->file);
         my $response;
         while (1)
         {
@@ -1633,7 +1632,6 @@ use Gtk3;
             if ($response eq 'ok')
             {
                 my $filename = $fileDialog->get_filename;
-                print "\nDBG saveAs ".$filename;
                 my $previousFile = $self->{options}->file;
                 my $prevImages = $self->getImagesDir;
                 $self->setFile($filename);
@@ -4065,33 +4063,10 @@ use Gtk3;
         my $self = shift;
         my $splash = shift;
         $self->{items}->setOptions($self->{options});
-        my $f = $self->{options}->file;
-        my $ff = localName($f);
-        my $fff = $f;
-        print "!!!!!!!!!" if ($f ne $ff);
-        print "+++++++++" if ($f ne $fff);
-        print "---------" if ($ff ne $fff);
-        print "\nDBG HEX1 ".unpack("H*", $f);
-        print "\nDBG HEX2 ".unpack("H*", $ff);
-        my $fu = unpack("H*", $f);
-        my $ffu = unpack("H*", $ff);
-        print "=========" if ($fu ne $ffu);
-        print "\nDBG loadPrevious ".$f." ".$ff." ".localName($f);
-        return if !$self->{options}->file;
-        $fff = encode('utf-8',$f);
-        print "\nPB1 " if (! -r $f);
-        print "\nPB2 " if (! -r $ff);
-        print "\nREF1 ".ref(\$f);
-        print "\nREF2 ".ref(\$ff);
-        print "+++++++++" if ($f ne $fff);
-        print "\nDBG HEX2 ".unpack("H*", $fff);
         
-        return if (! -r $ff);
+        return if (! -r localName($self->{options}->file));
 
-        #my $newFilename = localName($self->{options}->file);
-        #$self->{options}->{file} = $newFilename;
-        #if ($self->{items}->setOptions($self->{options}, $splash))
-        my ($success, $error) = $self->{items}->load(localName($self->{options}->file), $splash, 0);
+        my ($success, $error) = $self->{items}->load($self->{options}->file, $splash, 0);
 
         if ($success)
         {
@@ -4102,7 +4077,8 @@ use Gtk3;
             $self->addFileHistory($self->{options}->file);
             $self->checkPanelContent;
             $self->checkBorrowers;
-#            $self->checkSpellChecking;
+            # TODO : test if spelling can be used
+            # $self->checkSpellChecking;
         }
         else
         {
@@ -4117,7 +4093,6 @@ use Gtk3;
             );
             $dialog->show;
             $self->{options}->file('');
-
         }
 
         $self->{itemsView}->setSortOrder;

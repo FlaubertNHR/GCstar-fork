@@ -88,12 +88,9 @@ use strict;
     sub setValue
     {
         my ($self, $displayedImage, $placer) = @_;
+
         $self->{displayedImage} = $displayedImage;
-        print "\nDBG -=-=- setValue ".$self->{displayedImage};
-        my $resu = $self->{displayedImage};
-        $resu =~ s/o_pictu.*//;
-        $resu =~ s/.*_//;
-        print "\nDBG                  $ resu ".unpack("H*", $resu);;
+
         $self->setChanged if $self->{trackState};
         if ($self->{immediate})
         {
@@ -115,8 +112,8 @@ use strict;
     sub setPicture
     {
         my $self = shift;
+
         $self->{timer} = 0;
-        print "\nDBG ------ setPicture ".$self->{displayedImage};
         my $displayedImage = GCUtils::getDisplayedImage($self->{displayedImage},
                                                         $self->{parent}->{defaultImage},
                                                         $self->{options}->file);
@@ -217,9 +214,9 @@ BEGIN {
     sub animateImg
     {
         my ($self, $from, $to) = @_;
-        my $pixbuf1 = GCUtils::GCPixbuf::new_from_file(localName($from), $self->{parent}->{defaultImage});
+        my $pixbuf1 = GCUtils::GCPixbuf::new_from_file($from, $self->{parent}->{defaultImage});
         $pixbuf1 = GCUtils::scaleMaxPixbuf($pixbuf1, $self->{img}->{width}, $self->{img}->{height});
-        my $pixbuf2 = GCUtils::GCPixbuf::new_from_file(localName($to), $self->{parent}->{defaultImage});
+        my $pixbuf2 = GCUtils::GCPixbuf::new_from_file($to, $self->{parent}->{defaultImage});
         $pixbuf2 = GCUtils::scaleMaxPixbuf($pixbuf2, $self->{img}->{width}, $self->{img}->{height});
         my $height = $pixbuf2->get_height;
         my $width = $pixbuf2->get_width;
@@ -297,24 +294,19 @@ BEGIN {
             $imageDialog->setWithImagePreview(1);
 
             my $currentFile = $self->{img}->getValue;
-            print "\nDBG changeImage ".$currentFile;
-            
-            #if ($currentFile && -r $currentFile)
+
             if ($currentFile)
             {
-            	print "\nDBG changeImage 1 ".$currentFile;
                 $imageDialog->set_filename($currentFile);
             }
             else
             {
                 $self->{parent}->{previousDirectory} = $defaultImageDirectory
                     if ($defaultImageDirectory ne '');
-                #$imageDialog->set_filename($self->{parent}->{previousDirectory});
                 $imageDialog->set_filename($self->{parent}->{parent}->getImagesDir);
             }
             my $response = $imageDialog->run;
             $fileName = $imageDialog->get_filename;
-            print "\nDBG changeImage $fileName";
             $imageDialog->destroy;
 
             $self->{parent}->showMe;

@@ -583,16 +583,9 @@ sub localName
 {
 	# change file name encoding if necessary (Windows)
     my $file = shift;
-    #print "\nDBG localName ".$file." ".Encode::encode(locale_fs => $file);
-    my $hex1 = unpack("H*", $file);
-    my $hex2 = unpack("H*", Encode::encode(locale_fs => $file));
-    #print "\nDBG HEX1 ".$hex1."\nDBG HEX2 ".$hex2 if ($hex1 ne $hex2);
+
     my $resu = Encode::encode(locale_fs => $file);
-    #print "\nDBG HEX2 $hex2";
-    #print "\nDBG localName ".$resu if ($file ne $resu);
-    #print "\nDBG locale ".Encode::Locale::setlocale();;
-    $resu =~ s/\\/\//g;
-    print "\nDBG localName $resu";
+    # $resu =~ s/\\/\//g;
     return $resu if ($^O =~ /win32/i);
     $resu = $file;
     return $resu;
@@ -602,11 +595,7 @@ sub createTmpFileName
 {
 	my $file = shift;
 	
-	#my $newFile = tempdir(CLEANUP => 1)."/".basename($file);
-    print "\nDBG _________ createTmpFileName ".$file;
-    my $newFile = File::Spec->tmpdir()."/".basename($file);
-	print "\nDBG _________ createTmpFileName ".$file." ".$newFile;
-    
+    my $newFile = File::Spec->tmpdir()."/".basename($file);    
 	copy localName($file), localName($newFile) if (! -r localName($newFile));
 	return $newFile;
 }
@@ -631,8 +620,7 @@ sub createTmpFileName
 		my $pixbuf;
 	    eval
 	    {
-	        print "\nDBG getPixbufFromFile ".dirname($displayedImage)." ".basename($displayedImage);
-	        $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file($displayedImage);
+	        $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($displayedImage));
 	    };
 	    if ($@)
 	    {
@@ -640,16 +628,13 @@ sub createTmpFileName
 	        {
 	            my $fName = GCUtils::createTmpFileName($displayedImage);
 	            $fName =~ s/\\/\//g;
-	            print "\nDBG XXXXXX ".GCUtils::localName($fName);
 	            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($fName));
 	        };
 	        if ($@)
 	        {
-	            print "\nDBG setPicture !!!!!!!!!!!!!!!!!!!!! ";
 	            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($defaultImage));
 	        }      
 	    }
-	    print "\nDBG GCPixbuf::new_from_file ".$pixbuf;
 		return $pixbuf;
 	}
 	
@@ -660,15 +645,13 @@ sub createTmpFileName
 	    my $picFormat; my $picWidth; my $picHeight;
 	    eval 
 	    {
-	       ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info($fileName);
+	       ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(GCUtils::localName($fileName));
 	    };
         if ($@ || $picWidth eq 0)
         {
         	my $fName = GCUtils::createTmpFileName($fileName);
-        	print "\nDBG get_file_info ".$fName;
-            ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info($fName);
+            ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(GCUtils::localName($fName));
         };
-        print "\nDBG get_file_info $picFormat $picWidth $picHeight";
 	    return($picFormat, $picWidth, $picHeight);
 	}
 	
@@ -685,7 +668,6 @@ sub createTmpFileName
         {
             my $fName = GCUtils::createTmpFileName($f.'_save');
             $fName =~ s/\\/\//g;
-            print "\nDBG save ".$fName;
             $pixbuf->save($fName, $format);
             copy $fName, $f;
         }

@@ -39,8 +39,6 @@ use utf8;
     use File::Spec;
     # use IO::Socket::SSL 'debug4';
 
-    use GCUtils 'localName';
-
     sub new
     {
         my $proto = shift;
