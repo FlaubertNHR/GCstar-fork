@@ -86,7 +86,7 @@ If GCstar was already installed, copy the **gcstar** script in the appropriate b
 
 ## Windows 
 
-Windows installers for GCstar are available for [1.7.2](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.2) and [1.7.3](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.3) versions or from the [Package Registry](https://gitlab.com/GCstar/GCstar/-/packages/10814845) for later versions.
+For the latest versions, Windows installers are available from the [Package Registry](https://gitlab.com/GCstar/GCstar/-/packages/10814845). Installers are also available for older versions : [1.7.2](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.2) and [1.7.3](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.3).
 
 After being developped on Windows using ActivePerl then Strawberry Perl, as these environment don't provide a reliable support of Gtk, GCstar is now based on MSYS2/mingw64. The installation of all the dependencies requires some tweaking that was implemented in the [build-GCstar-mingw64.sh](https://gitlab.com/GCstar/GCstar/-/blob/main/tools/build-GCstar-mingw64.sh) script.
 

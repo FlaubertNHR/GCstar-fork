@@ -4,6 +4,11 @@
     * Release based Gtk3 as the default version (main Gitlab branch)
 
     * New features for users
+        - Warning : the Stamps and Periodicals models have changed
+            they can be extended by users
+            the migration of collection is automatic
+            make backups before saving the new files
+        - Based on newer versions of Gtk3 (3.24 on Windows)
         - Support for Webp images (dependency on webp-pixbuf-loader package)
         - Option to cache the web pages used by plugins
         - Flat_Colors HTML template for games
