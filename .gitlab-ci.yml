@@ -144,8 +144,8 @@ windows_package:
         name: "msys2_packages"
         paths:
         - GCstar*.exe
-		- GCstar_version.txt
-		- GCstar_win32.tgz
+        - GCstar_version.txt
+        - GCstar_win32.tgz
         when: always
 
 windows_package_latest:
