@@ -258,6 +258,7 @@ BEGIN {
         );
         my $gd = $graph->plot($self->{data});
         
+        return undef if (! $gd);
         # Now, resample the graph down to the desired size, effectively anti-aliasing the sharp edges
         my $aaImage = GD::Image->new($options{width},  $options{height}, 1);
         $aaImage->copyResampled($gd, 0, 0, 0, 0, $options{width}, $options{height}, $scaledWidth, $scaledHeight);
@@ -472,6 +473,16 @@ BEGIN {
                                                showAllDates => 0,
                                                groupDatesBy => $groupDatesBy);
 
+        if (! $png)
+        {
+            Glib::Timeout->add(100 , sub {
+                    my $warningDialog = new GCWarningDialog($self->{parent}->{parent}, "Warning",
+                    "Empty graph : the field use is empty, choose another one");
+                    $warningDialog->show;
+                    return 0;
+                });
+            return;
+        }
         #GTK my $loader = Gtk3::Gdk::PixbufLoader->new_with_type('png');
         #GTK $loader->write($png);
         #GTK $loader->close;
