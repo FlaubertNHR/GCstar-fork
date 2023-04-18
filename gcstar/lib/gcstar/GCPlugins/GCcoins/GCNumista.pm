@@ -173,7 +173,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 $self->{isCoin} = 4;
             }
-            elsif (($tagname eq "span") && ($attr->{class} =~ /^sprite/) && ($self->{isCoin} eq 4))
+            elsif (($tagname eq "img") && ($attr->{src} =~ /gif/) && ($self->{isCoin} eq 4))
             {
                 $self->{isCoin} = 5;
                 $self->{itemsList}[ $self->{itemIdx} ]->{country} = $attr->{title};
