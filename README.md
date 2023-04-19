@@ -31,13 +31,13 @@ Depending on your environment, [installing GCstar](resources/Installation.md) ma
 
 ## Plugins
 
-GCstar uses a plugin architecture to get information on items of collections from web sites. These plugins can easily be modified to adapt to changes of the web sites and can be updated without reinstalling GCstar.
+GCstar uses a plugin architecture to get information on items of collections from web sites. These plugins can easily be modified to adapt to changes of the web sites and can be updated without reinstalling GCstar (**gcstar -u**).
 
 A [list of plugins and their status](resources/Plugins.md) is used to keep track of changes.
 
 ## Contributions
 
-Software contributions are welcome on this Gitlab repository or in the [discussion server](https://discord.gg/W44WD8B2GR/). Some help is also need to [improve the documentation](https://gitlab.com/GCstar/gcstar_docs) or to [check or contribute translations](resources/Translations.md) for already supported languages or new languages.
+Software contributions are welcome on this Gitlab repository by creating merge requests or in the [discussion server](https://discord.gg/W44WD8B2GR/) by proposing source code. Some help is also needed to [improve the documentation](https://gitlab.com/GCstar/gcstar_docs) or to [check or contribute translations](resources/Translations.md) for already supported languages or new languages.
 
 # GCstar (FR)
 
@@ -71,13 +71,13 @@ En fonction de votre environnement, [installer GCstar](resources/Installation.md
 
 ## Plugins
 
-GCstar est basé sur une architecture à base de modules complémentaires (plugins) permettant d'enrichir les informations à partir de sites web. Ces modules peuvent facilement être modifiés pour prendre en compte les évolutions des sites et peuvent être mis à jour sans réinstaller GCstar.
+GCstar est basé sur une architecture à base de modules complémentaires (plugins) permettant d'enrichir les informations à partir de sites web. Ces modules peuvent facilement être modifiés pour prendre en compte les évolutions des sites et peuvent être mis à jour sans réinstaller GCstar (**gcstar -u**)
 
 Une [liste des plugins](resources/Plugins.md) est utilisée pour tracer leur disponibilité et leurs évolutions.
 
 ## Contributions
 
-Les contributions au code de GCstar sont les bienvenues sur ce dépôt Gitlab ou sur le [serveur de discussion](https://discord.gg/W44WD8B2GR). De l'aide est aussi nécessaire pour compléter la [documentation](https://gitlab.com/GCstar/gcstar_docs) [vérifier ou compléter les traductions](resources/Translations.md) pour les langues déjà supportée ou pour de nouvelles traductions.
+Les contributions au code de GCstar sont les bienvenues sur ce dépôt Gitlab sous forme de "merge requests" ou sur le [serveur de discussion](https://discord.gg/W44WD8B2GR) sous forme de code source. De l'aide est aussi nécessaire pour compléter la [documentation](https://gitlab.com/GCstar/gcstar_docs) ou pour [vérifier ou compléter les traductions](resources/Translations.md) pour les langues déjà supportées ou pour de nouvelles traductions.
 
 
 
