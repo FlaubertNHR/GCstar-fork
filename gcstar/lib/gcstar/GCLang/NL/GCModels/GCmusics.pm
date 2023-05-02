@@ -20,7 +20,7 @@
 #
 #  Je zou een kopie van de GNU General Public License moeten ontvangen hebben
 #  samen met GCstar; zo niet, schrijf naar de Free Software
-#  Foundation, Inc, 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+#  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
 #
 ###################################################
     
