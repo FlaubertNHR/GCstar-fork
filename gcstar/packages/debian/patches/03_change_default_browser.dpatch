@@ -5,9 +5,9 @@
 ## DP: No description.
 
 @DPATCH@
-diff -urNad gcstar-1.2.0~/lib/gcstar/GCOptions.pm gcstar-1.2.0/lib/gcstar/GCOptions.pm
---- gcstar-1.2.0~/lib/gcstar/GCOptions.pm	2007-08-18 14:41:14.000000000 +0200
-+++ gcstar-1.2.0/lib/gcstar/GCOptions.pm	2007-09-08 22:33:51.000000000 +0200
+diff -urNad gcstar-1.2.0~/gcstar/lib/gcstar/GCOptions.pm gcstar-1.2.0/gcstar/lib/gcstar/GCOptions.pm
+--- gcstar-1.2.0~/gcstar/lib/gcstar/GCOptions.pm	2007-08-18 14:41:14.000000000 +0200
++++ gcstar-1.2.0/gcstar/lib/gcstar/GCOptions.pm	2007-09-08 22:33:51.000000000 +0200
 @@ -129,7 +129,7 @@
                  autosave         => 1,
                  noautoload       => 0,

@@ -74,21 +74,19 @@ debian_package:
         - echo "Start building Debian package"
         - apt update
         - apt-get -y install git build-essential debhelper dpatch
-        # - apt-get -y install curl default-jdk ant
         - apt-get -y install perl
         - apt-get -y install libgtk3-perl
         - apt-get -y install libgtk3-simplelist-perl
         - apt-get -y install libxml-simple-perl
-        - cd gcstar
-        - ls -l packages/debian
-        - cp -r packages/debian .
+        - ls -l gcstar/packages/debian
+        - cp -r gcstar/packages/debian .
         - ls -l debian
         # append short commit sha to version number if not already done
         - shortsha=$(git rev-parse --short HEAD)
         - export CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHORT_SHA:-$shortsha}
-        - sed "/my \$VERSION[^-]*;/s/';/-$CI_COMMIT_SHORT_SHA';/" < bin/gcstar > tmp.txt
-        - mv tmp.txt bin/gcstar
-        - export version=$(grep "my  *\$VERSION *=" bin/gcstar | sed "s/.*'\(.*\)';.*/\1/")
+        - sed "/my \$VERSION[^-]*;/s/';/-$CI_COMMIT_SHORT_SHA';/" < gcstar/bin/gcstar > tmp.txt
+        - mv tmp.txt gcstar/bin/gcstar
+        - export version=$(grep "my  *\$VERSION *=" gcstar/bin/gcstar | sed "s/.*'\(.*\)';.*/\1/")
         - echo "version=$version"
         - chmod +x install
         - dpkg-buildpackage -rfakeroot -b -nc -uc -us --no-sign

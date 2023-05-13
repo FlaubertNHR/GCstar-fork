@@ -5,9 +5,9 @@
 ## DP: No description.
 
 @DPATCH@
-diff -urNad gcstar~/install gcstar/install
---- gcstar~/install	2009-09-20 20:49:02.000000000 -0300
-+++ gcstar/install	2009-09-20 20:50:50.000000000 -0300
+diff -urNad gcstar~/gcstar/install gcstar/gcstar/install
+--- gcstar~/gcstar/install	2009-09-20 20:49:02.000000000 -0300
++++ gcstar/gcstar/install	2009-09-20 20:50:50.000000000 -0300
 @@ -211,8 +211,8 @@
      chmod 0755, $baseDir.'bin/'.$binName;
  

@@ -33,7 +33,7 @@ install: build
 	dh_testroot
 	dh_prep
 	dh_installdirs
-	./install --text --prefix=$(CURDIR)/debian/gcstar/usr
+	./gcstar/install --text --prefix=$(CURDIR)/debian/gcstar/usr
 	install -D -m 0644 debian/gcstar/usr/share/gcstar/icons/gcstar_16x16.png \
 		debian/gcstar/usr/share/icons/hicolor/16x16/apps/gcstar.png
 	install -D -m 0644 debian/gcstar/usr/share/gcstar/icons/gcstar_22x22.png \
@@ -60,7 +60,7 @@ install: build
 		debian/gcstar/usr/share/icons/hicolor/256x256/apps/gcstar.png
 	install -D -m 0644 debian/gcstar/usr/share/gcstar/icons/gcstar_scalable.svg \
 		debian/gcstar/usr/share/icons/hicolor/scalable/apps/gcstar.svg
-	install -D -m 0644 share/applications/gcstar.xml \
+	install -D -m 0644 gcstar/share/applications/gcstar.xml \
 		debian/gcstar/usr/share/mime/packages/gcstar.xml
 
 	#this is also in the copyright file
@@ -81,8 +81,10 @@ binary-arch: build install
 binary-indep: build install patch
 	dh_testdir
 	dh_testroot
+	cp gcstar/CHANGELO* .
 	dh_installchangelogs CHANGELOG
-	dh_installdocs 
+	cp gcstar/README* .
+	dh_installdocs
 	dh_installexamples
 	dh_install
 	dh_installmenu
@@ -96,7 +98,7 @@ binary-indep: build install patch
 	dh_shlibdeps
 	dh_gencontrol
 	dh_md5sums
-	dh_builddeb 
+	dh_builddeb --destdir=.
 
 patch: patch-stamp
 patch-stamp:

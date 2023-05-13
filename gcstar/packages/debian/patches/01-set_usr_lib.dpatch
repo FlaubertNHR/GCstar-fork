@@ -5,9 +5,9 @@
 ## DP: No description.
 
 @DPATCH@
-diff -urNad gcstarzombiepig-1.6~/bin/gcstar gcstarzombiepig-1.6/bin/gcstar
---- gcstarzombiepig-1.6~/bin/gcstar	2009-09-20 17:12:25.000000000 -0300
-+++ gcstarzombiepig-1.6/bin/gcstar	2009-09-20 17:29:43.000000000 -0300
+diff -urNad gcstarzombiepig-1.6~/gcstar/bin/gcstar gcstarzombiepig-1.6/gcstar/bin/gcstar
+--- gcstarzombiepig-1.6~/gcstar/bin/gcstar	2009-09-20 17:12:25.000000000 -0300
++++ gcstarzombiepig-1.6/gcstar/bin/gcstar	2009-09-20 17:29:43.000000000 -0300
 @@ -44,12 +44,12 @@
  use POSIX qw(locale_h);
  
