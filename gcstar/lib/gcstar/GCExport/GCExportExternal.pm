@@ -197,7 +197,7 @@ use GCExport::GCExportBase;
 
     sub getFilePatterns
     {
-       return (['GCstar (*.gcs, *.gcz)', ['*.gcz', '*.gcs']]);
+       return (['GCstar (*.gcs, *.gcz)', ['.gcz', '.gcs']]);
     }
 
     

@@ -51,7 +51,7 @@ use GCExport::GCExportBase;
 
     sub getFilePatterns
     {
-       return (['TarGz (*.tgz, *.tar.gz)', ['*.tgz', '*.tar.gz']]);
+       return (['TarGz (*.tgz, *.tar.gz)', ['.tgz', '.tar.gz']]);
     }
 
     sub wantsOsSeparator

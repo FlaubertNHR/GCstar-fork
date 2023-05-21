@@ -1226,28 +1226,11 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         {
             $dialog->set_pattern_filter($self->{patterns});
             my $pattern = $self->{patterns}[1];
-            my $ext = '';
-            if (ref($pattern) eq 'ARRAY')
-            {
-                my $found = 0;
-                foreach my $p(@$pattern)
-                {
-                    $found = 1 if ($fileName =~ /.$p$/);
-                }
-                $ext = @$pattern[0] if (! $found);
-            }
-            else
-            {
-                if (!($fileName =~ /$pattern$/))
-                {
-                    $ext = $pattern;
-                }
-            }
-            if ($ext)
+            if (!($fileName =~ /.$pattern/))
             {
                 $fileName =~ s/\..*$//;
-                $ext =~ s/\*//;
-                $fileName .= $ext
+                $fileName .= substr($pattern,1) if (ref($pattern) ne 'ARRAY');
+                $fileName .= @$pattern[0]       if (ref($pattern) eq 'ARRAY');
             }
         }
 
@@ -3029,7 +3012,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         if (! defined $value)
         {
-            print "\nDBG FieldSelector setValue with no value";
+        	print "\nDBG FieldSelector setValue with no value";
         }
         $self->{listModel}->foreach(sub {
             my ($model, $path, $iter) = @_;
