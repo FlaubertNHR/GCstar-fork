@@ -63,7 +63,7 @@ use GCImport::GCImportBase;
     
     sub getFilePatterns
     {
-       return (['MyMovies (.xml)', '*.xml']);
+       return (['MyMovies (.xml)', '.xml']);
     }
     
     #Return supported models name

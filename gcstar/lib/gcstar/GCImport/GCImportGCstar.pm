@@ -47,7 +47,7 @@ use GCImport::GCImportBase;
     
     sub getFilePatterns
     {
-       return (['GCstar (.gcs)', '*.gcs']);
+       return (['GCstar (.gcs)', '.gcs']);
     }
     
     sub getModelName

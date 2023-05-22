@@ -52,7 +52,7 @@ use GCImport::GCImportBase;
 
     sub getFilePatterns
     {
-       return (['DataCrow (.xml)', '*.xml']);
+       return (['DataCrow (.xml)', '.xml']);
     }
 
     sub getModelName

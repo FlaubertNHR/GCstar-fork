@@ -66,7 +66,7 @@ use GCExport::GCExportBase;
 
     sub getFilePatterns
     {
-       return (['XML (*.xml)', '*.xml']);
+       return (['XML (*.xml)', '.xml']);
     }
     
     sub needsUTF8

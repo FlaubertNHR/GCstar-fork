@@ -51,7 +51,7 @@ use GCExport::GCExportBase;
     
     sub getFilePatterns
     {
-       return (['CSV (*.csv)', '*.csv']);
+       return (['CSV (*.csv)', '.csv']);
     }
 
     sub getOptions

@@ -86,7 +86,7 @@ use GCExport::GCExportBase;
     
     sub getFilePatterns
     {
-       return (['SQL (*.sql)', '*.sql']);
+       return (['SQL (*.sql)', '.sql']);
     }
 
     sub preProcess

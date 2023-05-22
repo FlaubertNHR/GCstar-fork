@@ -85,7 +85,7 @@ use GCImport::GCImportBase;
     
     sub getFilePatterns
     {
-       return (['GCfilms (.gcf)', '*.gcf']);
+       return (['GCfilms (.gcf)', '.gcf']);
     }
     
     #Return supported models name

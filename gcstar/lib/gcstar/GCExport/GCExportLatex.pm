@@ -26,7 +26,7 @@ use GCExport::GCExportBase;
  
      sub getFilePatterns
     {
-       return (['LATEX (*.tex)', '*.tex']);
+       return (['LATEX (*.tex)', '.tex']);
     }
    
     sub getOptions {

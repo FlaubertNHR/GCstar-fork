@@ -52,7 +52,7 @@ use GCImport::GCImportBase;
     
     sub getFilePatterns
     {
-       return (['Ant Movie Catalog (.amc)', '*.amc']);
+       return (['Ant Movie Catalog (.amc)', '.amc']);
     }
     
     #Return supported models name

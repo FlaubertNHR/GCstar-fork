@@ -58,7 +58,7 @@ use GCImport::GCImportBase;
     
     sub getFilePatterns
     {
-       return (['DVDProfiler (.xml)', '*.xml']);
+       return (['DVDProfiler (.xml)', '.xml']);
     }
     
     #Return supported models name

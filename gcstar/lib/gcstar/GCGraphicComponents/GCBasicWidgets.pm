@@ -1229,8 +1229,8 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             if (!($fileName =~ /.$pattern/))
             {
                 $fileName =~ s/\..*$//;
-                $fileName .= substr($pattern,1) if (ref($pattern) ne 'ARRAY');
-                $fileName .= @$pattern[0]       if (ref($pattern) eq 'ARRAY');
+                $fileName .= $pattern if (ref($pattern) ne 'ARRAY');
+                $fileName .= @$pattern[0] if (ref($pattern) eq 'ARRAY');
             }
         }
 

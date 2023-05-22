@@ -52,7 +52,7 @@ use GCExport::GCExportBase;
 
     sub getFilePatterns
     {
-       return (['PDB (*.pdb)', '*.pdb']);
+       return (['PDB (*.pdb)', '.pdb']);
     }
 
     sub getOptions
