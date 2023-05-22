@@ -88,7 +88,7 @@ debian_package:
         - mv tmp.txt gcstar/bin/gcstar
         - export version=$(grep "my  *\$VERSION *=" gcstar/bin/gcstar | sed "s/.*'\(.*\)';.*/\1/")
         - echo "version=$version"
-        - chmod +x install
+        - chmod +x gcstar/install
         - dpkg-buildpackage -rfakeroot -b -nc -uc -us --no-sign
         - cd ..
         - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file gcstar*.deb "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/1.8.0/gcstar_1.8.0_-ubuntu1_all.deb?select=package_file"'
