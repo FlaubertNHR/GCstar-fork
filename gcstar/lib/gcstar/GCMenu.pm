@@ -591,6 +591,7 @@ use strict;
 
         $self->{parent} = $parent;
         $self->{accel} = Gtk3::AccelGroup->new();
+        $parent->add_accel_group($self->{accel});
 
         ############################
         # File Menu
@@ -599,6 +600,7 @@ use strict;
         $self->{menuFile} = Gtk3::Menu->new;
         $self->{menuFile}->set_accel_path('<main>/File');
         $self->{menuFile}->set_accel_group($self->{accel});
+        $self->{menuFile}->signal_connect("can_activate_accel", 1);
 
         if ($parent->{options}->tearoffMenus)
         {
@@ -1159,11 +1161,27 @@ use strict;
             my $menuBar = Gtk3::CheckMenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuDisplayMenuBar});
             $menuBar->set_accel_path('<main>/Config/DisplayMenu/MenuBar');
             $menuBar->set_active($self->{parent}->{options}->displayMenuBar);
+            sub setRestoreMenuKey
+            {
+                $self->{accel}->connect(ord('M'),['mod1-mask'],'GTK_ACCEL_VISIBLE',
+                    sub {
+                        $self->{parent}->setDisplayMenuBar(1);
+                        $menuBar->set_active(1);
+                        $self->{accel}->disconnect_key(ord('O'),['mod1-mask']);
+                    }
+                ) if (! $menuBar->get_active);
+            };
+            setRestoreMenuKey();
             $menuBar->signal_connect ('activate' => sub {
-                            my $parent = $self;
-                            my $self = shift;
-                            $parent->{parent}->setDisplayMenuBar($self->get_active);
-                            $self->toggled();
+                            setRestoreMenuKey();
+                            Glib::Timeout->add(100 , sub {
+                                    my $warningDialog = new GCWarningDialog($self->{parent}, "!!!  Important Warning  !!!",
+                                       "<b><span foreground=\"red\">    Restore menus with Alt-M    </span></b>");
+                                    $warningDialog->show;
+                                    return 0;
+                            }) if (! $menuBar->get_active);        
+                            $self->{parent}->setDisplayMenuBar($menuBar->get_active);
+                            $menuBar->toggled();
             }, $menuBar);
             $displayMenu->append($menuBar);
             

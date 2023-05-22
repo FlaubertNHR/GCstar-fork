@@ -158,6 +158,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
         $self->get_content_area->show_all;
 
         $self->set_default_size(1,1);
+        $self->set_transient_for($parent);
 
         bless ($self, $class);
 
