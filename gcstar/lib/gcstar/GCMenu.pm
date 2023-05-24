@@ -591,7 +591,6 @@ use strict;
 
         $self->{parent} = $parent;
         $self->{accel} = Gtk3::AccelGroup->new();
-        $parent->add_accel_group($self->{accel});
 
         ############################
         # File Menu
@@ -1167,7 +1166,7 @@ use strict;
                     sub {
                         $self->{parent}->setDisplayMenuBar(1);
                         $menuBar->set_active(1);
-                        $self->{accel}->disconnect_key(ord('O'),['mod1-mask']);
+                        $self->{accel}->disconnect_key(ord('M'),['mod1-mask']);
                     }
                 ) if (! $menuBar->get_active);
             };
@@ -1179,7 +1178,7 @@ use strict;
                                        "<b><span foreground=\"red\">    Restore menus with Alt-M    </span></b>");
                                     $warningDialog->show;
                                     return 0;
-                            }) if (! $menuBar->get_active);        
+                            }) if (! $menuBar->get_active);
                             $self->{parent}->setDisplayMenuBar($menuBar->get_active);
                             $menuBar->toggled();
             }, $menuBar);
