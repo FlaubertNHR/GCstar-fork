@@ -10,7 +10,6 @@ Source: gcstar-%{version}.tar.gz
 Requires: perl-Gtk3
 BuildRoot: %{_tmppath}/%{name}-root
 URL: https://www.gitlab.com/Kerenoc/GCstar/tree/Gtk3
-BuildArch: noarch
 
 %description
 GCstar - Application for managing your personal collections (books, films, games...).
