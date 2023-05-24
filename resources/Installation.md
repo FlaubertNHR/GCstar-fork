@@ -66,10 +66,10 @@ cd ..
 
 #### Manual installation by locally building a deb package ####
 
-In the *GCstar/gcstar* directory
+In the *GCstar* directory
 
 ````
-cp -r packages/debian .
+cp -r gcstar/packages/debian .
 dpkg-buildpackage -rfakeroot -b -uc -us --no-sign
 cd ..
 ls gcstar_*.deb | sort -V | tail -n1 | xargs sudo apt-get --fix-broken install
