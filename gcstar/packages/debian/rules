@@ -12,27 +12,19 @@ export DH_VERBOSE=1
 export LANG=C
 export LC_ALL=C
 
-build: patch build-stamp
+#!/usr/bin/make -f
+# -*- makefile -*-
 
-build-stamp: 
-	dh_testdir
+%:
+	dh $@
 
-	touch build-stamp
+execute_after_dh_install override_dh_auto_install: PACKAGE := $(firstword $(shell dh_listpackages))
 
-clean: clean1 unpatch
+override_dh_auto_install:
+	dh_auto_install -- prefix=debian/$(PACKAGE)/usr
 
-clean1:
-	dh_testdir
-	dh_testroot
-	rm -f build-stamp configure-stamp
-
-	dh_clean 
-
-install: build
-	dh_testdir
-	dh_testroot
-	dh_prep
-	dh_installdirs
+execute_after_dh_install:
+	dh_install
 	./gcstar/install --text --prefix=$(CURDIR)/debian/gcstar/usr
 	install -D -m 0644 debian/gcstar/usr/share/gcstar/icons/gcstar_16x16.png \
 		debian/gcstar/usr/share/icons/hicolor/16x16/apps/gcstar.png
@@ -63,52 +55,6 @@ install: build
 	install -D -m 0644 gcstar/share/applications/gcstar.xml \
 		debian/gcstar/usr/share/mime/packages/gcstar.xml
 
-	#this is also in the copyright file
+        #this is also in the copyright file
 	-rm debian/gcstar/usr/share/gcstar/LICENSE
 
-	# Installing lintian overrides
-	for LINTIAN in debian/lintian/*; \
-	do \
-		install -D -m 644 $$LINTIAN debian/`basename $$LINTIAN`/usr/share/lintian/overrides/`basename $$LINTIAN` || exit 1; \
-	done
-
-
-# Build architecture-independent files here.
-binary-arch: build install
-# We have nothing to do by default.
-
-# Build architecture-dependent files here.
-binary-indep: build install patch
-	dh_testdir
-	dh_testroot
-	cp gcstar/CHANGELO* .
-	dh_installchangelogs CHANGELOG
-	cp gcstar/README* .
-	dh_installdocs
-	dh_installexamples
-	dh_install
-	dh_installmenu
-	dh_installman 
-	dh_link
-	dh_strip
-	dh_compress
-	dh_fixperms
-	dh_perl
-	dh_installdeb
-	dh_shlibdeps
-	dh_gencontrol
-	dh_md5sums
-	dh_builddeb
-
-patch: patch-stamp
-patch-stamp:
-	dpatch apply-all
-        #dpatch call-all -a=pkg-info >patch-stamp #I don't understand this one.
-	echo patched > patch-stamp
-
-unpatch:
-	dpatch deapply-all
-	rm -rf patch-stamp debian/patched
-
-binary: binary-indep binary-arch
-.PHONY: build clean binary-indep binary-arch binary install 

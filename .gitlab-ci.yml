@@ -73,7 +73,7 @@ debian_package:
     script:
         - echo "Start building Debian package"
         - apt update
-        - apt-get -y install git build-essential debhelper dpatch
+        - apt-get -y install git build-essential debhelper quilt
         - apt-get -y install perl
         - apt-get -y install libgtk3-perl
         - apt-get -y install libgtk3-simplelist-perl
@@ -91,7 +91,7 @@ debian_package:
         - chmod +x gcstar/install
         - dpkg-buildpackage -rfakeroot -b -nc -uc -us --no-sign
         - cd ..
-        - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file gcstar*.deb "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/1.8.0/gcstar_1.8.0_-ubuntu1_all.deb?select=package_file"'
+        - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file gcstar*.deb "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/1.8.0/gcstar_1.8.0_-debian_all.deb?select=package_file"'
         - ls -l
     artifacts:
         name: "debian_package"

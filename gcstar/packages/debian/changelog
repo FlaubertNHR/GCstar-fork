@@ -1,4 +1,4 @@
-gcstar (1.8.0-ubuntu1) focal; urgency=low
+gcstar (1.8.0-debian) unstable; urgency=low
 
   * Update to Gtk3 dependencies
 
