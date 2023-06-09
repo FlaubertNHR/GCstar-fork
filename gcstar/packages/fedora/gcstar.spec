@@ -1,5 +1,5 @@
 Name:		gcstar
-Version:    1.8.0
+Version:        1.8.0
 Release:	1%{?dist}
 Summary:	Personal collections manager
 
@@ -58,6 +58,19 @@ install -d %{buildroot}%{_prefix}/share/mime/packages
 ./install --prefix=%{buildroot}%{_prefix} --verbose --text --noclean
 
 %files
+%exclude    /usr/share/applications/mimeinfo.cache
+%exclude    /usr/share/mime/XMLnamespaces
+%exclude    /usr/share/mime/aliases
+%exclude    /usr/share/mime/generic-icons
+%exclude    /usr/share/mime/globs
+%exclude    /usr/share/mime/globs2
+%exclude    /usr/share/mime/icons
+%exclude    /usr/share/mime/magic
+%exclude    /usr/share/mime/mime.cache
+%exclude    /usr/share/mime/subclasses
+%exclude    /usr/share/mime/treemagic
+%exclude    /usr/share/mime/types
+%exclude    /usr/share/mime/version
 
 %doc
 

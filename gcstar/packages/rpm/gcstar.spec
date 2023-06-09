@@ -42,6 +42,19 @@ De nouveaux types de collections peuvent être ajoutés par les utilisateurs.
 /usr/share/mime/application/x-gcstar.xml
 /usr/share/mime/packages/gcstar.xml
 /usr/share/pixmaps/gcstar.png
+%exclude    /usr/share/applications/mimeinfo.cache
+%exclude    /usr/share/mime/XMLnamespaces
+%exclude    /usr/share/mime/aliases
+%exclude    /usr/share/mime/generic-icons
+%exclude    /usr/share/mime/globs
+%exclude    /usr/share/mime/globs2
+%exclude    /usr/share/mime/icons
+%exclude    /usr/share/mime/magic
+%exclude    /usr/share/mime/mime.cache
+%exclude    /usr/share/mime/subclasses
+%exclude    /usr/share/mime/treemagic
+%exclude    /usr/share/mime/types
+%exclude    /usr/share/mime/version
 %attr(0755,root,root) /usr/bin/gcstar
 
 %changelog
