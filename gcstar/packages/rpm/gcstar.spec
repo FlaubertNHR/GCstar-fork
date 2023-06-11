@@ -7,7 +7,51 @@ Release: 1
 Group: Applications/Databases
 License: GPLv2
 Source: gcstar-%{version}.tar.gz
-Requires: perl-Gtk3
+Requires:       perl
+Requires:       perl(DateTime::Format::Strptime)
+Requires:                  perl(Gtk3)
+Requires:                  perl(Gtk3::SimpleList)
+Requires:                  perl(JSON)
+Requires:                 perl(LWP::Protocol::https)
+Requires:                  perl(XML::Simple)
+Recommends:     perl(Archive::Tar)
+Recommends:     perl(Archive::Zip)
+Recommends:     perl(Compress::Zlib)
+Recommends:     perl(Date::Calc)
+Recommends:     perl(Digest::MD5)
+Recommends:     perl(GD)
+Recommends:     perl(GD::Graph)
+Recommends:     perl(GD::Text)
+Recommends:     perl(Image::ExifTool)
+Recommends:     perl(MIME::Base64)
+Recommends:     perl(MP3::Info)
+Recommends:     perl(MP3::Tag)
+Recommends:     perl(Net::FreeDB)
+Recommends:     perl(Ogg::Vorbis::Header::PurePerl)
+Recommends:     perl(Time::Piece)
+Provides:       perl(GCGraphicComponents::GCWidgets)
+Provides:       perl(GCGraphicComponents::GCBasicWidgets)
+Provides:   	perl(GCGraphicComponents::GCCustomWidgets)
+Provides:   	perl(GCGraphicComponents::GCPictureWidgets)
+Provides:   	perl(GCGraphicComponents::GCWidgets)
+Provides:   perl(Gtk3::Dialog)
+Provides:   perl(Gtk3::EventBox)
+Provides:   perl(Gtk3::Frame)
+Provides:   perl(Gtk3::Grid)
+Provides:   perl(Gtk3::HBox)
+Provides:   perl(Gtk3::MenuBar)
+Provides:   perl(Gtk3::MessageDialog)
+Provides:   perl(Gtk3::ScrolledWindow)
+Provides:   perl(Gtk3::Toolbar)
+Provides:   perl(Gtk3::TreeView)
+Provides:   perl(Gtk3::VBox)
+Provides:   perl(Gtk3::Window)
+Provides:            perl(GCGraphicComponents::GCDoubleLists)
+Provides:            perl(GCItemsLists::GCImageListComponents)
+Provides:            perl(GCItemsLists::GCImageLists)
+Provides:            perl(GCItemsLists::GCListOptions)
+Provides:            perl(GCItemsLists::GCTextLists)
+Provides:            perl(GCPlugins::GCfilms::GCThemoviedb)
 BuildRoot: %{_tmppath}/%{name}-root
 BuildArch: noarch
 URL: https://www.gitlab.com/Kerenoc/GCstar/tree/Gtk3
@@ -60,7 +104,7 @@ De nouveaux types de collections peuvent être ajoutés par les utilisateurs.
 %changelog
 * Mon Apr 03 2023 Kerenoc
   - Prepare 1.8.0 version
-* Wed Dec 09 2019 Kerenoc
+* Mon Dec 09 2019 Kerenoc
   - Fix build process
 * Tue Feb 08 2005 Tian <tian@c-sait.net>
   - Initial spec file created by autospec ver. 0.8 with rpm 3 compatibility
