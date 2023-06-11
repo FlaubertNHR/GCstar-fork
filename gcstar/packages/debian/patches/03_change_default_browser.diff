@@ -5,15 +5,16 @@
 ## DP: No description.
 
 @DPATCH@
-diff -urNad gcstar-1.2.0~/gcstar/lib/gcstar/GCOptions.pm gcstar-1.2.0/gcstar/lib/gcstar/GCOptions.pm
---- gcstar-1.2.0~/gcstar/lib/gcstar/GCOptions.pm	2007-08-18 14:41:14.000000000 +0200
-+++ gcstar-1.2.0/gcstar/lib/gcstar/GCOptions.pm	2007-09-08 22:33:51.000000000 +0200
-@@ -129,7 +129,7 @@
-                 autosave         => 1,
+Index: GCstar/gcstar/lib/gcstar/GCOptions.pm
+===================================================================
+--- GCstar.orig/gcstar/lib/gcstar/GCOptions.pm
++++ GCstar/gcstar/lib/gcstar/GCOptions.pm
+@@ -126,7 +126,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pic
+                 backup           => 0,
                  noautoload       => 0,
                  programs         => "system",
 -                browser          => "firefox",
 +                browser          => "x-www-browser",
                  player           => "mplayer",
                  audio            => "xmms",
-                 file             => "",
+                 imageEditor      => "gimp",
