@@ -21,6 +21,9 @@ Requires:	perl-Archive-Zip, perl-GDTextUtil
 Requires:	perl-MP3-Info, perl-Time-Piece, perl-Image-ExifTool, perl-JSON
 Requires:       perl-Gtk3-SimpleList, webp-pixbuf-loader
 
+%define __os_install_post %{nil}            # don't strip files
+%define _unpackaged_files_terminate_build 0 # allow unpackaged files 
+
 %description
 GCstar is an application for managing your personal collections.
 Detailed information on each item can be automatically retrieved
