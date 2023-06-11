@@ -7,13 +7,15 @@ Release: 1
 Group: Applications/Databases
 License: GPLv2
 Source: gcstar-%{version}.tar.gz
-Requires:       perl
-Requires:       perl(DateTime::Format::Strptime)
-Requires:                  perl(Gtk3)
-Requires:                  perl(Gtk3::SimpleList)
-Requires:                  perl(JSON)
-Requires:                 perl(LWP::Protocol::https)
-Requires:                  perl(XML::Simple)
+
+AutoReqProv:	no
+Requires:	perl
+Requires:	perl(DateTime::Format::Strptime)
+Requires:	perl(Gtk3)
+Requires:       perl(Gtk3::SimpleList)
+Requires:       perl(JSON)
+Requires:       perl(LWP::Protocol::https)
+Requires:       perl(XML::Simple)
 Recommends:     perl(Archive::Tar)
 Recommends:     perl(Archive::Zip)
 Recommends:     perl(Compress::Zlib)
@@ -29,32 +31,10 @@ Recommends:     perl(MP3::Tag)
 Recommends:     perl(Net::FreeDB)
 Recommends:     perl(Ogg::Vorbis::Header::PurePerl)
 Recommends:     perl(Time::Piece)
-Provides:       perl(GCGraphicComponents::GCWidgets)
-Provides:       perl(GCGraphicComponents::GCBasicWidgets)
-Provides:   	perl(GCGraphicComponents::GCCustomWidgets)
-Provides:   	perl(GCGraphicComponents::GCPictureWidgets)
-Provides:   	perl(GCGraphicComponents::GCWidgets)
-Provides:   perl(Gtk3::Dialog)
-Provides:   perl(Gtk3::EventBox)
-Provides:   perl(Gtk3::Frame)
-Provides:   perl(Gtk3::Grid)
-Provides:   perl(Gtk3::HBox)
-Provides:   perl(Gtk3::MenuBar)
-Provides:   perl(Gtk3::MessageDialog)
-Provides:   perl(Gtk3::ScrolledWindow)
-Provides:   perl(Gtk3::Toolbar)
-Provides:   perl(Gtk3::TreeView)
-Provides:   perl(Gtk3::VBox)
-Provides:   perl(Gtk3::Window)
-Provides:            perl(GCGraphicComponents::GCDoubleLists)
-Provides:            perl(GCItemsLists::GCImageListComponents)
-Provides:            perl(GCItemsLists::GCImageLists)
-Provides:            perl(GCItemsLists::GCListOptions)
-Provides:            perl(GCItemsLists::GCTextLists)
-Provides:            perl(GCPlugins::GCfilms::GCThemoviedb)
+
 BuildRoot: %{_tmppath}/%{name}-root
 BuildArch: noarch
-URL: https://www.gitlab.com/Kerenoc/GCstar/tree/Gtk3
+URL: https://www.gitlab.com/GCstar/GCstar
 
 %description
 GCstar - Application for managing your personal collections (books, films, games...).
@@ -102,6 +82,8 @@ De nouveaux types de collections peuvent être ajoutés par les utilisateurs.
 %attr(0755,root,root) /usr/bin/gcstar
 
 %changelog
+* Sat Jun 10 2023 Kerenoc
+  - RPM package for 1.8.0
 * Mon Apr 03 2023 Kerenoc
   - Prepare 1.8.0 version
 * Mon Dec 09 2019 Kerenoc

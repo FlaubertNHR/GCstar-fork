@@ -12,6 +12,7 @@ BuildArch:	noarch
 Patch0:		patch-install
 Patch1:		patch-gcstar
 
+AutoReqProv:	no
 Requires:	perl-interpreter, perl-Gtk3, perl-HTML-Parser, perl-libwww-perl
 Requires:	perl-LWP-Protocol-https, perl-Date-Calc, perl-GDGraph
 Requires:	perl-DateTime-Format-Strptime, perl-XML-Parser
@@ -19,29 +20,6 @@ Requires:	perl-XML-Simple, perl-GDGraph, perl-Archive-Tar
 Requires:	perl-Archive-Zip, perl-GDTextUtil
 Requires:	perl-MP3-Info, perl-Time-Piece, perl-Image-ExifTool, perl-JSON
 Requires:       perl-Gtk3-SimpleList, webp-pixbuf-loader
-Provides:       perl(GCGraphicComponents::GCWidgets)
-Provides:       perl(GCGraphicComponents::GCBasicWidgets)
-Provides:   	perl(GCGraphicComponents::GCCustomWidgets)
-Provides:   	perl(GCGraphicComponents::GCPictureWidgets)
-Provides:   	perl(GCGraphicComponents::GCWidgets)
-Provides:   	perl(Gtk3::Dialog)
-Provides:   	perl(Gtk3::EventBox)
-Provides:   	perl(Gtk3::Frame)
-Provides:   	perl(Gtk3::Grid)
-Provides:   	perl(Gtk3::HBox)
-Provides:   	perl(Gtk3::MenuBar)
-Provides:   	perl(Gtk3::MessageDialog)
-Provides:   	perl(Gtk3::ScrolledWindow)
-Provides:   	perl(Gtk3::Toolbar)
-Provides:   	perl(Gtk3::TreeView)
-Provides:   	perl(Gtk3::VBox)
-Provides:   	perl(Gtk3::Window)
-Provides:       perl(GCGraphicComponents::GCDoubleLists)
-Provides:       perl(GCItemsLists::GCImageListComponents)
-Provides:       perl(GCItemsLists::GCImageLists)
-Provides:       perl(GCItemsLists::GCListOptions)
-Provides:       perl(GCItemsLists::GCTextLists)
-Provides:       perl(GCPlugins::GCfilms::GCThemoviedb)
 
 %description
 GCstar is an application for managing your personal collections.
