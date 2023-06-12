@@ -23,7 +23,7 @@ digests:
         paths:
         - list_file_digests.txt
 
-linux_packages:
+old_linux_packages:
     stage: build
     when: manual
     script:
@@ -65,14 +65,14 @@ linux_packages:
     after_script:
         - ls -l dist
     
-debian_package:
+linux_packages:
     stage: build
     image: bitnami/minideb:latest
     when: manual
     script:
         - echo "Start building Debian package"
         - apt update
-        - apt-get -y install git build-essential debhelper quilt
+        - apt-get -y install git build-essential debhelper quilt rpm
         - apt-get -y install perl
         - apt-get -y install libgtk3-perl
         - apt-get -y install libgtk3-simplelist-perl
@@ -88,20 +88,32 @@ debian_package:
         - export version=$(grep "my  *\$VERSION *=" gcstar/bin/gcstar | sed "s/.*'\(.*\)';.*/\1/")
         - echo "version=$version"
         - chmod +x gcstar/install
+        # generate DEB package
         - dpkg-buildpackage -rfakeroot -b -nc -uc -us --no-sign
+        - mv ../*.deb .
+        # generate RPM package
+        - mkdir -p RPM/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
+        - tar cfz RPM/SOURCES/GCstar-v1.8.0.tar.gz gcstar
+        - ls -l RPM/SOURCES
+        - cp gcstar/packages/rpm/gcstar.spec RPM/SPECS
+        - cd RPM
+        - rpmbuild --define "_topdir `pwd`" -v -ba SPECS/gcstar.spec
+        - cp RPMS/noarch/*.rpm ..
         - cd ..
         - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file gcstar*.deb "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/1.8.0/gcstar_1.8.0_-debian_all.deb?select=package_file"'
+        - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file gcstar*.rpm "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/1.8.0/gcstar_1.8.0-1.noarch.rpm?select=package_file"'
         - ls -l
     artifacts:
-        name: "debian_package"
+        name: "linux_packages"
         paths:
         - gcstar*.deb
+        - gcstar*.rpm
 
 debian_package_test:
     stage: test
     image: bitnami/minideb:latest
     needs:
-        - debian_package
+        - linux_packages
     when: manual
     script:
         - ls -l gcstar*.deb
