@@ -6,7 +6,7 @@ Summary:	Personal collections manager
 Group:		Applications/Internet
 License:	GPLv2+
 URL:		https://gitlab.com/GCstar/GCstar
-Source:		gcstar-%{version}.tar.gz
+Source:		GCstar-v%{version}.tar.gz
 BuildArch:	noarch
 
 Patch0:		patch-install

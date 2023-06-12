@@ -6,7 +6,7 @@ Version: 1.8.0
 Release: 1
 Group: Applications/Databases
 License: GPLv2
-Source: gcstar-%{version}.tar.gz
+Source: GCstar-v%{version}.tar.gz
 
 AutoReqProv:	no
 Requires:	perl
