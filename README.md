@@ -23,7 +23,7 @@ This repository was created directly from the SVN repo using **git-svn**, trying
 
 ## Documentation
 
-As the original documentation is now unavailable, a [new version](https://gcstar.gitlab.io/gcstar_docs) was initiated in the [GCstar_Docs](https://gitlab.com/GCstar/gcstar_docs) Gitlab repository but it's still in an early and incomplete stage. Up to recently, there was also a [discussion forum](http://forums.gcstar.org/) but it closed in 2022 for security reasons. Support may now be found in a dedicated [Discord server](https://discord.gg/W44WD8B2GR) or by creating [an issue](https://gitlab.com/GCstar/GCstar/-/issues/new) on Gitlab.
+As the original documentation is now unavailable, a [new version](https://gcstar.gitlab.io/gcstar_docs) was initiated in the [GCstar_Docs](https://gitlab.com/GCstar/gcstar_docs) Gitlab repository but it's still in an early and incomplete stage. Meanwhile, you can [browse the old documentation from the wayback machine](http://web.archive.org/web/20190816082148/http://wiki.gcstar.org/en). Up to recently, there was also a [discussion forum](http://forums.gcstar.org/) but it closed in 2022 for security reasons. Support may now be found in a dedicated [Discord server](https://discord.gg/W44WD8B2GR) or by creating [an issue](https://gitlab.com/GCstar/GCstar/-/issues/new) on Gitlab.
  
 ## Installation
 
@@ -63,7 +63,8 @@ Ce dépôt a été créé à partir de la source SVN en utilisant **git-svn**, e
 
 ## Documentation
 
-Comme la documentation d'origine est actuellement indisponible, une [nouvelle version](https://gcstar.gitlab.io/gcstar_docs) a été initialisée dans le dépôt Gitlab [GCstar_Docs](https://gitlab.com/GCstar/gcstar_docs) mais elle est encore très incomplète. Jusqu'en 2022, il existait un [forum de discussion](http://forums.gcstar.org/) mais il a été fermé pour des raisons de sécurité. De l'aide sur GCstar peut être obtenue sur un [serveur Discord dédié](https://discord.gg/W44WD8B2GR) ou en crééant une [issue](https://gitlab.com/GCstar/GCstar/-/issues/new) sur Gitlab.
+Comme la documentation d'origine est actuellement indisponible, une [nouvelle version](https://gcstar.gitlab.io/gcstar_docs) a été initialisée dans le dépôt Gitlab [GCstar_Docs](https://gitlab.com/GCstar/gcstar_docs) mais elle est encore très incomplète. En attendant, vous pouvez [consulter l'ancienne documentation grâce à la Wayback Machine](http://web.archive.org/web/20191204060621/http://wiki.gcstar.org/fr).
+Jusqu'en 2022, il existait un [forum de discussion](http://forums.gcstar.org/) mais il a été fermé pour des raisons de sécurité. De l'aide sur GCstar peut être obtenue sur un [serveur Discord dédié](https://discord.gg/W44WD8B2GR) ou en crééant une [issue](https://gitlab.com/GCstar/GCstar/-/issues/new) sur Gitlab.
 
 ## Installation
 
