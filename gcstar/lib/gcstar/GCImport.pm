@@ -22,6 +22,8 @@ package GCImport;
 #
 ###################################################
 
+use strict;
+
 use File::Basename;
 use GCUtils 'glob';
 
