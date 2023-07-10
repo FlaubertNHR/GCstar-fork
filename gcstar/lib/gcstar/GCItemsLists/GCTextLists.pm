@@ -824,6 +824,7 @@ use Gtk3;
         {
             my $title = $parent->{model}->{fieldsInfo}->{$field}->{displayed};
 
+            last if (! $title);
             my $renderer;
             my $attribute;
             if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
