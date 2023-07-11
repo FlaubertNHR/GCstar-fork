@@ -227,13 +227,13 @@ use GCExportImport;
     {
         my ($self, $model) = @_;
         # Preload the model into the factory cache
-        $self->{modelsFactory}->getModel($model);
+        $self->{modelsFactory}->getModel($model,1);
     }
 
     sub setCurrentModel
     {
         my ($self, $model) = @_;
-        $self->{model} = $self->{modelsFactory}->getModel($model);
+        $self->{model} = $self->{modelsFactory}->getModel($model,1);
     }
 
     sub setCurrentModelFromInline

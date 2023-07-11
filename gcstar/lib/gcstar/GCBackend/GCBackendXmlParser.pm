@@ -268,7 +268,7 @@ use GCBackend::GCBackendXmlCommon;
                     if $globalSplash;
                 if ($attrs{type} eq 'inline')
                 {
-                    $isInline = 0;
+                    $isInline = 1;
                 }
                 else
                 {

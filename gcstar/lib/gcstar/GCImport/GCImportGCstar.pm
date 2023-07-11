@@ -84,6 +84,13 @@ use GCImport::GCImportBase;
         return "";
     }
 
+    sub addFieldsToDefaultModel
+    {
+        my ($self, $inlineModel) = @_;
+        my $model = GCModelLoader->newFromInline($self, {inlineModel => $inlineModel, defaultModifier => 1});
+        $self->{model}->addFields($model);
+    }
+
     sub getItemsArray
     {
         my ($self, $file) = @_;

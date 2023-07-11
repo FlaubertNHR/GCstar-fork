@@ -83,14 +83,17 @@ our $linkNameSeparator = '##';
         $self->{random} = $self->{collection}->{random}->{filter};
         
         my $lang = exists $self->{collection}->{lang} ? $self->{collection}->{lang} : "GCgeneric";
-        my $langName = $self->{parent}->{options}->lang;
+        my $langName;
+        eval {
+            $langName = $self->{parent}->{options}->lang;
+        };
         my %tmpLang;
 
         # The string should be splitted to avoid considering some scopped variables
         eval "use GCLang::$langName"."::GCModels::$lang\n";
         eval "%tmpLang = %GCLang::$langName"."::GCModels::".$lang."::lang";
         $self->{lang} = \%tmpLang;
-        
+
         $self->loadPreferences;
         #$self->checkMaster;
         $self->addDefaultFields;
@@ -631,10 +634,11 @@ our $linkNameSeparator = '##';
         }
 
         # initFields part
-        foreach(@{$model->{fieldsNames}})
+        foreach my $field(@{$model->{fieldsNames}})
         {
-            push @{$self->{fieldsNames}}, $_;
-            $self->{fieldsInfo}->{$_} = $model->{fieldsInfo}->{$_};
+            push @{$self->{fieldsNames}}, $field
+                if ( ! grep( /^$field$/, @{$self->{fieldsNames}}));
+            $self->{fieldsInfo}->{$field} = $model->{fieldsInfo}->{$field};
         }
         push @{$self->{fieldsHistory}}, @{$model->{fieldsHistory}};
         push @{$self->{fieldsNotNull}}, @{$model->{fieldsNotNull}};
@@ -1751,7 +1755,7 @@ our $linkNameSeparator = '##';
 
     sub getModel
     {
-        my ($self, $name) = @_;
+        my ($self, $name, $isImporting) = @_;
 
         my $suffix = $self->{modelsSuffix};
         (my $cacheId = $name) =~ s/$suffix$//;
@@ -1771,7 +1775,7 @@ our $linkNameSeparator = '##';
         }
         # Clean it if user added some fields
         $self->{cache}->{$cacheId}->removeAddedFields
-            if $self->{cache}->{$cacheId};
+            if ($self->{cache}->{$cacheId} && ! $isImporting);
         return $self->{cache}->{$cacheId};
     }
 
