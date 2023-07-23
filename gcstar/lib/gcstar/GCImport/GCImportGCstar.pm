@@ -89,6 +89,7 @@ use GCImport::GCImportBase;
         my ($self, $inlineModel) = @_;
         my $model = GCModelLoader->newFromInline($self, {inlineModel => $inlineModel, defaultModifier => 1});
         $self->{model}->addFields($model);
+        $self->{options}->{parent}->notifyModelChange;
     }
 
     sub getItemsArray

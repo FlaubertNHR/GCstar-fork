@@ -670,7 +670,11 @@ our $linkNameSeparator = '##';
                     return undef;
                 }
                 $self->{formNotebook} = getNotebook($self->{panels}->{$_});
-                push @{$self->{formNotebook}->{item}}, @{$model->{panels}->{$_}->{item}};
+
+                my $title = $model->{panels}->{$_}->{item}[0]->{title};
+                my $result =  grep {$_->{title} eq "$title"} @{$self->{formNotebook}->{item}};
+                push @{$self->{formNotebook}->{item}}, @{$model->{panels}->{$_}->{item}}
+                    if ! $result;
             }
             else
             {

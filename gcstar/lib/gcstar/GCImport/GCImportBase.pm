@@ -191,6 +191,7 @@ use GCExportImport;
             }
         }
         $options->{parent}->{items}->unselect;
+        $options->{parent}->{items}->reloadList;
         $self->{options}->{parent}->restoreCursor;
         
         $options->{parent}->checkPanelVisibility;
