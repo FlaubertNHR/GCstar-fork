@@ -50,7 +50,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingList} && $self->{pass} eq 1)
         {
-            if ($tagname eq "table" && $attr->{class} eq "findList")
+            if ($tagname eq "div" && $attr->{class} =~/item__c/)
             {
                 $self->{parsingBegun} = 1;
             }
@@ -85,6 +85,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{"inside$key"} = 0;
                     $self->{"inside$key"} = 1 if ($attr->{"data-testid"} =~ /$value/);
                 }
+                $self->{insideTitle} = 1 if ($attr->{"data-testid"} =~ /pageTitle/);
                 $self->{isSerie} ||= $self->{insideSerie};
             }
             elsif ($tagname eq "meta")
@@ -245,9 +246,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{isInfo} = 1;
                 return;
             }
-            if ($self->{isInfo})
+            if ($self->{isInfo} && $origtext =~ /^(\d+)/)
             {
-                if ($self->{pluginType} eq 'films' || $origtext =~ m/TV.*Series/)
+                if ($self->{pluginType} eq 'films' || $origtext =~ m/TV.*Series/ || ($origtext !~ m/^(\d+)$/))
                 {
                     $self->{itemIdx}++;
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{url};
@@ -255,9 +256,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
                     $self->{alreadyListed}->{$self->{url}} = 1;
 
-                    $self->{itemsList}[$self->{itemIdx}]->{date} = $1 if $origtext =~ m|\(([0-9]*)(/I+)?\)|;
-                    $origtext =~ s/\(\d+\)\s*//;
-                    $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{title}." ".$origtext;
+                    $self->{itemsList}[$self->{itemIdx}]->{date} = $1 if $origtext =~ m|\(\d+\).*|;
+                    $self->{itemsList}[$self->{itemIdx}]->{date} = $origtext;
+                    $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{title};
                     $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $self->{itemsList}[$self->{itemIdx}]->{date};
                 }
                 $self->{isInfo} = 0;
@@ -491,6 +492,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         if ($self->{parsingList})
         {
             $self->{alreadyListed} = {};
+            $self->{synopsisSerie} = "";
             foreach (@{$self->{serieFields}})
             {
                     $self->{$_} = undef;
@@ -519,7 +521,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
-        return "http://www.imdb.com/find?s=tt&q=$word";
+        return "https://www.imdb.com/find/?q=$word&s=tt&ref_=fn_tt_ex";
     }
 
     sub getItemUrl
