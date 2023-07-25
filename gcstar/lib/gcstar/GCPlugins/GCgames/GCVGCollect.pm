@@ -47,8 +47,12 @@ use GCPlugins::GCgames::GCgamesCommon;
         };
 
         $self->{'fieldsMapping'} = {
+            'Barcode:'         => 'ean',
+            'Box Text:'        => 'description',
+            'Description:'     => 'description',
             'Developer(s):'    => 'developer',
             'Genre:'           => 'genre',
+            'Item Number:'     => 'serialnumber',
             'Platform:'        => 'platform',
             'Publisher(s):'    => 'editor',
             'Release Date:'    => 'released',
@@ -89,7 +93,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return 'https://vgcollect.com/search/'. $word .'/';
+        return 'https://vgcollect.com/search/advanced/no-filter/%22'. $word .'%22/no-filter/0/ALL/ALL/ALL/ALL/no-filter/no-filter/no-filter/';
     }
 
     sub getItemUrl
@@ -122,32 +126,67 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             if ($tag eq 'div')
             {
-                $self->{'insideItem'}++
-                    if $self->{'insideItem'};
+                # Parsing pagination
+                if (exists $attr->{'class'} && $attr->{'class'} =~ 'paginate')
+                {
+                    $self->{'insidePagination'} = 1;
+                    $self->{'grabNextPage'}     = 0;
+                    $self->{'nextUrl'}          = '';
+                }
 
-                if (exists $attr->{'class'} && $attr->{'class'} eq 'item')
+                # Parsing items
+                elsif (exists $attr->{'class'} && $attr->{'class'} eq 'item')
                 {
                     $self->{'insideItem'}     = 1;
                     $self->{'currentItem'}    = {};
                     $self->{'currentElement'} = '';
 
                 }
-                elsif (exists $attr->{'class'} && $attr->{'class'} =~ /item-(platform|name|)/)
+                elsif ($self->{'insideItem'})
                 {
-                    $self->{'currentElement'} = $1;
+                    $self->{'insideItem'}++;
+                    if (exists $attr->{'class'} && $attr->{'class'} =~ /item-(platform|name)/)
+                    {
+                        $self->{'currentElement'} = $1;
+                    }
                 }
             }
-            elsif ($tag eq 'a' && $self->{'insideItem'} && $self->{'currentElement'} eq 'name')
+            elsif ($tag eq 'a')
             {
-                $self->{'currentItem'}->{'url'} = $attr->{'href'}
-                    unless $self->{'currentItem'}->{'url'};
+                # Parsing pagination
+                if (exists $attr->{'class'} && $attr->{'class'} eq 'active')
+                {
+                    $self->{'grabNextPage'} = 1;
+                }
+                elsif ($self->{'grabNextPage'})
+                {
+                    $self->{'insidePagination'} = 0;
+                    $self->{'grabNextPage'}     = 0;
+                    $self->{'nextUrl'}          = $attr->{'href'}
+                        unless $self->{'nextUrl'};
+                }
+
+                # Parsing items
+                elsif ($self->{'insideItem'} && $self->{'currentElement'} eq 'name')
+                {
+                    $self->{'currentItem'}->{'url'} = $attr->{'href'}
+                        unless $self->{'currentItem'}->{'url'};
+                }
             }
         }
         else
         {
-            if ($tag eq 'div')
+            if ($tag eq 'h2' && exists $self->{'insideHeader'} && $self->{'insideHeader'})
             {
-                if (exists $attr->{'class'} && $attr->{'class'} =~ /tab-pane/ && exists $attr->{'id'})
+                $self->{'pickGameName'} = 1;
+            }
+            elsif ($tag eq 'div')
+            {
+                if (exists $attr->{'class'} && $attr->{'class'} =~ /item-header/)
+                {
+                    $self->{'insideHeader'} = 1;
+                }
+                elsif (exists $attr->{'class'} && $attr->{'class'} =~ /tab-pane/ && exists $attr->{'id'})
                 {
                     $self->{'currentTab'} = $attr->{'id'};
                 }
@@ -191,16 +230,9 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my ($self, $text) = @_;
 
-        # trying several date format to normalize it (taken from GCGameSpot plugin)
-        my $date = GCUtils::strToTime((lc $text),"%B %e %Y",$self->getLang());
-        $date = GCUtils::strToTime($date,"%b %e %Y",$self->getLang());
-        $date = GCUtils::strToTime($date,"%B %Y", $self->getLang());
-        $date = GCUtils::strToTime($date,"%B %Y",$self->getLang());
-        $date = GCUtils::strToTime($date,"%b %Y",$self->getLang());
-        #$date = GCUtils::strToTime($date,"%Y",$self->getLang())
-        #    if (! ($date =~ m|/|));
-        $date = GCUtils::strToTime($date,"%Y",$self->getLang())
-                if (! ($date =~ m|/|));
+        my (@dateElements) = split(/\s+/, lc($text));
+        my $dateAsText = join(" ", @dateElements);
+        my $date = GCUtils::strToTime($dateAsText, "%B %e %Y", $self->getLang());
 
         return $date;
     }
@@ -228,7 +260,15 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         else
         {
-            if (exists $self->{'currentFieldDepth'})
+            if (exists $self->{'pickGameName'} && $self->{'pickGameName'})
+            {
+                my $info = $self->{'curInfo'};
+                $info->{'name'} = $text
+                    if $text && $text ne 'NA';
+                delete $self->{'pickGameName'};
+                delete $self->{'insideHeader'};
+            }
+            elsif (exists $self->{'currentFieldDepth'})
             {
                 if ($self->{'currentFieldDepth'} == 1 && !exists $self->{'currentField'})
                 {
@@ -241,13 +281,45 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     if (exists $self->{'currentField'} && $self->{'currentField'} ne '')
                     {
-                        my $field = $self->{'currentField'};
-                        my $info  = $self->{'curInfo'};
+                        if ($text && $text ne 'NA')
+                        {
+                            my $field = $self->{'currentField'};
+                            my $info  = $self->{'curInfo'};
 
-                        $text = $self->_normalizeDate($text)
-                            if $field eq 'released';
-
-                        $info->{$field} = $text;
+                            if ($field eq 'released')
+                            {
+                                my $releaseDate = $self->_normalizeDate($text);
+                                $info->{$field} = $releaseDate;
+                            }
+                            elsif ($field eq 'platform')
+                            {
+                                if ($text =~ /(.+) \[(\w+)\]/)
+                                {
+                                    $info->{'platform'} = $1;
+                                    $info->{'region'}   = $2
+                                        if $2 ne 'NA';
+                                }
+                                else
+                                {
+                                    $info->{'platform'} = $text;
+                                }
+                            }
+                            elsif ($field eq 'description')
+                            {
+                                print("DESC: $text\n");
+                                my $currentDescription = $info->{'description'};
+                                if ($currentDescription) {
+                                    $currentDescription .= "\n";
+                                }
+                                $currentDescription .= $text;
+                                $info->{'description'} = $currentDescription;
+                            }
+                            else
+                            {
+                                $info->{$field} = $text
+                                    if $field and $text;
+                            }
+                        }
                     }
 
                     delete $self->{'currentField'};
@@ -262,24 +334,32 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         if ($self->{parsingList})
         {
-            if ($tag eq 'div' && $self->{'insideItem'})
+            if ($tag eq 'div')
             {
-                if ($self->{'insideItem'} == 1)
+                if ($self->{'insidePagination'})
                 {
-                    push @{$self->{itemsList}}, $self->{'currentItem'};
-                    $self->{'insideItem'}  = 0;
-                    $self->{'itemIdx'}     = scalar @{$self->{itemsList}} - 1;
-                    $self->{'currentItem'} = {};
+                    $self->{'insidePagination'}--;
                 }
-                else
+                elsif ($self->{'insideItem'})
                 {
                     $self->{'insideItem'}--;
+                    if (!$self->{'insideItem'})
+                    {
+                        push @{$self->{itemsList}}, $self->{'currentItem'};
+                        $self->{'itemIdx'}     = scalar @{$self->{itemsList}} - 1;
+                        $self->{'currentItem'} = {};
+                    }
                 }
             }
         }
         else
         {
-            if ($tag eq 'div')
+            if ($tag eq 'html')
+            {
+                my $info = $self->{'curInfo'};
+                delete $info->{''};
+            }
+            elsif ($tag eq 'div')
             {
                 if ($self->{'currentTab'})
                 {
