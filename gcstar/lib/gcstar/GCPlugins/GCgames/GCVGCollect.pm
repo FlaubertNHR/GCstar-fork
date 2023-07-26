@@ -383,9 +383,11 @@ use GCPlugins::GCgames::GCgamesCommon;
                     }
                 }
             }
+            elsif ($tag eq 'tr' && $self->{'currentFieldDepth'}) {
+                delete $self->{'currentFieldDepth'};
+            }
         }
     }
 }
 
 1;
-
