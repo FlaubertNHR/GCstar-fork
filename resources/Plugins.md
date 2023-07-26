@@ -174,6 +174,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | MobyGames     | EN   | TPF            | ok     |         |
 | JeuxVideoFr   | FR   | Tian           | nok    | some pages are broken |
 | NextGames     | IT   | TPF            | nok    | site moved to videogames.it |
+| VGCollect     | EN   | Gimont         | ok     |         |
 | ~~Alapage~~   | FR   | TPF            | ko     |         |
 | ~~DicoDuNet~~ | FR   | TPF            | ko     |         |
 | ~~Ludus~~     | IT   | TPF            | ko     |         |

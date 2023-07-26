@@ -1,4 +1,14 @@
 --------------------------------------------------------------------------------
+
+1.8.1
+
+   * Plugins
+       - New videogames plugin for VGCollect thanks to Giacomo Monatgner
+
+   * Bug fixes
+       - Problems opening or importing user extended collections
+
+--------------------------------------------------------------------------------
 1.8.0
 
     * Release based Gtk3 as the default version (main Gitlab branch)

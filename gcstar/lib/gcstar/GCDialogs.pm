@@ -225,7 +225,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
         $self->{about}->set_comments($parent->{lang}->{AboutDesc});
         $self->{about}->set_version($version);
         $self->{about}->set_authors(\@authors);
-        $self->{about}->set_documenters(['Christian Jodar (Tian)','http://www.gcstar.org/']);
+        $self->{about}->set_documenters(['Christian Jodar (Tian)','https://gcstar.gitlab.io/gcstar_docs/en/credits/']);
         $self->{about}->set_artists([$parent->{lang}->{AboutDesign}]);
         $self->{about}->set_copyright($parent->{lang}->{AboutLicense});
         $self->{about}->set_license($license);
