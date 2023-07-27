@@ -67,6 +67,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub preProcess
     {
         my ($self, $html) = @_;
+        $self->{'searchingResults'} = 1;
         return $html;
     }
 
@@ -122,6 +123,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my ($self, $tag, $attr) = @_;
 
+        return if ! $self->{'searchingResults'};
         if ($self->{parsingList})
         {
             if ($tag eq 'div')
@@ -150,6 +152,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                         $self->{'currentElement'} = $1;
                     }
                 }
+            }
+            elsif ($tag eq 'h2')
+            {
+                $self->{'searchingResults'} = 2;
             }
             elsif ($tag eq 'a')
             {
@@ -242,7 +248,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         my ($self, $text) = @_;
 
         $text = $self->_trim($text);
-        return if ! $text;
+        return if ! $text || ! $self->{'searchingResults'};
 
         if ($self->{parsingList})
         {
@@ -256,6 +262,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                         $self->{'currentItem'}->{$fieldName} = $text;
                     }
                 }
+            }
+            elsif ($self->{'searchingResults'} eq 2)
+            {
+                $self->{'searchingResults'} = ($text =~ m/^0 result/) ? 0 : 3;
             }
         }
         else
