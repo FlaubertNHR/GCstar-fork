@@ -242,13 +242,13 @@ use GCPlugins::GCgames::GCgamesCommon;
         my ($self, $text) = @_;
 
         $text = $self->_trim($text);
+        return if ! $text;
 
         if ($self->{parsingList})
         {
             if ($self->{'insideItem'})
             {
-
-                if ($text ne '' && $self->{'currentElement'})
+                if ($self->{'currentElement'})
                 {
                     my $fieldName = $self->{'currentElement'};
                     if (!exists $self->{'currentItem'}->{$fieldName})
@@ -264,7 +264,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 my $info = $self->{'curInfo'};
                 $info->{'name'} = $text
-                    if $text && $text ne 'NA';
+                    if $text ne 'NA';
                 delete $self->{'pickGameName'};
                 delete $self->{'insideHeader'};
             }
@@ -281,7 +281,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     if (exists $self->{'currentField'} && $self->{'currentField'} ne '')
                     {
-                        if ($text && $text ne 'NA')
+                        if ($text ne 'NA')
                         {
                             my $field = $self->{'currentField'};
                             my $info  = $self->{'curInfo'};
@@ -317,7 +317,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                             else
                             {
                                 $info->{$field} = $text
-                                    if $field and $text;
+                                    if $field;
                             }
                         }
                     }
