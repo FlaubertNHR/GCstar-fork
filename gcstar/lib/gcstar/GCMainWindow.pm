@@ -1338,7 +1338,7 @@ use Gtk3;
             my $picUrl = $picInfo;
             my $cleanPicUrl = $picUrl;
             $cleanPicUrl =~ s/\?.*//;
-            my ($name,$path,$suffix) = fileparse($cleanPicUrl, "\.gif", "\.jpg", "\.jpeg", "\.png");
+            my ($name,$path,$suffix) = fileparse($cleanPicUrl, "\.gif", "\.jpg", "\.jpeg", "\.png", "\.webp");
             $suffix ||= $self->{defaultPictureSuffix};
             my $picture = $self->getUniqueImageFileName($suffix, $title);
 
