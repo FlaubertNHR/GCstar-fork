@@ -176,14 +176,14 @@ name="GCgames">
 				label="Manual"
 				init="1"
 				group="details"
-                                notnull="true"
+                notnull="true"
 				imported="false"/>
 		<field value="exclusive"
 				type="yesno"
 				label="Exclusive"
 				init="0"
 				group="details"
-                                notnull="true"
+                notnull="true"
 				imported="true"/>
 		<field value="added"
 				type="date"
@@ -291,7 +291,6 @@ name="GCgames">
 				imported="true"/>
 	</fields>
 
-	
 	<filters>
 		<group label="General">
 			<filter field="name" comparison="contain"/>
@@ -330,12 +329,13 @@ name="GCgames">
 							<item type="value" for="developer" row="3" col="1"/>
 							<item type="label" for="released" row="4" col="0"/>
 							<item type="value" for="released" row="4" col="1"/>
-							<item type="expander" title="Genre" collapsed="%genre%" row="5" col="0" colspan="2">
-								<item type="value" for="genre"/>
-							</item>
 						</item>
+
 					</item>
-					<item type="box" expand="true">
+                    <item type="expander" title="Genre" collapsed="%genre%">
+                        <item type="value" for="genre" />
+                    </item>
+                    <item type="box" expand="true">
 						<item type="label" for="description"/>
 						<item type="value" for="description" expand="true"/>
 					</item>
