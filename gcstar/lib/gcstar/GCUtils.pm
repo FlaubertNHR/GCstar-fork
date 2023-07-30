@@ -825,8 +825,9 @@ sub DateTimeFormatStrToTime
     # if optional parameter $lang is set, use it for the input format    
     $lang = $lang // $ENV{LANG};
     $lang =~ s/^DE$/de-DE/; # prevent conversion to nds-DE
-    $date =~ s/[\,]//;
+    $date =~ s/,//g;
     $date =~ s/Sept /Sep /; # bad Amazon dates
+    $date =~ s/(\d)(st|nd|th) /$1 /; # MobyGames
     
     eval {
         my $dt = new DateTime::Format::Strptime(
