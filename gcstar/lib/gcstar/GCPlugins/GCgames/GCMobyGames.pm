@@ -132,7 +132,10 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isSectionTips} = 0;
             }
-
+            elsif ($tagname eq 'h2')
+            {
+                $self->{tip_wait} = 1;
+            }
         }
         else
         {
@@ -146,14 +149,11 @@ use GCPlugins::GCgames::GCgamesCommon;
                     {
                         $self->{isRating} = 1;
                     }
-
-                    if ($self->{curInfo}->{genre})
+                    elsif ($self->{curInfo}->{genre} && $self->{isGenre})
                     {
                         $self->{isGenre} = 0;
                     }
-
-
-                    if ($attr->{id} eq 'description-text')
+                    elsif ($attr->{id} eq 'description-text')
                     {
                         $self->{isDescription} = 2;
                     }
@@ -211,7 +211,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                         $found = index($covers,'src="',$found);
                         if ( $found >= 0 )
                         {
-                        	my $foundEnd = index($covers,'"',$found+5);
+                            my $foundEnd = index($covers,'"',$found+5);
                             $covers = substr($covers, $found+5, $foundEnd-5-$found);
                             $self->{curInfo}->{backpic} = $self->normUrl($covers);
                             $self->{curInfo}->{backpic} =~ s|/s/|/l/|
@@ -222,9 +222,9 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif ($tagname eq 'html')
             {
-                my $html = $self->loadPage($self->{curInfo}->{$self->{urlField}}.'/techinfo', 0, 1);
-                my $player_offline = $self->extractPlayer($html, "Number&nbsp;of Players: Offline" );
-                my $player_online = $self->extractPlayer($html, "Number&nbsp;of Players: Online" );
+                my $html = $self->loadPage($self->{loadedUrl}.'specs', 0, 1);
+                my $player_offline = $self->extractPlayer($html, "Number&nbsp;of Offline Players" );
+                my $player_online = $self->extractPlayer($html, "Number&nbsp;of Online Players" );
                 my $player_total = $self->extractPlayer($html, "Number&nbsp;of Players Supported" );
 
                 if ($player_total)
@@ -250,9 +250,9 @@ use GCPlugins::GCgames::GCgamesCommon;
                     }
                 }
 
-                $html = $self->loadPage($self->{curInfo}->{$self->{urlField}}.'/screenshots', 0, 1);
+                $html = $self->loadPage($self->{loadedUrl}.'screenshots', 0, 1);
                 my $screen = 1;
-                while ($html =~ m|src="(/images/shots/[^"]*?)"|g)
+                while ($html =~ m|src="(https://cdn.mobygames[^"]*?)"|g)
                 {
                     $self->{curInfo}->{'screenshot'.$screen} = $self->normUrl($1);
                     $self->{curInfo}->{'screenshot'.$screen} =~ s|/images/shots/s/|/images/shots/l/|
@@ -263,7 +263,11 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif ( ($tagname eq 'br') && ($self->{isDescription}) )
             {
-                $self->{curInfo}->{description} .= "\n";
+                $self->{curInfo}->{description} .= "\n\n";
+            }
+            elsif ( ($tagname eq 'li') && ($self->{isDescription}) )
+            {
+                $self->{curInfo}->{description} .= "\n * ";
             }
         }
     }
@@ -275,11 +279,20 @@ use GCPlugins::GCgames::GCgamesCommon;
         if ($tagname eq 'tr')
         {
             $self->{isPlatform} = 0;
-        } 
+        }
         elsif ($tagname eq 'section')
         {
             $self->{isDescription} = 0;
         }
+        elsif ($tagname eq 'main')
+        {
+            $self->{tip_wait} = '';
+        }
+        elsif ( ($tagname eq 'p') && ($self->{isDescription}) )
+        {
+            $self->{curInfo}->{description} .= "\n\n";
+        }
+
     }
 
     sub text
@@ -304,7 +317,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif ($self->{isPlatform})
             {
-                if ($origtext eq 'AKA:')
+                if ($origtext =~ /^AKA:/)
                 {
                     $self->{isAka} = 1;
                     $self->{isPlatform} = 0;
@@ -385,8 +398,9 @@ use GCPlugins::GCgames::GCgamesCommon;
                     {
                         $self->{curInfo}->{secrets} .= "\n\n";
                     }
-                    $self->{curInfo}->{secrets} .= $origtext . "\n\n" . $self->{tip_wait};
-                    $self->{tip_wait} = '';
+                    $self->{curInfo}->{secrets} .= $origtext;
+                    $self->{curInfo}->{secrets} .= "\n\n" . $self->{tip_wait} if $self->{tip_wait} ne 1;
+                    $self->{tip_wait} = '' if $self->{tip_wait} ne 1;
                 }
             }
         }
@@ -435,7 +449,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif ($self->{isDescription} eq 2)
             {
-                    $self->{curInfo}->{description} .= $origtext;
+                    $self->{curInfo}->{description} .= $origtext." ";
             }
             elsif ($origtext eq 'Publishers')
             {
@@ -467,7 +481,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getTipsUrl
     {
         my $self = shift;
-        my $url = $self->{curInfo}->{$self->{urlField}}.'/hints';
+        my $url = $self->{curInfo}->{$self->{urlField}}.'hints';
         $url =~ s/##MobyGames//;
         return $url;
     }
