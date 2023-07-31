@@ -2641,7 +2641,9 @@ use Gtk3;
         my $id = $topicIds{$self->{options}->lang} || $topicIds{EN};
 
         my $url;
-        $url = 'https://gitlab.com/GCstar/GCstar/-/issues/new?issue[title]='.uri_escape($subject).'&issue[description]='.uri_escape($message);
+        my $subjectEncoded = Encode::encode("UTF-8",$subject);
+        my $messageEncoded = Encode::encode('UTF-8',$message);
+        $url = 'https://gitlab.com/GCstar/GCstar/-/issues/new?issue[title]='.uri_escape($subjectEncoded).'&issue[description]='.uri_escape($messageEncoded);
         $url =~ s/\(/%28/g;
         $url =~ s/\)/%29/g;
         $self->launch($url, 'url');
