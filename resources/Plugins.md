@@ -87,7 +87,6 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Douban 豆瓣     | ZH   | BW                          | nok        | API v2 requires a key |
 | DVDEmpire       | EN   | FiXx                        | to improve | lots of missing fields |
 | DVDfr           | FR   | MeV                         | ok         | |
-| DVDPost         | FR   | MeV - Kerenoc               | ok         | |
 | FilmAffinityEN  | EN   | Tian - PIN - FiXx - Kerenoc | ok         | |
 | FilmAffinityES  | ES   | Tian - PIN - FiXx - Kerenoc | ok         | |
 | FilmUP          | IT   | Tian                        | ok         | |
@@ -114,6 +113,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | ~~CartelesPeliculas~~       | ES  | DoVerMan         | ko         | closed web site |
 | ~~CartelesMetropoliGlobal~~ | ES  | DoVerMan         | ko         | closed web site |
 | ~~CulturaliaNet~~           | ES  | MeV              | ko         | closed web site |
+| ~~DVDPost~~                 | FR  | MeV - Kerenoc    | ok         | closed web site |
 | ~~Mediadis~~                | EN  | Tian             | ko         | closed site |
 | ~~MonsieurCinema.com~~      | FR  | MeV              | ko         | closed site |
 
