@@ -30,35 +30,21 @@ use utf8;
 use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
-
-    # Replace SiteTemplate with your exporter name
-    # It must be the same name as the one used for file and main package name
     package GCPlugins::GCfilms::GCPluginCsfd;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
 
-    # getSearchCharset
-    # Charset of search term
     sub getSearchCharset
     {
         return 'UTF-8';
     }
 
-    # getSearchUrl
-    # Used to get the URL that to be used to perform searches.
-    # $word is the query
-    # Returns the full URL.
     sub getSearchUrl
     {
         my ($self, $word) = @_;
         return "http://www.csfd.cz/hledat/?q=$word";
     }
 
-    # getItemUrl
-    # Used to get the full URL of a movie page.
-    # Useful when url on results pages are relative.
-    # $url is the URL as found with a search.
-    # Returns the absolute URL.
     sub getItemUrl
     {
         my ($self, $url) = @_;
@@ -76,78 +62,43 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     #   return "UTF-8";
     #}
 
-    # getName
-    # Used to display plugin name in GUI.
-    # Returns the plugin name.
     sub getName
     {
         return "CSFD.cz";
     }
 
-    # getAuthor
-    # Used to display the plugin author in GUI.
-    # Returns the plugin author name.
     sub getAuthor
     {
         return 'Petr Gajdůšek';
     }
 
-    # getLang
-    # Used to fill in plugin list with user language plugins
-    # Return the language used for this site (2 letters code).
     sub getLang
     {
         return 'CS';
     }
 
-    # hasSearchYear
-    # Used to hide year column in search results
-    # Return 0 to hide column, 1 to show it.
     sub hasSearchYear
     {
         return 1;
     }
 
-    # hasSearchDirector
-    # Used to hide director column in search results
-    # Return 0 to hide column, 1 to show it.
     sub hasSearchDirector
     {
         return 1;
     }
 
-    # hasSearchActors
-    # Used to hide actors column in search results
-    # Return 0 to hide column, 1 to show it.
     sub hasSearchActors
     {
         return 1;
     }
 
-    # getExtra
-    # Used if the plugin wants an extra column to be displayed in search results
-    # Return the column title or empty string to hide the column.
+    # extra field in search list : genres
     sub getExtra
     {
 
         return 'Žánr';
     }
 
-    # changeUrl
-    # Can be used to change URL if movie URL and the one used to
-    # extract information are different.
-    # Return the modified URL.
-    sub changeUrl
-    {
-        my ($self, $url) = @_;
-
-        return $url;
-    }
-
-    # preProcess
-    # Called before each page is processed. You can use it to do some substitutions.
-    # $html is the page content.
-    # Returns modified version of page content.
     sub preProcess
     {
         my ($self, $html) = @_;
@@ -374,24 +325,23 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
     }
 
-    # end
-    # Called each time a HTML tag ends.
-    # $tagname is the tag name.
     sub end
     {
         my ($self, $tagname) = @_;
         $self->{inside}->{$tagname}--;
 
         if ($self->{parsingList})
-        {
 
+
+        {
             # movie details
-            $self->{insideDetails} = 0
-              if ($tagname eq "div")
-              and $self->{insideDetails};
+            if ($tagname eq "div" and $self->{insideDetails})
+            {
+                $self->{insideDetails} = 0;
+            }
 
             # directors and actors
-            if ($tagname eq "p")
+            elsif ($tagname eq "p")
             {
                 if ($self->{insideDirectors})
                 {
@@ -462,9 +412,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
     }
 
-    # text
-    # Called each time some plain text (between tags) is processed.
-    # $origtext is the read text.
     sub text
     {
         my ($self, $origtext) = @_;
@@ -646,9 +593,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
     }
 
-    # new
-    # Constructor.
-    # Returns object reference.
     sub new
     {
         my $proto = shift;
@@ -676,7 +620,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         return $self;
     }
-
 }
 
 1;
