@@ -313,11 +313,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
 
             # Comments
-            elsif ($tagname eq "h5" and $attr->{class} eq "author")
+            elsif ($tagname eq "a" and $attr->{class} eq "user-title-name")
             {
                 $self->{insideCommentAuthor} = 1;
             }
-            elsif ($self->{awaitingComment} and $tagname eq "p" and $attr->{class} eq "post")
+            elsif ($self->{awaitingComment} and $tagname eq "span" and $attr->{class} eq "comment")
             {
                 $self->{awaitingComment} = 0;
                 $self->{insideComment}   = 1;
@@ -392,15 +392,20 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
 
             # Comment
-            elsif ($tagname eq "h5" and $self->{insideCommentAuthor})
+            elsif ($tagname eq "h3" and $self->{insideCommentAuthor})
             {
                 $self->{insideCommentAuthor} = 0
             }
 
-            elsif ($tagname eq "li" and $self->{isComment})
+            elsif ($tagname eq "em" and $self->{insideComment})
             {
                 $self->{curInfo}->{comment} .= "\n";
-                $self->{isComment} = 0;
+            }
+
+            elsif ($tagname eq "article" and $self->{insideComment})
+            {
+                $self->{curInfo}->{comment} .= "\n---------------------------------------\n";
+                $self->{insideComment} = 0;
             }
 
             # Debug
@@ -587,8 +592,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideComment})
             {
-                $self->{curInfo}->{comment} .= $origtext . "\n\n";
-                $self->{insideComment} = 0;
+                $self->{curInfo}->{comment} .= $origtext . " ";
             }
         }
     }
