@@ -32,9 +32,9 @@ use GCExportImport;
     use File::Basename;
     use File::Copy;
     use GCUtils 'localName';
-    
+
     #Methods to be overriden in specific classes
-    
+
     sub new
     {
         my $proto = shift;
@@ -57,7 +57,10 @@ use GCExportImport;
     {
         my $self = shift;
         return '' if ! ($self->getFilePatterns)[0];
-        (my $pattern = ($self->getFilePatterns)[0]->[1]) =~ s/.*?([[:alnum:]]+)/$1/;
+        my $pattern = ($self->getFilePatterns)[0]->[1];
+        print ref($pattern);
+        $pattern = @{$pattern}[0] if (ref($pattern) eq 'ARRAY');
+        $pattern =~ s/.*?([[:alnum:]]+)/$1/;
         return $pattern;
     }
 
@@ -76,7 +79,7 @@ use GCExportImport;
     sub getOptions
     {
     }
-    
+
     sub wantsFieldsSelection
     {
         return 0;
@@ -91,41 +94,41 @@ use GCExportImport;
     {
         return 0;
     }
-    
+
     sub wantsFileSelection
     {
         return 1;
     }
-    
+
     sub wantsDirectorySelection
     {
         return 0;
     }
-    
+
     # Returns true if the module should be hidden from
     # the menu when a collection of an incompatible kind is open.
     sub shouldBeHidden
     {
         return 0;
     }
-    
+
     sub generateId
     {
         return 1;
     }
-    
+
     sub getEndInfo
     {
     }
-    
+
     sub getItemsArray
     {
     }
 
     #End of methods to be overriden
-    
+
     # If you need really specific processing, you can instead override the process method
-    
+
     sub process
     {
         my ($self, $options) = @_;
@@ -151,11 +154,14 @@ use GCExportImport;
         my $realModel = $self->getModelName;
 
         # Here we really know the model so we force a new list if needed
-        if ((! $options->{newList}) &&
-                (ref($options->{parent}->{model}) ne 'HASH') && ($options->{parent}->{model}->getName ne $realModel))
+        if ((ref($options->{parent}->{model}) ne 'HASH') && ($options->{parent}->{model}->getName ne $realModel))
         {
-            $self->{options}->{parent}->restoreCursor;
-            return ($self->{options}->{lang}->{ImportWrongModel},'error');
+            if ($options->{newList} eq 0)
+            {
+                $self->{options}->{parent}->restoreCursor;
+                return ($self->{options}->{lang}->{ImportWrongModel},'error');
+            }
+            $options->{newList} = 1;
         }
         if ($options->{newList} || ref($options->{parent}->{model}) eq 'HASH')
         {
@@ -176,7 +182,7 @@ use GCExportImport;
                 if ($self->{moduleName} =~ m/Scanner/)
                 {
                     $overwriteName = 'ean';
-                    $overwriteName = 'isbn' if ($realModel eq 'GCbooks' || $realModel eq 'GCcomics'); 
+                    $overwriteName = 'isbn' if ($realModel eq 'GCbooks' || $realModel eq 'GCcomics');
                 }
                 for (my $i=0; $i < $nbItems && ! $itemExists; $i++) {
                     if ($info->{$overwriteName} eq @{$allItems}[$i]->{$overwriteName})
@@ -194,7 +200,7 @@ use GCExportImport;
         $options->{parent}->{items}->unselect;
         $options->{parent}->{items}->reloadList;
         $self->{options}->{parent}->restoreCursor;
-        
+
         $options->{parent}->checkPanelVisibility;
         $options->{parent}->selectFirst;
         $options->{parent}->markAsUpdated;

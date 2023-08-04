@@ -1880,9 +1880,11 @@ use Gtk3;
     {
         my ($self, $file, $realPath) = @_;
 
+        return 1 if (! $file);
         if (!$realPath)
         {
             $file =~ s/^file:\/\/(.*)\W*$/$1/;
+            $file =~ s/^\/// if ($^O =~ /win32/i);
             $file =~ s/.$//ms;
         }
 
@@ -1896,7 +1898,7 @@ use Gtk3;
                 $self->setWaitCursor($self->{lang}->{StatusGetInfo});
                 my %options;
                 $options{parent} = $self;
-                $options{newList} = 0;
+                $options{newList} = undef;
                 $options{file} = $file;
                 $options{lang} = $self->{lang};
                 $importer->process(\%options);
@@ -3145,7 +3147,7 @@ use Gtk3;
         my ($self, $init, $doNotSavePreferences) = @_;
 
         my $view = $self->{options}->view;
-        
+
         my $current = -1;
         if ($self->{itemsView})
         {
@@ -3677,7 +3679,7 @@ use Gtk3;
 
         $self->set_default_size($self->{options}->width,$self->{options}->height);
 
-        $self->drag_dest_set('all', [], ['copy','private','default','move','link','ask']);
+        $self->drag_dest_set('all', [], ['copy', 'private','default','move','link','ask']);
 
         $self->signal_connect(drag_data_received => \&drop_handler, $self);
 
@@ -3696,24 +3698,33 @@ use Gtk3;
 
         sub drop_handler {
             my ($widget, $context, $widget_x, $widget_y, $data, $info, $time, $self) = @_;
-            my $type = $data->type->name;
-
+            my $type = $data->get_data_type->name;
+print "\nDBG Drag type ".$type;
+print "\nDBG Drag context ".$context->get_suggested_action;
+my $action = $context->get_suggested_action;
+            my $targets = $data->get_targets;
             if (($type eq 'text/uri-list')
              || ($type eq 'DROPFILES_DND'))
             {
-                my @files = split /\n/, $data->data;
+                my $dropData = "";
+                $dropData .= chr($_) foreach (@{$data->get_data});
+                $dropData =~ s/[\r\n]*$//g;
+                print "\nDBG Drag data ".$dropData;
+                my @files = split /\n/, $dropData;
+                my @filesURI = map {uri_unescape($_)} @files;
+                my @files = map {decode("UTF-8",$_)} @filesURI;
                 my $numbers = scalar @files;
                 $numbers-- if ($files[$#files] =~ /^\W*$/);
 
                 my ($filename, undef, $extension) = fileparse($files[0],qr{\..*});
                 $extension =~ s/[^\.\w]//g;
                 $extension = lc($extension);
-
                 if (($numbers == 1)
                  && ($files[0] =~ /\.gcs.?$/))
                 {
                     # Special case when only one .gcs file is dropped
                     (my $fileName = $files[0]) =~ s/^file:\/\/(.*)\W*$/$1/;
+                    $fileName =~ s/^\/// if ($^O =~ /win32/i);
                     $fileName =~ s/.$//ms;
                     $self->openFile($fileName);
                 }
@@ -3805,6 +3816,7 @@ use Gtk3;
                 # Extract a clean version of the filename
                 (my $file = $_) =~ s/\W*$//;
                 $file =~ s/^file:\/\///;
+                $file =~ s/^\/// if ($^O =~ /win32/i);
 
                 # Add a new item
                 $self->newItem;
@@ -3974,7 +3986,7 @@ use Gtk3;
         my $self= shift;
         $self->{plugin}->setCookieJar($self->{options}->cookieJar) if ($self->{plugin});
     }
-    
+
     sub checkCacheWeb
     {
         my $self= shift;
@@ -4065,7 +4077,7 @@ use Gtk3;
         my $self = shift;
         my $splash = shift;
         $self->{items}->setOptions($self->{options});
-        
+
         return if (! -r localName($self->{options}->file));
 
         my ($success, $error) = $self->{items}->load($self->{options}->file, $splash, 0);
