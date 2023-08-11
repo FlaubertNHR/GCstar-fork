@@ -1885,14 +1885,14 @@ use Gtk3;
         {
             $file =~ s/^file:\/\/(.*)\W*$/$1/;
             $file =~ s/^\/// if ($^O =~ /win32/i);
-            $file =~ s/.$//ms;
+            $file =~ s/[\n\r]*$//;
         }
 
         foreach my $importer(@GCImport::importersArray)
         {
             my $current = $importer->getSuffix;
             next if !$current;
-            #if ($current eq $suffix)
+
             if ($file =~ /$current$/)
             {
                 $self->setWaitCursor($self->{lang}->{StatusGetInfo});
@@ -3699,17 +3699,13 @@ use Gtk3;
         sub drop_handler {
             my ($widget, $context, $widget_x, $widget_y, $data, $info, $time, $self) = @_;
             my $type = $data->get_data_type->name;
-print "\nDBG Drag type ".$type;
-print "\nDBG Drag context ".$context->get_suggested_action;
-my $action = $context->get_suggested_action;
+            my $dropData = "";
+            $dropData .= chr($_) foreach (@{$data->get_data});
+            $dropData =~ s/[\r\n]*$//g;
             my $targets = $data->get_targets;
             if (($type eq 'text/uri-list')
              || ($type eq 'DROPFILES_DND'))
             {
-                my $dropData = "";
-                $dropData .= chr($_) foreach (@{$data->get_data});
-                $dropData =~ s/[\r\n]*$//g;
-                print "\nDBG Drag data ".$dropData;
                 my @files = split /\n/, $dropData;
                 my @filesURI = map {uri_unescape($_)} @files;
                 my @files = map {decode("UTF-8",$_)} @filesURI;
@@ -3725,7 +3721,7 @@ my $action = $context->get_suggested_action;
                     # Special case when only one .gcs file is dropped
                     (my $fileName = $files[0]) =~ s/^file:\/\/(.*)\W*$/$1/;
                     $fileName =~ s/^\/// if ($^O =~ /win32/i);
-                    $fileName =~ s/.$//ms;
+                    $fileName =~ s/[\r\n]$//m;
                     $self->openFile($fileName);
                 }
                 elsif (($numbers == 1)
@@ -3778,7 +3774,7 @@ my $action = $context->get_suggested_action;
                     $self->setNbItems;
                 }
             }
-            elsif ((my $url = $data->data) =~ m/^https?:\/\//)
+            elsif ((my $url = $dropData) =~ m/^https?:\/\//)
             {
                 $self->loadUrl($url);
             }
