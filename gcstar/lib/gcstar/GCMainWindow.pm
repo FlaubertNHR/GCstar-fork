@@ -1885,7 +1885,6 @@ use Gtk3;
         {
             $file =~ s/^file:\/\/(.*)\W*$/$1/;
             $file =~ s/^\/// if ($^O =~ /win32/i);
-            $file =~ s/[\n\r]*$//;
         }
 
         foreach my $importer(@GCImport::importersArray)
@@ -3699,16 +3698,17 @@ use Gtk3;
         sub drop_handler {
             my ($widget, $context, $widget_x, $widget_y, $data, $info, $time, $self) = @_;
             my $type = $data->get_data_type->name;
+            my $arrayData = $data->get_data;
             my $dropData = "";
-            $dropData .= chr($_) foreach (@{$data->get_data});
-            $dropData =~ s/[\r\n]*$//g;
+            pop @{$arrayData} if (@{$arrayData}[-1] eq 0);
+            $dropData .= chr($_) foreach (@{$arrayData});
+            $dropData =~ s/\r//g;
             my $targets = $data->get_targets;
             if (($type eq 'text/uri-list')
              || ($type eq 'DROPFILES_DND'))
             {
                 my @files = split /\n/, $dropData;
-                my @filesURI = map {uri_unescape($_)} @files;
-                my @files = map {decode("UTF-8",$_)} @filesURI;
+                my @files = map {decode("UTF-8",uri_unescape($_))} @files;
                 my $numbers = scalar @files;
                 $numbers-- if ($files[$#files] =~ /^\W*$/);
 
