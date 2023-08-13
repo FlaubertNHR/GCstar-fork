@@ -3703,7 +3703,9 @@ use Gtk3;
             pop @{$arrayData} if (@{$arrayData}[-1] eq 0);
             $dropData .= chr($_) foreach (@{$arrayData});
             $dropData =~ s/\r//g;
+            my $actions = $context->get_actions;
             my $targets = $data->get_targets;
+
             if (($type eq 'text/uri-list')
              || ($type eq 'DROPFILES_DND'))
             {
@@ -3716,7 +3718,9 @@ use Gtk3;
                 $extension =~ s/[^\.\w]//g;
                 $extension = lc($extension);
                 if (($numbers == 1)
-                 && ($files[0] =~ /\.gcs.?$/))
+                    && ($files[0] =~ /\.gcs.?$/)
+                    && ($actions & 'move')
+                    && ! ($actions & 'copy'))
                 {
                     # Special case when only one .gcs file is dropped
                     (my $fileName = $files[0]) =~ s/^file:\/\/(.*)\W*$/$1/;
