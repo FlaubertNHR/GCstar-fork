@@ -714,7 +714,7 @@ sub downloadFile
             if ($debugPhase > 0);
         my $response;
         my $result;
-        print "\nLoading page ".$url;
+        print "\nLoading page ".$url." ";
         if ($post && $debugPhase > 0)
         {
             foreach my $postItem(@{$post})
