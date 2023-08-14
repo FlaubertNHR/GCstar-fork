@@ -94,7 +94,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return 'https://vgcollect.com/search/advanced/no-filter/%22'. $word .'%22/no-filter/0/ALL/ALL/ALL/ALL/no-filter/no-filter/no-filter/';
+        return 'https://vgcollect.com/search/%22'. $word .'%22';
     }
 
     sub getItemUrl
@@ -169,7 +169,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{'insidePagination'} = 0;
                     $self->{'grabNextPage'}     = 0;
                     $self->{'nextUrl'}          = $attr->{'href'}
-                        unless $self->{'nextUrl'};
+                        unless $self->{'nextUrl'} or $attr->{'href'} !~ /http/;
                 }
 
                 # Parsing items
