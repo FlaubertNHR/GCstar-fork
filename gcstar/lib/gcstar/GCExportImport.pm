@@ -164,7 +164,7 @@ use GCDialogs;
                     $options{fieldsInfo} = $self->{parent}->{model}->{fieldsInfo};
                     $options{originalList} = $self->{parent}->{items};
                     $options{parent} = $self->{parent};
-                    
+                    $self->hide;
                     my ($info, $type) = $self->{module}->process(\%options);
                     $type ||= 'info';
                     if ($info)

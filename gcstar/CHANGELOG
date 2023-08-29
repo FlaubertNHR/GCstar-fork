@@ -2,11 +2,23 @@
 
 1.8.1
 
-   * Plugins
+   * New features for users
+       - Improve consistency of drag'n drop of files : droping a single GCS file will
+         import it. To open it, use Shift Key while droping (not possible on Windows Gtk3)
+
+   * New plugins
        - New videogames plugin for VGCollect thanks to Giacomo Monatgner
+
+   * Plugins evolutions
+       - Update CSFD (Films) plugin to website
+
+   * Plugins unavailable
+       - Website DVDPost (Films) closed (Belgium)
 
    * Bug fixes
        - Problems opening or importing user extended collections
+       - Restore drag and drop of files and URLs (broken during Gtk3 migration)
+
 
 --------------------------------------------------------------------------------
 1.8.0

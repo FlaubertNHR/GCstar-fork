@@ -130,7 +130,8 @@ use GCImport::GCImportBase;
             $xml = do {local $/; <XML>};
             close XML;
         }
-	
+        return undef if (! $xml);
+
         #Then we parse XML data
         my $xs = XML::Simple->new;
         my $tellico = $xs->XMLin($xml,

@@ -119,6 +119,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
         $self->set_default_response('ok');
 
         $self->{parent} = $parent;
+        $self->set_transient_for($parent);
 
         $self->get_content_area->set_border_width($GCUtils::margin);
 

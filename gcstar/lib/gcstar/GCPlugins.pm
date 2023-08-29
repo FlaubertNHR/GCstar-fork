@@ -1550,7 +1550,7 @@ sub loadAllPlugins
         my $location = $self->{info}->{$field};
         if ($location =~ m|^https?://|)
         {
-            my ($name,$path,$suffix) = File::Basename::fileparse($location, "\.gif", "\.jpg", "\.jpeg", "\.png");
+            my ($name,$path,$suffix) = File::Basename::fileparse($location, "\.gif", "\.jpg", "\.jpeg", "\.png","\.webp");
             $self->get_window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
             GCUtils::updateUI;
             (my $tmpFile = tmpnam) .= $suffix;

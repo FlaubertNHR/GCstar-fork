@@ -37,9 +37,9 @@ our $linkNameSeparator = '##';
 {
     package GCModelLoader;
     use XML::Simple;
-    
+
     use GCUtils qw(glob localName);
-        
+
     $XML::Simple::PREFERRED_PARSER='XML::Parser';
     #$XML::Simple::PREFERRED_PARSER='XML::SAX::Expat';
 
@@ -66,7 +66,7 @@ our $linkNameSeparator = '##';
                                         );
         $self->doInitialization;
     }
-    
+
     sub doInitialization
     {
         my $self = shift;
@@ -81,7 +81,7 @@ our $linkNameSeparator = '##';
         $self->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/logos/'.$self->{options}->{defaults}->{image};
         $self->{userFiltersDir} = $ENV{GCS_DATA_HOME}.'/Filters/'.$self->getName;
         $self->{random} = $self->{collection}->{random}->{filter};
-        
+
         my $lang = exists $self->{collection}->{lang} ? $self->{collection}->{lang} : "GCgeneric";
         my $langName;
         eval {
@@ -109,7 +109,7 @@ our $linkNameSeparator = '##';
     sub getSearchFields
     {
         my $self = shift;
-        
+
         if (!$self->{searchFields})
         {
             if (exists $self->{collection}->{options}->{fields}->{search})
@@ -129,7 +129,7 @@ our $linkNameSeparator = '##';
     sub getSummaryFields
     {
         my $self = shift;
-        
+
         if (!$self->{summaryFields})
         {
             $self->{summaryFields} = [];
@@ -167,7 +167,7 @@ our $linkNameSeparator = '##';
     sub saveToFile
     {
         my ($self, $file) = @_;
-        
+
         if (!open DATA, '>'.localName($file))
         {
             print "Could not save collection description in $file\n";
@@ -180,7 +180,7 @@ our $linkNameSeparator = '##';
         close DATA;
         $self->{isInline} = 0;
     }
-    
+
     sub setFields
     {
         my ($self, $fields, $hasLending, $hasTags) = @_;
@@ -191,28 +191,28 @@ our $linkNameSeparator = '##';
         $self->{collection}->{fields}->{tags} = ($hasTags ? 'true' : 'false');
         $self->doInitialization;
     }
-    
+
     sub setGroups
     {
         my ($self, $groups) = @_;
-        
+
         $self->{collection}->{groups}->{group} = $groups;
     }
-    
+
     sub setOptions
     {
         my ($self, $fields, $defaultImage) = @_;
         $self->{collection}->{options}->{fields} = $fields;
         $self->{collection}->{options}->{defaults}->{image} = $defaultImage;
     }
-    
+
     sub getCommonFields
     {
         my $self = shift;
-        
+
         return $self->{collection}->{options}->{fields};
     }
-    
+
     sub getOriginalCollection
     {
         my ($self, $withPanel) = @_;
@@ -259,7 +259,7 @@ our $linkNameSeparator = '##';
         return [] if ! $self->{addedModel};
         return $self->{addedModel}->{collection}->{fields}->{field};
     }
-    
+
     sub getAddedGroups
     {
         my $self = shift;
@@ -313,10 +313,10 @@ our $linkNameSeparator = '##';
     sub setDefaults
     {
         my $self = shift;
-        
+
         $self->{fieldsInfo}->{$self->{commonFields}->{title}}->{init} = $GCModel::initDefault
             if ! $self->{fieldsInfo}->{$self->{commonFields}->{title}}->{init};
-        
+
         $self->{preferences}->groupBy($self->{options}->{defaults}->{groupby})
             if ! $self->{preferences}->exists('groupBy');
 
@@ -345,7 +345,7 @@ our $linkNameSeparator = '##';
     sub initFields
     {
         my $self = shift;
-        
+
         my @fieldsNames;
         my %fieldsInfo;
         my @fieldsHistory;
@@ -435,7 +435,7 @@ our $linkNameSeparator = '##';
     sub initFilters
     {
         my $self = shift;
-        
+
         for my $group (@{$self->{collection}->{filters}->{group}})
         {
             foreach (@{$group->{filter}})
@@ -493,7 +493,7 @@ our $linkNameSeparator = '##';
             $self->{isUserFilterSaved}->{$filter->{name}} = 1;
         }
     }
-    
+
     sub setUserFilters
     {
         my ($self, $filters) = @_;
@@ -554,13 +554,13 @@ our $linkNameSeparator = '##';
     sub addPredefinedValues
     {
         my $self = shift;
-        
+
         # Add file size units if needed
         my @array;
         my $val = 0;
         foreach (@{$self->{parent}->{lang}->{PropertiesFileSizeSymbols}})
         {
-            push @array, 
+            push @array,
                 {displayed => $_, content => $val++};
         }
         $self->{collection}->{options}->{values}->{filesizeunits}->{value} = \@array;
@@ -601,7 +601,7 @@ our $linkNameSeparator = '##';
     sub updateAddedFields
     {
         my ($self, $fields, $groups) = @_;
-        
+
         # First clean what we previously added
         my $addedModel = $self->removeAddedFields;
 
@@ -645,7 +645,7 @@ our $linkNameSeparator = '##';
         push @{$self->{fieldsNotFormatted}}, @{$model->{fieldsNotFormatted}};
         push @{$self->{managedImages}}, @{$model->{managedImages}};
         push @{$self->{fieldsImage}}, @{$model->{fieldsImage}};
-        
+
         # initPanels part
         foreach (keys %{$model->{panels}})
         {
@@ -654,7 +654,7 @@ our $linkNameSeparator = '##';
             {
                 $container->{userDefined} = 1;
             }
-            
+            my $panel = $_;
             if ($_ eq 'form')
             {
                 # Search the main notebook
@@ -671,10 +671,21 @@ our $linkNameSeparator = '##';
                 }
                 $self->{formNotebook} = getNotebook($self->{panels}->{$_});
 
-                my $title = $model->{panels}->{$_}->{item}[0]->{title};
-                my $result =  grep {$_->{title} eq "$title"} @{$self->{formNotebook}->{item}};
-                push @{$self->{formNotebook}->{item}}, @{$model->{panels}->{$_}->{item}}
-                    if ! $result;
+                # add new fields to existing tabs
+                foreach my $newItem(@{$model->{panels}->{$_}->{item}})
+                {
+                    my $found = 0;
+                    foreach my $item(@{$self->{formNotebook}->{item}})
+                    {
+                        if ($newItem->{title} eq $item->{title})
+                        {
+                            $found = 1;
+                            $item->{item} = $newItem->{item}
+                                if (scalar @{$newItem->{item}[0]->{item}} > scalar @{$item->{item}[0]->{item}});
+                        }
+                    }
+                    push @{$self->{formNotebook}->{item}}, $newItem if (! $found); # new tab
+                }
             }
             else
             {
@@ -688,7 +699,7 @@ our $linkNameSeparator = '##';
         my $self = shift;
         $self->{hasLending} = 0;
         return if ! ($self->{collection}->{fields}->{lending} eq 'true');
-        $self->{hasLending} = 1;        
+        $self->{hasLending} = 1;
 
         # Add group
         my %groups = map { $_->{id} => 1 } @{$self->{groups}};
@@ -697,7 +708,7 @@ our $linkNameSeparator = '##';
                                 label => 'PanelLending'
                               }
                 if !exists $groups{'lending'};
-        
+
         # Add lending fields
         push @{$self->{fields}}, (
             {
@@ -728,7 +739,7 @@ our $linkNameSeparator = '##';
                 imported => 'false'
             },
         );
-        
+
         # Set fields names
         $self->{commonFields}->{borrower} = {
                                                 name => 'borrower',
@@ -742,7 +753,7 @@ our $linkNameSeparator = '##';
         my $self = shift;
         $self->{hasTags} = 0;
         return if ! ($self->{collection}->{fields}->{tags} eq 'true');
-        $self->{hasTags} = 1;        
+        $self->{hasTags} = 1;
 
         # Add group
         push @{$self->{groups}}, {
@@ -812,7 +823,7 @@ our $linkNameSeparator = '##';
         $panel->{label} = 'PanelForm';
         $panel->{editable} = 'true';
         my @items;
-        
+
         if (!$self->{defaultModifier})
         {
             my $header = {type => 'line'};
@@ -829,7 +840,7 @@ our $linkNameSeparator = '##';
                                      };
             push @items, $header;
         }
-        
+
         my $fields = $self->getDisplayedInfo;
         my $notebook;
         my $hasTabs;
@@ -846,7 +857,7 @@ our $linkNameSeparator = '##';
                 $notebook = {type => 'notebook', expand => 'true'};
             }
         }
-        
+
         my $i = 0;
         my $infoFrame;
         foreach (@{$fields})
@@ -925,8 +936,8 @@ our $linkNameSeparator = '##';
                 {
                     if (($type =~ /list$/) && ($self->{fieldsInfo}->{$item->{id}}->{flat} eq 'true'))
                     {
-                        my $label = 
-                        push @{$tab->{item}->[$tabRank]->{item}}, 
+                        my $label =
+                        push @{$tab->{item}->[$tabRank]->{item}},
                               {type => 'expander', title => $self->{fieldsInfo}->{$item->{id}}->{label},
                                collapsed => '%'.$item->{id}.'%',
                                row => $row, col => 0, colspan => 3,
@@ -981,7 +992,7 @@ our $linkNameSeparator = '##';
             my $tab = {type => 'tab', value => 'lending',
                        title => 'PanelLending',
                        item => [
-                         {type => 'table', rows => '3', 
+                         {type => 'table', rows => '3',
                           item => [
                             {type => 'label', for => 'borrower', row => '0', col => '0'},
                             {type => 'value', for => 'borrower', row => '0', col => '1'},
@@ -1009,7 +1020,7 @@ our $linkNameSeparator = '##';
             my $tab = {type => 'tab', value => 'tagpanel',
                        title => 'PanelTags',
                        item => [
-                         {type => 'line', 
+                         {type => 'line',
                           item => [
                             {type => 'value', for => 'favourite'}
                           ]
@@ -1020,7 +1031,7 @@ our $linkNameSeparator = '##';
             push @{$notebook->{item}}, $tab
         }
 
-        if (!$self->{defaultModifier})   
+        if (!$self->{defaultModifier})
         {
             push @items, $notebook;
             my $footer = {type => 'line',
@@ -1038,7 +1049,7 @@ our $linkNameSeparator = '##';
                                         for => $self->{commonFields}->{url},
                                         expand => 'true'
             } if $self->{commonFields}->{url};
-                       
+
             push @items, $footer;
         }
 
@@ -1056,7 +1067,7 @@ our $linkNameSeparator = '##';
         $panel->{label} = 'PanelReadOnly';
         $panel->{editable} = 'false';
         my @items;
-        
+
         if (!$self->{defaultModifier})
         {
             my $header = {
@@ -1068,7 +1079,7 @@ our $linkNameSeparator = '##';
                          };
             push @items, $header;
         }
-        
+
         my $fields = $self->getDisplayedInfo;
         my $i = 0;
         my $infoTable;
@@ -1186,9 +1197,9 @@ our $linkNameSeparator = '##';
             };
             push @items, $tagsExpander;
         }
-        
+
         $panel->{item} = \@items;
-        $self->{collection}->{panels}->{panel}->[1] = $panel;        
+        $self->{collection}->{panels}->{panel}->[1] = $panel;
     }
 
     sub getGroups
@@ -1222,7 +1233,7 @@ our $linkNameSeparator = '##';
     sub getDescription
     {
         my $self = shift;
-        my $description = $self->{collection}->{description} ? 
+        my $description = $self->{collection}->{description} ?
         $self->{collection}->{description} : $self->getDisplayedText('CollectionDescription');
         return $description eq 'CollectionDescription' ? $self->getName : $description;
     }
@@ -1334,7 +1345,7 @@ our $linkNameSeparator = '##';
         }
         return \@result;
     }
- 
+
     sub getDisplayedInfo
     {
         my $self = shift;
@@ -1344,7 +1355,7 @@ our $linkNameSeparator = '##';
         # items => [ collection of items {id => '', label => ''} ]
         my $result = [];
         my %groups;
-        
+
         my $i = 0;
 
         foreach (@{$self->{fieldsNames}})
@@ -1356,7 +1367,7 @@ our $linkNameSeparator = '##';
                 id => $_,
                 label => $self->getDisplayedText($info->{label})
             } if $group;
-            
+
             $i++;
         }
         foreach (@{$self->{groups}})
@@ -1367,7 +1378,7 @@ our $linkNameSeparator = '##';
                 items => $groups{$_->{id}}
             };
         }
-        
+
         return $result;
     }
 
@@ -1394,28 +1405,28 @@ our $linkNameSeparator = '##';
         my $self = shift;
         return;
     }
-    
+
     # Required to use current class as a parameter of backend
     sub setCurrentModel
     {
         my $self = shift;
         return 1;
     }
-    
+
     # Required to use current class as a parameter of backend
     sub transformPicturePath
     {
         my ($self, @args) = @_;
-        
+
         # Force the use of absolute path
         my $currentOption = $self->{parent}->{options}->useRelativePaths;
         $self->{parent}->{options}->useRelativePaths(0);
-                
+
         return $self->{parent}->transformPicturePath(@args);
-        
+
         $self->{parent}->{options}->useRelativePaths($currentOption);
     }
-    
+
     sub getDefaultValuesBackend
     {
         my ($self) = @_;
@@ -1433,7 +1444,7 @@ our $linkNameSeparator = '##';
         {
             # First get the default values as defined in the model
             my $info = $self->getInitInfo;
-            
+
             # Then try to load user ones
             if ( -r localName($self->{defaultValuesFile}))
             {
@@ -1443,7 +1454,7 @@ our $linkNameSeparator = '##';
                 my $userValues = $loaded->{data}->[0];
                 # We store that for later use
                 $self->{defaultValuesInformation} = $loaded->{information};
-                
+
                 # Remove 'current' value for date, otherwise we'll store the current date
                 # as the default value
                 foreach ($self->{fieldsDate})
@@ -1452,10 +1463,10 @@ our $linkNameSeparator = '##';
                         if $userValues->{$_} eq 'current';
                 }
 
-                # Merge init values with the loaded ones                
+                # Merge init values with the loaded ones
                 $info = {%{$info}, %{$userValues}};
             }
-            
+
             $self->{defaultValues} = $info;
         }
         return $self->{defaultValues};
@@ -1464,10 +1475,10 @@ our $linkNameSeparator = '##';
     sub setDefaultValues
     {
         my ($self, $info) = @_;
-        
+
         $self->{defaultValues} = $info;
         my $backend = $self->getDefaultValuesBackend;
-        
+
         my $result = $backend->save([$info],
                                     $self->{defaultValuesInformation},
                                     undef,
@@ -1483,7 +1494,7 @@ our $linkNameSeparator = '##';
     sub getFilterType
     {
         my ($self, $filter) = @_;
-        
+
         if (! $self->{filterTypes})
         {
             foreach (@{$self->{filters}})
@@ -1497,7 +1508,7 @@ our $linkNameSeparator = '##';
     sub getPluginsNames
     {
         my $self = shift;
-        
+
         my $tmp = $GCPlugins::pluginsNameArrays{$self->getName};
         return [] if !$tmp;
         return $tmp;
@@ -1506,16 +1517,16 @@ our $linkNameSeparator = '##';
     sub getAllPlugins
     {
         my $self = shift;
-        
+
         my $tmp = $GCPlugins::pluginsMap{$self->getName};
         return {} if !$tmp;
         return $tmp;
     }
-    
+
     sub getPlugin
     {
         my ($self, $pluginName) = @_;
-        
+
         return $GCPlugins::pluginsMap{$self->getName}->{$pluginName};
     }
 
@@ -1545,7 +1556,7 @@ our $linkNameSeparator = '##';
         # backend expects the model to be in {model}
         # so we store there a reference to ourselves
         $self->{model} = $self;
-        
+
         $self->load($file);
         GCPlugins::loadPlugins($self->getName) if !$isPersonal && !$ENV{GCS_PROFILING};
         return $self;
@@ -1564,7 +1575,7 @@ our $linkNameSeparator = '##';
         $self->loadFromString;
         return $self;
     }
-    
+
     sub newEmpty
     {
         my ($proto, $parent, $container) = @_;
@@ -1581,7 +1592,7 @@ our $linkNameSeparator = '##';
 
         return $self;
     }
-    
+
     sub save
     {
         my $self = shift;
@@ -1631,7 +1642,7 @@ our $linkNameSeparator = '##';
             return 0 if ($i>$#$arr1 && $i>$#$arr2);
             return -(0>$arr2->[$i])if ($i>$#$arr1);
             return (0>$arr1->[$i]) if ($i>$#$arr2);
-            
+
             return -1 if $arr1->[$i]<$arr2->[$i];
             return 1 if $arr1->[$i]>$arr2->[$i];
             return compare($arr1,$arr2,$i+1);
@@ -1663,13 +1674,13 @@ our $linkNameSeparator = '##';
     {
         my($self) = @_;
         # TODO load from files
-        
+
         # Describe the changes a version does to the fields of a model
         $self->{versionwithchanges}->{GCfilms}={
             };
         $self->{versionwithchanges}->{GCperiodicals}={
             "1.8.0"=>sub {
-        		$_[0]->{title}=$_[0]->{gcsfield1};
+                $_[0]->{title}=$_[0]->{gcsfield1};
                 $_[0]->{periodical}=$_[0]->{gcsfield2};
                 $_[0]->{number}=$_[0]->{gcsfield3};
                 $_[0]->{date}=$_[0]->{gcsfield4};
@@ -1788,7 +1799,7 @@ our $linkNameSeparator = '##';
         my ($self, $file) = @_;
         my $result;
         open DATA, localName($file);
-        
+
         while (<DATA>)
         {
             if ($_ =~ /<collection description="([^"]*?)".*?name="([^"]*?)"/)
@@ -1800,7 +1811,7 @@ our $linkNameSeparator = '##';
                 last;
             }
         }
-        
+
         close DATA;
         return $result;
     }
@@ -1808,7 +1819,7 @@ our $linkNameSeparator = '##';
     sub getAllModels
     {
         my $self = shift;
-        
+
         my @results;
         my $file;
         my $dir;
@@ -1821,14 +1832,14 @@ our $linkNameSeparator = '##';
         }
         return \@results;
     }
-    
+
     sub getPersonalModels
     {
         my $self = shift;
-        
+
         #Results is [ {name => '', description => ''} ]
         # name could be used with getModel
-        
+
         my @results;
 
         foreach (glob $self->{persoDirectory}.'*'.$self->{modelsSuffix})
@@ -1843,10 +1854,10 @@ our $linkNameSeparator = '##';
     sub getDefaultModels
     {
         my $self = shift;
-        
+
         #Results is [ {name => '', description => ''} ]
         # name could be used with getModel
-        
+
         my @results;
         $self->{langName} = $self->{parent}->{options}->lang;
         foreach (glob $self->{defaultDirectory}.'*'.$self->{modelsSuffix})
@@ -1859,12 +1870,12 @@ our $linkNameSeparator = '##';
         @results = sort {$a->{description} cmp $b->{description}} @results;
         return \@results;
     }
-    
+
     sub extractInfos
     {
         my ($self, $file) = @_;
         my $result;
-        
+
         open FILE, localName($file);
         my $lang;
         while (<FILE>)
@@ -1888,7 +1899,7 @@ our $linkNameSeparator = '##';
                 ($result->{description} = $1) =~ s/\\'/'/g;
                 last;
             }
-            
+
         }
         close LANG;
 
@@ -1907,12 +1918,12 @@ use Gtk3;
     sub show
     {
         my $self = shift;
-        
+
         $self->setModelsList;
-        
+
         $self->SUPER::show();
         $self->show_all;
-        
+
         my $result = 0;
         $self->{model} = undef;
         $self->{gotKey} = 0;
@@ -1958,7 +1969,7 @@ use Gtk3;
                     }
                     else
                     {
-                        my $name = ((($indices[0] == 1) && ($hasPerso)) ? 
+                        my $name = ((($indices[0] == 1) && ($hasPerso)) ?
                            $self->{persoList}->[$indices[1]]->{name} : $self->{defaultList}->[$indices[1]]->{name});
                         $self->{model} = $self->{factory}->getModel($name);
                     }
@@ -1975,11 +1986,11 @@ use Gtk3;
         my ($proto, $parent, $factory, $init) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new($parent, $parent->{lang}->{ModelsSelect});
-        
+
         bless ($self, $class);
         $self->{parent} = $parent;
 
-        my $column = Gtk3::TreeViewColumn->new_with_attributes('Toto', Gtk3::CellRendererText->new, 
+        my $column = Gtk3::TreeViewColumn->new_with_attributes('Toto', Gtk3::CellRendererText->new,
                                                                'text' => 0);
         $self->{modelsModel} = new Gtk3::TreeStore('Glib::String');
         $self->{modelsList} = Gtk3::TreeView->new_with_model($self->{modelsModel});
@@ -1988,7 +1999,7 @@ use Gtk3;
         $self->{modelsList}->signal_connect ('row-activated' => sub {
              $self->{gotKey} = 1;
              $self->response('ok');
-        });        
+        });
 
         my $scrollPanelList = new Gtk3::ScrolledWindow;
         $scrollPanelList->set_border_width(5);
@@ -1997,11 +2008,11 @@ use Gtk3;
         $scrollPanelList->add($self->{modelsList});
 
         $self->get_content_area->pack_start($scrollPanelList, 1, 1, 10);
-        
+
         $self->{factory} = $factory;
         $self->{initVersion} = $init;
         $self->set_default_size(300,350);
-        
+
         return $self;
     }
 
@@ -2029,7 +2040,7 @@ use Gtk3;
         $self->{modelsModel}->clear;
 
         my $iter = $self->{modelsModel}->append(undef);
-	
+
         $self->{modelsModel}->set($iter, (0 => $self->{parent}->{lang}->{ModelNewType}));
 
         $self->{persoList} = $self->{factory}->getPersonalModels;
@@ -2053,7 +2064,7 @@ use Gtk3;
         }
 
         $self->{modelsList}->expand_row($self->{modelsModel}->get_path($defaultIter), 0);
-	    my $myTreeSelection = $self->{modelsList}->get_selection();
+        my $myTreeSelection = $self->{modelsList}->get_selection();
         $self->{modelsList}->get_selection->select_iter($self->{modelsModel}->get_iter_first);
 
         $self->addImport if $self->{initVersion};
@@ -2075,7 +2086,7 @@ use Gtk3;
             push @{$self->{importers}}, $importer;
             $iter = $self->{modelsModel}->append($importIter);
             $self->{modelsModel}->set($iter, (0 => $importer->getName));
-        }        
+        }
     }
 }
 
@@ -2225,7 +2236,7 @@ use Gtk3;
                 quick => $_->{quick}
             };
         }
-        
+
         $self->displayFilter(0) if scalar(@{$self->{fields}});
         $self->checkFilterActivated;
     }
@@ -2233,7 +2244,7 @@ use Gtk3;
     sub getFilters
     {
         my ($self, $fieldsInfo) = @_;
-        
+
         my $type;
         foreach (keys %{$self->{filters}})
         {
@@ -2242,7 +2253,7 @@ use Gtk3;
             $filter->{labelselect} = $self->{filter}->{comparison}->valueToDisplayed($filter->{comparison})
                 if ($type eq 'number') || ($type eq 'date');
         }
-        
+
         return $self->{filters};
     }
 
@@ -2285,7 +2296,7 @@ use Gtk3;
         my $self = shift;
         $self->SUPER::show();
         $self->show_all;
-        
+
         my $response = $self->run;
         $self->saveCurrent;
         $self->saveCurrentFilter;
@@ -2333,10 +2344,10 @@ use Gtk3;
         # By default, the image will be displayed, right click to change it
         $self->{fields}->[$self->{currentField}]->{default} = 'view'
             if $type eq 'image';
-        $self->{fields}->[$self->{currentField}]->{history} = 
+        $self->{fields}->[$self->{currentField}]->{history} =
             $self->{fields}->[$self->{currentField}]->{history} ? 'true' : 'false'
             if exists $self->{fields}->[$self->{currentField}]->{history};
-        $self->{fields}->[$self->{currentField}]->{flat} = 
+        $self->{fields}->[$self->{currentField}]->{flat} =
             $self->{fields}->[$self->{currentField}]->{flat} ? 'true' : 'false'
             if exists $self->{fields}->[$self->{currentField}]->{flat};
         $self->{params}->{group}->addHistory;
@@ -2372,7 +2383,7 @@ use Gtk3;
     sub displayField
     {
         my ($self, $idx) = @_;
-        
+
         $self->{currentField} = $idx;
         foreach (keys %{$self->{params}})
         {
@@ -2398,7 +2409,7 @@ use Gtk3;
     sub displayFilter
     {
         my ($self, $idx) = @_;
-        
+
         $self->{currentFilter} = $idx;
         my $field = $self->{fields}->[$idx]->{value};
         my $hasFilter = (exists $self->{filters}->{$field});
@@ -2428,7 +2439,7 @@ use Gtk3;
         {
             $self->{params}->{$_}->setValue('');
         }
-        
+
     }
 
     sub moveDownUp
@@ -2483,7 +2494,7 @@ use Gtk3;
     sub initCommonFields
     {
         my ($self, $init) = @_;
-        
+
         my @imgValues = ({value => $GCModel::autoField, displayed => $self->{parent}->{lang}->{ModelOptionsFieldsAuto}});
         my @txtValues = ({value => $GCModel::autoField, displayed => $self->{parent}->{lang}->{ModelOptionsFieldsAuto}});
         my @fileValues = ({value => $GCModel::autoField, displayed => $self->{parent}->{lang}->{ModelOptionsFieldsAuto}},
@@ -2507,12 +2518,12 @@ use Gtk3;
                 }
             }
         }
-        
+
         $self->{common}->{title}->setValues(\@txtValues, 0, 1);
         $self->{common}->{id}->setValues(\@txtValues, 0, 1);
         $self->{common}->{cover}->setValues(\@imgValues, 0, 1);
         $self->{common}->{play}->setValues(\@fileValues, 0, 1);
-        
+
         if ($init)
         {
             foreach (keys %{$self->{common}})
@@ -2596,9 +2607,9 @@ use Gtk3;
     sub checkFieldType
     {
         my $self = shift;
-        
+
         my $type = $self->{params}->{type}->getValue;
-        
+
         my $sensitive = 0;
         $sensitive = 1 if $type eq 'number';
         $self->{minLabel}->set_sensitive($sensitive);
@@ -2629,7 +2640,7 @@ use Gtk3;
     sub checkFilterActivated
     {
         my $self = shift;
-        
+
         my $activated = $self->{filter}->{activated}->getValue;
         $self->{comparisonLabel}->set_sensitive($activated);
         $self->{filter}->{comparison}->set_sensitive($activated);
@@ -2682,22 +2693,22 @@ use Gtk3;
 
         $self->{parent} = $parent;
         #GTK unused $self->{tooltips} = Gtk3::Tooltip->new();
-        
+
         $self->{currentField} = -1;
         $self->{currentFilter} = -1;
         $self->{fieldsPrefix} = 'gcsfield';
-        
+
         my $hboxCollectionName = new Gtk3::HBox(0,0);
         my $collectionNameLabel = new GCLabel($parent->{lang}->{ModelName});
         $self->{collectionName} = new GCShortText;
         $self->{collectionName}->set_tooltip_text($self->{parent}->{lang}->{ModelTooltipName});
         $hboxCollectionName->pack_start($collectionNameLabel, 0, 0, $GCUtils::margin);
         $hboxCollectionName->pack_start($self->{collectionName}, 1, 1, 0);
-        
+
         $self->{notebook} = new Gtk3::Notebook;
         $self->{notebook}->set_tab_pos('left');
         $self->{notebook}->set_show_border(0);
-        
+
         my $vboxFields = new Gtk3::VBox(0,0);
         my $vboxOptions = new Gtk3::VBox(0,0);
         my $vboxFilters = new Gtk3::VBox(0,0);
@@ -2712,7 +2723,7 @@ use Gtk3;
             $self->saveCurrent;
             $self->displayField($idx[0]);
         });
-        
+
         $self->{fieldsList}->set_headers_visible(0);
         my $vboxFieldsList = new Gtk3::VBox(0,0);
         $self->{scrollPanelFields} = new Gtk3::ScrolledWindow;
@@ -2730,7 +2741,7 @@ use Gtk3;
                 $self->removeCurrent;
             });
         $hboxFieldsActions->pack_start($addButton,1,1,$GCUtils::halfMargin);
-        $hboxFieldsActions->pack_start($self->{removeButton},1,1,$GCUtils::halfMargin);  
+        $hboxFieldsActions->pack_start($self->{removeButton},1,1,$GCUtils::halfMargin);
         $vboxFieldsList->pack_start($hboxFieldsActions,0,0,$GCUtils::halfMargin);
 
         my $vboxMove = new Gtk3::VBox(0,0);
@@ -2744,7 +2755,7 @@ use Gtk3;
         });
         $vboxMove->pack_start($self->{toUp}, 0, 0, $GCUtils::margin);
         $vboxMove->pack_start($self->{toDown}, 0, 0, $GCUtils::margin);
-        
+
         $self->{fieldsOptionsTable} = new Gtk3::Grid();
         $self->{fieldsOptionsTable}->set_row_spacing($GCUtils::halfMargin);
         $self->{fieldsOptionsTable}->set_column_spacing($GCUtils::margin);
@@ -2781,14 +2792,14 @@ use Gtk3;
         $self->{params}->{group} = new GCHistoryText;
         $self->{params}->{group}->set_tooltip_text($parent->{lang}->{ModelTooltipGroup});
         my $informationLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldInformation});
-        $self->{fieldsOptionsTable}->attach($informationLabel, 0, 0, 4, 1);  
-        $self->{fieldsOptionsTable}->attach($nameLabel, 2, 1, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{label}, 3, 1, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($typeLabel, 2, 2, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{type}, 3, 2, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($groupLabel, 2, 3, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($informationLabel, 0, 0, 4, 1);
+        $self->{fieldsOptionsTable}->attach($nameLabel, 2, 1, 1, 1);
+        $self->{fieldsOptionsTable}->attach($self->{params}->{label}, 3, 1, 1, 1);
+        $self->{fieldsOptionsTable}->attach($typeLabel, 2, 2, 1, 1);
+        $self->{fieldsOptionsTable}->attach($self->{params}->{type}, 3, 2, 1, 1);
+        $self->{fieldsOptionsTable}->attach($groupLabel, 2, 3, 1, 1);
         $self->{fieldsOptionsTable}->attach($self->{params}->{group}, 3, 4, 1, 1);
-        
+
         # Parameters
         #############
         $self->{params}->{history} = GCCheckBox->new($parent->{lang}->{ModelFieldHasHistory});
@@ -2807,11 +2818,11 @@ use Gtk3;
                                     {value => 'ebook', displayed => $parent->{lang}->{ModelFieldFileEbook}}
                                  ]);
         my $parametersLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldParameters});
-        $self->{fieldsOptionsTable}->attach($parametersLabel, 0, 5, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{history}, 2, 6, 2, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{flat}, 2, 7, 2, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{formatLabel}, 2, 8, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{format}, 3, 8, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($parametersLabel, 0, 5, 1, 1);
+        $self->{fieldsOptionsTable}->attach($self->{params}->{history}, 2, 6, 2, 1);
+        $self->{fieldsOptionsTable}->attach($self->{params}->{flat}, 2, 7, 2, 1);
+        $self->{fieldsOptionsTable}->attach($self->{formatLabel}, 2, 8, 1, 1);
+        $self->{fieldsOptionsTable}->attach($self->{params}->{format}, 3, 8, 1, 1);
 
         # Values
         #############
@@ -2833,21 +2844,21 @@ use Gtk3;
                                     {value => 'graphical', displayed => $parent->{lang}->{ModelFieldDisplayAsGraphical}}
                                  ]);
         my $valuesLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldValues});
-        $self->{fieldsOptionsTable}->attach($valuesLabel, 0, 10, 4, 1);  
-        $self->{fieldsOptionsTable}->attach($initLabel, 2, 11, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($valuesLabel, 0, 10, 4, 1);
+        $self->{fieldsOptionsTable}->attach($initLabel, 2, 11, 1, 1);
         $self->{fieldsOptionsTable}->attach($self->{params}->{init}, 3, 11, 1, 1);
-        $self->{fieldsOptionsTable}->attach($self->{minLabel}, 2, 12, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{min}, 3, 12, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{maxLabel}, 2, 13, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{max}, 3, 13, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{stepLabel}, 2, 14, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{step}, 3, 14, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{displayasLabel}, 2, 15, 11, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{displayas}, 3, 15, 1, 1);  
+        $self->{fieldsOptionsTable}->attach($self->{minLabel}, 2, 12, 1, 1);
+        $self->{fieldsOptionsTable}->attach($self->{params}->{min}, 3, 12, 1, 1);
+        $self->{fieldsOptionsTable}->attach($self->{maxLabel}, 2, 13, 1, 1);
+        $self->{fieldsOptionsTable}->attach($self->{params}->{max}, 3, 13, 1, 1);
+        $self->{fieldsOptionsTable}->attach($self->{stepLabel}, 2, 14, 1, 1);
+        $self->{fieldsOptionsTable}->attach($self->{params}->{step}, 3, 14, 1, 1);
+        $self->{fieldsOptionsTable}->attach($self->{displayasLabel}, 2, 15, 11, 1);
+        $self->{fieldsOptionsTable}->attach($self->{params}->{displayas}, 3, 15, 1, 1);
         $self->{fieldsOptionsTable}->attach($self->{valuesListLabel}, 2, 16, 1, 1);
-        $self->{fieldsOptionsTable}->attach($self->{params}->{values}, 3, 16, 1, 1);  
-        $self->{fieldsOptionsTable}->attach($self->{valuesListLegend}, 3, 17, 1, 1);  
-        
+        $self->{fieldsOptionsTable}->attach($self->{params}->{values}, 3, 16, 1, 1);
+        $self->{fieldsOptionsTable}->attach($self->{valuesListLegend}, 3, 17, 1, 1);
+
         $self->{scrollFieldsPane} = new Gtk3::ScrolledWindow;
         $self->{scrollFieldsPane}->set_policy ('never', 'automatic');
         $self->{scrollFieldsPane}->set_shadow_type('none');
@@ -2937,12 +2948,12 @@ use Gtk3;
         $self->{filtersOptionsTable}->set_row_spacing($GCUtils::halfMargin);
         $self->{filtersOptionsTable}->set_column_spacing($GCUtils::margin);
         $self->{filtersOptionsTable}->set_border_width($GCUtils::margin);
- 
-        $self->{filtersOptionsTable}->attach($self->{filter}->{activated}, 0, 0, 4, 1);  
-        $self->{filtersOptionsTable}->attach($self->{comparisonLabel}, 2, 1, 1, 1);  
-        $self->{filtersOptionsTable}->attach($self->{filter}->{comparison}, 3, 1, 1,1);  
-        $self->{filtersOptionsTable}->attach($self->{filter}->{numeric}, 2, 2, 2, 1);  
-        $self->{filtersOptionsTable}->attach($self->{filter}->{quick}, 2, 3, 2, 1);  
+
+        $self->{filtersOptionsTable}->attach($self->{filter}->{activated}, 0, 0, 4, 1);
+        $self->{filtersOptionsTable}->attach($self->{comparisonLabel}, 2, 1, 1, 1);
+        $self->{filtersOptionsTable}->attach($self->{filter}->{comparison}, 3, 1, 1,1);
+        $self->{filtersOptionsTable}->attach($self->{filter}->{numeric}, 2, 2, 2, 1);
+        $self->{filtersOptionsTable}->attach($self->{filter}->{quick}, 2, 3, 2, 1);
 
         my $hboxFilters = new Gtk3::HBox(0,0);
         $hboxFilters->set_border_width($GCUtils::margin);
@@ -2953,20 +2964,20 @@ use Gtk3;
         $self->{notebook}->append_page($vboxFields, Gtk3::Label->new($parent->{lang}->{ModelFields}));
         $self->{notebook}->append_page($vboxOptions, Gtk3::Label->new($parent->{lang}->{ModelOptions}));
         $self->{notebook}->append_page($vboxFilters, Gtk3::Label->new($parent->{lang}->{ModelFilters}));
-        
+
         $self->get_content_area->pack_start($hboxCollectionName, 0, 0, $GCUtils::margin);
         $self->get_content_area->pack_start($self->{notebook}, 1, 1, 0);
         $self->get_content_area->show_all;
-        
+
         # Set dialog size to fit nicely onto screen
         my $dialogWidth = $self->get_screen->get_width < 800 ? $self->get_screen->get_width - 50 : 750;
         my $dialogHeight = $self->get_screen->get_height < 650 ? $self->get_screen->get_height - 50 : 650;
         $self->set_default_size($dialogWidth, $dialogHeight);
-       
+
         $self->setSensitive(0);
 
         return $self;
     }
 }
- 
+
 1;

@@ -545,7 +545,7 @@ use GCImport::GCImportBase;
                         my @items = $plugin->getItems;
                         $resultsDialog->setWithNext(0);
                         $resultsDialog->setSearchPlugin($plugin);
-                        $resultsDialog->setList($search);
+                        $resultsDialog->setList($search, @items);
                         $resultsDialog->show;
                         if ($resultsDialog->{validated})
                         {

@@ -137,6 +137,7 @@ my $INDEX_FILE = 'list_file_digests.txt';
         mkpath(basename($fileName)) if ! -r $fileName;
         my $file = $fileName;
         $file =~ s|.*/lib/gcstar/||;
+        $file =~ s|.*/share/gcstar/lib/||;
         my $response = $self->{browser}->get($self->{baseUrl}.$file, ':content_file' => $fileName);
         if (!$response->is_success)
         {

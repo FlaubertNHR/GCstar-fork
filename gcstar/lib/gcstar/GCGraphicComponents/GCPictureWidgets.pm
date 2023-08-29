@@ -584,7 +584,9 @@ BEGIN {
         $self->drag_dest_set_target_list($target_list);
         $self->signal_connect(drag_data_received => sub {
             my ($widget, $context, $widget_x, $widget_y, $data, $info,$time) = @_;
-            my @files = split /\n/, $data->data;
+            my $dropData = "";
+            $dropData .= chr($_) foreach (@{$data->get_data});
+            my @files = split /\n/, $dropData;
             my $fileName = $files[0];
             if ($fileName =~ /^http/)
             {

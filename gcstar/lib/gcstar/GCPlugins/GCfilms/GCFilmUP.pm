@@ -38,11 +38,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $word) = @_;
         my $url;
 
-        $url =
-            "http://filmup.leonardo.it/cgi-bin/search.cgi?"
-          . "ps=10&fmt=long&q=$word"
-          . "&ul=%25%2Fsc_%25&x=52&y=7&m=all&wf=2221&wm=wrd&sy=0";
-
+        $url="http://filmup.com/cgi-bin/search.cgi?ps=10&fmt=long&sy=0&q=".$word;
         return $url;
     }
 
@@ -51,7 +47,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $url) = @_;
 
         return $url unless $url eq '';
-        return 'http://filmup.leonardo.it/';
+        return 'http://filmup.com/';
     }
 
     sub getName
@@ -172,6 +168,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 elsif ($self->{insideTime})
                 {
+                    $origtext =~ s/\'//;
                     $self->{curInfo}->{time} = $origtext;
                     $self->{insideTime} = 0;
                 }

@@ -50,6 +50,14 @@ use GCImport::GCImportBase;
        return (['GCstar (.gcs)', '.gcs']);
     }
     
+    sub getModels
+    {
+        return ['GCboardgames', 'GCbooks', 'GCbuildingtoys', 'GCcoins', 'GCcomics', 'GCfilms',
+                'GCgadgets', 'GCgames', 'GCminicars', 'GCmusiccourses', 'GCmusics', 'GCperiodicals',
+                'GCpostcards', 'GCsmartcards', 'GCsoftware', 'GCstamps', 'GCTepisodes', 'GCTseries', 'GCwines'
+                ];
+    }
+
     sub getModelName
     {
         my $self = shift;
@@ -59,19 +67,20 @@ use GCImport::GCImportBase;
     sub getOptions
     {
         my $self = shift;
-        return [
+        my $options = [
         {
             name => 'copyPics',
             type => 'yesno',
             label => 'CopyPictures',
             default => '1'
-        },
-        {
+        }];
+        push(@{$options}, {
             name => 'overwriteItems',
             type => 'yesno',
             label => $self->{model}->{parent}->{lang}->{ImportOverwriteItems}." (".$self->{model}->{fieldsInfo}->{$self->{model}->{commonFields}->{title}}->{displayed}.")",
             default => '0'
-        }];
+        }) if ($self->{model});
+        return $options;
     }
     
     # Ignored for the moment

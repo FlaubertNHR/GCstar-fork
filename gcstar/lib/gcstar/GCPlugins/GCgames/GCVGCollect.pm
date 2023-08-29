@@ -67,6 +67,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub preProcess
     {
         my ($self, $html) = @_;
+        $self->{'searchingResults'} = 1;
         return $html;
     }
 
@@ -93,7 +94,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return 'https://vgcollect.com/search/advanced/no-filter/%22'. $word .'%22/no-filter/0/ALL/ALL/ALL/ALL/no-filter/no-filter/no-filter/';
+        return 'https://vgcollect.com/search/%22'. $word .'%22';
     }
 
     sub getItemUrl
@@ -122,6 +123,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my ($self, $tag, $attr) = @_;
 
+        return if ! $self->{'searchingResults'};
         if ($self->{parsingList})
         {
             if ($tag eq 'div')
@@ -151,6 +153,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                     }
                 }
             }
+            elsif ($tag eq 'h2')
+            {
+                $self->{'searchingResults'} = 2;
+            }
             elsif ($tag eq 'a')
             {
                 # Parsing pagination
@@ -163,7 +169,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{'insidePagination'} = 0;
                     $self->{'grabNextPage'}     = 0;
                     $self->{'nextUrl'}          = $attr->{'href'}
-                        unless $self->{'nextUrl'};
+                        unless $self->{'nextUrl'} or $attr->{'href'} !~ /http/;
                 }
 
                 # Parsing items
@@ -242,7 +248,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         my ($self, $text) = @_;
 
         $text = $self->_trim($text);
-        return if ! $text;
+        return if ! $text || ! $self->{'searchingResults'};
 
         if ($self->{parsingList})
         {
@@ -256,6 +262,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                         $self->{'currentItem'}->{$fieldName} = $text;
                     }
                 }
+            }
+            elsif ($self->{'searchingResults'} eq 2)
+            {
+                $self->{'searchingResults'} = ($text =~ m/^0 result/) ? 0 : 3;
             }
         }
         else
