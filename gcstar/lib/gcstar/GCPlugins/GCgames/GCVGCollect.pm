@@ -296,8 +296,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                                 if ($text =~ /(.+) \[(\w+)\]/)
                                 {
                                     $info->{'platform'} = $1;
-                                    $info->{'region'}   = $2
-                                        if $2 ne 'NA';
+                                    $info->{'region'}   = $2;
                                 }
                                 else
                                 {
