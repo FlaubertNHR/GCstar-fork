@@ -44,6 +44,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{hasField} = {
             name     => 1,
             platform => 1,
+            region   => 1,
         };
 
         $self->{'fieldsMapping'} = {
@@ -243,6 +244,33 @@ use GCPlugins::GCgames::GCgamesCommon;
         return $date;
     }
 
+    sub _compareItems {
+        my ($self, $itemA, $itemB) = @_;
+
+        for my $field (qw(name platfor region)) {
+            my $valueA = exists $itemA->{$field} ? $itemA->{$field} : '';
+            my $valueB = exists $itemB->{$field} ? $itemB->{$field} : '';
+            my $result = $valueA cmp $valueB;
+            return $result if $result;
+        }
+
+        return 0;
+    }
+
+    sub _storePlatformAndRegion {
+        my ($self, $item, $text) = @_;
+
+        if ($text =~ /(.+) \[(\w+)\]/)
+        {
+            $item->{'platform'} = $1;
+            $item->{'region'}   = $2;
+        }
+        else
+        {
+            $item->{'platform'} = $text;
+        }
+    }
+
     sub text
     {
         my ($self, $text) = @_;
@@ -256,10 +284,18 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 if ($self->{'currentElement'})
                 {
+                    my $item = $self->{'currentItem'};
                     my $fieldName = $self->{'currentElement'};
-                    if (!exists $self->{'currentItem'}->{$fieldName})
+                    if (!exists $item->{$fieldName})
                     {
-                        $self->{'currentItem'}->{$fieldName} = $text;
+                        if ($fieldName eq 'platform')
+                        {
+                            $self->_storePlatformAndRegion($item, $text);
+                        }
+                        else
+                        {
+                            $item->{$fieldName} = $text;
+                        }
                     }
                 }
             }
@@ -303,15 +339,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                             }
                             elsif ($field eq 'platform')
                             {
-                                if ($text =~ /(.+) \[(\w+)\]/)
-                                {
-                                    $info->{'platform'} = $1;
-                                    $info->{'region'}   = $2;
-                                }
-                                else
-                                {
-                                    $info->{'platform'} = $text;
-                                }
+                                $self->_storePlatformAndRegion($info, $text);
                             }
                             elsif ($field eq 'description')
                             {
@@ -354,11 +382,15 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{'insideItem'}--;
                     if (!$self->{'insideItem'})
                     {
-                        push @{$self->{itemsList}}, $self->{'currentItem'};
-                        $self->{'itemIdx'}     = scalar @{$self->{itemsList}} - 1;
+                        push @{$self->{'itemsList'}}, $self->{'currentItem'};
+                        $self->{'itemIdx'}     = scalar @{$self->{'itemsList'}} - 1;
                         $self->{'currentItem'} = {};
                     }
                 }
+            }
+            elsif ($tag eq 'html')
+            {
+                $self->{'itemsList'} = [ sort { $self->_compareItems($a, $b) } @{$self->{'itemsList'}} ];
             }
         }
         else
