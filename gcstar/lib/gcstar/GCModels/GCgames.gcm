@@ -26,6 +26,7 @@ name="GCgames">
                 <field>platform</field>
                 <field>genre</field>
                 <field>released</field>
+                <field>region</field>
             </results>
             <summary>
                 <field>platform</field>
