@@ -177,7 +177,6 @@ use GCPlugins::GCgames::GCgamesCommon;
                             if $attr->{'href'} =~ /([^\/]+)$/;
                         if ($platformShortName) {
                             my $platform = $self->_resolvePlatformName($platformShortName);
-                            print "Got platform name: $platform\n";
                             $self->_storePlatformAndRegion($item, $platform)
                                 if $platform;
                         }
@@ -254,7 +253,6 @@ use GCPlugins::GCgames::GCgamesCommon;
         for my $field (qw(name platform region)) {
             my $valueA = exists $itemA->{$field} ? $itemA->{$field} : '';
             my $valueB = exists $itemB->{$field} ? $itemB->{$field} : '';
-            print "Compare: $valueA to $valueB\n";
             my $result = $valueA cmp $valueB;
             return $result if $result;
         }
@@ -354,7 +352,6 @@ use GCPlugins::GCgames::GCgamesCommon;
                             }
                             elsif ($field eq 'description')
                             {
-                                print("DESC: $text\n");
                                 my $currentDescription = $info->{'description'};
                                 if ($currentDescription) {
                                     $currentDescription .= "\n";
