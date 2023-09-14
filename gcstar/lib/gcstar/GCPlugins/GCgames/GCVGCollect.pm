@@ -364,11 +364,14 @@ use GCPlugins::GCgames::GCgamesCommon;
                                 $info->{$field} = $text
                                     if $field;
                             }
+
+                            unless ($field eq 'description')
+                            {
+                                delete $self->{'currentField'};
+                                delete $self->{'currentFieldDepth'};
+                            }
                         }
                     }
-
-                    delete $self->{'currentField'};
-                    delete $self->{'currentFieldDepth'};
                 }
             }
         }
@@ -433,6 +436,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
             }
             elsif ($tag eq 'tr' && $self->{'currentFieldDepth'}) {
+                delete $self->{'currentField'};
                 delete $self->{'currentFieldDepth'};
             }
         }
