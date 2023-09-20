@@ -1263,11 +1263,12 @@ our $linkNameSeparator = '##';
     sub getDisplayedValue
     {
         my ($self, $values, $value) = @_;
+        return $value if (! $self->{collection}->{options}->{'values'}->{$values});
         foreach (@{$self->{collection}->{options}->{'values'}->{$values}->{value}})
         {
             return $self->getDisplayedText($_->{displayed}) if $_->{content} eq $value;
         }
-        return "";
+        return $value;
     }
 
     sub getDisplayedItems

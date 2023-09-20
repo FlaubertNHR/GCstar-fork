@@ -1411,7 +1411,7 @@ use Gtk3;
             }
 
             $self->{model}->set($newIter, @origData);
-            if ($self->{addCount})
+            if (1 || $self->{addCount}) #TEST
             {
                 # Refreshing target
                 $self->refreshCount($self->{model}->iter_parent($newIter))
@@ -1508,7 +1508,7 @@ use Gtk3;
         }
 
         $self->{model}->remove($iter);
-        $self->refreshCount($parentIter) if $refreshCountNeeded;
+        $self->refreshCount($parentIter); #TEST if $refreshCountNeeded;
         $self->{model}->remove($parentToRemove) if $parentToRemove;
     }
 
@@ -1583,7 +1583,7 @@ use Gtk3;
             $iter = 0 if (! $self->{model}->iter_next($iter));
         }
         $self->{filter}->refilter;
-        $self->refreshCounts if ($self->{addCount});
+        $self->refreshCounts; #TEST if ($self->{addCount});
         my $currentIter = $self->getCurrentIter;
         return $self->convertIterToIdx($currentIter)
             if $currentIter;
@@ -1635,10 +1635,10 @@ use Gtk3;
     {
         my $self = shift;
         $self->{list}->set_model($self->{completeModel});
-        $self->refreshCounts if ($self->{addCount});
+        $self->refreshCounts; #TEST if ($self->{addCount});
     }
 
-    sub refreshCount
+    sub refreshGroupCount
     {
         my ($self, $iter, $added, $offset) = @_;
 
@@ -1647,6 +1647,7 @@ use Gtk3;
                        ? $self->{subModel}->iter_n_children($subIter)
                        : ($added ? 1 : 0);
         $nbChildren += $offset if defined $offset;
+
         # Version below still works if the orders of filter and sorter are inverted
         #my $nbChildren = 0;
         #my $childIter = $self->{model}->iter_children($iter);
@@ -1655,12 +1656,6 @@ use Gtk3;
         #    $nbChildren++ if $self->{model}->get($childIter, $self->{visibleCol});
         #    $childIter = $self->{model}->iter_next($childIter);
         #}
-        my $original = $self->getIterCollection($iter);
-        my $generated = "$original ($nbChildren)";
-        $self->{model}->set($iter,
-                            $self->{fieldToId}->{$self->{generatedField}},
-                            $generated);
-        $self->{originalValue}->{$generated} = $original;
         $self->{model}->set($iter, $self->{visibleCol}, $nbChildren);
 
         my %totals;
@@ -1678,6 +1673,26 @@ use Gtk3;
         {
             $self->{model}->set($iter, $self->{fieldToId}->{$field}, $totals{$field});
         }
+        return $nbChildren;
+    }
+
+    sub refreshCount
+    {
+        my ($self, $iter, $added, $offset) = @_;
+
+        my $original = $self->getIterCollection($iter);
+        my $model = $self->{parent}->{model};
+        my $collectionField = $self->{parent}->{panel}->{displayedValues}->{$self->{collectionField}} || $self->{collectionField};
+        my $displayedValue = $model->getDisplayedValue($collectionField,$original);
+        my $generated = "$displayedValue";
+        if ($self->{addCount})
+        {
+            $generated .= " (".$self->refreshGroupCount($iter,$added, $offset).")";
+        }
+        $self->{model}->set($iter,
+                            $self->{fieldToId}->{$self->{generatedField}},
+                            $generated);
+        $self->{originalValue}->{$generated} = $original;
     }
 
     sub refreshCounts
@@ -1747,7 +1762,7 @@ use Gtk3;
         my ($self, $iter, $model) = @_;
         $model ||= $self->{model};
         my $val = ($model->get($iter))[$self->{generatedIndex}];
-        if ($self->{addCount} && ($val =~ / \(\d+\)$/))
+        if (1 || ($self->{addCount} && ($val =~ / \(\d+\)$/)))
         {
             $val = $self->{originalValue}->{$val}
                 if exists $self->{originalValue}->{$val};
@@ -2102,7 +2117,15 @@ use Gtk3;
                         # We point to the 1st one
                         $childIter = $cIter if !$childIter;
                         # Update count if needed
-                        $self->refreshCount($parent, 1) if ($self->{addCount});
+                                my $original = $self->getIterCollection($parent);
+        my $model = $self->{parent}->{model};
+        my $collectionField = $self->{parent}->{panel}->{displayedValues}->{$self->{collectionField}} || $self->{collectionField};
+        my $displayedValue = $model->getDisplayedValue($collectionField,$original);
+                        print "\nDBG TextList changeCurrent iter ".$parent." original ".$original." field ".$collectionField." displayed ".$displayedValue;
+        #$self->{model}->set($parent,
+        #                    $self->{fieldToId}->{$self->{generatedField}},
+        #                   $displayedValue);
+                        $self->refreshCount($parent, 1); #TEST if ($self->{addCount});
                     }
                 }
 
@@ -2170,8 +2193,8 @@ use Gtk3;
             foreach my $collec(@$collectionArray)
             {
                 next if $collec eq '';
-                $self->refreshCount($self->findMaster($collec))
-                    if ($self->{addCount});
+                $self->refreshCount($self->findMaster($collec));
+                    #TEST if ($self->{addCount});
             }
         }
 
