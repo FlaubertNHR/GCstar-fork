@@ -1263,6 +1263,9 @@ our $linkNameSeparator = '##';
     sub getDisplayedValue
     {
         my ($self, $values, $value) = @_;
+
+        return $self->getDisplayedText('PanelUnknown')
+                if $value eq 'unknown' && $values eq 'borrower';
         return $value if (! $self->{collection}->{options}->{'values'}->{$values});
         foreach (@{$self->{collection}->{options}->{'values'}->{$values}->{value}})
         {
