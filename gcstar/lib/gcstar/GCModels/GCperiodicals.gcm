@@ -23,6 +23,11 @@ name="GCperiodicals">
 			</results>
 		</fields>
 
+        <values id="favouriteYesno">
+            <value displayed="">0</value>
+            <value displayed="PanelFavourite">1</value>
+        </values>
+
 		<overlay>
             <image>subtle.png</image>
 			<paddingLeft>12</paddingLeft>
@@ -101,7 +106,7 @@ name="GCperiodicals">
         </item>
         <item title="PanelTags" type="tab" value="tagpanel">
           <item type="line">
-            <item for="favourite" type="value" />
+            <item for="favourite" type="value" values="favouriteYesno" />
           </item>
           <item expand="true" for="tags" type="value" />
         </item>

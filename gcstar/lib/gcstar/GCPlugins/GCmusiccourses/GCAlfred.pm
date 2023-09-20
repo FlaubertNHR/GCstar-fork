@@ -359,7 +359,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
 		{
 			$searchvalue = 64 ;
 		}
-		return "https://www.alfred.com/search/ajax/grid/?q=".$word."&page=1&sort=relevance&grid=view";
+		return "https://www.alfred.com/search/ajax/grid/?t=".$word."&page=1&sort=relevance&grid=view";
 		return "https://www.alfred.com/search/products/?query=".$word;
         return "http://www.alfred.com/Search/SearchResults.aspx?q=$word&type=Title";
     }
