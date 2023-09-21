@@ -1230,7 +1230,6 @@ use strict;
             my $borrowerField = $self->{model}->{commonFields}->{borrower}->{name};
             my $lendDateField = $self->{model}->{commonFields}->{borrower}->{date};
             my $borrowingsField = $self->{model}->{commonFields}->{borrower}->{history};
-            my $coverField = $self->{model}->{commonFields}->{cover};
             my @data = ($self->{$borrowerField}->getDisplayedValue,
                         $self->{$lendDateField}->getValue,
                         $dialog->date);
@@ -1243,8 +1242,6 @@ use strict;
             $self->{$borrowerField}->setValue('none');
             $self->{$lendDateField}->clear;
             my $new = $self->getAsHash;
-            $self->{parent}->{itemsView}->changeCurrent($previous, $new, $self->{parent}->{items}->getCurrent, 1)
-                if $self->$coverField;
             $isBack = 1;
         }
         $self->showMe;

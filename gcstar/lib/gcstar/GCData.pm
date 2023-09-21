@@ -331,8 +331,7 @@ use strict;
                 $noUpdate = 1;
             }
             # We want a selection if user clicked on the same one
-            $withSelect = ($number == $self->{currentItem});
-            $withSelect = 0;
+            $withSelect = 1;
         }
         my ($selectedHasChanged, $filtered) = (0, 0);
 
