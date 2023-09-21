@@ -224,7 +224,7 @@ name="GCgadgets">
                 </item>
                 <item title="PanelTags" type="tab" value="tagpanel">
                     <item type="line">
-                        <item for="favourite" type="value" values="favouriteYesno" />
+                        <item for="favourite" type="value" />
                     </item>
                         <item expand="true" for="tags" type="value" />
                 </item>
