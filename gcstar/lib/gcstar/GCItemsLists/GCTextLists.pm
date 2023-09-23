@@ -1653,6 +1653,7 @@ use Gtk3;
     {
         my ($self, $iter, $added, $offset) = @_;
 
+        return if (! $iter);
         my $original = $self->getIterCollection($iter);
         my $collectionField = $self->{parent}->{panel}->{displayedValues}->{$self->{collectionField}} || $self->{collectionField};
         my $displayedValue = $self->{parent}->{model}->getDisplayedValue($collectionField,$original);
