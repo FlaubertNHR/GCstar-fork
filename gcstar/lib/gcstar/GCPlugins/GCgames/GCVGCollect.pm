@@ -48,8 +48,6 @@ use GCPlugins::GCgames::GCgamesCommon;
         };
 
         $self->_initFieldsMapping();
-        $self->_loadPlatforms();
-        # $self->_initPlatformMapping();
 
         return $self;
     }
@@ -84,6 +82,8 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
+
+        $self->_loadPlatforms();
         return 'https://vgcollect.com/search/%22'. $word .'%22';
     }
 
@@ -465,6 +465,9 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub _loadPlatforms
     {
         my $self = shift;
+
+        return if $self->{'platformMapping'};
+
         my $browsePage = GCUtils::downloadFile("https://vgcollect.com/browse", undef, $self, 0, 1);
         for my $line (split(/\n/, $browsePage))
         {
