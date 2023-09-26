@@ -44,22 +44,12 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{hasField} = {
             name     => 1,
             platform => 1,
+            region   => 1,
         };
 
-        $self->{'fieldsMapping'} = {
-            'Barcode:'         => 'ean',
-            'Box Text:'        => 'description',
-            'Description:'     => 'description',
-            'Developer(s):'    => 'developer',
-            'Genre:'           => 'genre',
-            'Item Number:'     => 'serialnumber',
-            'Platform:'        => 'platform',
-            'Publisher(s):'    => 'editor',
-            'Release Date:'    => 'released',
-            'item-image-front' => 'boxpic',
-            'item-image-back'  => 'screenshot1',
-            'item-image-media' => 'screenshot2',
-        };
+        $self->_initFieldsMapping();
+        $self->_loadPlatforms();
+        # $self->_initPlatformMapping();
 
         return $self;
     }
@@ -173,10 +163,25 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
 
                 # Parsing items
-                elsif ($self->{'insideItem'} && $self->{'currentElement'} eq 'name')
+                elsif ($self->{'insideItem'})
                 {
-                    $self->{'currentItem'}->{'url'} = $attr->{'href'}
-                        unless $self->{'currentItem'}->{'url'};
+                    my $item = $self->{'currentItem'};
+                    my $fieldName = $self->{'currentElement'};
+                    if ($fieldName eq 'name')
+                    {
+                        $item->{'url'} = $attr->{'href'}
+                            unless $item->{'url'};
+                    }
+                    elsif ($fieldName eq 'platform')
+                    {
+                        my $platformShortName = $1
+                            if $attr->{'href'} =~ /([^\/]+)$/;
+                        if ($platformShortName) {
+                            my $platform = $self->_resolvePlatformName($platformShortName);
+                            $self->_storePlatformAndRegion($item, $platform)
+                                if $platform;
+                        }
+                    }
                 }
             }
         }
@@ -243,6 +248,39 @@ use GCPlugins::GCgames::GCgamesCommon;
         return $date;
     }
 
+    sub _compareItems {
+        my ($self, $itemA, $itemB) = @_;
+
+        for my $field (qw(name platform region)) {
+            my $valueA = exists $itemA->{$field} ? $itemA->{$field} : '';
+            my $valueB = exists $itemB->{$field} ? $itemB->{$field} : '';
+            my $result = $valueA cmp $valueB;
+            return $result if $result;
+        }
+
+        return 0;
+    }
+
+    sub _resolvePlatformName
+    {
+        my ($self, $shortName) = @_;
+        return $self->{'platformMapping'}->{$shortName};
+    }
+
+    sub _storePlatformAndRegion {
+        my ($self, $item, $text) = @_;
+
+        if ($text =~ /(.+) \[(\w+)\]/)
+        {
+            $item->{'platform'} = $1;
+            $item->{'region'}   = $2;
+        }
+        else
+        {
+            $item->{'platform'} = $text;
+        }
+    }
+
     sub text
     {
         my ($self, $text) = @_;
@@ -256,10 +294,18 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 if ($self->{'currentElement'})
                 {
+                    my $item = $self->{'currentItem'};
                     my $fieldName = $self->{'currentElement'};
-                    if (!exists $self->{'currentItem'}->{$fieldName})
+                    if (!exists $item->{$fieldName})
                     {
-                        $self->{'currentItem'}->{$fieldName} = $text;
+                        if ($fieldName eq 'platform' && ! exists $item->{'platform'})
+                        {
+                            $self->_storePlatformAndRegion($item, $text);
+                        }
+                        else
+                        {
+                            $item->{$fieldName} = $text;
+                        }
                     }
                 }
             }
@@ -303,20 +349,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                             }
                             elsif ($field eq 'platform')
                             {
-                                if ($text =~ /(.+) \[(\w+)\]/)
-                                {
-                                    $info->{'platform'} = $1;
-                                    $info->{'region'}   = $2
-                                        if $2 ne 'NA';
-                                }
-                                else
-                                {
-                                    $info->{'platform'} = $text;
-                                }
+                                $self->_storePlatformAndRegion($info, $text);
                             }
                             elsif ($field eq 'description')
                             {
-                                print("DESC: $text\n");
                                 my $currentDescription = $info->{'description'};
                                 if ($currentDescription) {
                                     $currentDescription .= "\n";
@@ -329,11 +365,14 @@ use GCPlugins::GCgames::GCgamesCommon;
                                 $info->{$field} = $text
                                     if $field;
                             }
+
+                            unless ($field eq 'description')
+                            {
+                                delete $self->{'currentField'};
+                                delete $self->{'currentFieldDepth'};
+                            }
                         }
                     }
-
-                    delete $self->{'currentField'};
-                    delete $self->{'currentFieldDepth'};
                 }
             }
         }
@@ -355,11 +394,15 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{'insideItem'}--;
                     if (!$self->{'insideItem'})
                     {
-                        push @{$self->{itemsList}}, $self->{'currentItem'};
-                        $self->{'itemIdx'}     = scalar @{$self->{itemsList}} - 1;
+                        push @{$self->{'itemsList'}}, $self->{'currentItem'};
+                        $self->{'itemIdx'}     = scalar @{$self->{'itemsList'}} - 1;
                         $self->{'currentItem'} = {};
                     }
                 }
+            }
+            elsif ($tag eq 'html')
+            {
+                $self->{'itemsList'} = [ sort { $self->_compareItems($a, $b) } @{$self->{'itemsList'}} ];
             }
         }
         else
@@ -394,7 +437,41 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
             }
             elsif ($tag eq 'tr' && $self->{'currentFieldDepth'}) {
+                delete $self->{'currentField'};
                 delete $self->{'currentFieldDepth'};
+            }
+        }
+    }
+
+    sub _initFieldsMapping
+    {
+        my $self = shift;
+        $self->{'fieldsMapping'} = {
+            'Barcode:'         => 'ean',
+            'Box Text:'        => 'description',
+            'Description:'     => 'description',
+            'Developer(s):'    => 'developer',
+            'Genre:'           => 'genre',
+            'Item Number:'     => 'serialnumber',
+            'Platform:'        => 'platform',
+            'Publisher(s):'    => 'editor',
+            'Release Date:'    => 'released',
+            'item-image-front' => 'boxpic',
+            'item-image-back'  => 'screenshot1',
+            'item-image-media' => 'screenshot2',
+        };
+    }
+
+    sub _loadPlatforms
+    {
+        my $self = shift;
+        my $browsePage = GCUtils::downloadFile("https://vgcollect.com/browse", undef, $self, 0, 1);
+        for my $line (split(/\n/, $browsePage))
+        {
+            next unless $line =~ /browse-child/;
+            if ($line =~ /([^"\/]+)"\>(.+?)\</)
+            {
+                $self->{'platformMapping'}->{$1} = $2;
             }
         }
     }
