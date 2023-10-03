@@ -3404,6 +3404,7 @@ use Gtk3;
         my ($self, $value, $field, $withMulti) = @_;
 
         my $type = '';
+        print "\nDBG transformValue ".$value." ".$field;
         $type = $self->{model}->{fieldsInfo}->{$field}->{type}
             if defined $self->{model}->{fieldsInfo}->{$field}->{type};
         if ($self->{model}->{commonFields}->{borrower}->{name} && $field eq $self->{model}->{commonFields}->{borrower}->{name})

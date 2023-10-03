@@ -1151,13 +1151,18 @@ use Gtk3;
             my $targetEntryMoves = [
                 Gtk3::TargetEntry->new('MY_ROW_TARGET', ['same-widget'], 42)
             ];
-
+print "\nDBG Drag and Drop settings";
+my $myMask = new Gtk3::Gdk::ModifierType('button1-mask');
+#$myMask += 'button1-mask';
+$myMask *= 'control-mask';
+print "\nDBG myMask ".$myMask;
             $self->{list}->enable_model_drag_source('button1-mask', $targetEntryMoves, 'move');
             $self->{list}->enable_model_drag_dest( $targetEntryMoves, 'move');
 
-            $self->{list}->signal_connect('drag_data_get' => sub {
-                return 1;
-            });
+            #$self->{list}->signal_connect('drag_data_get' => sub {
+            #	print "\nDBG Drag data get";
+            #    return 1;
+            #});
 
             $self->{list}->signal_connect('drag_data_received' => \&dropHandler, $self);
         }
@@ -1307,12 +1312,33 @@ use Gtk3;
     sub dropHandler
     {
         my ($treeview, $context, $widget_x, $widget_y, $data, $info, $time, $self) = @_;
-        my $source = $context->get_source_widget;
-        return if ($source ne $treeview);
+        #my $source = Gtk3::drag_get_source_widget($context);
+        #print "\nDBG source ".$source;
+        print "\nDBG dropHandler time ".$time;
+        #return if ($source ne $treeview);
         my $model = $treeview->get_model;
+        
+        $self->dumpModels("dropHandler start");
         my ($targetPath, $targetPos) = $treeview->get_dest_row_at_pos($widget_x, $widget_y);
+        print "\nDBG dropHandler targetPath ".$targetPath;
+            my $myItems = $self->{parent}->{items};
+        my $previousInfo = ($myItems->getItemsListFiltered)->[$myItems->{currentItem}];
+                        my $newInfo;
+            while (my ($key, $value) = each %{$previousInfo})
+            {
+                $newInfo->{$key} = $value;
+            }
+            my $origIter = $self->getCurrentIter;
+            if ($model->iter_has_child($origIter))     # We can't move a master
+            {
+                # $context->drag_finish(1,0,$time);
+                return 1;
+            }
+
+            my $origIdx = $self->convertIterToIdx($origIter);
         if ($targetPath)
         {
+        	print "\nDBG dropHandler dropping";
             my $targetIter = $model->get_iter($targetPath);
             #my $origIter = $treeview->get_selection->get_selected;
 
@@ -1320,42 +1346,38 @@ use Gtk3;
             my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
             if (scalar(@{$rows}) > 1)
             {
-                $context->finish(1,0,$time);
-                return;
+                # $context->drag_finish(1,0,$time);
+                return 1;
             }
 
-            my $origIter = $self->getCurrentIter;
-            if ($model->iter_has_child($origIter))     # We can't move a master
-            {
-                $context->finish(1,0,$time);
-                return;
-            }
-
-            my $origIdx = $self->convertIterToIdx($origIter);
             my $origCollection = '';
             my $origParentIter = $model->iter_parent($origIter);
             my ($origParentPath, $origParentChildIter);
             if ($origParentIter)
             {
                 $origParentChildIter = $self->convertIterToChildIter($origParentIter);
-                $origParentPath = $self->{model}->get_path($origParentChildIter)
-                    if ($self->{addCount});
+                $origParentPath = $self->{model}->get_path($origParentChildIter);
             }
             $origCollection = $self->getIterCollection($origParentChildIter)
                 if $origParentChildIter;
+            print "\nDBG dropHandler origCollection ".$origCollection;
             #We cannot drop an item on itself
             if ($targetIter == $origIter)
             {
-                $context->finish(1,0,$time);
-                return;
+                # $context->drag_finish(1,0,$time);
+                return 1;
             }
+
             my @origData;
             my $i = 0;
-            foreach ($model->get_value($origIter))
+            print "\nDBG dropHandler origine ".$self->{model}->get_path($origIter);
+            foreach ($model->get_value($origIter,1))
             {
+            	print "\nDBG value ".$_;
                 push @origData, $i, $_;
                 $i++;
             }
+            print "\nDBG dropHandler origData ".@origData;
             my $collectionIter = $model->iter_parent($targetIter);
             #if ($collectionIter)
             my $collection = $collectionIter
@@ -1363,6 +1385,14 @@ use Gtk3;
                            : $self->getIterCollection($self->convertIterToChildIter($targetIter));
 
             my $newIter;
+            print "\nDBG dropHandler targetPos ".$targetPos;
+            $newInfo->{$self->{collectionField}} = $collection;
+            $previousInfo->{$self->{collectionField}} = $origCollection;
+            $self->changeCurrent($previousInfo, $newInfo,$origIdx,1);
+            $self->{parent}->{items}->setValue($origIdx, $self->{collectionField}, $collection);
+            $self->{parent}->markAsUpdated;
+            Gtk3::drag_finish($context,1,0,$time);
+            return 1;
             if ($targetPos =~ /^into/)
             {
                 if (
@@ -1371,7 +1401,7 @@ use Gtk3;
                  || ($model->iter_has_child($origIter))     # We can't move a master
                    )
                 {
-                    $context->finish(1,0,$time);
+                    # $context->finish(1,0,$time);
                     return;
                 }
                 else
@@ -1383,12 +1413,13 @@ use Gtk3;
             else
             {
                 my $origPath = $model->get_path($origIter);
+                print "\nDBG origPath ".$origPath->to_string();
                 if ($targetPath->get_depth == 1)
                 {
                     if  ($origPath->get_depth == 1)
                     {
                         #Just moving a master item is not allowed
-                        $context->finish(1,0,$time);
+                        # $context->finish(1,0,$time);
                         return;
                     }
                     else
@@ -1410,7 +1441,7 @@ use Gtk3;
             $self->{model}->set($newIter, @origData);
             # Refreshing target
             $self->refreshGroup($self->{model}->iter_parent($newIter));
-
+print "\nDBG dropHandler refresh origin";
             # Refreshing origin
             # We remove 1 to the count because the original has not been removed yet
             # It will be removed when returning from this method
@@ -1421,11 +1452,24 @@ use Gtk3;
             # Removing previous instances in other collections
             $self->removeOtherInstances($origCollection, $origIdx);
 
-            $self->{parent}->{items}->setValue($origIdx, $self->{collectionField}, $collection);
-            $context->finish(1,1,$time);
+            #$self->{parent}->{items}->setValue($origIdx, $self->{collectionField}, $collection);
+            
+            #my $newInfo = map { [ @$_ ] } $previousInfo;
+
+            #$context->drag_finish(1,1,$time);
+            print "\nDBG dropHandler select ".$origIdx;
             $self->select($origIdx);
             $self->{parent}->markAsUpdated;
         }
+        else
+        {
+
+            $self->changeCurrent($previousInfo, $newInfo,$origIdx,1);
+             $self->{parent}->markAsUpdated;
+         	Gtk3::drag_finish($context,0,0,$time);       }
+        $self->dumpModels("dropHandler end  ");
+        print "\nDBG dropHandler end";
+        return 1;
     }
 
     sub removeOtherInstances
@@ -1686,6 +1730,7 @@ use Gtk3;
         my ($self, $value, $field, $isGeneratedMaster, $multiAllowed, $isForSort, $forceArray) = @_;
 
         my $type = '';
+        print "\nDBG transformValue value ".$value." ".$field;
         $type = $self->{parent}->{model}->{fieldsInfo}->{$field}->{type}
             if defined $self->{parent}->{model}->{fieldsInfo}->{$field}->{type};
 
@@ -1943,6 +1988,7 @@ use Gtk3;
         my ($self, $idx, $init) = @_;
 
         my $currentIter;
+        print "\nDBG Select idx ".$idx." ".$self->{currentIterString};
         if ($idx == -1)
         {
             $self->{currentIterString} = '0';
@@ -1955,6 +2001,7 @@ use Gtk3;
             $currentIter = $self->getCurrentIterFromString;
         }
         $idx = $self->convertIterToIdx($currentIter);
+        print "\nDBG Select idx new ".$idx;
         return if !$currentIter;
         if ($init)
         {
@@ -1989,7 +2036,8 @@ use Gtk3;
     sub showCurrent
     {
         my $self = shift;
-
+    
+    print "\nDBG showCurrent";
         my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
         $self->{list}->scroll_to_cell(@{$rows}[0], undef, 0, 0, 0 ) if @{$rows}[0];
     }
@@ -1997,6 +2045,8 @@ use Gtk3;
     sub changeCurrent
     {
         my ($self, $previous, $new, $idx, $wantSelect) = @_;
+        
+        print "\nDBG changeCurrent idx ".$idx;
         my @data = ();
         my $col = 0;
         my $refilterNeeded = 0;
