@@ -379,6 +379,22 @@ sub Stock_lookup
         return $date;
     }
     
+    sub sortedDate
+    {
+        my $date = shift;
+        if ($date =~ /([0-9]{2})\/([0-9]{2})\/([0-9]{4})/)
+        {
+        	$date = $3*364+$2*31+$1;
+        }
+        elsif ($date =~ /-([0-9]*)/)
+        {
+        	print "\nDBG neg";
+        	return -361*$1;
+        }
+        print "\nDBG sortDate ".$date;
+        return $date;
+    }
+    
     sub restoreDate
     {
         (my $date = shift) =~ s|([0-9]{4})/([0-9]{2})/([0-9]{2})|$3/$2/$1|;
@@ -855,10 +871,11 @@ sub gccmp
     my $test1 = $string1;
     my $test2 = $string2;
     
+
     # Split strings into arrays by seperating strings from numbers
-    my $nb1 = ($test1 =~ s/(\d+)/\|$+\|/g);
-    my $nb2 = ($test2 =~ s/(\d+)/\|$+\|/g);
-    
+    my $nb1 = ($test1 =~ s/(-?\d+)/\|$+\|/g);
+    my $nb2 = ($test2 =~ s/(-?\d+)/\|$+\|/g);
+    #print "\nDBG compare ".$string1." ".$string2." === ".$test1." ".$test2." === ".$nb1." ".$nb2;    
     # If there are no numbers in the test strings, just directly compare
     return $string1 cmp $string2
         if ($nb1 == 0) || ($nb2 == 0);
@@ -877,6 +894,7 @@ sub gccmp
         if (($test[$pass] =~ /\d+/)  && ($test2[$pass] =~ /\d+/))      
         {
             # Number test
+            #print "\nDBG number test ".$test[$pass]." ".$test2[$pass];
             $result = $test[$pass] <=> $test2[$pass];
         }
         else
