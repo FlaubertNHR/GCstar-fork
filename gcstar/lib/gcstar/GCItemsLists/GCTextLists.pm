@@ -1365,39 +1365,31 @@ print "\nDBG myMask ".$myMask;
 
         my $origIter = $self->getCurrentIter;          
         print "\nDBG dropHandler ".$origIter;
-        if ($model->iter_has_child($origIter))     # We can't move a master
-        {
-            # $context->drag_finish(1,0,$time);
-            return 0;
-        }
+        return 0 if (! $origIter);                       # Move without selection, possible with Ctrl
+        return 0 if ($model->iter_has_child($origIter)); # We can't move a master
 
         my $origIdx = $self->convertIterToIdx($origIter);
         print "\nDBG dropHandler origIdx ".$origIdx;
+            
+        my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
+        return 0 if (scalar(@{$rows}) > 1);          # Deactivate DnD for multiple selection
+
+        my $origCollection = '';
+        my $origParentIter = $model->iter_parent($origIter);
+        my ($origParentPath, $origParentChildIter);
+        if ($origParentIter)
+        {
+            $origParentChildIter = $self->convertIterToChildIter($origParentIter);
+            $origParentPath = $self->{model}->get_path($origParentChildIter);
+        }
+        $origCollection = $self->getIterCollection($origParentChildIter)
+            if $origParentChildIter;
+        print "\nDBG dropHandler origCollection ".$origCollection;       
+        my $collection = "";
         if ($targetPath)
         {
-        	#print "\nDBG dropHandler dropping";
             my $targetIter = $model->get_iter($targetPath);
-            #my $origIter = $treeview->get_selection->get_selected;
-
-            # Deactivate DnD for multiple selection
-            my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
-            if (scalar(@{$rows}) > 1)
-            {
-                # $context->drag_finish(1,0,$time);
-                return 0;
-            }
-
-            my $origCollection = '';
-            my $origParentIter = $model->iter_parent($origIter);
-            my ($origParentPath, $origParentChildIter);
-            if ($origParentIter)
-            {
-                $origParentChildIter = $self->convertIterToChildIter($origParentIter);
-                $origParentPath = $self->{model}->get_path($origParentChildIter);
-            }
-            $origCollection = $self->getIterCollection($origParentChildIter)
-                if $origParentChildIter;
-            print "\nDBG dropHandler origCollection ".$origCollection;
+print "\nDBG dropHandler targetPath ".$targetPath;
             #We cannot drop an item on itself
             if ($targetIter == $origIter)
             {
@@ -1405,15 +1397,18 @@ print "\nDBG myMask ".$myMask;
                 return 0;
             }
 
+            print "\nDBG dropHandler targetIter ".$targetIter;
             my $collectionIter = $model->iter_parent($targetIter);
             #if ($collectionIter)
-            my $collection = $collectionIter
+            $collection = $collectionIter
                            ? $self->getIterCollection($self->convertIterToChildIter($collectionIter))
                            : $self->getIterCollection($self->convertIterToChildIter($targetIter));
+            print "\nDBG dropHandler collection ".$collection;
+        }
             return 0 if ($origCollection eq $collection);
 
             my $newIter;
-            #print "\nDBG dropHandler targetPos ".$targetPos;
+            print "\nDBG dropHandler targetPos ".$targetPos;
             print "\nDBG dropHandler type ".$self->{parent}->{model}->{fieldsInfo}->{tags}->{type};
             print "\nDBG dropHandler previous info ".$previousInfo->{$self->{collectionField}};
             print "\nDBG dropHandler new info ".$newInfo->{$self->{collectionField}};
@@ -1497,76 +1492,9 @@ print "\nDBG myMask ".$myMask;
             $self->{parent}->markAsUpdated;
             Gtk3::drag_finish($context,1,0,$time);
             return 1;
-            if ($targetPos =~ /^into/)
-            {
-                if (
-                    (!$model->iter_has_child($targetIter))  # We can't drop on a single item
-                 || ($targetPath->get_depth > 1)            # We can't add an item to an item in a collection.
-                 || ($model->iter_has_child($origIter))     # We can't move a master
-                   )
-                {
-                    # $context->finish(1,0,$time);
-                    return;
-                }
-                else
-                {
-                    #Creating a new collection item
-                    $newIter = $self->{model}->append($self->convertIterToChildIter($targetIter));
-                }
-            }
-            else
-            {
-                my $origPath = $model->get_path($origIter);
-                #print "\nDBG origPath ".$origPath->to_string();
-                if ($targetPath->get_depth == 1)
-                {
-                    if  ($origPath->get_depth == 1)
-                    {
-                        #Just moving a master item is not allowed
-                        # $context->finish(1,0,$time);
-                        return;
-                    }
-                    else
-                    {
-                        #We get an item out of a collection
-                        $newIter = $self->{model}->append(undef);
-                        $collection = '';
-                    }
-                }
-                else
-                {
-                    #We are placing a collection item
-                    $newIter = $self->{model}->append(
-                        $self->convertIterToChildIter($model->iter_parent($targetIter))
-                    );
-                }
-            }
-
-            #$self->{model}->set($newIter, @origData);
-            # Refreshing target
-            $self->refreshGroup($self->{model}->iter_parent($newIter));
-            #print "\nDBG dropHandler refresh origin";
-            # Refreshing origin
-            # We remove 1 to the count because the original has not been removed yet
-            # It will be removed when returning from this method
-            $self->refreshGroup($self->{model}->get_iter($origParentPath), 0, -1)
-                if $origParentPath;
-            $origIter = $self->getCurrentIter;
-
-            # Removing previous instances in other collections
-            $self->removeOtherInstances($origCollection, $origIdx);
-
-            #$self->{parent}->{items}->setValue($origIdx, $self->{collectionField}, $collection);
-            
-            #my $newInfo = map { [ @$_ ] } $previousInfo;
-
-            #$context->drag_finish(1,1,$time);
-            print "\nDBG dropHandler select ".$origIdx;
-            $self->select($origIdx);
-            $self->{parent}->markAsUpdated;
-        }
-        else
+        if (0)
         {
+        	return 0;
              #$self->dumpModels("dropHandler end  ");
              $self->changeCurrent($previousInfo, $newInfo,$origIdx,1);
              $self->{parent}->markAsUpdated;
@@ -1574,7 +1502,8 @@ print "\nDBG myMask ".$myMask;
          	 #Gtk3::drag_finish($context,0,1,$time);
          	
         #print "\nDBG dropHandler end";
-         	return 0; }
+         	return 0; 
+        }
         #$self->dumpModels("dropHandler end ok ");
         #print "\nDBG dropHandler end ok";
         return 1;
@@ -2210,7 +2139,7 @@ print "\nDBG myMask ".$myMask;
         	#foreach ( @data ) {
             #    print "\nDBG changeCurrent data ".$_;
             #}
-            if (($previousCollection ne $newCollection) || ($wantSelect eq 1))
+            if ($previousCollection ne $newCollection)
             {
                 my $previousCollectionArray;
                 my $newCollectionArray;
