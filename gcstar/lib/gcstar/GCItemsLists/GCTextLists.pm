@@ -124,7 +124,7 @@ use Gtk3;
         print "\nDBG getCurrentIter ".$model." ".$rows;
         if (! $rows)
         {
-        	print "\nDBG getCurrentIter problem with current selection";
+            print "\nDBG getCurrentIter problem with current selection";
         }
         $iter = $model->get_iter(@{$rows}[0]) if @{$rows}[0];
         return $iter;
@@ -188,9 +188,9 @@ use Gtk3;
         my ($nextIter, $newIdx) = $self->getNextIter($iterators->[-1], $indexes);
         my $nextPath;
         if ($nextIter) {
-        	# not last item of list
+            # not last item of list
             my $realIter = $self->convertIterToChildIter($nextIter);
-            $nextPath = $self->{model}->get_path($realIter)->to_string;        	
+            $nextPath = $self->{model}->get_path($realIter)->to_string;
         }
 
         my $count = scalar @$indexes;
@@ -743,7 +743,7 @@ use Gtk3;
 
         if (!$visible)
         {
-        	return 0 if $self->{count} < 1;
+            return 0 if $self->{count} < 1;
             my $nextIter;
             ($nextIter, $newIdx) = $self->getNextIter($selected);
             $self->selectIter($nextIter,1) if $nextIter && $wantSelect;
@@ -1053,7 +1053,7 @@ use Gtk3;
                     # This could not work if your system uses a character encoding
                     # which is not contiguous as EBCDIC
                     push @$data, sub {
-                    	return chr(length($_[0]*1000)+ord('a')).($_[0]*1000)};
+                        return chr(length($_[0]*1000)+ord('a')).($_[0]*1000)};
                 }
                 elsif ($sorttype eq "date")
                 {
@@ -1071,7 +1071,7 @@ use Gtk3;
                 {
                     #push @$data, \&uc;
                     push @$data, sub {
-                    	return uc $_[0]};
+                        return uc $_[0]};
                 }
             }
             if ($self->{groupItems} && ($self->{preferences}->groupedFirst))
@@ -1137,7 +1137,7 @@ use Gtk3;
                 return 0;
             }
         });
-        
+
         $self->{controlKeyPressed} = 0;
         $self->{list}->signal_connect('key-press-event' => sub {
             my ($treeview, $event) = @_;
@@ -1153,9 +1153,9 @@ use Gtk3;
                 return 1;
             } elsif ($key eq 'Control_L' || $key eq 'Control_F')
             {
-            	print "\nDBG ======================= control";
-            	$self->{controlKeyPressed} = 1;
-            	return 1;
+                print "\nDBG ======================= control";
+                $self->{controlKeyPressed} = 1;
+                return 1;
             } else
             { print "\nDBG -------------------------- key ".$key; }
             return 0;
@@ -1187,7 +1187,7 @@ print "\nDBG myMask ".$myMask;
            $self->{list}->enable_model_drag_dest( $targetEntryMoves, 'copy');
 
             #$self->{list}->signal_connect('drag_data_get' => sub {
-            #	print "\nDBG Drag data get";
+            #    print "\nDBG Drag data get";
             #    return 1;
             #});
 
@@ -1346,10 +1346,10 @@ print "\nDBG myMask ".$myMask;
         #print "\nDBG dropHandler action ".$action;
         #print "\nDBG source ".$source;
         print "\nDBG dropHandler params ".$treeview." ".$self->{collectionField};
-    
+
         #return if ($source ne $treeview);
         my $model = $treeview->get_model;
-        
+
         #$self->dumpModels("dropHandler start");
         my ($targetPath, $targetPos) = $treeview->get_dest_row_at_pos($widget_x, $widget_y);
         print "\nDBG dropHandler targetPath ".$targetPath;
@@ -1363,14 +1363,14 @@ print "\nDBG myMask ".$myMask;
         print "\nDBG dropHandler previous info tags ".$previousInfo->{tags};
         print "\nDBG dropHandler new      info tags ".$newInfo->{tags};
 
-        my $origIter = $self->getCurrentIter;          
+        my $origIter = $self->getCurrentIter;
         print "\nDBG dropHandler ".$origIter;
         return 0 if (! $origIter);                       # Move without selection, possible with Ctrl
         return 0 if ($model->iter_has_child($origIter)); # We can't move a master
 
         my $origIdx = $self->convertIterToIdx($origIter);
         print "\nDBG dropHandler origIdx ".$origIdx;
-            
+
         my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
         return 0 if (scalar(@{$rows}) > 1);          # Deactivate DnD for multiple selection
 
@@ -1384,12 +1384,12 @@ print "\nDBG myMask ".$myMask;
         }
         $origCollection = $self->getIterCollection($origParentChildIter)
             if $origParentChildIter;
-        print "\nDBG dropHandler origCollection ".$origCollection;       
+        print "\nDBG dropHandler origCollection ".$origCollection;
         my $collection = "";
         if ($targetPath)
         {
             my $targetIter = $model->get_iter($targetPath);
-print "\nDBG dropHandler targetPath ".$targetPath;
+            print "\nDBG dropHandler targetPath ".$targetPath;
             #We cannot drop an item on itself
             if ($targetIter == $origIter)
             {
@@ -1405,107 +1405,127 @@ print "\nDBG dropHandler targetPath ".$targetPath;
                            : $self->getIterCollection($self->convertIterToChildIter($targetIter));
             print "\nDBG dropHandler collection ".$collection;
         }
-            return 0 if ($origCollection eq $collection);
+        return 0 if ($origCollection eq $collection);
 
-            my $newIter;
-            print "\nDBG dropHandler targetPos ".$targetPos;
-            print "\nDBG dropHandler type ".$self->{parent}->{model}->{fieldsInfo}->{tags}->{type};
-            print "\nDBG dropHandler previous info ".$previousInfo->{$self->{collectionField}};
-            print "\nDBG dropHandler new info ".$newInfo->{$self->{collectionField}};
-            print "\nDBG dropHandler controlKeyPressed ".$self->{controlKeyPressed};
-            if ($self->{parent}->{model}->{fieldsInfo}->{$self->{collectionField}}->{type} =~ /list/ )
+        my $newIter;
+        print "\nDBG dropHandler targetPos ".$targetPos;
+        print "\nDBG dropHandler type ".$self->{parent}->{model}->{fieldsInfo}->{tags}->{type};
+        print "\nDBG dropHandler previous info ".$previousInfo->{$self->{collectionField}};
+        print "\nDBG dropHandler new info ".$newInfo->{$self->{collectionField}};
+        print "\nDBG dropHandler controlKeyPressed ".$self->{controlKeyPressed};
+        if ($self->{parent}->{model}->{fieldsInfo}->{$self->{collectionField}}->{type} =~ /list/ )
+        {
+            my @newFieldArray;
+            my $collectionFound = 0;
+            print "\nDBG list ";
+            print "\nDBG type ".$previousInfo->{$self->{collectionField}}." ".ref($previousInfo->{$self->{collectionField}})." ".(scalar $previousInfo->{$self->{collectionField}});
+            if ( ref($previousInfo->{$self->{collectionField}}) eq 'ARRAY')
             {
-            	
-            	print "\nDBG list ";
-                print "\nDBG type ".$previousInfo->{$self->{collectionField}}." ".ref($previousInfo->{$self->{collectionField}})." ".(scalar $previousInfo->{$self->{collectionField}});
-                if ( ref($previousInfo->{$self->{collectionField}}) eq 'ARRAY')
+                foreach my $item (@{$previousInfo->{$self->{collectionField}}})
                 {
-                	my @fieldArray;
-                    foreach my $item (@{$previousInfo->{$self->{collectionField}}})
+                    if (ref($item) eq 'ARRAY')
                     {
-                    	if (ref($item) eq 'ARRAY')
+                        my @itemArray;
+                        print "\nDBG --- previousInfo ".(ref($item));
+                        print "\nDBG === previousInfo ".@{$item}[0];
+                        $collectionFound = 1 if (@{$item}[0] eq $collection);
+                        foreach (@{$item})
                         {
-                        	my @newArray;
-                        	print "\nDBG --- previousInfo ".(ref($item));
-                        	print "\nDBG === previousInfo ".@{$item}[0];
-                        	foreach (@{$item})
-                    		{ 
-                    			print "\nDBG --- ------------ item ".$item." ".$_;
-                    			push @newArray, $_;
-                    		}
-                    		push @fieldArray, \@newArray; 
-                    	}
-                    }
-                    $newInfo->{$self->{collectionField}} = \@fieldArray if (@fieldArray);
-                    print "\nDBG ===================== previousInfo field ".$previousInfo->{$self->{collectionField}};
-                    print "\nDBG ===================== newInfo field ".$newInfo->{$self->{collectionField}};
-                    
-                    my $previousList = grep /$origCollection/, map { @{$_}[0] } @{$previousInfo->{$self->{collectionField}}};
-                    print "\nDBG previousList ".$origCollection." ".$previousList;
-                    $previousList = grep /$collection/, map { @{$_}[0] } @{$previousInfo->{$self->{collectionField}}};
-                    print "\nDBG previousList ".$collection." ".$previousList;
-                }
-                else
-                {
-            	   print "\nDBG !!!!!!!!!!!!! --- previousInfo ".$previousInfo->{$self->{collectionField}}
-                }
-                if ( ref($newInfo->{$self->{collectionField}}) eq 'ARRAY')
-                {
-                	if ($self->{controlKeyPressed})
-                    {
-                        my @arrayItem = ($collection,undef,undef, undef);
-                        print "\nDBG arrayItem ".\@arrayItem;
-                	    push(@{$newInfo->{$self->{collectionField}}}, \@arrayItem);
+                            print "\nDBG --- ------------ item ".$item." ".$_;
+                            push @itemArray, $_;
+                        }
+                         push @newFieldArray, (\@itemArray) if (@{$item}[0] ne $origCollection || $self->{controlKeyPressed});
                     }
                     else
                     {
-                    	my @arrayItem;
-                    	my @arrayCollection = ($collection, undef, undef, undef);
-                    	push(@arrayItem, \@arrayCollection);
-                    	@{$newInfo->{$self->{collectionField}}} = @arrayItem;
+                        print "\nDBG !!!!!!!!!!!!!!!!!!!!!!!!! dropHandler : problem with the field array, check the type ";
                     }
-                    foreach (@{$newInfo->{$self->{collectionField}}})
-                    {
-                    	print "\nDBG +++ newInfo ".$_;
-                        #print "\nDBG === newInfo ".@{$_}[0];
-                    }
-                    my $newList = grep /$origCollection/, map { @{$_}[0] } @{$newInfo->{$self->{collectionField}}};
-                    print "\nDBG newList ".$origCollection." ".$newList;
-                    $newList = grep /$collection/, map { @{$_}[0] } @{$newInfo->{$self->{collectionField}}};
-                    print "\nDBG newList ".$collection." ".$newList;
                 }
-                else
-                {
-                    print "\nDBG !!!!!!!!!!!!!!!! --- newInfo ".$previousInfo->{$self->{collectionField}}
-                }
-                print "\nDBG dropHandler collection in previous ".(grep /$collection/ , $previousInfo->{$self->{collectionField}});
-                print "\nDBG dropHandler collection in new  ".(grep /$collection/ , $newInfo->{$self->{collectionField}});     
+                print "\nDBG ===================== previousInfo field ".$previousInfo->{$self->{collectionField}};
+                print "\nDBG ===================== newInfo field ".$newInfo->{$self->{collectionField}};
+
+                my $previousList = grep /$origCollection/, map { @{$_}[0] } @{$previousInfo->{$self->{collectionField}}};
+                print "\nDBG previousList ".$origCollection." ".$previousList;
+                $previousList = grep /$collection/, map { @{$_}[0] } @{$previousInfo->{$self->{collectionField}}};
+                print "\nDBG previousList ".$collection." ".$previousList;
+                my $newList = grep /$origCollection/, map { @{$_}[0] } @{$newInfo->{$self->{collectionField}}};
+                print "\nDBG newList ".$origCollection." ".$newList;
+                $newList = grep /$collection/, map { @{$_}[0] } @{$newInfo->{$self->{collectionField}}};
+                print "\nDBG newList ".$collection." ".$newList;
             }
             else
             {
-            	$newInfo->{$self->{collectionField}} = $collection;
-                $previousInfo->{$self->{collectionField}} = $origCollection;
+               print "\nDBG !!!!!!!!!!!!! --- previousInfo ".$previousInfo->{$self->{collectionField}}
             }
-            print "\nDBG dropHandler origCollection ".$origCollection." new ".$collection;
-            $self->changeCurrent($previousInfo, $newInfo,$origIdx,1);
-            $self->{parent}->{items}->setValue($origIdx, $self->{collectionField}, $newInfo->{$self->{collectionField}});
-            $self->{parent}->markAsUpdated;
-            Gtk3::drag_finish($context,1,0,$time);
-            return 1;
-        if (0)
-        {
-        	return 0;
-             #$self->dumpModels("dropHandler end  ");
-             $self->changeCurrent($previousInfo, $newInfo,$origIdx,1);
-             $self->{parent}->markAsUpdated;
-             $self->{filter}->refilter;
-         	 #Gtk3::drag_finish($context,0,1,$time);
-         	
-        #print "\nDBG dropHandler end";
-         	return 0; 
+
+            my @arrayItem = ($collection,undef,undef, undef);
+            print "\nDBG arrayItem ".\@arrayItem;
+            push @newFieldArray, (\@arrayItem) if ($collection && ! $collectionFound);
+            $newInfo->{$self->{collectionField}} = \@newFieldArray;
+
+            if ( ref($newInfo->{$self->{collectionField}}) eq 'ARRAY' && $collection)
+            {
+                if (0 && $self->{controlKeyPressed})
+                {
+                    my @arrayItem = ($collection,undef,undef, undef);
+                        print "\nDBG arrayItem ".\@arrayItem;
+                    push(@{$newInfo->{$self->{collectionField}}}, \@arrayItem);
+                }
+                elsif (0)
+                {
+                    my @arrayItem;
+                    my @arrayCollection = ($collection, undef, undef, undef);
+                    push(@arrayItem, \@arrayCollection);
+                    @{$newInfo->{$self->{collectionField}}} = @arrayItem;
+                }
+                print "\nDBG dropHandler ".@{$newInfo->{$self->{collectionField}}};
+                foreach (@{$newInfo->{$self->{collectionField}}})
+                {
+                    print "\nDBG +++ newInfo ".$_;
+                    print "\nDBG === newInfo ".@{$_}[0];
+                    foreach my $item (@{$newInfo->{$self->{collectionField}}})
+                    {
+                        if (ref($item) eq 'ARRAY')
+                        {
+                            my @newArray;
+                            my @itemArray;
+                            print "\nDBG --- newInfo ".(ref($item));
+                            print "\nDBG === newInfo ".@{$item}[0];
+                            foreach (@{$item})
+                            {
+                                print "\nDBG --- ------------ item ".$item." ".$_;
+                                push @itemArray, $_;
+                            }
+                        }
+                        else
+                        {
+                            print "\nDBG !!!!!!!!!!!!!!!!!!!!!!!!! dropHandler : problem with the field array, check the type ";
+                        }
+                    }
+                }
+                my $newList = grep /$origCollection/, map { @{$_}[0] } @{$newInfo->{$self->{collectionField}}};
+                print "\nDBG newList ".$origCollection." ".$newList;
+                $newList = grep /$collection/, map { @{$_}[0] } @{$newInfo->{$self->{collectionField}}};
+                print "\nDBG newList ".$collection." ".$newList;
+            }
+            else
+            {
+                print "\nDBG !!!!!!!!!!!!!!!! --- newInfo ".$previousInfo->{$self->{collectionField}}
+            }
+            print "\nDBG dropHandler collection in previous ".(grep /$collection/ , $previousInfo->{$self->{collectionField}});
+            print "\nDBG dropHandler collection in new  ".(grep /$collection/ , $newInfo->{$self->{collectionField}});
         }
-        #$self->dumpModels("dropHandler end ok ");
-        #print "\nDBG dropHandler end ok";
+        else
+        {
+            $newInfo->{$self->{collectionField}} = $origCollection;
+            $newInfo->{$self->{collectionField}} = $collection if ($collection);
+            $previousInfo->{$self->{collectionField}} = $origCollection;
+        }
+        print "\nDBG dropHandler origCollection ".$origCollection." new ".$collection;
+        $self->changeCurrent($previousInfo, $newInfo,$origIdx,1);
+        $self->{parent}->{items}->setValue($origIdx, $self->{collectionField}, $newInfo->{$self->{collectionField}});
+        $self->{parent}->markAsUpdated;
+        Gtk3::drag_finish($context,1,0,$time);
         return 1;
     }
 
@@ -1514,8 +1534,8 @@ print "\nDBG dropHandler targetPath ".$targetPath;
         my ($self, $collection, $idx, $fullCollection) = @_;
         if ($collection)
         {
-            my $collectionArray =
-                $self->transformValue(
+        my $collectionArray =
+        $self->transformValue(
                     $fullCollection || $self->{parent}->{items}->getValue($idx, $self->{collectionField}),
                     $self->{collectionField},
                     0,
@@ -1540,7 +1560,7 @@ print "\nDBG dropHandler targetPath ".$targetPath;
         my $parentIter = $self->{model}->iter_parent($self->convertIterToChildIter($iter));
         if ($parentIter && ($self->{model}->iter_n_children($parentIter) <= 1))
         {
-        	#print "\nDBG removeParentIfNeeded ".$parentIter;
+            #print "\nDBG removeParentIfNeeded ".$parentIter;
             $self->{model}->remove($parentIter);
         }
     }
@@ -2085,7 +2105,7 @@ print "\nDBG dropHandler targetPath ".$targetPath;
     sub showCurrent
     {
         my $self = shift;
-    
+
         #$self->("showCurrent");
         my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
         $self->{list}->scroll_to_cell(@{$rows}[0], undef, 0, 0, 0 ) if @{$rows}[0];
@@ -2094,7 +2114,7 @@ print "\nDBG dropHandler targetPath ".$targetPath;
     sub changeCurrent
     {
         my ($self, $previous, $new, $idx, $wantSelect) = @_;
-        
+
         print "\nDBG ============================================= changeCurrent idx ".$idx;
         #$self->dumpModels("changeCurrent start ");
         my @data = ();
@@ -2136,7 +2156,7 @@ print "\nDBG dropHandler targetPath ".$targetPath;
 
         if ($self->{groupItems})
         {
-        	#foreach ( @data ) {
+            #foreach ( @data ) {
             #    print "\nDBG changeCurrent data ".$_;
             #}
             if ($previousCollection ne $newCollection)
@@ -2182,7 +2202,8 @@ print "\nDBG dropHandler targetPath ".$targetPath;
                 }
 
                 my $childIter = 0;
-                if (!scalar @$newCollectionArray)
+                print "\nDBG changeCurrent scalar ".(scalar @$newCollectionArray);
+                if (!(scalar @$newCollectionArray))
                 {
                     $childIter = $self->{model}->append(undef);
                     print "\nDBG set 10 ".$childIter." ".$data[0]." ".$data[1];
@@ -2237,7 +2258,7 @@ print "\nDBG dropHandler targetPath ".$targetPath;
             }
             else
             {
-            	#$self->dumpModels("changeCurrent 11 ");
+                #$self->dumpModels("changeCurrent 11 ");
                 $self->{model}->foreach(sub {
                     my ($model, $path, $iter) = @_;
                     #print "\nDBG model ".$model." iter ".$iter." path ".$path->to_string();
