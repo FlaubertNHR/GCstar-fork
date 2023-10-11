@@ -132,7 +132,7 @@ use strict;
     sub updateSelectedItemInfoFromPanel
     {
         my ($self, $withSelect, $forced) = @_;
-        #print "\nDBG updateSelectedItemInfoFromPanel";
+
         my $selectedChanged = 0;
         return $selectedChanged if $self->{currentItem} == -1 || ! defined $self->{currentItem};
         return (0,0) if $self->{parent}->{itemsView}->{deactivateUpdate};
@@ -247,15 +247,15 @@ use strict;
     sub displayCurrent
     {
         my ($self) = @_;
-        #print "\nDBG displayCurrent";
+
         $self->displayInPanel($self->{panel}, undef);
     }
 
     sub displayInPanel
     {
         my ($self, $panel, $idx) = @_;
+
         my $info;
-        #print "\nDBG displayInPanel";
         if ($self->{multipleMode})
         {
             # We merge all the items here

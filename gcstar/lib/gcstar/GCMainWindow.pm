@@ -2845,7 +2845,7 @@ use Gtk3;
     sub display
     {
         my ($self, @idx) = @_;
-        #print "\nDBG main display";
+
         if ($self->{items}->display(@idx))
         {
             $self->setNbItems;
@@ -3405,7 +3405,6 @@ use Gtk3;
         my ($self, $value, $field, $withMulti) = @_;
 
         my $type = '';
-        #print "\nDBG transformValue ".$value." ".$field;
         $type = $self->{model}->{fieldsInfo}->{$field}->{type}
             if defined $self->{model}->{fieldsInfo}->{$field}->{type};
         if ($self->{model}->{commonFields}->{borrower}->{name} && $field eq $self->{model}->{commonFields}->{borrower}->{name})
@@ -4147,7 +4146,6 @@ use Gtk3;
             {
                 $self->markAsUpdated;
                 $self->{items}->updateSelectedItemInfoFromPanel(1);
-                #print "\nDBG update";
                 $GCGraphicComponent::somethingChanged = 0;
             }
             return 1;

@@ -121,7 +121,6 @@ use Gtk3;
         my $self = shift;
         my $iter = undef;
         my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
-        print "\nDBG getCurrentIter ".$model." ".$rows;
         if (! $rows)
         {
             print "\nDBG getCurrentIter problem with current selection";
@@ -145,7 +144,6 @@ use Gtk3;
             # We increment only here to count only unique items
             $self->{count}++ if $displayed;
         }
-        print "\nDBG set test ".$iter." ".$self->{visibleCol}." ".$displayed;
         $self->{model}->set($iter,
                             $self->{visibleCol},
                             $displayed
@@ -231,7 +229,6 @@ use Gtk3;
         {
             my $iter = $self->{model}->get_iter(Gtk3::TreePath->new($path));
             my $currentIdx = ($self->{model}->get($iter))[$self->{idxColumn}];
-            print "\nDBG set remove current ".$iter." ".$self->{idxColumn}." ".($currentIdx - $pathToChange{$path});
             $self->{model}->set($iter, $self->{idxColumn}, ($currentIdx - $pathToChange{$path}));
             if ($nextPath eq $path)
             {
@@ -260,7 +257,6 @@ use Gtk3;
             $newIdx = $self->convertIterToIdx($currentIter);
             $self->{parent}->{items}->{currentItem} = $newIdx;
             $self->selectIter($currentIter);
-            print "\nDBG removeCurrentItems";
             $self->{parent}->{items}->displayCurrent;
         }
         return $newIdx;
@@ -1151,13 +1147,12 @@ use Gtk3;
                 );
                 $self->{parent}->deleteCurrentItem;
                 return 1;
-            } elsif ($key eq 'Control_L' || $key eq 'Control_F')
+            }
+            elsif ($key eq 'Control_L' || $key eq 'Control_F')
             {
-                print "\nDBG ======================= control";
                 $self->{controlKeyPressed} = 1;
                 return 1;
-            } else
-            { print "\nDBG -------------------------- key ".$key; }
+            }
             return 0;
         });
         $self->{list}->signal_connect('key-release-event' => sub {
@@ -1165,7 +1160,6 @@ use Gtk3;
             my $key = Gtk3::Gdk::keyval_name($event->keyval);
             if ($key eq 'Control_L' || $key eq 'Control_F')
             {
-                print "\nDBG ======================= release control";
                 $self->{controlKeyPressed} = 0;
                 return 1;
             }
@@ -1177,20 +1171,11 @@ use Gtk3;
             my $targetEntryMoves = [
                 Gtk3::TargetEntry->new('MY_ROW_TARGET', ['same-widget'], 42)
             ];
-print "\nDBG Drag and Drop settings";
-my $myMask = new Gtk3::Gdk::ModifierType('button1-mask');
-#$myMask += 'button1-mask';
-$myMask += 'control-mask';
-print "\nDBG myMask ".$myMask;
+            my $myMask = new Gtk3::Gdk::ModifierType('button1-mask');
+            $myMask += 'control-mask';
             $self->{list}->enable_model_drag_source('button1-mask', $targetEntryMoves, 'copy');
-            $self->{list}->enable_model_drag_source($myMask, $targetEntryMoves, 'copy');
-           $self->{list}->enable_model_drag_dest( $targetEntryMoves, 'copy');
-
-            #$self->{list}->signal_connect('drag_data_get' => sub {
-            #    print "\nDBG Drag data get";
-            #    return 1;
-            #});
-
+            $self->{list}->enable_model_drag_source('button1-mask', $targetEntryMoves, 'copy');
+            $self->{list}->enable_model_drag_dest( $targetEntryMoves, 'copy');
             $self->{list}->signal_connect('drag-drop' => \&dropHandler, $self);
         }
         else
@@ -1216,8 +1201,6 @@ print "\nDBG myMask ".$myMask;
     sub onSelectionChanged
     {
         my ($selection, $self) = @_;
-        #print "\nDBG onSelectionChanged";
-        #$self->dumpModels("onSelectionChanged");
         return if $self->{deactivateUpdate};
         my @indexes;
         my $nbSelected;
@@ -1341,38 +1324,25 @@ print "\nDBG myMask ".$myMask;
     sub dropHandler
     {
         my ($treeview, $context, $widget_x, $widget_y, $time, $self) = @_;
+
         #my $source = Gtk3::drag_get_source_widget($context);
         #my $action = Gtk3::drag_get_selected_action($context);
-        #print "\nDBG dropHandler action ".$action;
-        #print "\nDBG source ".$source;
-        print "\nDBG dropHandler params ".$treeview." ".$self->{collectionField};
 
-        #return if ($source ne $treeview);
-        my $model = $treeview->get_model;
-
-        #$self->dumpModels("dropHandler start");
         my ($targetPath, $targetPos) = $treeview->get_dest_row_at_pos($widget_x, $widget_y);
-        print "\nDBG dropHandler targetPath ".$targetPath;
-        my $myItems = $self->{parent}->{items};
-        my $previousInfo = ($myItems->getItemsListFiltered)->[$myItems->{currentItem}];
+
+        my $previousInfo = ($self->{parent}->{items}->getItemsListFiltered)->[$self->{parent}->{items}->{currentItem}];
         my $newInfo;
         while (my ($key, $value) = each %{$previousInfo})
         {
             $newInfo->{$key} = $value;
         }
-        print "\nDBG dropHandler previous info tags ".$previousInfo->{tags};
-        print "\nDBG dropHandler new      info tags ".$newInfo->{tags};
-
-        my $origIter = $self->getCurrentIter;
-        print "\nDBG dropHandler ".$origIter;
-        return 0 if (! $origIter);                       # Move without selection, possible with Ctrl
-        return 0 if ($model->iter_has_child($origIter)); # We can't move a master
-
-        my $origIdx = $self->convertIterToIdx($origIter);
-        print "\nDBG dropHandler origIdx ".$origIdx;
 
         my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
-        return 0 if (scalar(@{$rows}) > 1);          # Deactivate DnD for multiple selection
+        return 0 if (scalar(@{$rows}) > 1);              # Deactivate DnD for multiple selection
+        my $origIter = $self->getCurrentIter;
+        return 0 if (! $origIter);                       # Move without selection, possible with Ctrl
+        return 0 if ($model->iter_has_child($origIter)); # We can't move a master
+        my $origIdx = $self->convertIterToIdx($origIter);
 
         my $origCollection = '';
         my $origParentIter = $model->iter_parent($origIter);
@@ -1384,41 +1354,22 @@ print "\nDBG myMask ".$myMask;
         }
         $origCollection = $self->getIterCollection($origParentChildIter)
             if $origParentChildIter;
-        print "\nDBG dropHandler origCollection ".$origCollection;
+
         my $collection = "";
         if ($targetPath)
         {
             my $targetIter = $model->get_iter($targetPath);
-            print "\nDBG dropHandler targetPath ".$targetPath;
-            #We cannot drop an item on itself
-            if ($targetIter == $origIter)
-            {
-                # $context->drag_finish(1,0,$time);
-                return 0;
-            }
-
-            print "\nDBG dropHandler targetIter ".$targetIter;
+            return 0 if ($targetIter == $origIter);        # We cannot drop an item on itself
             my $collectionIter = $model->iter_parent($targetIter);
-            #if ($collectionIter)
-            $collection = $collectionIter
-                           ? $self->getIterCollection($self->convertIterToChildIter($collectionIter))
-                           : $self->getIterCollection($self->convertIterToChildIter($targetIter));
-            print "\nDBG dropHandler collection ".$collection;
+            return 0 if (! $collectionIter);               # Drop on a single item (not in a group)
+            $collection = $self->getIterCollection($self->convertIterToChildIter($collectionIter));
         }
         return 0 if ($origCollection eq $collection);
 
-        my $newIter;
-        print "\nDBG dropHandler targetPos ".$targetPos;
-        print "\nDBG dropHandler type ".$self->{parent}->{model}->{fieldsInfo}->{tags}->{type};
-        print "\nDBG dropHandler previous info ".$previousInfo->{$self->{collectionField}};
-        print "\nDBG dropHandler new info ".$newInfo->{$self->{collectionField}};
-        print "\nDBG dropHandler controlKeyPressed ".$self->{controlKeyPressed};
         if ($self->{parent}->{model}->{fieldsInfo}->{$self->{collectionField}}->{type} =~ /list/ )
         {
             my @newFieldArray;
             my $collectionFound = 0;
-            print "\nDBG list ";
-            print "\nDBG type ".$previousInfo->{$self->{collectionField}}." ".ref($previousInfo->{$self->{collectionField}})." ".(scalar $previousInfo->{$self->{collectionField}});
             if ( ref($previousInfo->{$self->{collectionField}}) eq 'ARRAY')
             {
                 foreach my $item (@{$previousInfo->{$self->{collectionField}}})
@@ -1426,94 +1377,23 @@ print "\nDBG myMask ".$myMask;
                     if (ref($item) eq 'ARRAY')
                     {
                         my @itemArray;
-                        print "\nDBG --- previousInfo ".(ref($item));
-                        print "\nDBG === previousInfo ".@{$item}[0];
                         $collectionFound = 1 if (@{$item}[0] eq $collection);
                         foreach (@{$item})
                         {
-                            print "\nDBG --- ------------ item ".$item." ".$_;
                             push @itemArray, $_;
                         }
-                         push @newFieldArray, (\@itemArray) if (@{$item}[0] ne $origCollection || $self->{controlKeyPressed});
+                        push @newFieldArray, (\@itemArray) if (@{$item}[0] ne $origCollection || $self->{controlKeyPressed});
                     }
                     else
                     {
                         print "\nDBG !!!!!!!!!!!!!!!!!!!!!!!!! dropHandler : problem with the field array, check the type ";
                     }
                 }
-                print "\nDBG ===================== previousInfo field ".$previousInfo->{$self->{collectionField}};
-                print "\nDBG ===================== newInfo field ".$newInfo->{$self->{collectionField}};
-
-                my $previousList = grep /$origCollection/, map { @{$_}[0] } @{$previousInfo->{$self->{collectionField}}};
-                print "\nDBG previousList ".$origCollection." ".$previousList;
-                $previousList = grep /$collection/, map { @{$_}[0] } @{$previousInfo->{$self->{collectionField}}};
-                print "\nDBG previousList ".$collection." ".$previousList;
-                my $newList = grep /$origCollection/, map { @{$_}[0] } @{$newInfo->{$self->{collectionField}}};
-                print "\nDBG newList ".$origCollection." ".$newList;
-                $newList = grep /$collection/, map { @{$_}[0] } @{$newInfo->{$self->{collectionField}}};
-                print "\nDBG newList ".$collection." ".$newList;
-            }
-            else
-            {
-               print "\nDBG !!!!!!!!!!!!! --- previousInfo ".$previousInfo->{$self->{collectionField}}
             }
 
-            my @arrayItem = ($collection,undef,undef, undef);
-            print "\nDBG arrayItem ".\@arrayItem;
+            my @arrayItem = ($collection,undef,undef, undef);     # Lists may have 4 columns
             push @newFieldArray, (\@arrayItem) if ($collection && ! $collectionFound);
             $newInfo->{$self->{collectionField}} = \@newFieldArray;
-
-            if ( ref($newInfo->{$self->{collectionField}}) eq 'ARRAY' && $collection)
-            {
-                if (0 && $self->{controlKeyPressed})
-                {
-                    my @arrayItem = ($collection,undef,undef, undef);
-                        print "\nDBG arrayItem ".\@arrayItem;
-                    push(@{$newInfo->{$self->{collectionField}}}, \@arrayItem);
-                }
-                elsif (0)
-                {
-                    my @arrayItem;
-                    my @arrayCollection = ($collection, undef, undef, undef);
-                    push(@arrayItem, \@arrayCollection);
-                    @{$newInfo->{$self->{collectionField}}} = @arrayItem;
-                }
-                print "\nDBG dropHandler ".@{$newInfo->{$self->{collectionField}}};
-                foreach (@{$newInfo->{$self->{collectionField}}})
-                {
-                    print "\nDBG +++ newInfo ".$_;
-                    print "\nDBG === newInfo ".@{$_}[0];
-                    foreach my $item (@{$newInfo->{$self->{collectionField}}})
-                    {
-                        if (ref($item) eq 'ARRAY')
-                        {
-                            my @newArray;
-                            my @itemArray;
-                            print "\nDBG --- newInfo ".(ref($item));
-                            print "\nDBG === newInfo ".@{$item}[0];
-                            foreach (@{$item})
-                            {
-                                print "\nDBG --- ------------ item ".$item." ".$_;
-                                push @itemArray, $_;
-                            }
-                        }
-                        else
-                        {
-                            print "\nDBG !!!!!!!!!!!!!!!!!!!!!!!!! dropHandler : problem with the field array, check the type ";
-                        }
-                    }
-                }
-                my $newList = grep /$origCollection/, map { @{$_}[0] } @{$newInfo->{$self->{collectionField}}};
-                print "\nDBG newList ".$origCollection." ".$newList;
-                $newList = grep /$collection/, map { @{$_}[0] } @{$newInfo->{$self->{collectionField}}};
-                print "\nDBG newList ".$collection." ".$newList;
-            }
-            else
-            {
-                print "\nDBG !!!!!!!!!!!!!!!! --- newInfo ".$previousInfo->{$self->{collectionField}}
-            }
-            print "\nDBG dropHandler collection in previous ".(grep /$collection/ , $previousInfo->{$self->{collectionField}});
-            print "\nDBG dropHandler collection in new  ".(grep /$collection/ , $newInfo->{$self->{collectionField}});
         }
         else
         {
@@ -1521,7 +1401,6 @@ print "\nDBG myMask ".$myMask;
             $newInfo->{$self->{collectionField}} = $collection if ($collection);
             $previousInfo->{$self->{collectionField}} = $origCollection;
         }
-        print "\nDBG dropHandler origCollection ".$origCollection." new ".$collection;
         $self->changeCurrent($previousInfo, $newInfo,$origIdx,1);
         $self->{parent}->{items}->setValue($origIdx, $self->{collectionField}, $newInfo->{$self->{collectionField}});
         $self->{parent}->markAsUpdated;
@@ -1560,8 +1439,7 @@ print "\nDBG myMask ".$myMask;
         my $parentIter = $self->{model}->iter_parent($self->convertIterToChildIter($iter));
         if ($parentIter && ($self->{model}->iter_n_children($parentIter) <= 1))
         {
-            #print "\nDBG removeParentIfNeeded ".$parentIter;
-            $self->{model}->remove($parentIter);
+             $self->{model}->remove($parentIter);
         }
     }
 
@@ -1586,12 +1464,10 @@ print "\nDBG myMask ".$myMask;
                 if ($firstIdx == $removedIdx)
                 {
                     my $newIdx = $self->convertChildIterToIdx($self->{model}->iter_nth_child($parentIter, 1));
-                    #print "\nDBG set 01 ".$parentIter." ".$self->{idxColumn}." ".$newIdx;
                     #$self->{model}->set($parentIter, $self->{idxColumn}, $newIdx);
                 }
             }
         }
-        #print "\nDBG removeFromModel ".$iter;
 
         $self->{model}->remove($iter);
         $self->refreshGroup($parentIter);
@@ -1657,7 +1533,6 @@ print "\nDBG myMask ".$myMask;
                     $showParent ||= $displayed;
                     $childIter = 0 if (! $self->{model}->iter_next($childIter));
                 }
-                #print "\nDBG set 02 ".$iter." ".$self->{visibleCol}." ".$showParent;
                 $self->{model}->set($iter,
                                     $self->{visibleCol},
                                     $showParent
@@ -1750,7 +1625,6 @@ print "\nDBG myMask ".$myMask;
         }
         for $field(@{$self->{numericFields}})
         {
-            #print "\nDBG set 04 ".$iter." ".$self->{fieldToId}->{$field}." ".$totals{$field};
             $self->{model}->set($iter, $self->{fieldToId}->{$field}, $totals{$field});
         }
         return $nbChildren;
@@ -1769,7 +1643,6 @@ print "\nDBG myMask ".$myMask;
         {
             $generated .= " (".$self->refreshGroupCount($iter,$added, $offset).")";
         }
-        #print "\nDBG set 05 ".$iter." ".$self->{fieldToId}->{$self->{generatedField}}." ".$generated;
         $self->{model}->set($iter,
                             $self->{fieldToId}->{$self->{generatedField}},
                             $generated);
@@ -1794,7 +1667,6 @@ print "\nDBG myMask ".$myMask;
         my ($self, $value, $field, $isGeneratedMaster, $multiAllowed, $isForSort, $forceArray) = @_;
 
         my $type = '';
-        #print "\nDBG transformValue value ".$value." ".$field;
         $type = $self->{parent}->{model}->{fieldsInfo}->{$field}->{type}
             if defined $self->{parent}->{model}->{fieldsInfo}->{$field}->{type};
 
@@ -1940,7 +1812,6 @@ print "\nDBG myMask ".$myMask;
     {
         my ($self, $info, $immediate) = @_;
 
-        print "\nDBG addItem ".$info->{title};
         $self->{nextItemIdx}++;
         $self->{count}++;
 
@@ -1964,7 +1835,6 @@ print "\nDBG myMask ".$myMask;
            )
         {
             #Simple entry
-                    print "\nDBG set new iter ";
             $self->{model}->set($self->{model}->append(undef), @data);
             return;
         }
@@ -1983,7 +1853,6 @@ print "\nDBG myMask ".$myMask;
                 my $master;
                 $master = $self->findMaster($_);
                 my $childIter = $self->{model}->append($master);
-                #print "\nDBG set 06 ".$childIter." ".$data[0]." ".$data[1];
                 $self->{model}->set($childIter, @data);
             }
             else
@@ -1999,11 +1868,9 @@ print "\nDBG myMask ".$myMask;
                             isGeneratedMaster => 1
                             );
                 my @masterData = $self->createRowsData(\%info, -1);
-                #print "\nDBG set 07 ".$master." ".$masterData[0]." ".$masterData[1];
                 $self->{model}->set($master, @masterData);
                 #Insert the child
                 my $childIter = $self->{model}->append($master);
-                #print "\nDBG set 08 ".$childIter." ".$data[0]." ".$data[1];
                 $self->{model}->set($childIter, @data);
             }
         }
@@ -2057,7 +1924,6 @@ print "\nDBG myMask ".$myMask;
         my ($self, $idx, $init) = @_;
 
         my $currentIter;
-        print "\nDBG Select idx ".$idx." ".$self->{currentIterString};
         if ($idx == -1)
         {
             $self->{currentIterString} = '0';
@@ -2070,7 +1936,6 @@ print "\nDBG myMask ".$myMask;
             $currentIter = $self->getCurrentIterFromString;
         }
         $idx = $self->convertIterToIdx($currentIter);
-        print "\nDBG Select idx new ".$idx;
         return if !$currentIter;
         if ($init)
         {
@@ -2115,8 +1980,6 @@ print "\nDBG myMask ".$myMask;
     {
         my ($self, $previous, $new, $idx, $wantSelect) = @_;
 
-        print "\nDBG ============================================= changeCurrent idx ".$idx;
-        #$self->dumpModels("changeCurrent start ");
         my @data = ();
         my $col = 0;
         my $refilterNeeded = 0;
@@ -2129,7 +1992,6 @@ print "\nDBG myMask ".$myMask;
         my $newIdx = $idx;
         $idx = $self->getCurrentIdx();
         return $newIdx if ( $idx ne $newIdx );
-        $self->dumpModels("changeCurrent middle ");
 
         if (($currentDepth == 1)
          && $self->{completeModel}->iter_has_child($currentIter))
@@ -2140,9 +2002,8 @@ print "\nDBG myMask ".$myMask;
 
         my $previousCollection = $self->transformValue($previous->{$self->{collectionField}}, $self->{collectionField});
         my $newCollection = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField});
-        #return $idx if ($previousCollection eq $newCollection);
         @data = $self->createRowsData($new, $idx, 1);
-        print "\nDBG ======= changeCurrent previous ".$previousCollection." new ".$newCollection;
+
         # If we hide it, we select next one
         my $visible = $data[2 * $self->{visibleCol} + 1];
         if (! $visible)
@@ -2152,13 +2013,9 @@ print "\nDBG myMask ".$myMask;
             $self->selectIter($nextIter, 1) if $nextIter && $wantSelect;
             $self->{count}--;
         }
-        #$self->dumpModels("changeCurrent before groupItems ");
 
         if ($self->{groupItems})
         {
-            #foreach ( @data ) {
-            #    print "\nDBG changeCurrent data ".$_;
-            #}
             if ($previousCollection ne $newCollection)
             {
                 my $previousCollectionArray;
@@ -2188,7 +2045,6 @@ print "\nDBG myMask ".$myMask;
                                     isGeneratedMaster => 1
                                     );
                         my @masterData = $self->createRowsData(\%info, -1);
-                        #print "\nDBG set 09 ".$parents[-1]." ".$masterData[0]." ".$masterData[1];
                         $self->{model}->set($parents[-1], @masterData);
                     }
                     else
@@ -2202,11 +2058,9 @@ print "\nDBG myMask ".$myMask;
                 }
 
                 my $childIter = 0;
-                print "\nDBG changeCurrent scalar ".(scalar @$newCollectionArray);
                 if (!(scalar @$newCollectionArray))
                 {
                     $childIter = $self->{model}->append(undef);
-                    print "\nDBG set 10 ".$childIter." ".$data[0]." ".$data[1];
                     $self->{model}->set($childIter, @data);
                 }
                 else
@@ -2215,7 +2069,6 @@ print "\nDBG myMask ".$myMask;
                     {
                         #First we insert it at correct position
                         my $cIter = $self->{model}->append($parent);
-                        #print "\nDBG set 11 ".$cIter." ".$data[0]." ".$data[1];
                         $self->{model}->set($cIter, @data);
                         # We point to the 1st one
                         $childIter = $cIter if !$childIter;
@@ -2223,7 +2076,6 @@ print "\nDBG myMask ".$myMask;
                         $self->refreshGroup($parent, 1);
                     }
                 }
-                #$self->dumpModels("changeCurrent groupItems ");
 
                 #First we store if we are removing the one that has been selected
                 $self->{currentRemoved} = ($self->{selectedIterString} eq $self->{currentIterString});
@@ -2258,21 +2110,15 @@ print "\nDBG myMask ".$myMask;
             }
             else
             {
-                #$self->dumpModels("changeCurrent 11 ");
                 $self->{model}->foreach(sub {
                     my ($model, $path, $iter) = @_;
-                    #print "\nDBG model ".$model." iter ".$iter." path ".$path->to_string();
-                    #print " => ".$self->convertChildIterToIdx($iter);
                     return 0 if $idx != $self->convertChildIterToIdx($iter);
-                    #print "\nDBG set 11 ".$idx." ".$iter." ".$data[0]." ".$data[1];
                     $model->set($iter, @data);
-                    #$self->dumpModels("changeCurrent 11 after ");
                 });
             }
         }
         else
         {
-                    print "\nDBG set 12 ".$self->convertIterToChildIter($currentIter)." ".$data[0]." ".$data[1];
             $self->{model}->set(
                 $self->convertIterToChildIter($currentIter),
                 @data
