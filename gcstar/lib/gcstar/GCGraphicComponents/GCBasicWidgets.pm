@@ -3014,6 +3014,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         {
         	print "\nDBG FieldSelector setValue with no value";
         }
+        print "\nDBG value ".$value;
         $self->{listModel}->foreach(sub {
             my ($model, $path, $iter) = @_;
             if ($model->get_value($iter, 0) eq $value)

@@ -132,11 +132,11 @@ use strict;
     sub updateSelectedItemInfoFromPanel
     {
         my ($self, $withSelect, $forced) = @_;
+        #print "\nDBG updateSelectedItemInfoFromPanel";
         my $selectedChanged = 0;
         return $selectedChanged if $self->{currentItem} == -1 || ! defined $self->{currentItem};
         return (0,0) if $self->{parent}->{itemsView}->{deactivateUpdate};
         $self->{parent}->{itemsView}->{deactivateUpdate} = 1;
-
         my $filtered = 0;
         my $info;
         if ($self->{multipleMode})
@@ -247,6 +247,7 @@ use strict;
     sub displayCurrent
     {
         my ($self) = @_;
+        #print "\nDBG displayCurrent";
         $self->displayInPanel($self->{panel}, undef);
     }
 
@@ -254,6 +255,7 @@ use strict;
     {
         my ($self, $panel, $idx) = @_;
         my $info;
+        #print "\nDBG displayInPanel";
         if ($self->{multipleMode})
         {
             # We merge all the items here
@@ -310,6 +312,7 @@ use strict;
     sub display
     {
         my $self = shift;
+
         return if (! $self->{itemArray}) || (! scalar @{$self->{itemArray}});
         my @numbers = @_;
         my $number;
