@@ -5,6 +5,9 @@
    * New features for users
        - Improve consistency of drag'n drop of files : droping a single GCS file will
          import it. To open it, use Shift Key while droping (not possible on Windows Gtk3)
+       - Restore drag-and-drop in detailed item list to change the groups of selected items. 
+         Use the control key to add to an additionnal group. Drop below the list to clear the
+         group (for multiple value fields like tags or authors or actors).
 
    * New plugins
        - New videogames plugin for VGCollect thanks to Giacomo Monatgner
