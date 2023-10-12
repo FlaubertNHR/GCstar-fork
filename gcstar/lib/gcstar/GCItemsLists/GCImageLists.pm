@@ -1618,7 +1618,7 @@ my $timeOutBetweenEnhancements = 50;
         $fixedTitle =~ s/>/&gt;/;
 
         my $collectionField = $self->{parent}->{panel}->{displayedValues}->{$self->{collectionField}} || $self->{collectionField};
-        my $fixedTitle = $self->{parent}->{model}->getDisplayedValue($collectionField,$fixedTitle);
+        $fixedTitle = $self->{parent}->{model}->getDisplayedValue($collectionField,$fixedTitle);
 
         if ($self->{style}->{withImage})
         {

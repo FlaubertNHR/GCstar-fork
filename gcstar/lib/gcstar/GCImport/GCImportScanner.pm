@@ -127,7 +127,7 @@ use GCImport::GCImportBase;
         $self->{previousLabel}->set_markup($label);
         $self->{promptLabel}->set_label($self->{lang}->{ScanOtherPrompt});
     }
-    
+
     sub readSocket
     {
         my ($self) = @_;
@@ -145,7 +145,7 @@ use GCImport::GCImportBase;
         my $xs = XML::Simple->new;
         my $scan = $xs->XMLin($line);
         my $code = $scan->{scan}->{content};
-        
+
         $self->{ean}->setValue($code);
         $self->{previousCode} = $code;
         $scanned = $code if ($^O =~ /win32/i && $scanned ne '_STOP_'); #GTK3
@@ -158,13 +158,13 @@ use GCImport::GCImportBase;
         $self->response('apply') if ($^O !~ /win32/i); #GTK3
         if ($^O =~ /win32/i)
         {
-            lock($scanResult); 
+            lock($scanResult);
             threads::shared::cond_wait($scanResult) until $scanResult ne '_EMPTY_';
             $self->{socket}->write("<result><title>$scanResult</title></result>");
             $scanResult = '_EMPTY_';
         };
     }
-    
+
     # processResult
     #
     #     send back the result of the GCstar search
@@ -172,7 +172,7 @@ use GCImport::GCImportBase;
     sub processResult
     {
         my ($self, $previous) = @_;
-  
+
         if ($^O =~ /win32/i)
         {
             lock($scanResult);
@@ -584,6 +584,14 @@ use GCImport::GCImportBase;
             }
             # set tags for scanner
             $info->{tags} = () if ($info->{tags} eq "");
+            if (ref($info->{tags}) ne 'ARRAY')
+            {
+                my $tag = $info->{tags};
+                $info->{tags} = ();
+                my @array1 = ( $tag );
+                my @array2 = ( \@array1 );
+                $info->{tags} = \@array2;
+            }
             if ($tags)
             {
                 foreach my $tag (split /;/, $tags)
@@ -591,8 +599,14 @@ use GCImport::GCImportBase;
                     my $found = 0;
                     foreach my $item(@{$info->{tags}})
                     {
-                        $found = 1 if grep ( /^$tag$/, @{$item});
-                        print "\n".$item." ".$tag." ".$found;
+                        if (ref($item) eq 'ARRAY')
+                        {
+                            $found = 1 if grep ( /^$tag$/, @{$item});
+                        }
+                        else
+                        {
+                            $found = 1 if ($item =~ /$tag/);
+                        }
                     }
                     push @{$info->{tags}}, [$tag] if ! $found;
                 }

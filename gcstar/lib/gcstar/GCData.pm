@@ -587,7 +587,7 @@ use strict;
         for my $field (@{$self->{model}->{fieldsNames}})
         {
             next if $field eq $self->{model}->{commonFields}->{id};
-            next if ($info->{$field} eq $self->{model}->{defaultValues}->{$field});
+            next if ($info->{$field} && $info->{$field} eq $self->{model}->{defaultValues}->{$field});
             if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory})
             {
                 $self->{panel}->{$field}->addHistory($info->{$field});

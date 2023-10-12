@@ -218,6 +218,7 @@ use GCExportImport;
             my $title = $item->{$self->{model}->{commonFields}->{title}};
             foreach my $field(@{$self->{model}->{fieldsImage}})
             {
+            	next if (! $item->{field});
                 (my $suffix = $item->{$field}) =~ s/.*?(\.[^.]*)$/$1/;
                 my $imageFile = $self->{options}->{parent}->getUniqueImageFileName($suffix, $title);
                 copy(localName(GCUtils::getDisplayedImage($item->{$field}, '', $file)),

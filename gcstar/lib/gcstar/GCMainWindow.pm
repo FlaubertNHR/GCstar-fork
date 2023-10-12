@@ -3711,7 +3711,7 @@ use Gtk3;
              || ($type eq 'DROPFILES_DND'))
             {
                 my @files = split /\n/, $dropData;
-                my @files = map {decode("UTF-8",uri_unescape($_))} @files;
+                @files = map {decode("UTF-8",uri_unescape($_))} @files;
                 my $numbers = scalar @files;
                 $numbers-- if ($files[$#files] =~ /^\W*$/);
 
@@ -4067,7 +4067,7 @@ use Gtk3;
         if ($self->{items})
         {
             $lang = $self->{items}->getInformation->{lang};
-            $lang =~ s/^(\w*).*$/$1/;
+            $lang =~ s/^(\w*).*$/$1/ if $lang;
         }
         $self->{panel}->setSpellChecking($self->{options}->spellCheck,
                                          $lang);

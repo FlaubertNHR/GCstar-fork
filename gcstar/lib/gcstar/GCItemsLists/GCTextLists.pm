@@ -998,6 +998,7 @@ use Gtk3;
             foreach my $sorter($field, $secondaryField)
             {
                 next if !$sorter;
+                print "\nDBG DetailedList ".$self->{collectionField};
                 # Work out how to sort the column
                 if ((!exists $self->{columns}->{$self->{collectionField}}) &&
                     ($self->{groupItems}) &&
