@@ -121,11 +121,7 @@ use Gtk3;
         my $self = shift;
         my $iter = undef;
         my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
-        if (! $rows)
-        {
-            print "\nDBG getCurrentIter problem with current selection";
-        }
-        $iter = $model->get_iter(@{$rows}[0]) if @{$rows}[0];
+        $iter = $model->get_iter(@{$rows}[0]) if ($rows && @{$rows}[0]);
         return $iter;
     }
 
@@ -998,7 +994,6 @@ use Gtk3;
             foreach my $sorter($field, $secondaryField)
             {
                 next if !$sorter;
-                print "\nDBG DetailedList ".$self->{collectionField};
                 # Work out how to sort the column
                 if ((!exists $self->{columns}->{$self->{collectionField}}) &&
                     ($self->{groupItems}) &&
@@ -1387,7 +1382,7 @@ use Gtk3;
                     }
                     else
                     {
-                        print "\nDBG !!!!!!!!!!!!!!!!!!!!!!!!! dropHandler : problem with the field array, check the type ";
+                        print "\nDBG !!!!!!!!!!!!!!!!!!!!!!!!! dropHandler : problem with the field's array, check its type ";
                     }
                 }
             }
@@ -1610,7 +1605,6 @@ use Gtk3;
                        ? $self->{subModel}->iter_n_children($subIter)
                        : ($added ? 1 : 0);
         $nbChildren += $offset if defined $offset;
-        #print "\nDBG set 03 ".$iter." ".$self->{visibleCol}." ".$nbChildren;
         $self->{model}->set($iter, $self->{visibleCol}, $nbChildren);
 
         my %totals;
