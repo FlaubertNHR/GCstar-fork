@@ -36,7 +36,7 @@ use GCUtils;
         my ($field, $value) = @_;
         return $field eq $value;
     }
-    
+
     sub compareContain
     {
         my ($field, $value) = @_;
@@ -82,7 +82,7 @@ use GCUtils;
         return 0 if !defined($field);
         return $field <= $value;
     }
-    
+
     sub compareGreaterStrings
     {
         my ($field, $value) = @_;
@@ -145,7 +145,7 @@ use GCUtils;
     sub clear
     {
         my $self = shift;
-        
+
         $self->{cleared} = 1;
 
         $self->{info} = {};
@@ -201,7 +201,7 @@ use GCUtils;
             return \&compareRegexp;
         }
     }
-    
+
     sub setFilter
     {
         my ($self, $filter, $value, $type, $model, $add) = @_;
@@ -251,7 +251,7 @@ use GCUtils;
             };
         }
     }
-    
+
     sub removeTemporaryFilters
     {
         my $self = shift;
@@ -267,7 +267,7 @@ use GCUtils;
     sub setModel
     {
         my ($self, $model) = @_;
-        
+
         $self->{model} = $model;
     }
 
@@ -386,17 +386,17 @@ use Gtk3;
 
 {
     package GCSearchDialog;
-    
+
     use GCGraphicComponents::GCWidgets;
-    
+
     use base 'GCModalDialog';
-    
+
     sub initValues
     {
         my $self = shift;
-        
+
         my $info = $self->{parent}->{filterSearch}->{info};
-        
+
         foreach (@{$self->{fields}})
         {
             if (exists $info->{$_})
@@ -432,7 +432,7 @@ use Gtk3;
             }
         }
     }
-    
+
     sub show
     {
         my $self = shift;
@@ -450,7 +450,7 @@ use Gtk3;
             if ($response eq 'ok')
             {
                 my %info;
-            
+
                 foreach (@{$self->{fields}})
                 {
                     $info{$_} = $self->{$_}->getValue
@@ -472,7 +472,7 @@ use Gtk3;
         }
         $self->hide;
     }
-    
+
     sub clear
     {
         my $self = shift;
@@ -481,14 +481,14 @@ use Gtk3;
             $self->{$_}->clear;
         }
     }
-    
+
     sub search
     {
         my $self = shift;
-        
+
         return $self->{search};
     }
-    
+
     sub new
     {
         my ($proto, $parent, $specialOK, @extraButtons) = @_;
@@ -525,11 +525,11 @@ use Gtk3;
         $self->{layoutTable}->set_row_spacing($GCUtils::halfMargin);
         $self->{layoutTable}->set_column_spacing($GCUtils::margin);
         $self->{layoutTable}->set_border_width($GCUtils::margin);
-        
+
         $self->get_content_area->pack_start($self->{layoutTable}, 1, 1, 0);
         return $self;
     }
-    
+
     sub setModel
     {
         my ($self, $model) = @_;
@@ -550,13 +550,11 @@ use Gtk3;
         if ($nbLines <= 0)
         {
             $self->{notEmpty} = 0;
-            #GTK3 $self->{layoutTable}->resize(1, 1);
             my $label = new GCLabel($self->{parent}->{lang}->{SearchNoField});
             $self->{layoutTable}->attach($label, 0, 0, 1, 1);
             return;
         }
         $self->{notEmpty} = 1;
-        #GTK3 $self->{layoutTable}->resize($nbLines, 3);
 
         $self->{fields} = [];
         foreach my $group(@filtersGroup)
@@ -574,11 +572,11 @@ use Gtk3;
                 {
                     push @{$self->{fields}}, $field;
                     my $labelText = $fieldsInfo->{$field}->{displayed};
-                    $labelText = $model->getDisplayedText($filter->{label}) if $filter->{label};            
+                    $labelText = $model->getDisplayedText($filter->{label}) if $filter->{label};
                     my $label = new GCLabel($labelText);
                     $self->{layoutTable}->attach($label, 0, $row, 1, 1);
 
-                    ($self->{$field}, $withComparisonLabel) = 
+                    ($self->{$field}, $withComparisonLabel) =
                         GCWidgets::createWidget($self, $fieldsInfo->{$field},
                                                           $filter->{comparison});
                     $self->{$field}->signal_connect('activate' => sub {$self->response('ok')} )
@@ -608,15 +606,15 @@ use Gtk3;
 
 {
     package GCAdvancedSearchDialog;
-    
+
     use GCGraphicComponents::GCWidgets;
-    
+
     use base 'GCSearchDialog';
-    
+
     sub addItem
     {
         my $self = shift;
-        #GTK3 $self->{layoutTable}->resize($self->{nbFields} + 1, 3);
+
         my $field = new GCFieldSelector(0, $self->{model}, 0, 1);
         $field->{number} = $self->{nbFields};
         push @{$self->{fields}}, $field;
@@ -643,7 +641,7 @@ use Gtk3;
         $self->{remove}->set_sensitive(1);
         $self->{nbFields}++;
     }
-    
+
     sub removeItem
     {
         my $self = shift;
@@ -651,7 +649,7 @@ use Gtk3;
         $self->{layoutTable}->remove(pop @{$self->{comps}});
         $self->{layoutTable}->remove(pop @{$self->{values}});
         delete $self->{isNumeric}->[$self->{nbFields}];
-        #GTK3 $self->{layoutTable}->resize(--$self->{nbFields}, 3);
+        --$self->{nbFields};
         $self->{remove}->set_sensitive(0) if $self->{nbFields} < 2;
     }
 
@@ -684,7 +682,7 @@ use Gtk3;
                 if ! $self->{values}->[$i]->isEmpty;
             $i++;
         }
-        $self->{search} = \@info;        
+        $self->{search} = \@info;
     }
 
     sub initSearch
@@ -696,7 +694,7 @@ use Gtk3;
         }
         elsif ($filter->{mode} eq 'or')
         {
-            $self->{testOr}->set_active(1);       
+            $self->{testOr}->set_active(1);
         }
         $self->{useCase}->set_active($filter->{case});
         $self->{ignoreDiacritics}->set_active($filter->{ignoreDiacritics});
@@ -718,7 +716,7 @@ use Gtk3;
     sub show
     {
         my $self = shift;
-        
+
         $self->show_all;
         # If saving the search is not possible, hides the corresponding button
         if (!$self->{canSave})
@@ -773,7 +771,7 @@ use Gtk3;
     sub saveSearch
     {
         my $self = shift;
-        
+
         my $response;
         my $name;
         if ($self->{userFilter} eq 'edit')
@@ -788,7 +786,7 @@ use Gtk3;
                                           [qw/modal destroy-with-parent/],
                                           @GCDialogs::okCancelButtons
                                           );
-    
+
             my $hbox = Gtk3::HBox->new(0, $GCUtils::halfMargin);
             my $label = Gtk3::Label->new($self->{parent}->{lang}->{AdvancedSearchSaveName});
             $hbox->pack_start($label, 0, 0, 0);
@@ -860,7 +858,7 @@ use Gtk3;
         $allTable->set_row_spacing($GCUtils::halfMargin);
         $allTable->set_column_spacing($GCUtils::margin);
         $allTable->set_border_width($GCUtils::margin);
-        
+
         my $labelType = new GCHeaderLabel($parent->{lang}->{AdvancedSearchType});
         $self->{testAnd} = Gtk3::RadioButton->new_with_label_from_widget(undef, $parent->{lang}->{AdvancedSearchTypeAnd});
         $self->{testOr}  = Gtk3::RadioButton->new_with_label_from_widget($self->{testAnd}, $parent->{lang}->{AdvancedSearchTypeOr});
@@ -885,6 +883,7 @@ use Gtk3;
         $scrolled->set_policy ('never', 'automatic');
         $scrolled->set_border_width(0);
         $scrolled->set_shadow_type('none');
+        $scrolled->set_min_content_height(120);
         $scrolled->add_with_viewport($self->{layoutTable});
 
         my $offset2 = 8;
@@ -914,11 +913,11 @@ use Gtk3;
         $allTable->attach($hboxAction, 2, $offset2 + 2, 1, 1);
 
         $self->get_content_area->pack_start($allTable,1,1,0);
-        
+
         $self->set_size_request(-1, 400);
         return $self;
     }
-    
+
     sub clear
     {
         my $self = shift;
@@ -967,7 +966,7 @@ use Gtk3;
 
 {
     package GCUserFiltersDialog;
-    
+
     use GCGraphicComponents::GCWidgets;
     use Storable;
     use base 'GCModalDialog';
@@ -1076,7 +1075,7 @@ use Gtk3;
         splice (@{$self->{filtersList}->{data}}, $selected, 1);
         $self->{filtersList}->select(0);
     }
-    
+
     sub renameFilter
     {
         my $self = shift;
@@ -1103,7 +1102,7 @@ use Gtk3;
         my $hBox = new Gtk3::HBox(0,0);
         $hBox->set_border_width($GCUtils::margin);
         my $buttonBox = new Gtk3::VBox(0,0);
-        
+
         my $editButton = new Gtk3::Button->new_from_stock('gtk-edit');
         $editButton->signal_connect('clicked' => sub {
             $self->editFilter;
