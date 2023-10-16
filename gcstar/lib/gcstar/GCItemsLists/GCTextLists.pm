@@ -1053,7 +1053,7 @@ use Gtk3;
                 }
                 elsif ($sorttype eq "date")
                 {
-                    push @$data, \&GCPreProcess::reverseDate;
+                    push @$data, \&GCPreProcess::numericDate;
                 }
                 elsif ($sorttype eq "button")
                 {
@@ -1682,7 +1682,7 @@ use Gtk3;
         {
             if ($type eq 'date')
             {
-                $value = GCPreProcess::reverseDate($value);
+                $value = GCPreProcess::numericDate($value);
             }
             else
             {

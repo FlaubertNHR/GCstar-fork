@@ -4141,7 +4141,7 @@ use Gtk3;
             $self->leave;
         }
 
-        $self->{changedChecked} = Glib::Timeout->add(500 , sub {
+        $self->{changedChecked} = Glib::Timeout->add(2000 , sub {
             if ($GCGraphicComponent::somethingChanged)
             {
                 $self->markAsUpdated;

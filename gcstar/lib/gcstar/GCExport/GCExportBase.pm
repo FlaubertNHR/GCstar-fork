@@ -317,8 +317,8 @@ use GCExportImport;
             elsif ($self->{model}->{fieldsInfo}->{$sorter}->{type} eq 'date')
             {
                 @tmpArray = sort {
-                    my $val1 = GCPreProcess::reverseDate($a->{$sorter});
-                    my $val2 = GCPreProcess::reverseDate($b->{$sorter});
+                    my $val1 = GCPreProcess::numericDate($a->{$sorter});
+                    my $val2 = GCPreProcess::numericDate($b->{$sorter});
                     return $val1 <=> $val2;
                 } @tmpArray;
             }

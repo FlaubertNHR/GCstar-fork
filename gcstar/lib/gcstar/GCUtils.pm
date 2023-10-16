@@ -82,7 +82,7 @@ sub dumpList
 sub formatOpenSaveError
 {
     my ($lang, $filename, $error) = @_;
-    
+
     my $errorText = (exists $lang->{$error->[0]})
                      ? $lang->{$error->[0]}
                      : $error->[0];
@@ -108,7 +108,7 @@ sub pathToUnix
 sub sizeToHuman
 {
     my ($size, $sizesSymbols) = @_;
-    
+
     #my @prefixes = ('', 'K', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y');
     my $i = 0;
     while ((($size / 1024) > 1) && ($i < scalar @$sizesSymbols))
@@ -122,7 +122,7 @@ sub sizeToHuman
 sub getSafeFileName
 {
     my $file = shift;
-    
+
     $file =~ s/[^-a-zA-Z0-9_.]/_/g;
     return $file;
 }
@@ -130,14 +130,14 @@ sub getSafeFileName
 sub boolToText
 {
     my $value = shift;
-    
+
     return $value ? 'true' : 'false';
 }
 
 sub listNameToNumber
 {
     my $value = shift;
-    
+
     return 1 if $value =~ /single/;
     return 2 if $value =~ /double/;
     return 3 if $value =~ /triple/;
@@ -169,14 +169,14 @@ sub compactHistories
     }
 }
 
-use HTML::Entities; 
+use HTML::Entities;
 # Strips readable text from RTF formatted strings
 sub RtfToString
 {
     my ($rtfString) = @_;
-    
+
     my $str = $rtfString;
-    
+
     # First, decode any symbols present
     $str = decode_entities($str);
     # Strip leading {
@@ -190,12 +190,12 @@ sub RtfToString
     # Strip out all the remaining formatting
     $str =~ s/\\(\H)*[\s]//g;
     # And any newlines, since they'll be randomly placed now
-    $str =~ s/\n//g;    
-                
+    $str =~ s/\n//g;
+
     return $str;
 }
 
-# Stock : complement to Gtk::Gdk::Stock (deprecated) to allow modifications 
+# Stock : complement to Gtk::Gdk::Stock (deprecated) to allow modifications
 
 our %Stock =  ();
 
@@ -249,7 +249,7 @@ sub Stock_lookup
             return $value;
         }
     }
-    
+
     sub doubleList
     {
         my $value = shift;
@@ -311,7 +311,7 @@ sub Stock_lookup
         #We only return the first column of each line in a string
         return otherList($value);
     }
-    
+
     sub multipleListToArray
     {
         my $value = shift;
@@ -329,7 +329,7 @@ sub Stock_lookup
         }
         return \@result;
     }
-    
+
     sub wrapText
     {
         my ($widget, $text) = @_;
@@ -347,9 +347,9 @@ sub Stock_lookup
         $Text::Wrap::columns = 1 if $Text::Wrap::columns <= 0;
         no integer;
         $text = Text::Wrap::wrap('', '', $text);
-        return $text;        
+        return $text;
     }
-    
+
     sub cutReversedDate
     {
         my ($date, $group) = @_;
@@ -362,39 +362,70 @@ sub Stock_lookup
         $date =~ m|([0-9]{4})/([0-9]{2})/([0-9]{2})|;
         my $result = $1;
         $result .= "/$2" if $group eq 'months';
+ print "\nDBG cutReversedDate ".$group." ".$result;
         return $result;
     }
-    
+
     sub completePartialDate
     {
         my (@date) = @_;
         push @date, "01" while @date < 3;
         return @date;
     }
-    
+
     # Useful to compare date
     sub reverseDate
     {
-        (my $date = shift) =~ s|([0-9]{2})/([0-9]{2})/([0-9]{4})|$3/$2/$1|;
+        my $date = shift;
+
+        print "\nDBG reverseDate start ".$date;
+        if ($date =~ /([0-9]+)\/([0-9]+)\/([0-9]+)/)
+        {
+            $date =~ s|([0-9]+)/([0-9]+)/([0-9]+)|$3/$2/$1|;
+        }
+        elsif ($date =~ /([0-9]+)\/([0-9]+)/)
+        {
+            $date =~ s|([0-9]+)/([0-9]+)|$2/$1/01|;
+        }
+        elsif ($date =~ /([0-9]+)/)
+        {
+            $date = "000".$date;
+            $date =~ s/000\-/-000/;
+            $date =~ s|([0]*)([0-9]{4})|$1/01/01|;
+            print "\nDBG reverseDate year ".$date;
+        }
+        print "\nDBG reverseDate ".$date;
         return $date;
     }
-    
-    sub sortedDate
+
+    sub numericDate
     {
         my $date = shift;
-        if ($date =~ /([0-9]{2})\/([0-9]{2})\/([0-9]{4})/)
+
+        my $sign = ($date =~ /^-/) ? -1 : 1;
+        $sign = -1 if ($date =~ /(BC|B\.C\.|BCE|B\.C\.E\.)/);
+        my $oldDate = $date;
+        if ($date =~ /([0-9]{2})\/([0-9]{2})\/([0-9]+)/)
         {
-        	$date = $3*364+$2*31+$1;
+            my $year = ($sign eq 1) ? $3 -1 : $3;
+            $date = $sign*$year*12*31+($2 - 1)*31+$1;
+            print "\nDBG ".$3." ".(-1*$3);
         }
-        elsif ($date =~ /-([0-9]*)/)
+        elsif ($date =~ /([0-9]{2})\/([0-9]+)/)
         {
-        	print "\nDBG neg";
-        	return -361*$1;
+            my $year = ($sign eq 1) ? $2 -1 : $2;
+            $date = $sign*$year*12*31 + ($1 - 1)*31 + 1;
         }
-        print "\nDBG sortDate ".$date;
+        elsif ($date =~ /([0-9]+)/)
+        {
+            my $year= ($sign eq 1) ? $1 -1 : $1;
+            $date = $sign*$year*12*31 + 1;
+        }
+
+        print "\nDBG numericDate ".$oldDate." ".$date." ".$sign;
         return $date;
     }
-    
+
     sub restoreDate
     {
         (my $date = shift) =~ s|([0-9]{4})/([0-9]{2})/([0-9]{2})|$3/$2/$1|;
@@ -404,13 +435,13 @@ sub Stock_lookup
     sub extractYear
     {
         my $date = shift;
-        
+
         return 0 if $date !~ /[0-9]{4}/;
         (my $year = $date) =~ s/.*?(([0-9]{4})).*?/$1/;
-        
+
         return $year;
     }
-    
+
     sub noNullNumber
     {
         my $num = shift;
@@ -419,7 +450,7 @@ sub Stock_lookup
     }
 }
 
-sub round 
+sub round
 {
     my $number = shift;
     return int($number + .5);
@@ -472,7 +503,7 @@ sub findPosition
 {
     use locale;
     my ($label, $menu) = @_;
-    
+
     my @children = $menu->get_children;
     my $i = 0;
     my $child;
@@ -487,7 +518,7 @@ sub findPosition
 sub inArray
 {
     my $val = shift;
- 
+
     my $i = 0;
     my $elem;
     foreach $elem(@_)
@@ -515,29 +546,29 @@ sub inArrayTest
 sub compareGtkVersion
 {
     my ($major, $minor) = @_;
-	
-	return -1 if (Gtk3::get_major_version lt $major);
+
+    return -1 if (Gtk3::get_major_version lt $major);
     if (Gtk3::get_major_version eq $major)
     {
-    	return -1 if (Gtk3::get_minor_version lt $minor);
-    	return 0 if  (Gtk3::get_minor_version eq $minor);
-    } 
+        return -1 if (Gtk3::get_minor_version lt $minor);
+        return 0 if  (Gtk3::get_minor_version eq $minor);
+    }
     return 1;
 }
 
 sub popupGtkMenu
 {
-	my ($self, $event) = @_;
-	
-	if (GCUtils::compareGtkVersion(3,22) eq -1)
+    my ($self, $event) = @_;
+
+    if (GCUtils::compareGtkVersion(3,22) eq -1)
     {
         $self->popup(undef, undef, undef, undef, $event->button, $event->time);
     }
-    else 
+    else
     {
         $self->popup_at_pointer(undef);
     }
-	
+
 }
 sub setWidgetPixmap
 {
@@ -558,7 +589,7 @@ sub setWidgetPixmap
 sub setWidgetColor
 {
     my ($widget, $id, $color) = @_;
-    
+
     my $cssProvider = Gtk3::CssProvider->new();
     my $cssTheme = "#$id { background-color: \"$color\"; }";
     $cssProvider->load_from_data ($cssTheme);
@@ -570,7 +601,7 @@ sub setWidgetColor
 sub getColor
 {
     my ($c, $d) = @_;
-    
+
     my @colors = split m/,/, $c;
     ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors && $d eq 'white';
     ($colors[0], $colors[1], $colors[2]) = (0, 0, 0) if !@colors && $d eq 'black';
@@ -597,7 +628,7 @@ use File::Spec;
 
 sub localName
 {
-	# change file name encoding if necessary (Windows)
+    # change file name encoding if necessary (Windows)
     my $file = shift;
 
     my $resu = Encode::encode(locale_fs => $file);
@@ -609,11 +640,11 @@ sub localName
 
 sub createTmpFileName
 {
-	my $file = shift;
-	
-    my $newFile = File::Spec->tmpdir()."/".basename($file);    
-	copy localName($file), localName($newFile) if (! -r localName($newFile));
-	return $newFile;
+    my $file = shift;
+
+    my $newFile = File::Spec->tmpdir()."/".basename($file);
+    copy localName($file), localName($newFile) if (! -r localName($newFile));
+    return $newFile;
 }
 
 #
@@ -623,63 +654,63 @@ sub createTmpFileName
 #
 # workaround to avoid problems with accentuated filenames on Windows/Mingw64 with Gtk3.24
 #
-{ 
-	package GCPixbuf;
+{
+    package GCPixbuf;
 
     use File::Basename;
     use File::Copy;
-    
-	sub new_from_file
-	{
-		my ($displayedImage, $defaultImage) = @_;
-		
-		my $pixbuf;
-	    eval
-	    {
-	        $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($displayedImage));
-	    };
-	    if ($@)
-	    {
-	    	eval
-	        {
-	            my $fName = GCUtils::createTmpFileName($displayedImage);
-	            $fName =~ s/\\/\//g;
-	            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($fName));
-	        };
-	        if ($@)
-	        {
-	            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($defaultImage));
-	        }      
-	    }
-		return $pixbuf;
-	}
-	
-	sub get_file_info
-	{
-	    my ($fileName) = @_;
-	   
-	    my $picFormat; my $picWidth; my $picHeight;
-	    eval 
-	    {
-	       ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(GCUtils::localName($fileName));
-	    };
+
+    sub new_from_file
+    {
+        my ($displayedImage, $defaultImage) = @_;
+
+        my $pixbuf;
+        eval
+        {
+            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($displayedImage));
+        };
+        if ($@)
+        {
+            eval
+            {
+                my $fName = GCUtils::createTmpFileName($displayedImage);
+                $fName =~ s/\\/\//g;
+                $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($fName));
+            };
+            if ($@)
+            {
+                $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($defaultImage));
+            }
+        }
+        return $pixbuf;
+    }
+
+    sub get_file_info
+    {
+        my ($fileName) = @_;
+
+        my $picFormat; my $picWidth; my $picHeight;
+        eval
+        {
+           ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(GCUtils::localName($fileName));
+        };
         if ($@ || $picWidth eq 0)
         {
-        	my $fName = GCUtils::createTmpFileName($fileName);
+            my $fName = GCUtils::createTmpFileName($fileName);
             ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(GCUtils::localName($fName));
         };
-	    return($picFormat, $picWidth, $picHeight);
-	}
-	
-	sub save
-	{
-		my ($pixbuf, $fileName, $format) = @_;
-       
+        return($picFormat, $picWidth, $picHeight);
+    }
+
+    sub save
+    {
+        my ($pixbuf, $fileName, $format) = @_;
+
         my $f = GCUtils::localName($fileName);
-		eval 
-		{
-			 $pixbuf->save ($f, $format);
-		};
+        eval
+        {
+             $pixbuf->save ($f, $format);
+        };
         if ($@)
         {
             my $fName = GCUtils::createTmpFileName($f.'_save');
@@ -687,7 +718,7 @@ sub createTmpFileName
             $pixbuf->save($fName, $format);
             copy $fName, $f;
         }
-	}
+    }
 };
 
 sub getDisplayedImage
@@ -739,7 +770,7 @@ sub downloadFile
             }
             $debugFile =~ s/\+/_/g;
             $debugFile =~ s/\s/_/g;
-        }        
+        }
         if ($debugPhase < 2 || (!(-f $debugFile)))
         {
             if (!($settings->{proxy} =~ m/^#/))
@@ -763,7 +794,7 @@ sub downloadFile
             {
                 $response = $ua->get($url);
             }
-            
+
             #UnclePetros 03/07/2011:
             #code to handle correctly 301 and 302 response messages
             if ($response->code == '301' || $response->code == '302' || $response->code == '308')
@@ -798,9 +829,9 @@ sub downloadFile
         }
         if ($dest)
         {
-        	open FILE, ">:raw", localName("$dest");
-        	print FILE $result || $response->content;
-        	close FILE;
+            open FILE, ">:raw", localName("$dest");
+            print FILE $result || $response->content;
+            close FILE;
         }
         return $result || ($response && $response->content);
 }
@@ -809,9 +840,13 @@ use POSIX qw/strftime/;
 sub timeToStr
 {
     my ($date, $format) = @_;
+    my $neg = ($date =~ /^-/) ? 1 : 0 ;
+    $date =~ s/^-//;
     my @array=split("/", $date);
     return $date if $#array != 2;
-    return strftime($format, 0, 0, 0, $array[0], $array[1]-1, $array[2]-1900);
+    $date = strftime($format, 0, 0, 0, $array[0], $array[1]-1, $array[2]-1900);
+    $date = "-".$date if $neg;
+    return $date;
 }
 
 sub TimePieceStrToTime
@@ -837,28 +872,37 @@ sub DateTimeFormatStrToTime
 {
     my ($date, $format, $lang) = @_;
     my $str = $date;
-    
-    # if optional parameter $lang is set, use it for the input format    
+
+    # if optional parameter $lang is set, use it for the input format
     $lang = $lang // $ENV{LANG};
     $lang =~ s/^DE$/de-DE/; # prevent conversion to nds-DE
     $date =~ s/,//g;
+    my $sign = ($date =~ /^-/) ? -1 : 1;
+    print "\nDBG DateTimeFormatStrToTime ".$str." ".$sign;
+    $date =~ s/^-//;
     $date =~ s/Sept /Sep /; # bad Amazon dates
     $date =~ s/(\d)(st|nd|th) /$1 /; # MobyGames
-    
+
     eval {
         my $dt = new DateTime::Format::Strptime(
                                 pattern     => $format,
                                 locale      => $lang);
         my $dt1 = $dt->parse_datetime($date);
+        print "\nDBG dt1 ".$dt1;
         my $dt2 = new DateTime::Format::Strptime(
                                 pattern     => "%d/%m/%Y",
                                 locale      => $ENV{LANG});
+        print "\nDBG dt2 ".$dt2;
         $str = $dt2->format_datetime($dt1) if ($dt1);
     };
     if ($@)
     {
-        return $date;
+        print "\nDBG bad date ".$date;
+        warn $@;
+        return $str;
     }
+    $str = "-".$date if ($sign eq -1);
+    print "\nDBG good date ".$str;
     return $str;
 }
 
@@ -867,19 +911,18 @@ sub gccmp
 {
     use locale;
     my ($string1, $string2) = @_;
-    
+
     my $test1 = $string1;
     my $test2 = $string2;
-    
 
     # Split strings into arrays by seperating strings from numbers
     my $nb1 = ($test1 =~ s/(-?\d+)/\|$+\|/g);
     my $nb2 = ($test2 =~ s/(-?\d+)/\|$+\|/g);
-    #print "\nDBG compare ".$string1." ".$string2." === ".$test1." ".$test2." === ".$nb1." ".$nb2;    
+    #print "\nDBG compare ".$string1." ".$string2." === ".$test1." ".$test2." === ".$nb1." ".$nb2;
     # If there are no numbers in the test strings, just directly compare
     return $string1 cmp $string2
         if ($nb1 == 0) || ($nb2 == 0);
-    
+
     my @test = split(/\|/,$test1);
     my @test2 = split(/\|/,$test2);
 
@@ -889,9 +932,9 @@ sub gccmp
     {
         # Elements are the same, so keep searching
         next if ($test[$pass] eq $test2[$pass]);
-        
+        #print "\nDBG gccmp ".$test[$pass]." ".$test2[$pass];
         # If both elements are numbers, do a numerical compare
-        if (($test[$pass] =~ /\d+/)  && ($test2[$pass] =~ /\d+/))      
+        if (($test[$pass] =~ /-?\d+/)  && ($test2[$pass] =~ /-?\d+/))
         {
             # Number test
             #print "\nDBG number test ".$test[$pass]." ".$test2[$pass];
@@ -902,9 +945,9 @@ sub gccmp
             # Test elements as strings
             $result = lc($test[$pass]) cmp lc($test2[$pass]);
         }
-        last; 
+        last;
     }
-    
+    print "\nDBG gccmp ".$string1." | ".$string2." ==> ".$result;
     return $result;
 }
 
@@ -913,7 +956,7 @@ sub gccmp
 sub gccmpe
 {
     my ($string1, $string2) = @_;
-    
+
     my $test1 = $string1;
     my $test2 = $string2;
 
@@ -943,14 +986,14 @@ BEGIN {
         {
             *strToTime = \&TimePieceStrToTime;
         }
-        else        
+        else
         {
             $hasTimeConversion = 0;
             *strToTime = sub {return $_[0]};
             *timeToStr = sub {return $_[0]};
         }
     }
-    
+
 }
 
 

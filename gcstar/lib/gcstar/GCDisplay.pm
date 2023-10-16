@@ -221,7 +221,7 @@ use GCUtils;
             if (!$preprocess)
             {
                 my $fieldType = $model->{fieldsInfo}->{$filter}->{type};
-                $preprocess = ($fieldType eq 'date') ? 'reverseDate'
+                $preprocess = ($fieldType eq 'date') ? 'numericDate'
                             : ($fieldType eq 'number') ? 'noNullNumber'
                             : ($fieldType eq 'yesno') ? 'noNullNumber'
                             : ($fieldType eq 'single list') ? 'singleList'
@@ -229,7 +229,9 @@ use GCUtils;
                             : ($fieldType eq 'triple list') ? 'otherList'
                             : ($fieldType =~ /list$/o) ? 'singleList'
                             : '';
+                $type->[1] = "true" if ($fieldType eq 'date');
             }
+
             my $info = {
                             value => $value,
                             comp => $self->getComparisonFunction($type),
@@ -303,15 +305,17 @@ use GCUtils;
             foreach my $filter(@{$self->{info}->{$field}})
             {
                 next if !$filter;
+                my $reference;
+
                 if ($filter->{preprocess})
                 {
                     my $preProcess = 'GCPreProcess::'.$filter->{preprocess};
                     eval {
                         no strict qw/refs/;
                         $value = $preProcess->($value);
+                        $reference = $preProcess->($filter->{value});
                     };
                 }
-                my $reference;
 
                 if ($self->{ignoreDiacritics})
                 {
@@ -319,13 +323,10 @@ use GCUtils;
                     # e.g. é -> e; ç -> c
                     # First it normalizes the string to have 2 characters
                     # instead of only one. And then it removes the modifiers
-                    ($reference = NFKD($filter->{value})) =~ s/\pm//g;
+                    ($reference = NFKD($reference)) =~ s/\pm//g;
                     ($value = NFKD($value)) =~ s/\pm//g;
                 }
-                else
-                {
-                    $reference = $filter->{value};
-                }
+
                 if (!$self->{case})
                 {
                     $reference = uc $reference;
