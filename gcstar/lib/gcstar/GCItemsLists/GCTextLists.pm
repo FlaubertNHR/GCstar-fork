@@ -759,6 +759,7 @@ use Gtk3;
 
     use File::Basename;
     use base 'GCBaseTextList';
+    use List::Util qw(max min);
 
     sub new
     {
@@ -937,12 +938,15 @@ use Gtk3;
         {
             my $i = 0;
             my @widths = split /\|/, $self->{preferences}->columnsWidths;
-             #/ For syntax highlighting
+            my $maxWidth = max (@widths);
             foreach (@{$self->{columnsArray}})
             {
                 $_->set_sizing('fixed');
                 $_->set_resizable(1);
-                $_->set_fixed_width($widths[$i] || 70);
+                # make room for a new column if necessary
+                my $width = $widths[$i] || min(70, $maxWidth / 2);
+                $width = $width / 2 if ($width eq $maxWidth && (scalar @{$self->{columnsArray}}) > (scalar @widths));
+                $_->set_fixed_width($width);
                 $i++;
             }
         }
@@ -1183,6 +1187,7 @@ use Gtk3;
         $self->reset;
 
         $self->show_all;
+        $self->savePreferences($self->{preferences});
         return $self;
     }
 
