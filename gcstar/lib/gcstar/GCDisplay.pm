@@ -305,7 +305,7 @@ use GCUtils;
             foreach my $filter(@{$self->{info}->{$field}})
             {
                 next if !$filter;
-                my $reference;
+                my $reference = $filter->{value};
 
                 if ($filter->{preprocess})
                 {

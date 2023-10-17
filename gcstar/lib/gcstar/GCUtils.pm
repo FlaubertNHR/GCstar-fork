@@ -378,7 +378,6 @@ sub Stock_lookup
     {
         my $date = shift;
 
-        print "\nDBG reverseDate start ".$date;
         if ($date =~ /([0-9]+)\/([0-9]+)\/([0-9]+)/)
         {
             $date =~ s|([0-9]+)/([0-9]+)/([0-9]+)|$3/$2/$1|;
@@ -394,7 +393,6 @@ sub Stock_lookup
             $date =~ s|([0]*)([0-9]{4})|$1/01/01|;
             print "\nDBG reverseDate year ".$date;
         }
-        print "\nDBG reverseDate ".$date;
         return $date;
     }
 
