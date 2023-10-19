@@ -88,7 +88,14 @@ BEGIN {
         else
         {
             # TODO This sort should be more complicated, depending on the type of field
-            @sortedKeys = sort {$a cmp $b} keys %stats;
+            if ($type eq 'date')
+            {
+                @sortedKeys = sort {GCPreProcess::numericDate($a,1) <=> GCPreProcess::numericDate($b,1)} keys %stats;
+            }
+            else
+            {
+                @sortedKeys = sort {$a cmp $b} keys %stats;
+            }
         }
         my $val;
         foreach my $key(@sortedKeys)
@@ -107,11 +114,11 @@ BEGIN {
     {
         my ($self, %options) = @_;
         my $graph;
-        
+
         # Plot the graph twice as large as desired, so we can resample it down later, and eliminate
         # the jagged lines caused by GD::Graph's lack of anti-aliasing
         my $scaledWidth = $options{width} * 2;
-        my $scaledHeight = $options{height} * 2;   
+        my $scaledHeight = $options{height} * 2;
         my $scaledFontSize = $options{fontSize} * 2;
         my $font = ['LiberationSans-Regular.ttf', GD::Font->Giant];
 
@@ -147,10 +154,12 @@ BEGIN {
             # Reference is the 1st one as they are ordered
             # Or the 2nd one if there are items without value
             my @refDate;
+            my $referenceDate;
             if ($self->{data}->[0]->[0])
             {
                 @refDate = split m|/|, $self->{data}->[0]->[0];
                 @refDate = GCPreProcess::completePartialDate(@refDate);
+                $referenceDate = $self->{data}->[0]->[0];
             }
             elsif ($self->{data}->[0]->[1])
             {
@@ -164,8 +173,9 @@ BEGIN {
                                     $options{groupDatesBy});
                 @refDate = split m|/|, $self->{data}->[0]->[0];
                 @refDate = GCPreProcess::completePartialDate(@refDate);
+                $referenceDate = GCPreProcess::groupDate($self->{data}->[0]->[1], $options{groupDatesBy});
             }
-            else 
+            else
             {
                 return;
             }
@@ -181,8 +191,7 @@ BEGIN {
                     next;
                 }
                 my @cmpDate = split m|/|, $date;
-                @cmpDate = GCPreProcess::completePartialDate(@cmpDate);
-                my $diff = Date::Calc::Delta_Days(@refDate, @cmpDate);
+                my $diff = GCPreProcess::numericDate($date,1)-GCPreProcess::numericDate($referenceDate,1);
                 if ($diff > $prev + 1)
                 {
                     my @filler;
@@ -257,7 +266,7 @@ BEGIN {
             y_number_format => "%d",
         );
         my $gd = $graph->plot($self->{data});
-        
+
         return undef if (! $gd);
         # Now, resample the graph down to the desired size, effectively anti-aliasing the sharp edges
         my $aaImage = GD::Image->new($options{width},  $options{height}, 1);
@@ -270,15 +279,15 @@ BEGIN {
         binmode TEST;
         print TEST $aaImage->png;
         close TEST;
-	    return $aaImage->png;
+        return $aaImage->png;
     }
 }
 
 {
     package GCStatsDialog;
-    
+
     use base "Gtk3::Dialog";
-    
+
     use GCUtils;
     use GCDialogs;
 
@@ -318,12 +327,12 @@ BEGIN {
         $self->{accumulateOption}->setValue(1);
         $self->{useNumberOption} = new GCCheckBox($parent->{lang}->{StatsDisplayNumber});
         $self->{useNumberOption}->setValue(0);
-        
+
         $self->{groupDatesByChoices} = [
             {value => 'days', displayed => 'Days'},
             {value => 'months', displayed => 'Months'},
             {value => 'years', displayed => 'Years'},
-        ];        
+        ];
         $self->{groupDatesByOption} = new GCMenuList($self->{groupDatesByChoices});
         $self->{groupDatesByOption}->setValue('days');
         my $groupDatesByLabel = new GCLabel('Group dates by');
@@ -363,7 +372,7 @@ BEGIN {
         $table->attach($self->{useNumberOption}, 6, 1, 2, 1);
         $table->attach($groupDatesByLabel, 9, 1, 1, 1);
         $table->attach($self->{groupDatesByOption}, 10, 1, 1, 1);
- 
+
         $self->{image} = Gtk3::Image->new;
 
         $self->get_content_area->pack_start($self->{image},1,1,0);
@@ -451,10 +460,8 @@ BEGIN {
         $sortByNumber = 0 if ($graphType eq 'history');
         if ($type eq 'date')
         {
-            
-            @valuesList = map {GCPreProcess::cutReversedDate(
-                                    GCPreProcess::reverseDate($_->{$sortField}),
-                                    $groupDatesBy)}
+
+            @valuesList = map {GCPreProcess::groupDate($_->{$sortField}, $groupDatesBy)}
                               @{$self->{data}};
         }
         else
@@ -504,7 +511,7 @@ BEGIN {
         {
             $self->{filename} = $fileDialog->get_filename;
             $self->{pixbuf}->save($self->{filename}, 'png');
-        }        
+        }
         $fileDialog->destroy;
     }
 }

@@ -350,6 +350,16 @@ sub Stock_lookup
         return $text;
     }
 
+    sub groupDate
+    {
+        my ($date, $group) = @_;
+    	
+    	my ($year, $month, $day, $sign, $prefix, $suffix) = normalizeDate($date);
+    	$sign = ($sign eq 1) ? "" : "-";
+    	return $sign.$year if ($group eq "years");
+    	return $sign.$year."/".$month if ($group eq "months");
+    	return $sign.$year."/".$month."/".$day if ($group eq "days")
+    }
     sub cutReversedDate
     {
         my ($date, $group) = @_;
@@ -390,37 +400,70 @@ sub Stock_lookup
         {
             $date = "000".$date;
             $date =~ s/000\-/-000/;
-            $date =~ s|([0]*)([0-9]{4})|$1/01/01|;
-            print "\nDBG reverseDate year ".$date;
+            $date =~ s|([0]*)([0-9]{4})|$2/01/01|;
         }
         return $date;
     }
 
-    sub numericDate
+    sub normalizeDate
+    {
+    	my $date = shift;
+    	my ($year, $month, $day, $sign, $prefix, $suffix) = splitDate($date);
+        $month = 1 if ! $month;
+        $day = 1 if ! $day;
+        ($prefix, $suffix) = (-1, "") if ($sign eq -1 && $prefix eq "");
+        return ($year, $month, $day, $sign, $prefix, $suffix);    	
+    }
+
+    sub splitDate
     {
         my $date = shift;
 
-        my $sign = ($date =~ /^-/) ? -1 : 1;
-        $sign = -1 if ($date =~ /(BC|B\.C\.|BCE|B\.C\.E\.)/);
-        my $oldDate = $date;
-        if ($date =~ /([0-9]{2})\/([0-9]{2})\/([0-9]+)/)
+        my ($prefix, $suffix) = ("", "");
+        my $sign = ($date =~ /(^-).*/) ? -1 : 1;
+        $prefix = $1;
+        $sign = ($date =~ /[0-9]( *(BC|B\.C\.|BCE|B\.C\.E\.))/) ? -1 : $sign;
+        $suffix = $date;
+        $suffix =~ s/.*[0-9] *//;
+        #print "\nDBG splitDate date ".$date." prefix ".$prefix." suffix ".$suffix;
+        
+        my ($year, $month, $day) = ("", "", "");
+        if ($date =~ /([0-9]+)\/([0-9]+)\/([0-9]+)/)
         {
-            my $year = ($sign eq 1) ? $3 -1 : $3;
-            $date = $sign*$year*12*31+($2 - 1)*31+$1;
-            print "\nDBG ".$3." ".(-1*$3);
+            ($year, $month, $day) = ($3, $2, $1);
         }
-        elsif ($date =~ /([0-9]{2})\/([0-9]+)/)
+        elsif ($date =~ /([0-9]+)\/([0-9]+)/)
         {
-            my $year = ($sign eq 1) ? $2 -1 : $2;
-            $date = $sign*$year*12*31 + ($1 - 1)*31 + 1;
+            ($year, $month) = ($2, $1);
         }
         elsif ($date =~ /([0-9]+)/)
         {
-            my $year= ($sign eq 1) ? $1 -1 : $1;
-            $date = $sign*$year*12*31 + 1;
+            $year= $1;
         }
+        #print "\nDBG splitDate dates ".$year." ".$month." ".$day." ".$sign." ".$prefix." ".$suffix;
 
-        print "\nDBG numericDate ".$oldDate." ".$date." ".$sign;
+        return ($year, $month, $day, $sign, $prefix, $suffix);
+    }
+    
+    sub numericDate
+    {
+        my ($date, $reverse) = @_;
+
+        my ($year, $month, $day, $sign, $prefix, $suffix) = splitDate($date);
+        if ($reverse && $day ne "")
+        {
+        	($year, $day) = ($day, $year)
+        }
+        elsif ($reverse)
+        {
+        	($year, $month) = ($month, $year) if ($month ne "");
+        }
+        #print "\nDBG numericDate dates ".$year." ".$month." ".$day." ".$sign." ".$prefix." ".$suffix;
+        $month = 1 if (! $month);
+        $day = 1 if (! $day);
+        $year = $year -1 if ($sign eq 1);
+        $date = $sign*$year*12*31 + ($month - 1)*31 + $day;
+        #print "\nDBG numericDate ".$date;
         return $date;
     }
 
@@ -576,7 +619,7 @@ sub setWidgetPixmap
     my $cssProvider = Gtk3::CssProvider->new();
     my $cssTheme = "#backgroundImage { background-image: url(\"$imageFile\"); }";
     $cssTheme =~ s/\\/\//g if ($^O =~ /win32/i);
-    $cssTheme =~ s/url\("([A-Z]):/url\("file:\/\/\/\1:/ if ($^O =~ /win32/i);
+    $cssTheme =~ s/url\("([A-Z]):/url\("file:\/\/\/$1:/ if ($^O =~ /win32/i);
     $cssProvider->load_from_data ($cssTheme);
     my $cssString = $cssProvider->to_string;
     $widget->set_name("backgroundImage");
@@ -838,13 +881,12 @@ use POSIX qw/strftime/;
 sub timeToStr
 {
     my ($date, $format) = @_;
-    my $neg = ($date =~ /^-/) ? 1 : 0 ;
-    $date =~ s/^-//;
-    my @array=split("/", $date);
-    return $date if $#array != 2;
-    $date = strftime($format, 0, 0, 0, $array[0], $array[1]-1, $array[2]-1900);
-    $date = "-".$date if $neg;
-    return $date;
+
+    my ($year, $month, $day, $sign, $prefix, $suffix) = GCPreProcess::splitDate($date);
+    #print "\nDBG timeToStr dates ".$year." ".$month." ".$day." ".$sign." ".$prefix." ".$suffix;
+    return $date if (! $month || ! $day);
+    $date = strftime($format, 0, 0, 0, $day,$month-1,$year-1900);
+    return "".$prefix.$date.$suffix;
 }
 
 sub TimePieceStrToTime
@@ -876,7 +918,7 @@ sub DateTimeFormatStrToTime
     $lang =~ s/^DE$/de-DE/; # prevent conversion to nds-DE
     $date =~ s/,//g;
     my $sign = ($date =~ /^-/) ? -1 : 1;
-    print "\nDBG DateTimeFormatStrToTime ".$str." ".$sign;
+    #print "\nDBG DateTimeFormatStrToTime ".$str." ".$sign;
     $date =~ s/^-//;
     $date =~ s/Sept /Sep /; # bad Amazon dates
     $date =~ s/(\d)(st|nd|th) /$1 /; # MobyGames
@@ -886,11 +928,11 @@ sub DateTimeFormatStrToTime
                                 pattern     => $format,
                                 locale      => $lang);
         my $dt1 = $dt->parse_datetime($date);
-        print "\nDBG dt1 ".$dt1;
+        #print "\nDBG dt1 ".$dt1;
         my $dt2 = new DateTime::Format::Strptime(
                                 pattern     => "%d/%m/%Y",
                                 locale      => $ENV{LANG});
-        print "\nDBG dt2 ".$dt2;
+        #print "\nDBG dt2 ".$dt2;
         $str = $dt2->format_datetime($dt1) if ($dt1);
     };
     if ($@)
@@ -900,7 +942,7 @@ sub DateTimeFormatStrToTime
         return $str;
     }
     $str = "-".$date if ($sign eq -1);
-    print "\nDBG good date ".$str;
+    #print "\nDBG good date ".$str;
     return $str;
 }
 
@@ -916,7 +958,6 @@ sub gccmp
     # Split strings into arrays by seperating strings from numbers
     my $nb1 = ($test1 =~ s/(-?\d+)/\|$+\|/g);
     my $nb2 = ($test2 =~ s/(-?\d+)/\|$+\|/g);
-    #print "\nDBG compare ".$string1." ".$string2." === ".$test1." ".$test2." === ".$nb1." ".$nb2;
     # If there are no numbers in the test strings, just directly compare
     return $string1 cmp $string2
         if ($nb1 == 0) || ($nb2 == 0);
@@ -930,12 +971,10 @@ sub gccmp
     {
         # Elements are the same, so keep searching
         next if ($test[$pass] eq $test2[$pass]);
-        #print "\nDBG gccmp ".$test[$pass]." ".$test2[$pass];
         # If both elements are numbers, do a numerical compare
         if (($test[$pass] =~ /-?\d+/)  && ($test2[$pass] =~ /-?\d+/))
         {
             # Number test
-            #print "\nDBG number test ".$test[$pass]." ".$test2[$pass];
             $result = $test[$pass] <=> $test2[$pass];
         }
         else
@@ -945,7 +984,6 @@ sub gccmp
         }
         last;
     }
-    print "\nDBG gccmp ".$string1." | ".$string2." ==> ".$result;
     return $result;
 }
 
