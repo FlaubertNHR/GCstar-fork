@@ -155,6 +155,7 @@ BEGIN {
             # Or the 2nd one if there are items without value
             my @refDate;
             my $referenceDate;
+            my $emptyDates = 0;
             if ($self->{data}->[0]->[0])
             {
                 @refDate = split m|/|, $self->{data}->[0]->[0];
@@ -163,17 +164,21 @@ BEGIN {
             }
             elsif ($self->{data}->[0]->[1])
             {
+                $emptyDates = 1;
                 @refDate = split m|/|, $self->{data}->[0]->[1];
                 @refDate = GCPreProcess::completePartialDate(@refDate);
                 # We consider items without value as being the day before
-                @refDate = Date::Calc::Add_Delta_Days(@refDate, -1);
+                $referenceDate = GCPreProcess::previousDate($self->{data}->[0]->[1],1);
+                #@refDate = Date::Calc::Add_Delta_Days(@refDate, -1);
                 # put refDate according to grouping (days, months, years)
-                $self->{data}->[0]->[0] = GCPreProcess::cutReversedDate(
-                                    sprintf('%d/%02d/%02d', @refDate),
-                                    $options{groupDatesBy});
-                @refDate = split m|/|, $self->{data}->[0]->[0];
-                @refDate = GCPreProcess::completePartialDate(@refDate);
-                $referenceDate = GCPreProcess::groupDate($self->{data}->[0]->[1], $options{groupDatesBy});
+                #$self->{data}->[0]->[0] = GCPreProcess::groupDate(
+                #                    sprintf('%02d/%02d/%d', @refDate[2],@refDate[1],@refDate[0]),
+                #                    $options{groupDatesBy});
+                $referenceDate = GCPreProcess::groupDate($referenceDate,$options{groupDatesBy},1);
+                $self->{data}->[0]->[0] = $referenceDate;
+                #@refDate = split m|/|, $self->{data}->[0]->[0];
+                #@refDate = GCPreProcess::completePartialDate(@refDate);
+                #$referenceDate = GCPreProcess::reverseDate(GCPreProcess::groupDate($self->{data}->[0]->[0], $options{groupDatesBy}));
             }
             else
             {
@@ -184,7 +189,14 @@ BEGIN {
             my $dateFormat = $self->{parent}->{options}->dateFormat;
             foreach my $date(@{$self->{data}->[0]})
             {
-                push @newDates, GCUtils::timeToStr(GCPreProcess::restoreDate($date), $dateFormat);
+                if ($emptyDates && $date eq $referenceDate)
+                {
+                    push @newDates, ""
+                }
+                else
+                {
+                    push @newDates, GCUtils::timeToStr(GCPreProcess::reverseDate($date), $dateFormat);
+                }
                 if (!$date)
                 {
                     $prev = 0;
@@ -196,11 +208,19 @@ BEGIN {
                 {
                     my @filler;
                     $#filler = $diff - $prev - 2;
+                    #print "\nDBG Stats filler : pre ".$prev." diff ".$diff." date ".$date." filler ".($diff - $prev - 2);
                     if (!$options{accumulate})
                     {
                         @filler = map {''} @filler;
                     }
-                    splice (@newDates, $prev + 1, 0, @filler);
+                    eval
+                    {
+                        splice (@newDates, $prev + 1, 0, @filler);
+                    };
+                    if ($@)
+                    {
+                        print "\nDBG Stats problem with splice : pre ".$prev." diff ".$diff." date ".$date;
+                    }
                     splice (@{$self->{data}->[1]}, $prev + 1, 0, @filler);
                 }
                 $prev = $diff;
@@ -265,6 +285,7 @@ BEGIN {
             y_max_value => $self->{yMax},
             y_number_format => "%d",
         );
+        #print "\nDBG Stats plotting ".(scalar @{$self->{data}->[0]})." ".(scalar @{$self->{data}->[1]});
         my $gd = $graph->plot($self->{data});
 
         return undef if (! $gd);

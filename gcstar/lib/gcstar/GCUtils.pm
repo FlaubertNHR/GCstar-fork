@@ -352,13 +352,14 @@ sub Stock_lookup
 
     sub groupDate
     {
-        my ($date, $group) = @_;
-    	
-    	my ($year, $month, $day, $sign, $prefix, $suffix) = normalizeDate($date);
-    	$sign = ($sign eq 1) ? "" : "-";
-    	return $sign.$year if ($group eq "years");
-    	return $sign.$year."/".$month if ($group eq "months");
-    	return $sign.$year."/".$month."/".$day if ($group eq "days")
+        my ($date, $group, $reverse) = @_;
+
+        my ($year, $month, $day, $sign, $prefix, $suffix) = normalizeDate($date,$reverse);
+        return "" if (!$year && !$month && !$day);
+        $sign = ($sign eq -1) ? "-" : "";
+        return $sign.$year if ($group eq "years");
+        return $sign.$year."/".$month if ($group eq "months");
+        return $sign.$year."/".$month."/".$day if ($group eq "days")
     }
     sub cutReversedDate
     {
@@ -407,17 +408,20 @@ sub Stock_lookup
 
     sub normalizeDate
     {
-    	my $date = shift;
-    	my ($year, $month, $day, $sign, $prefix, $suffix) = splitDate($date);
+        my ($date, $reverse) = @_;
+
+        my ($year, $month, $day, $sign, $prefix, $suffix) = splitDate($date,$reverse);
+        #($year, $day) = ($day, $year) if ($reverse);
+        return "" if ($year eq "" && $month eq "" && $day eq "");
         $month = 1 if ! $month;
         $day = 1 if ! $day;
         ($prefix, $suffix) = (-1, "") if ($sign eq -1 && $prefix eq "");
-        return ($year, $month, $day, $sign, $prefix, $suffix);    	
+        return ($year, $month, $day, $sign, $prefix, $suffix);
     }
 
     sub splitDate
     {
-        my $date = shift;
+        my ($date, $reverse) = @_;
 
         my ($prefix, $suffix) = ("", "");
         my $sign = ($date =~ /(^-).*/) ? -1 : 1;
@@ -426,15 +430,15 @@ sub Stock_lookup
         $suffix = $date;
         $suffix =~ s/.*[0-9] *//;
         #print "\nDBG splitDate date ".$date." prefix ".$prefix." suffix ".$suffix;
-        
+
         my ($year, $month, $day) = ("", "", "");
         if ($date =~ /([0-9]+)\/([0-9]+)\/([0-9]+)/)
         {
-            ($year, $month, $day) = ($3, $2, $1);
+            ($year, $month, $day) = $reverse ? ($1, $2, $3) : ($3, $2, $1);
         }
         elsif ($date =~ /([0-9]+)\/([0-9]+)/)
         {
-            ($year, $month) = ($2, $1);
+            ($year, $month) = $reverse ? ($1, $2) : ($2, $1);
         }
         elsif ($date =~ /([0-9]+)/)
         {
@@ -444,32 +448,84 @@ sub Stock_lookup
 
         return ($year, $month, $day, $sign, $prefix, $suffix);
     }
-    
+
+    sub oldpreviousDate
+    {
+        my ($year, $month, $day) = @_;
+
+        return Date::Calc::Add_Delta_Days(($year, $month, $day), -1) if ($year >= 0);
+        --$day;
+        if ($day eq 0)
+        {
+            $day = 31;
+            --$month;
+            if ($month eq 0)
+            {
+                $month = 12;
+                --$year;
+            }
+        }
+        return ($year, $month, $day);
+    }
+    sub previousDate
+    {
+        my ($date, $reverse) = @_;
+
+        my ($year, $month, $day, $sign, $prefix, $suffix) = normalizeDate($date,$reverse);
+        my ($oldyear, $oldmonth, $oldday) = ($year, $month, $day);
+        if ($sign eq 1)
+        {
+            eval {
+                ($year, $month, $day) = Date::Calc::Add_Delta_Days(($year, $month, $day), -1);
+            };
+            if ($@)
+            {
+                print "\nDBG PreviousDate problem ".$date." ".$oldyear." ".$oldmonth." ".$oldday." ".$year." ".$month." ".$day;
+            }
+        }
+        else
+        {
+            --$day;
+            if ($day eq 0)
+            {
+                $day = 31;
+                --$month;
+                if ($month eq 0)
+                {
+                    $month = 12;
+                    ++$year;
+                }
+            }
+        }
+        return "".$prefix.$year."/".$month."/".$day.$suffix;
+    }
+
     sub numericDate
     {
         my ($date, $reverse) = @_;
 
-        my ($year, $month, $day, $sign, $prefix, $suffix) = splitDate($date);
-        if ($reverse && $day ne "")
+        $date = -99999 if ! $date;
+        my ($year, $month, $day, $sign, $prefix, $suffix) = splitDate($date,$reverse);
+        if (0 && $reverse && $day ne "")
         {
-        	($year, $day) = ($day, $year)
+            ($year, $day) = ($day, $year)
         }
-        elsif ($reverse)
+        elsif (0 && $reverse)
         {
-        	($year, $month) = ($month, $year) if ($month ne "");
+            ($year, $month) = ($month, $year) if ($month ne "");
         }
         #print "\nDBG numericDate dates ".$year." ".$month." ".$day." ".$sign." ".$prefix." ".$suffix;
         $month = 1 if (! $month);
         $day = 1 if (! $day);
         $year = $year -1 if ($sign eq 1);
-        $date = $sign*$year*12*31 + ($month - 1)*31 + $day;
-        #print "\nDBG numericDate ".$date;
-        return $date;
+        my $nDate = $sign*$year*12*31 + ($month - 1)*31 + $day;
+        #print "\nDBG numericDate ".$date." ".$nDate;;
+        return $nDate;
     }
 
     sub restoreDate
     {
-        (my $date = shift) =~ s|([0-9]{4})/([0-9]{2})/([0-9]{2})|$3/$2/$1|;
+        (my $date = shift) =~ s|([0-9]+)/([0-9]+)/([0-9]+)|$3/$2/$1|;
         return $date;
     }
 
