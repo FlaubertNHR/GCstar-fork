@@ -428,7 +428,7 @@ sub Stock_lookup
         $prefix = $1;
         $sign = ($date =~ /[0-9]( *(BC|B\.C\.|BCE|B\.C\.E\.))/) ? -1 : $sign;
         $suffix = $date;
-        $suffix =~ s/.*[0-9] *//;
+        $suffix =~ s/.*[0-9]//;
         #print "\nDBG splitDate date ".$date." prefix ".$prefix." suffix ".$suffix;
 
         my ($year, $month, $day) = ("", "", "");
@@ -974,8 +974,12 @@ sub DateTimeFormatStrToTime
     $lang =~ s/^DE$/de-DE/; # prevent conversion to nds-DE
     $date =~ s/,//g;
     my $sign = ($date =~ /^-/) ? -1 : 1;
+    my $suffix = "";
+    my $signBC = ($date =~ /[0-9]( *(BCE?|B\.C\.E?\.?))/) ? -1 : 1;
+    $suffix = $1 if ($signBC eq -1);
     #print "\nDBG DateTimeFormatStrToTime ".$str." ".$sign;
     $date =~ s/^-//;
+    $date =~ s/ *(BCE?|B\.C\.E?\.?)//;
     $date =~ s/Sept /Sep /; # bad Amazon dates
     $date =~ s/(\d)(st|nd|th) /$1 /; # MobyGames
 
@@ -998,6 +1002,7 @@ sub DateTimeFormatStrToTime
         return $str;
     }
     $str = "-".$date if ($sign eq -1);
+    $str = $date.$suffix if ($signBC eq -1 && $suffix);
     #print "\nDBG good date ".$str;
     return $str;
 }

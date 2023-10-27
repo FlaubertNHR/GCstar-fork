@@ -1068,8 +1068,10 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my $self = shift;
         my $value = $self->{entry}->get_text;
+        print "\nDBG Date getRawValue ".$value;
         $value = GCUtils::strToTime($value, $self->{format})
             if $self->{format} && $value;
+        print "\nDBG Date getRawValue ".$value." ".$self->{format} if $self->{format};
         return $value;
 
     }
@@ -1086,6 +1088,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $text) = @_;
         $text = '' if (! $text); #GTK
+        print "\nDBG Date setValue ".$text;
         $text = GCPreProcess::restoreDate($text) if $self->{reverseDate};
         if ($text eq 'current')
         {
@@ -1093,6 +1096,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $self->setChanged;
         }
         $text = GCUtils::timeToStr($text, $self->{format}) if $self->{format};
+        print "\nDBG Date setValue ".$text." ".$self->{format};
         $self->{entry}->set_text($text);
     }
 
