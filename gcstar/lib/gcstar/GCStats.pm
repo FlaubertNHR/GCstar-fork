@@ -208,7 +208,6 @@ BEGIN {
                 {
                     my @filler;
                     $#filler = $diff - $prev - 2;
-                    #print "\nDBG Stats filler : pre ".$prev." diff ".$diff." date ".$date." filler ".($diff - $prev - 2);
                     if (!$options{accumulate})
                     {
                         @filler = map {''} @filler;
@@ -285,7 +284,7 @@ BEGIN {
             y_max_value => $self->{yMax},
             y_number_format => "%d",
         );
-        #print "\nDBG Stats plotting ".(scalar @{$self->{data}->[0]})." ".(scalar @{$self->{data}->[1]});
+
         my $gd = $graph->plot($self->{data});
 
         return undef if (! $gd);

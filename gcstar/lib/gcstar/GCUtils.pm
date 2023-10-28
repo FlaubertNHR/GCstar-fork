@@ -373,7 +373,6 @@ sub Stock_lookup
         $date =~ m|([0-9]{4})/([0-9]{2})/([0-9]{2})|;
         my $result = $1;
         $result .= "/$2" if $group eq 'months';
- print "\nDBG cutReversedDate ".$group." ".$result;
         return $result;
     }
 
@@ -429,7 +428,6 @@ sub Stock_lookup
         $sign = ($date =~ /[0-9]( *(BC|B\.C\.|BCE|B\.C\.E\.))/) ? -1 : $sign;
         $suffix = $date;
         $suffix =~ s/.*[0-9]//;
-        #print "\nDBG splitDate date ".$date." prefix ".$prefix." suffix ".$suffix;
 
         my ($year, $month, $day) = ("", "", "");
         if ($date =~ /([0-9]+)\/([0-9]+)\/([0-9]+)/)
@@ -444,8 +442,6 @@ sub Stock_lookup
         {
             $year= $1;
         }
-        #print "\nDBG splitDate dates ".$year." ".$month." ".$day." ".$sign." ".$prefix." ".$suffix;
-
         return ($year, $month, $day, $sign, $prefix, $suffix);
     }
 
@@ -514,12 +510,10 @@ sub Stock_lookup
         {
             ($year, $month) = ($month, $year) if ($month ne "");
         }
-        #print "\nDBG numericDate dates ".$year." ".$month." ".$day." ".$sign." ".$prefix." ".$suffix;
         $month = 1 if (! $month);
         $day = 1 if (! $day);
         $year = $year -1 if ($sign eq 1);
         my $nDate = $sign*$year*12*31 + ($month - 1)*31 + $day;
-        #print "\nDBG numericDate ".$date." ".$nDate;;
         return $nDate;
     }
 
@@ -939,7 +933,6 @@ sub timeToStr
     my ($date, $format) = @_;
 
     my ($year, $month, $day, $sign, $prefix, $suffix) = GCPreProcess::splitDate($date);
-    #print "\nDBG timeToStr dates ".$year." ".$month." ".$day." ".$sign." ".$prefix." ".$suffix;
     return $date if (! $month || ! $day);
     $date = strftime($format, 0, 0, 0, $day,$month-1,$year-1900);
     return "".$prefix.$date.$suffix;
@@ -977,7 +970,6 @@ sub DateTimeFormatStrToTime
     my $suffix = "";
     my $signBC = ($date =~ /[0-9]( *(BCE?|B\.C\.E?\.?))/) ? -1 : 1;
     $suffix = $1 if ($signBC eq -1);
-    #print "\nDBG DateTimeFormatStrToTime ".$str." ".$sign;
     $date =~ s/^-//;
     $date =~ s/ *(BCE?|B\.C\.E?\.?)//;
     $date =~ s/Sept /Sep /; # bad Amazon dates
@@ -988,22 +980,18 @@ sub DateTimeFormatStrToTime
                                 pattern     => $format,
                                 locale      => $lang);
         my $dt1 = $dt->parse_datetime($date);
-        #print "\nDBG dt1 ".$dt1;
         my $dt2 = new DateTime::Format::Strptime(
                                 pattern     => "%d/%m/%Y",
                                 locale      => $ENV{LANG});
-        #print "\nDBG dt2 ".$dt2;
         $str = $dt2->format_datetime($dt1) if ($dt1);
     };
     if ($@)
     {
-        print "\nDBG bad date ".$date;
         warn $@;
         return $str;
     }
     $str = "-".$date if ($sign eq -1);
     $str = $date.$suffix if ($signBC eq -1 && $suffix);
-    #print "\nDBG good date ".$str;
     return $str;
 }
 
