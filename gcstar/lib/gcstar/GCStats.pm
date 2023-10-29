@@ -153,32 +153,19 @@ BEGIN {
             # Transform dates into numbers of days
             # Reference is the 1st one as they are ordered
             # Or the 2nd one if there are items without value
-            my @refDate;
             my $referenceDate;
             my $emptyDates = 0;
             if ($self->{data}->[0]->[0])
             {
-                @refDate = split m|/|, $self->{data}->[0]->[0];
-                @refDate = GCPreProcess::completePartialDate(@refDate);
-                $referenceDate = $self->{data}->[0]->[0];
+                 $referenceDate = $self->{data}->[0]->[0];
             }
             elsif ($self->{data}->[0]->[1])
             {
                 $emptyDates = 1;
-                @refDate = split m|/|, $self->{data}->[0]->[1];
-                @refDate = GCPreProcess::completePartialDate(@refDate);
                 # We consider items without value as being the day before
                 $referenceDate = GCPreProcess::previousDate($self->{data}->[0]->[1],1);
-                #@refDate = Date::Calc::Add_Delta_Days(@refDate, -1);
-                # put refDate according to grouping (days, months, years)
-                #$self->{data}->[0]->[0] = GCPreProcess::groupDate(
-                #                    sprintf('%02d/%02d/%d', @refDate[2],@refDate[1],@refDate[0]),
-                #                    $options{groupDatesBy});
                 $referenceDate = GCPreProcess::groupDate($referenceDate,$options{groupDatesBy},1);
                 $self->{data}->[0]->[0] = $referenceDate;
-                #@refDate = split m|/|, $self->{data}->[0]->[0];
-                #@refDate = GCPreProcess::completePartialDate(@refDate);
-                #$referenceDate = GCPreProcess::reverseDate(GCPreProcess::groupDate($self->{data}->[0]->[0], $options{groupDatesBy}));
             }
             else
             {
@@ -225,27 +212,6 @@ BEGIN {
                 $prev = $diff;
             }
             $self->{data}->[0] = \@newDates;
-            if ($options{showAllDates})
-            {
-                for my $idx(0..$#newDates)
-                {
-                    my @date = Date::Calc::Add_Delta_Days(@refDate, $idx);
-                    my $value;
-                    if ($date[2] == 1)
-                    {
-                        my $dateStr = sprintf('%d/%02d/%02d', @date);
-                        $value = GCUtils::timeToStr(GCPreProcess::restoreDate($dateStr), $dateFormat);
-                    }
-                    else
-                    {
-                        if ($self->{data}->[1]->[$idx])
-                        {
-                            $value = '';
-                        }
-                    }
-                    $self->{data}->[0]->[$idx] = $value;
-                }
-            }
             $graph->set(
                 x_labels_vertical => 1,
                 show_values => 1,
