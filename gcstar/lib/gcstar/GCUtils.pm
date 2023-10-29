@@ -361,20 +361,6 @@ sub Stock_lookup
         return $sign.$year."/".$month if ($group eq "months");
         return $sign.$year."/".$month."/".$day if ($group eq "days")
     }
-    sub cutReversedDate
-    {
-        my ($date, $group) = @_;
-
-        my @refDate = split m|/|, $date;
-        return '' if ! $date || $date eq '';
-        @refDate = GCPreProcess::completePartialDate(@refDate);
-        $date = $refDate[0]."/".$refDate[1]."/".$refDate[2];
-        return $date if $group eq 'days';
-        $date =~ m|([0-9]{4})/([0-9]{2})/([0-9]{2})|;
-        my $result = $1;
-        $result .= "/$2" if $group eq 'months';
-        return $result;
-    }
 
     sub completePartialDate
     {
@@ -445,24 +431,46 @@ sub Stock_lookup
         return ($year, $month, $day, $sign, $prefix, $suffix);
     }
 
-    sub oldpreviousDate
+    sub diffDate
     {
-        my ($year, $month, $day) = @_;
+        my ($date1, $date2) = @_;
 
-        return Date::Calc::Add_Delta_Days(($year, $month, $day), -1) if ($year >= 0);
-        --$day;
-        if ($day eq 0)
+        my ($year1, $month1, $day1, $sign1, $prefix1, $suffix1) = normalizeDate($date1,1);
+        my ($year2, $month2, $day2, $sign2, $prefix2, $suffix2) = normalizeDate($date2,1);
+
+        if ($sign1 eq -1)
         {
-            $day = 31;
-            --$month;
-            if ($month eq 0)
+            if ($sign2 eq 1)
             {
-                $month = 12;
-                --$year;
+                my @cmpDate2 = ($year2, $month2, $day2);
+                my @cmpDate0 = (1, 1, 1);
+                my $diff1 = Date::Calc::Delta_Days(@cmpDate2,@cmpDate0);
+                my $diff2 = GCPreProcess::numericDate($date1,1)-GCPreProcess::numericDate("0001/01/01",1);
+                return ($diff1 + $diff2);
+            }
+            else
+            {
+                return (GCPreProcess::numericDate($date1,1)-GCPreProcess::numericDate($date2,1));
             }
         }
-        return ($year, $month, $day);
+        else
+        {
+            my @cmpDate1 = ($year1, $month1, $day1);
+            if ($sign2 eq 1)
+            {
+                my @cmpDate2 = ($year2, $month2, $day2);
+                return Date::Calc::Delta_Days(@cmpDate2, @cmpDate1);
+            }
+            else
+            {
+                my @cmpDate0 = (1, 1, 1);
+                my $diff1 = Date::Calc::Delta_Days(@cmpDate0,@cmpDate1);
+                my $diff2 = GCPreProcess::numericDate("0001/01/01",1)-GCPreProcess::numericDate($date2,1);
+                return ($diff1 + $diff2);
+            }
+        }
     }
+
     sub previousDate
     {
         my ($date, $reverse) = @_;

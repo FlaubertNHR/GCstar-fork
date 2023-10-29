@@ -203,7 +203,7 @@ BEGIN {
                     next;
                 }
                 my @cmpDate = split m|/|, $date;
-                my $diff = GCPreProcess::numericDate($date,1)-GCPreProcess::numericDate($referenceDate,1);
+                my $diff = GCPreProcess::diffDate($date,$referenceDate);
                 if ($diff > $prev + 1)
                 {
                     my @filler;
