@@ -221,7 +221,6 @@ sub Stock_lookup
     return $result;
 }
 
-
 {
     package GCPreProcess;
 
@@ -360,13 +359,6 @@ sub Stock_lookup
         return $sign.$year if ($group eq "years");
         return $sign.$year."/".$month if ($group eq "months");
         return $sign.$year."/".$month."/".$day if ($group eq "days")
-    }
-
-    sub completePartialDate
-    {
-        my (@date) = @_;
-        push @date, "01" while @date < 3;
-        return @date;
     }
 
     # Useful to compare date
@@ -510,14 +502,6 @@ sub Stock_lookup
 
         $date = -99999 if ! $date;
         my ($year, $month, $day, $sign, $prefix, $suffix) = splitDate($date,$reverse);
-        if (0 && $reverse && $day ne "")
-        {
-            ($year, $day) = ($day, $year)
-        }
-        elsif (0 && $reverse)
-        {
-            ($year, $month) = ($month, $year) if ($month ne "");
-        }
         $month = 1 if (! $month);
         $day = 1 if (! $day);
         $year = $year -1 if ($sign eq 1);
@@ -594,7 +578,6 @@ sub scaleMaxPixbuf
             $pixbuf = $pixbuf->scale_simple($newWidth, $newHeight, $algorithm);
         }
     }
-
     return $pixbuf;
 }
 
@@ -1088,6 +1071,5 @@ BEGIN {
     }
 
 }
-
 
 1;
