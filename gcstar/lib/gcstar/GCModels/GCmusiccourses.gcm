@@ -255,7 +255,7 @@ name="GCmusiccourses">
 			<filter field="genre" comparison="contain" quick="true"/>
 			<filter field="actors" comparison="contain"/>
 			<filter field="age" label="FilterAudienceAge" comparison="le" numeric="true" quick="true"/>
-			<filter field="date" comparison="range" numeric="true" preprocess="extractYear"/>
+			<filter field="date" comparison="range" numeric="true"/>
 		</group> -->
 		<group label="Reviews">
 			<filter field="seen" comparison="eq" values="both" labeloff="FilterSeenNo" labelon="FilterSeenYes" quick="true"/>

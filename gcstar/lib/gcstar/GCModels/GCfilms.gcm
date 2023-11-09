@@ -309,7 +309,7 @@ name="GCfilms">
 			<filter field="genre" comparison="contain" quick="true"/>
 			<filter field="actors" comparison="contain"/>
 			<filter field="age" label="FilterAudienceAge" comparison="le" numeric="true" quick="true"/>
-			<filter field="date" comparison="range" numeric="true" preprocess="extractYear"/>
+			<filter field="date" comparison="range" numeric="true"/>
 			<filter field="ean" comparison="contain"/>
 		</group>
 		<group label="Languages">

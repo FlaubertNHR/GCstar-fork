@@ -259,8 +259,8 @@ name="GCcomics">
 			<filter field="illustrator" comparison="contain" quick="true"/>
 			<filter field="colourist" comparison="contain" quick="true"/>
 			<filter field="publisher" comparison="contain" quick="true"/>
-			<filter field="publishdate" comparison="range" numeric="true" preprocess="extractYear"/>
-			<filter field="printdate" comparison="range" numeric="true" preprocess="extractYear"/>
+			<filter field="publishdate" comparison="range" numeric="true"/>
+			<filter field="printdate" comparison="range" numeric="true"/>
 		</group>
 		<group label="Details">
 			<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
