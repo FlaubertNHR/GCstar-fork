@@ -500,6 +500,13 @@ sub Stock_lookup
     {
         my ($date, $reverse) = @_;
 
+        return $date if ($date eq ";");
+        if ($date =~ /;/)
+        {
+            # range of dates
+            my ($date1, $date2) = split (/;/, $date);
+            return "".numericDate($date1).";".numericDate($date2);
+        }
         $date = -99999 if ! $date;
         my ($year, $month, $day, $sign, $prefix, $suffix) = splitDate($date,$reverse);
         $month = 1 if (! $month);
@@ -519,6 +526,7 @@ sub Stock_lookup
     {
         my $date = shift;
 
+        return $date if $date eq ";";
         return 0 if $date !~ /[0-9]{4}/;
         (my $year = $date) =~ s/.*?(([0-9]{4})).*?/$1/;
 
