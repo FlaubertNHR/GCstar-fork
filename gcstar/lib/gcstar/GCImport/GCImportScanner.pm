@@ -588,9 +588,12 @@ use GCImport::GCImportBase;
             {
                 my $tag = $info->{tags};
                 $info->{tags} = ();
-                my @array1 = ( $tag );
-                my @array2 = ( \@array1 );
-                $info->{tags} = \@array2;
+                if ($tag)
+                {
+                    my @array1 = ( $tag );
+                    my @array2 = ( \@array1 );
+                    $info->{tags} = \@array2;
+                }
             }
             if ($tags)
             {
