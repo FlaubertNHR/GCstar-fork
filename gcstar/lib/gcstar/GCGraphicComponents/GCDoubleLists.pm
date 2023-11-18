@@ -477,6 +477,8 @@ use GCUtils;
         $self->{model} = $model;
         if ($model)
         {
+            $self->{fieldNameToId} = {};
+            $self->{fieldIdToName} = {};
             my $groups = $model->getGroups();
             $self->{separator} = $model->getDisplayedText('Separator');
             while (my ($key, $value) = each %{$model->{fieldsInfo}})

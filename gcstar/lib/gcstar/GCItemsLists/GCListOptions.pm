@@ -61,6 +61,7 @@ use Gtk3;
             $self->{scroll}->add_with_viewport($self->{panel});
             ($self->{scroll}->get_child)[0]->set_shadow_type('none');
         }
+        $self->{panel}->{optionsManager} = $self->{parent}->{model}->{preferences};
         $self->{panel}->initValues;
     }
     
