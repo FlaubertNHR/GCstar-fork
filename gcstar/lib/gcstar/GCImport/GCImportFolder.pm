@@ -91,7 +91,7 @@ use GCImport::GCImportBase;
         my $suffixes = '';
         if ($self->{model}->{collection}->{name} eq 'GCmusics')
         {
-            $suffixes = "mp3,ogg,oga";
+            $suffixes = "mp3,ogg,oga,m3u";
         }
         elsif ($self->{model}->{collection}->{name} eq 'GCfilms')
         {
@@ -207,9 +207,10 @@ use GCImport::GCImportBase;
         #First we try to get the correct plugin
         my $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$self->{options}->{plugin}};
         $plugin->{bigPics} = $self->{options}->{parent}->{options}->bigPics if $plugin;
-        print "\nDBG getItemsArray ".$plugin;
+
         my $titleField = $self->{model}->{commonFields}->{title};
         my $fileField = $self->{model}->{commonFields}->{play};
+        my $commentField = ($self->{model}->getName eq 'GCfilms') ? 'comment' : 'comments';
 
         # Required by extracter
         $self->{lang} = $self->{options}->{lang};
@@ -341,7 +342,6 @@ use GCImport::GCImportBase;
         # Main loop on files entries
         file: foreach my $file(@filesList)
         {
-            print "\nDBG getItemsArray for ".$file;
             if($file eq 'WaitingList')
             {
                 $inWaitingQueue=1;
@@ -365,7 +365,7 @@ use GCImport::GCImportBase;
             # Get info from the file (avi, mp3, ...)
             my $extracter = $self->{model}->getExtracter($self, $file, $self, $self->{model});
             my $extracted = $extracter->getInfo;
-             # Add info from file
+            # Add info from file
             my $infoFromFile={$fileField => $file};
             foreach my $field(keys %$extracted)
             {
@@ -418,7 +418,7 @@ use GCImport::GCImportBase;
             $name =~ s/$removed//gi;
 
             #Initialize what will be pushed in the array
-            my $infoPlugin = {$titleField => $name};
+            my $infoPlugin = {};
 
             my $info;
             # TODO : ask the user for order, or even for order on each fields
@@ -430,14 +430,16 @@ use GCImport::GCImportBase;
                     $info->{$field} =$infoSource->{$field} if $infoSource->{$field};
                 }
             }
-            print "\nDBG getItemsArray file ".$file." ".$plugin;
+            $info->{$commentField} = $info->{comment};
+
             if (! $plugin)
             {
                 push @result, $info;
                 $self->{options}->{parent}->restoreCursor;
-                next;
+                next file;
             }
 
+            $infoPlugin = {$titleField => $name};
             # $name contains the title to search
             $plugin->{title} = $name;
             $plugin->{type} = 'load';
@@ -502,7 +504,7 @@ use GCImport::GCImportBase;
                     ($infoPlugin->{$field}) = $self->{options}->{parent}->downloadPicture($infoPlugin->{$field}, $title);
                 }
                 $infoPlugin->{plugin} =$plugin->getName();
-                $infoPlugin->{comment} = $self->getLang->{CommentAuto}
+                $infoPlugin->{$commentField} = $self->getLang->{CommentAuto}
                                  . "\n"
                                  . $self->getLang->{CommentSite}
                                  . $plugin->getName()

@@ -119,7 +119,7 @@ use GCDialogs;
         # Even if previous check fails, we want to use it for tracks feature
         $self->{errors} = 0;
 
-        $self->{fields} = ['title', 'artist', 'release', 'genre', 'running', 'tracks'];
+        $self->{fields} = ['title', 'artist', 'release', 'genre', 'running', 'tracks', 'comment'];
         return $self;
     }
 
@@ -310,11 +310,26 @@ use GCDialogs;
                 $info->{artist} = $song->{ARTIST};
                 $info->{release} = $song->{YEAR};
                 $info->{genre} = $song->{GENRE};
+                $info->{comment} = $song->{USLT};
             }
-            elsif ($self->{hasMP3Tag})
+            if ($self->{hasMP3Tag})
             {
                 my $song = MP3::Tag->new($self->{firstTrack});
-                (undef, undef, $info->{artist}, $info->{title}) = $song->autoinfo;
+                if ($song)
+                {
+                    my ($title, $track, $artist, $album, $comment, $year, $genre) = $song->autoinfo();
+                    $info->{title} = $album;
+                    $info->{title} .= " - ".$title if $title;
+                    $info->{artist} = $artist;
+                    $info->{comment} = $comment if $comment;
+                    $info->{release} = $year if $year;
+                    $info->{genre} = $genre if $genre;
+                    $info->{release} =~ s/,$//;
+                }
+            }
+            if ($info->{release} =~ m|([0-9][0-9][0-9][0-9]).([0-9][0-9]).([0-9][0-9])|)
+            {
+                $info->{release} = "$3/$2/$1";
             }
         }
         elsif ($self->{firstTrack} =~ /ogg$/i)
@@ -365,6 +380,7 @@ use GCDialogs;
         $self->addFirstTrackInfo($info);
 
         return if !defined $info;
+
         my $result;
         my $firstTrackName = $info->{tracks}->[0]->[1];
         $result->{tracks} = {displayed => $firstTrackName, value => $info->{tracks}};
