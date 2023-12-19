@@ -33,7 +33,7 @@ use GCDialogs;
     sub show
     {
         my $self = shift;
-        
+
         $self->SUPER::show();
         $self->show_all;
         my $response = $self->run;
@@ -66,7 +66,7 @@ use GCDialogs;
         $self->{parent} = $parent;
 
         my $hbox = new Gtk3::HBox(0,0);
-        
+
         $self->{results} = new Gtk3::SimpleList(
                 $model->getDisplayedText('Genre') => 'text',
                 $model->getDisplayedText('Title') => 'text',
@@ -101,7 +101,7 @@ use GCDialogs;
 
 {
     package GCExtract::GCmusicsExtracter;
-    
+
     use base 'GCItemExtracter';
     use GCUtils 'localName';
 
@@ -138,7 +138,7 @@ use GCDialogs;
         $self->{currentTrack}++;
         if ($time =~ m/:/)
         {
-        	$time = $self->stringToSeconds($time);
+            $time = $self->stringToSeconds($time);
         }
         $self->{totalTime} += $time;
         $number = $self->{currentTrack} if !defined $number;
@@ -160,7 +160,7 @@ use GCDialogs;
         $time = $time * 60 + $times[2] if (scalar @times eq 3);
         return $time;
     }
-    
+
     sub secondsToString
     {
         my ($self, $time) = @_;
@@ -218,7 +218,7 @@ use GCDialogs;
             next if !$_->{Title};
             $self->addTrack($_->{Title}, $_->{Length}, $_->{Number},"");
         }
-            
+
         $info->{tracks} = $self->getTracks;
         $info->{running} = $self->getTotalTime;
         $self->{firstTrack} = $tracks[1]->{File};
@@ -249,7 +249,7 @@ use GCDialogs;
                 push @results, $tmpCddb;
             }
         }
-        
+
         if ($#results == -1)
         {
             return;
@@ -282,14 +282,14 @@ use GCDialogs;
         $info->{artist} = $cddb_file_object->artist;
         $info->{release} = $cddb_file_object->year;
         $info->{genre} = $cddb_file_object->{genre};
-        
+
         return $info;
     }
 
     sub addFirstTrackInfo
     {
         my ($self, $info) = @_;
- 
+
         if ($^O =~ /win32/i)
         {
             $self->{firstTrack} =~ s|\\|/|g;
@@ -306,6 +306,7 @@ use GCDialogs;
                 MP3::Info::use_mp3_utf8(1);
                 my $song = MP3::Info::get_mp3tag($self->{firstTrack});
                 $info->{title} = $song->{ALBUM};
+                $info->{title} .= " - ".$song->{TITLE} if $song->{TITLE};
                 $info->{artist} = $song->{ARTIST};
                 $info->{release} = $song->{YEAR};
                 $info->{genre} = $song->{GENRE};
@@ -353,14 +354,14 @@ use GCDialogs;
 
             $self->{file} = \*FILE;
             my $header = <FILE>;
-        
+
             $info = $self->getM3UInfo
                 if ($self->{fileName} =~ /m3u$/) || ($header =~ /^#EXTM3U/);
             $info = $self->getPLSInfo
                 if ($self->{fileName} =~ /pls$/) || ($header =~ /^\[playlist\]/);
             close FILE;
         }
-
+        $self->{firstTrack} = $self->{fileName} if (! $self->{firstTrack});
         $self->addFirstTrackInfo($info);
 
         return if !defined $info;
@@ -374,7 +375,7 @@ use GCDialogs;
         }
         return $result;
     }
-    
+
     sub getFields
     {
         my $self = shift;
