@@ -41,7 +41,7 @@ use GCImport::GCImportBase;
         my $proto = shift;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
-        
+
         bless ($self, $class);
         return $self;
     }
@@ -55,12 +55,12 @@ use GCImport::GCImportBase;
     {
         return 1;
     }
-    
+
     sub wantsDirectorySelection
     {
         return 1;
     }
-    
+
     sub shouldBeHidden
     {
         return 1;
@@ -70,7 +70,7 @@ use GCImport::GCImportBase;
     {
        return ();
     }
-    
+
     #Return supported models name
     sub getModels
     {
@@ -80,15 +80,23 @@ use GCImport::GCImportBase;
     sub getOptions
     {
         my $self = shift;
-        
+
         my $pluginsList;
         foreach (@{$self->{model}->getPluginsNames})
         {
             my $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$_};
             push @$pluginsList,$plugin->getName;
         }
-        
-        
+        push @$pluginsList, "";
+        my $suffixes = '';
+        if ($self->{model}->{collection}->{name} eq 'GCmusics')
+        {
+            $suffixes = "mp3,ogg,oga";
+        }
+        elsif ($self->{model}->{collection}->{name} eq 'GCfilms')
+        {
+            $suffixes = "mpg,avi,mp4,mov,ogg,ogv";
+        }
         return [
             {
                 name => 'plugin',
@@ -124,7 +132,7 @@ use GCImport::GCImportBase;
                 type => 'short text',
                 label => 'Suffixes',
                 tooltip => 'SuffixesTooltip',
-                default => '',
+                default => $suffixes,
             },
 
             {
@@ -146,7 +154,7 @@ use GCImport::GCImportBase;
                 type => 'yesno',
                 label => 'RemoveRegularExpr',
                 tooltip => 'RemoveTooltipRegularExpr',
-                changedCallback => sub { 
+                changedCallback => sub {
                         my ($self,$widget) =@_;
                             $widget->[0]->{options}->{removeWholeWord}->lock($self->getValue);
                         },
@@ -172,10 +180,10 @@ use GCImport::GCImportBase;
                 default => '',
              },
         ];
-        
-        
+
+
     }
-      
+
     sub getModelName
     {
         my $self = shift;
@@ -198,7 +206,8 @@ use GCImport::GCImportBase;
 
         #First we try to get the correct plugin
         my $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$self->{options}->{plugin}};
-        $plugin->{bigPics} = $self->{options}->{parent}->{options}->bigPics;
+        $plugin->{bigPics} = $self->{options}->{parent}->{options}->bigPics if $plugin;
+        print "\nDBG getItemsArray ".$plugin;
         my $titleField = $self->{model}->{commonFields}->{title};
         my $fileField = $self->{model}->{commonFields}->{play};
 
@@ -252,7 +261,7 @@ use GCImport::GCImportBase;
             $myRegExp =~ s/(?<!\\)\(/(?:/g;
             my $articles='(?:'.join('|',@{$self->{model}->{parent}->{articles}}).')\'?\b';
             our $myRegExpArt=qr/^(.*?)(?:, ?($articles))?$/i;
-            
+
             $myRegExp =~ s/\$A/(.*?(?:, ?$articles)?)/g;
             $myRegExp =~ s/\$N/(.*?(?:, ?$articles)?)/g;
             $myRegExp =~ s/\$T/(.*?)/;
@@ -324,10 +333,15 @@ use GCImport::GCImportBase;
                 }
             }
         }
+
+        # Add the default value
+        my $defaultInfo = $self->{model}->getDefaultValues;
+
         my $hasFileWaiting=0;my $inWaitingQueue=0;
         # Main loop on files entries
         file: foreach my $file(@filesList)
         {
+            print "\nDBG getItemsArray for ".$file;
             if($file eq 'WaitingList')
             {
                 $inWaitingQueue=1;
@@ -347,7 +361,7 @@ use GCImport::GCImportBase;
                     }
                     next file;
                 }
-            
+
             # Get info from the file (avi, mp3, ...)
             my $extracter = $self->{model}->getExtracter($self, $file, $self, $self->{model});
             my $extracted = $extracter->getInfo;
@@ -357,7 +371,7 @@ use GCImport::GCImportBase;
             {
                 $infoFromFile->{$field} = $extracted->{$field}->{value};
             }
-            
+
             # Test if subtitle is present
             if ($self->{model}->getName eq 'GCfilms')
             {
@@ -370,7 +384,7 @@ use GCImport::GCImportBase;
                     my $fileSubsName=$startFileName.'.'.$ext;
                     if(-e localName($fileSubsName))
                     {
-                        #TODO Try to guess the language see cpan 
+                        #TODO Try to guess the language see cpan
                         my $lang=["Yes"];
                         push @subtitlesFiles,$lang;
                     }
@@ -403,6 +417,27 @@ use GCImport::GCImportBase;
             }
             $name =~ s/$removed//gi;
 
+            #Initialize what will be pushed in the array
+            my $infoPlugin = {$titleField => $name};
+
+            my $info;
+            # TODO : ask the user for order, or even for order on each fields
+            my @order=($defaultInfo,$infoFromFile,$infoFromFileName, $infoPlugin);
+            for my $infoSource(@order)
+            {
+                foreach my $field(keys %$infoSource)
+                {
+                    $info->{$field} =$infoSource->{$field} if $infoSource->{$field};
+                }
+            }
+            print "\nDBG getItemsArray file ".$file." ".$plugin;
+            if (! $plugin)
+            {
+                push @result, $info;
+                $self->{options}->{parent}->restoreCursor;
+                next;
+            }
+
             # $name contains the title to search
             $plugin->{title} = $name;
             $plugin->{type} = 'load';
@@ -410,9 +445,6 @@ use GCImport::GCImportBase;
             $plugin->setCacheWeb($self->{options}->{parent}->{options}->cacheWeb);
             $plugin->{searchField} = $titleField;
 
-            #Initialize what will be pushed in the array
-            my $infoPlugin = {$titleField => $name};
-        
             $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{StatusSearch}.' ('.$name.')');
             $plugin->load;
 
@@ -479,34 +511,25 @@ use GCImport::GCImportBase;
                                  . $name
                                  . "\n"
                                  . $extracted->{comment}->{displayed};
-           }
+            }
             endPluginGetItemInfo:
-           
-            # Add the default value
-            my $defaultInfo = $self->{model}->getDefaultValues;
-            
-            my $info;
-            # TODO : ask the user for order, or even for order on each fields
-            my @order=($defaultInfo,$infoFromFile,$infoFromFileName,$infoPlugin);
-            for my $infoSource(@order)
+
+            foreach my $field(keys %$infoPlugin)
             {
-                foreach my $field(keys %$infoSource)
-                {
-                    $info->{$field} =$infoSource->{$field} if $infoSource->{$field};
-                }
+                $info->{$field} =$infoPlugin->{$field} if $infoPlugin->{$field};
             }
             push @result, $info;
-            $self->{options}->{parent}->restoreCursor;            
+            $self->{options}->{parent}->restoreCursor;
         }
         return \@result;
     }
-    
-    
+
+
     sub getEndInfo
     {
         my $self = shift;
         my $message;
-                
+
         return $message;
     }
 }
