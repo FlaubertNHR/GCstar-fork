@@ -222,7 +222,7 @@ use GCImport::GCImportBase;
         {
             find(sub {
                 return if -d $File::Find::name;
-                return if ! /$suffixes$/;
+                return if ! /($suffixes)$/;
                 my $name=localName($File::Find::name);
                 push @filesList, $name;
             }, localName($directory));
