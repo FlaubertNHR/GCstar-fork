@@ -238,7 +238,9 @@ use GCImport::GCImportBase;
         }
         my $resultsDialog;
         # initialize choose good result dialog if needed
-        if (($self->{options}->{multipleResult} ne 'Ask') || ($self->{options}->{multipleResult} ne 'AskEnd'))
+        if ($plugin && (
+                ($self->{options}->{multipleResult} ne 'Ask')
+                || ($self->{options}->{multipleResult} ne 'AskEnd')))
         {
             $resultsDialog = $self->{options}->{parent}->getDialog('Results');
             $resultsDialog->setModel($self->{model}, $self->{model}->{fieldsInfo});
@@ -248,7 +250,15 @@ use GCImport::GCImportBase;
         my $infoFromName;
         if ($self->{options}->{infoFromFileNameRegExp} ne '')
         {
-            my %knownParam=($titleField=>'T',alphabTitle=>'A',year=>'Y',season=>'S',episode=>'E',alphabSeries=>'N',number=>'x',totNumber=>'y');
+            my %knownParam=(
+                $titleField=>'T',
+                alphabTitle=>'A',
+                year=>'Y',
+                season=>'S',
+                episode=>'E',
+                alphabSeries=>'N',
+                number=>'x',
+                totNumber=>'y');
             my $orderStr= $self->{options}->{infoFromFileNameRegExp};
             $orderStr=~ s/(?<!\$).//g;
             # Search the order of $A $T ... in the user regexp
@@ -338,6 +348,7 @@ use GCImport::GCImportBase;
         # Add the default value
         my $defaultInfo = $self->{model}->getDefaultValues;
 
+        $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{StatusSearch}.' ('.$directory.')');
         my $hasFileWaiting=0;my $inWaitingQueue=0;
         # Main loop on files entries
         file: foreach my $file(@filesList)
@@ -361,6 +372,7 @@ use GCImport::GCImportBase;
                     }
                     next file;
                 }
+            $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{StatusSearch}.' ('.$file.')');
 
             # Get info from the file (avi, mp3, ...)
             my $extracter = $self->{model}->getExtracter($self, $file, $self, $self->{model});
@@ -435,7 +447,6 @@ use GCImport::GCImportBase;
             if (! $plugin)
             {
                 push @result, $info;
-                $self->{options}->{parent}->restoreCursor;
                 next file;
             }
 
@@ -523,6 +534,8 @@ use GCImport::GCImportBase;
             push @result, $info;
             $self->{options}->{parent}->restoreCursor;
         }
+        $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{StatusGetInfo}.' ('.$directory.')');
+
         return \@result;
     }
 
