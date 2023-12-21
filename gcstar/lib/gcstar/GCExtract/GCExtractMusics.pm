@@ -305,8 +305,8 @@ use GCDialogs;
             {
                 MP3::Info::use_mp3_utf8(1);
                 my $song = MP3::Info::get_mp3tag($self->{firstTrack});
-                $info->{title} = $song->{ALBUM};
-                $info->{title} .= " - ".$song->{TITLE} if $song->{TITLE};
+                $info->{album} = $song->{ALBUM};
+                $info->{title} = $song->{TITLE};
                 $info->{artist} = $song->{ARTIST};
                 $info->{release} = $song->{YEAR};
                 $info->{genre} = $song->{GENRE};
@@ -318,14 +318,22 @@ use GCDialogs;
                 if ($song)
                 {
                     my ($title, $track, $artist, $album, $comment, $year, $genre) = $song->autoinfo();
-                    $info->{title} = $album;
-                    $info->{title} .= " - ".$title if $title;
-                    $info->{artist} = $artist;
-                    $info->{comment} = $comment if $comment;
-                    $info->{release} = $year if $year;
-                    $info->{genre} = $genre if $genre;
+                    $info->{album} = $album if ($album && ! $info->{album});
+                    $info->{title} .= $title if ($title && ! $info->{title});
+                    $info->{artist} = $artist if ($artist && ! $info->{artist});
+                    $info->{comment} = $comment if ($comment && ! $info->{comment});
+                    $info->{release} = $year if ($year && ! $info->{release});
+                    $info->{genre} = $genre if ($genre && ! $info->{genre});
                     $info->{release} =~ s/,$//;
                 }
+            }
+            if ($info->{album} && $info->{title})
+            {
+                # test if the album name is not already in the title
+                my $album = $info->{album};
+                $album =~ s/\(/\\(/;
+                $album =~ s/\)/\\)/;
+                $info->{title} = $info->{album}." - ".$info->{title} if ($info->{title} !~ m/^$album/);
             }
             if ($info->{release} =~ m|([0-9][0-9][0-9][0-9]).([0-9][0-9]).([0-9][0-9])|)
             {
