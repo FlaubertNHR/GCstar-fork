@@ -263,7 +263,6 @@ name="GCTVepisodes">
 	<filters>
 		<group label="General">
 			<filter field="title" comparison="contain"/>
-			<filter field="original" comparison="contain"/>
 			<filter field="director" comparison="contain"/>
 			<filter field="actors" comparison="contain"/>
 			<filter field="series" comparison="contain" quick="true"/>
