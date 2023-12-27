@@ -6,7 +6,9 @@
 #
 #
 rm list_file_digests.txt
-find . -name "*.pm" | \
+for i in pm gcm
+do
+  find . -name "*.$i" | \
 	while read f
 	do
 		md5sum < "$f" | \
@@ -14,5 +16,6 @@ find . -name "*.pm" | \
 			sed "s,^,$f|," | \
 			sed "s,^./,," >> list_file_digests.txt
 	done
+done
 
 
