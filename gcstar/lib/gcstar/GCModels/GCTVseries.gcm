@@ -30,7 +30,7 @@ name="GCTVseries">
 		</fields>
 
 		<overlay>
-            <image>dvd.png</image>
+			<image>dvd.png</image>
 			<paddingLeft>12</paddingLeft>
 			<paddingRight>16</paddingRight>
 			<paddingTop>16</paddingTop>
@@ -190,6 +190,12 @@ name="GCTVseries">
 				separator="4"
 				group="info"
 				imported="true"/>
+		<field value="original"
+				type="short text"
+				label="Original"
+				init=""
+				group="main"
+				imported="false" />
 		<field value="image"
 				type="image"
 				label="Image"
@@ -320,9 +326,9 @@ name="GCTVseries">
 						<item type="table" rows="5" cols="4">
 							<item type="label" for="title" row="0" col="0"/>
 							<item type="line" row="0" col="1" colspan="3" expand="horizontal">
-						        <item type="value" for="title" expand="true" nomargin="true"/>
-						        <item type="value" for="specialep" nomargin="true"/>
-					        </item>
+								<item type="value" for="title" expand="true" nomargin="true"/>
+								<item type="value" for="specialep" nomargin="true"/>
+							</item>
 							<item type="label" for="firstaired" row="1" col="0"/>
 							<item type="value" for="firstaired" row="1" col="1"/>
 							<item type="label" for="time" row="1" col="2"/>
@@ -337,6 +343,8 @@ name="GCTVseries">
 							<item type="value" for="music" row="3" col="3"/>
 							<item type="label" for="age" row="4" col="0"/>
 							<item type="value" for="age" row="4" col="1"/>
+							<item type="label" for="original" row="4" col="2" />
+							<item type="value" for="original" row="4" col="3" expand="true" />
 						</item>
 					</item>
 					<item type="expander" title="Genre" collapsed="%genre%">
@@ -364,10 +372,10 @@ name="GCTVseries">
 						<item type="value" for="added" row="2" col="3"/>
 						<item type="label" for="videofile" row="3" col="0"/>
 						<item type="line" row="3" col="1" colspan="3" expand="horizontal">
-						    <item type="value" for="videofile" expand="true" nomargin="true"/>
-						    <item type="launcher" for="videofile" nomargin="true"/>
-						    <item type="extractor" for="videofile" nomargin="true"/>
-					    </item>
+							<item type="value" for="videofile" expand="true" nomargin="true"/>
+							<item type="launcher" for="videofile" nomargin="true"/>
+							<item type="extractor" for="videofile" nomargin="true"/>
+						</item>
 					</item>
 					<item type="expander" title="Languages" collapsed="[@Audio@@Separator@%audio%] - [@Subtitles@@Separator@%subt%]">
 						<item type="line" expand="true">
