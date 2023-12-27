@@ -54,7 +54,7 @@ use GCImport::GCImportBase;
     {
         return ['GCboardgames', 'GCbooks', 'GCbuildingtoys', 'GCcoins', 'GCcomics', 'GCfilms',
                 'GCgadgets', 'GCgames', 'GCminicars', 'GCmusiccourses', 'GCmusics', 'GCperiodicals',
-                'GCpostcards', 'GCsmartcards', 'GCsoftware', 'GCstamps', 'GCTepisodes', 'GCTseries', 'GCwines'
+                'GCpostcards', 'GCsmartcards', 'GCsoftware', 'GCstamps', 'GCTVepisodes', 'GCTVseries', 'GCwines'
                 ];
     }
 
