@@ -1,10 +1,28 @@
-#GCFormPanel { 
-    background-color: #ADD8E6;
+/* Steppers */
+* {
+    -GtkScrollbar-has-backward-stepper: 1;
+    -GtkScrollbar-has-forward-stepper: 1;
 }
 
-button { 
-    background-color: skyblue; border-radius: 3px; border-width: 2px; border-style: outset;
+scrollbar button {
+    min-width: 1em;
+    min-height: 1em;
 }
-button:hover { background: turquoise; border-color: #8bb; }
-#GCOptionsTabs { background-color: blue; }
-menubar { background-color: darkcyan ; border-radius: 3px; border-width: 2px; border-style: outset; }
+
+scrollbar.vertical button.down {
+    -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+}
+
+scrollbar.vertical button.up {
+    -gtk-icon-source: -gtk-icontheme("pan-up-symbolic");
+}
+
+scrollbar.horizontal button.down {
+    -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
+}
+
+scrollbar.horizontal button.up {
+    -gtk-icon-source: -gtk-icontheme("pan-start-symbolic");
+}
+
+undershoot.top, undershoot.right, undershoot.bottom, undershoot.left { background-image: none; }
