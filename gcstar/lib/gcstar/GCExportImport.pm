@@ -267,7 +267,9 @@ use GCDialogs;
             my $widget;
             my @vExpand = ('fill');
             my $type = $option->{type};
-            my $value = (((exists $module->{options}) && ($module->{options}->{$option->{name}} ne ''))
+            my $value = (((exists $module->{options})
+                            && ($module->{options}->{$option->{name}} ne '')
+                            && ($module->{model}->{collection}->{name} eq $module->{options}->{model}->{collection}->{name}))
                 ? $module->{options}->{$option->{name}}
                 : $option->{default});
             if ($type eq 'yesno')
