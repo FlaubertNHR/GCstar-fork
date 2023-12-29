@@ -91,11 +91,11 @@ use GCImport::GCImportBase;
         my $suffixes = '';
         if ($self->{model}->{collection}->{name} eq 'GCmusics')
         {
-            $suffixes = "mp3,ogg,oga,m3u";
+            $suffixes = "m3u,mp3,oga,ogg";
         }
         elsif ($self->{model}->{collection}->{name} eq 'GCfilms')
         {
-            $suffixes = "mpg,avi,mp4,mov,ogg,ogv";
+            $suffixes = "avi,mkv,mov,mp4,mpg,ogg,ogv";
         }
         return [
             {
