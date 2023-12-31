@@ -85,7 +85,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{"inside$key"} = 0;
                     $self->{"inside$key"} = 1 if ($attr->{"data-testid"} =~ /$value/);
                 }
-                $self->{insideTitle} = 1 if ($attr->{"data-testid"} =~ /pageTitle/);
                 $self->{isSerie} ||= $self->{insideSerie};
             }
             elsif ($tagname eq "meta")
@@ -140,7 +139,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     {
                         push @{$self->{curInfo}->{episodes}}, [$1, $attr->{title}];
                         $self->{curInfo}->{episode} = $1;
-                        $self->{curInfo}->{synopsis} .= "S".$self->{curInfo}->{season}." E".$1." - ".$attr->{title}." - ".$self->{curInfo}->{airdate};
                     }
                 }
                 elsif ($attr->{href} =~ /tt_eps_sn_1/)
@@ -157,9 +155,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                     $self->{insideAirDate} = 1;
             }
-            elsif ($tagname eq 'div' && $attr->{class} =~ /item_description/)
+            elsif ($tagname eq 'div' && $attr->{class} =~ /ipc-title__text/ && ! $self->{parsingList} )
             {
-                    $self->{insideEpisodeDescription} = 1;
+                    $self->{insideEpisodeTitle} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} =~ /ipc-html-content-inner-div/ && ! $self->{parsingList} )
+            {
+                    $self->{insideEpisodeDescription} = 1 if $self->{insideEpisodeTitle} eq 2;
             }
             elsif ($tagname eq 'li' && $self->{insideTime})
             {
@@ -266,6 +268,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
+            $self->{curInfo}->{series} = $self->{series} if (! $self->{curInfo}->{series} && $self->{series});
             if ($self->{insideOriginalTitle})
             {
                 $origtext =~ s/[^:]*:\s*//;
@@ -283,9 +286,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if (!$self->{curInfo}->{title})
                 {
                     $self->{curInfo}->{title} = $origtext;
-                    $self->{curInfo}->{series} = $origtext;
-                    $self->{curInfo}->{name} = $origtext;
-                    $self->{curInfo}->{original} = $origtext if (!$self->{curInfo}->{original});
+                    $self->{series} = $origtext;
                 }
                 $self->{insideTitle} = 0;
             }
@@ -345,10 +346,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{curInfo}->{synopsis} .= $origtext.' ';
             }
-            elsif ($self->{insideEpisodeTitle})
+            elsif ($self->{insideEpisodeTitle} eq 1)
             {
-                $self->{curInfo}->{synopsis} .= $self->{curInfo}->{episode}." : ".$origtext."\n";
-                $self->{insideEpisodeTitle} = 0;
+                $self->{curInfo}->{synopsis} .= $origtext."\n";
+                $self->{insideEpisodeTitle} = 2;
             }
             elsif ($self->{insideAirDate})
             {
@@ -360,6 +361,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{curInfo}->{synopsis} .= "\n".$origtext."\n\n";
                 $self->{insideEpisodeDescription} = 0;
+                $self->{insideEpisodeTitle} = 0;
             }
             elsif ($self->{insideDirector} || $self->{insideWriter})
             {
@@ -395,13 +397,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $origtext =~ s/(\d)+ .*/$1/;
                     my $serie = $self->{itemsList}[$self->{itemIdx}]->{series};
                     $self->{itemsList}[$self->{itemIdx}]->{season} = 1;
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = $serieUrl."/episodes?season=1&ref_=tt_eps_sn_1";
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $serieUrl."/episodes/?season=1";
                     my $i = 2 ;
                     while ($i <= $origtext)
                     {
                         $self->{itemIdx}++;
                         $self->{itemsList}[$self->{itemIdx}]->{series} = $serie;
-                        $self->{itemsList}[$self->{itemIdx}]->{url} = $serieUrl."/episodes?season=$i&ref_=tt_eps_sn_$i";
+                        $self->{itemsList}[$self->{itemIdx}]->{url} = $serieUrl."/episodes/?season=$i";
                         $self->{itemsList}[$self->{itemIdx}]->{season} = $i;
                         $i++;
                     }
@@ -411,7 +413,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 (my $seasonNumber = $origtext) =~ s/.*(\d+)/$1/;
                 $self->{curInfo}->{season} = $seasonNumber;
-                $self->{curInfo}->{title} = $self->{curInfo}->{title}." - ".$origtext;
+                $self->{curInfo}->{title} = $origtext;
                 $self->{insideSeason} = 0;
             }
             elsif ($self->{inside}->{h3})
@@ -434,6 +436,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         # uncomment this line to search english titles
         $self->{ua}->default_header('Accept-Language' => 'en-US');
+        #$self->{ua}->default_header('X-Imdb-User-Country' => 'fr-FR');
+        $self->{ua}->default_header('Referer' => 'https://www.imdb.com/');
 
         $self->{hasField} = {
             title => 1,
@@ -456,7 +460,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             StoryLine => "storyline-plot-summary",
             Actor => "item__actor",
             Role => "characters-link",
-            Title => "__title",
+            Title => "hero__primary-text",
             Synopsis => "plot-l",
             CastList => "title-cast-header",
             Nat => "title-details-origin",
@@ -514,6 +518,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             $self->{curInfo}->{$_} = $self->{$_};
         }
 
+        ($self->{curInfo}->{season} = $self->{loadedUrl}) =~ s/.*season=//;
+
         return $html;
     }
 
@@ -528,9 +534,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $url) = @_;
 
-        return "http://www.imdb.com" if $url eq "";
-        return $url if $url =~ /^http:/;
-        return "http://www.imdb.com".$url;
+        return "https://www.imdb.com" if $url eq "";
+        return $url if $url =~ /^https?:/;
+        return "https://www.imdb.com".$url;
     }
 
     sub getName
