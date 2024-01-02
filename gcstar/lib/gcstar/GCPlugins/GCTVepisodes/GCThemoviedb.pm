@@ -35,6 +35,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
     use base 'GCPlugins::GCTVepisodes::GCTVepisodesPluginsBase';
 
     use JSON qw( decode_json );
+    use GCUtils;
 
     my $apiRoot = "https://api.themoviedb.org/3";
     my $apiKey = "?api_key=5d745f48f51cc8fd8118412d52db5a9a";
@@ -58,7 +59,24 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
         }
         elsif ($self->{parsingList} && $self->{pass} eq 2)
         {
-            if ($self->{loadedUrl} !~ m/credits/)
+            if ($self->{loadedUrl} =~ m/credits/)
+            {
+                # save recurrent actors of serie
+                foreach my $actor ( @{$json->{cast}} )
+                {
+                    push @{$self->{data}->{actors}}, [$actor->{name}, $actor->{character}];
+                }
+                ($self->{nextUrl} = $self->{loadedUrl}) =~ s|credits|content_ratings|;
+            }
+            elsif ($self->{loadedUrl} =~ m/content_ratings/)
+            {
+                foreach my $item ( @{$json->{results}} )
+                {
+                    # $self->{curInfo}->{age} = $item->{rating} if ($item->{iso_3166_1} eq 'GB');
+                    $self->{data}->{age} = GCUtils::ageContentRatingUSTV($item->{rating}) if ($item->{iso_3166_1} eq 'US');
+                }
+            }
+            else
             {
                 foreach my $item ( @{$json->{seasons}} )
                 {
@@ -87,12 +105,6 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                 $self->{data}->{serie_id} = $json->{id};
                 # trigger loading the credit page to get actors
                 $self->{nextUrl} = $apiRoot."/tv/".$self->{data}->{serie_id}."/credits".$self->{apiKey};
-            }
-
-            # save recurrent actors of serie
-            foreach my $actor ( @{$json->{cast}} )
-            {
-                push @{$self->{data}->{actors}}, [$actor->{name}, $actor->{character}];
             }
         }
         elsif ($self->{parsingList} && $self->{pass} eq 3)
@@ -124,7 +136,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
             }
             $self->{data}->{serie_image} = "https://image.tmdb.org/t/p/w440_and_h660_face".$json->{poster_path};
         }
-        else
+        elsif ($json->{season_number})
         {
             foreach my $idx ('season', 'episode', 'name', 'director', 'image', 'synopsis', 'firstaired', 'actors', 'series')
             {
@@ -145,6 +157,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
             $self->{curInfo}->{actors} = $self->{data}->{actors};
             $self->{curInfo}->{webPage} = "https://www.themoviedb.org/tv/".$self->{data}->{serie_id}."/season/".$self->{curInfo}->{season}
                 ."?language=".$self->siteLanguage();
+            $self->{curInfo}->{age} = $self->{data}->{age};
         }
     }
 

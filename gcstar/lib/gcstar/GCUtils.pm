@@ -221,6 +221,21 @@ sub Stock_lookup
     return $result;
 }
 
+my $contentRatingsTVUS = {
+            "TV-Y" => 2,
+            "TV-Y7" => 7,
+            "TV-G" => 7,
+            "TV-PG" => 10,
+            "TV-14" => 14,
+            "TV-MA" => 17,
+        };
+
+sub ageContentRatingUSTV
+{
+    my $rating = shift;
+    return $contentRatingsTVUS->{$rating};
+}
+
 {
     package GCPreProcess;
 

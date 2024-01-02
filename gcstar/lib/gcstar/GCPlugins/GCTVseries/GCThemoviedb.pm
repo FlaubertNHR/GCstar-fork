@@ -35,6 +35,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
     use base 'GCPlugins::GCTVseries::GCTVseriesPluginsBase';
 
     use JSON qw( decode_json );
+    use GCUtils;
 
     my $apiRoot = "https://api.themoviedb.org/3";
     my $apiKey = "?api_key=5d745f48f51cc8fd8118412d52db5a9a";
@@ -76,6 +77,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                     #push @{$self->{serie_genre}}, [$genre->{name}];
                     $self->{serie_genre} .= $genre->{name}.", " if (! ($self->{serie_genre} =~ /$genre->{name}/));
                 }
+                $self->{data}->{serie_genre} =~ s/, $//;
                 foreach my $country (@{$json->{origin_country}} )
                 {
                     $self->{serie_country} .= $country.", " if (! ($self->{serie_country} =~ /$country/));
@@ -92,7 +94,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                 push @{$self->{data}->{actors}}, [$actor->{name}, $actor->{character}];
             }
         }
-        else
+        elsif ($self->{loadedUrl} =~ /season/)
         {
             $self->{curInfo}->{time} = $self->{serie_time};
             $self->{curInfo}->{genre} = $self->{serie_genre};
@@ -124,9 +126,17 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                     if ($crew->{job} eq 'Director');
             }
             $self->{curInfo}->{director} =~ s/, $//;
+            ($self->{curInfo}->{nextUrl} = $self->{loadedUrl}) =~ s|season/.*\?|content_ratings?|;
+       }
+       else
+       {
+            foreach my $item ( @{$json->{results}} )
+            {
+                # $self->{curInfo}->{age} = $item->{rating} if ($item->{iso_3166_1} eq 'GB');
+                $self->{curInfo}->{age} = GCUtils::ageContentRatingUSTV($item->{rating}) if ($item->{iso_3166_1} eq 'US');
+            }
        }
     }
-
 
     sub new
     {
