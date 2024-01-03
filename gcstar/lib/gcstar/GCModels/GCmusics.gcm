@@ -38,9 +38,8 @@ name="GCmusics">
 			</summary>
 		</fields>
 
-
 		<overlay>
-                        <image>cd.png</image>
+			<image>cd.png</image>
 			<paddingLeft>44</paddingLeft>
 			<paddingRight>13</paddingRight>
 			<paddingTop>15</paddingTop>
@@ -68,17 +67,17 @@ name="GCmusics">
 		<field value="cover" default="view" group="main" init="" label="Cover" type="image" imported="true"/>
 		<field value="backpic" type="image" label="ContextImgBack" init="" group="main" linkedto="cover" imported="true"/>
 		<field value="artist" group="main" init="" label="Artist" type="short text" imported="true" />
-        <field value="running" group="main" init="0" label="Running" type="short text" imported="true" />
+		<field value="running" group="main" init="0" label="Running" type="short text" imported="true" />
 		<field value="release" group="main" init="" label="Release" type="date" imported="true" />
 		<field value="label" group="main" init="" label="Label" type="history text" imported="true"/>
-        <field value="ean" group="main" history="true" init="" label="EAN" type="checked text" format="0-9\- " imported="true" />
+		<field value="ean" group="main" history="true" init="" label="EAN" type="checked text" format="0-9\- " imported="true" />
 		<field value="genre" group="main" history="true" init="" label="Genre" type="single list" imported="true" />
 		<field value="tracks" group="main" history="false" init="" label="Tracks" type="quadruple list" imported="true" label1="Number" label2="Track" label3="Time" label4="Artists"/>
 		<field value="rating" group="details" init="0" label="PanelRating" max="10" type="number" displayas="graphical" />
 		<field value="ratingpress" group="details" init="0" label="PanelPressRating" max="10" type="number" displayas="graphical" imported="true" />
 		<field value="added" group="details" init="current" label="PanelAdded" type="date" />
 		<field value="location" group="details" init="" label="PanelLocation" type="history text" imported="false"/>
-        <field value="origin" group="details" init="" label="Origin" type="history text" imported="true" />
+		<field value="origin" group="details" init="" label="Origin" type="history text" imported="true" />
 		<field value="composer" group="details" init="" label="Composer" type="short text" imported="true" />
 		<field value="producer" group="details" init="" label="Producer" type="short text" imported="true" />
 		<field value="format" group="details" init="" label="Format" type="history text" imported="true" />
@@ -96,8 +95,8 @@ name="GCmusics">
 		</group>
 		<group label="Details">
 			<filter comparison="contain" field="label" numeric="false" quick="false" />
-		        <filter comparison="contain" field="ean" numeric="false" quick="false" />
-                </group>
+			<filter comparison="contain" field="ean" numeric="false" quick="false" />
+		</group>
 	</filters>
 
 	<panels>
@@ -121,8 +120,8 @@ name="GCmusics">
 							<item col="1" row="2" for="release" type="value" />
 							<item col="0" row="3" for="label" type="label" />
 							<item col="1" row="3" for="label" type="value" />
-                                                        <item col="0" row="4" for="ean" type="label" />
-                                                        <item col="1" row="4" for="ean" type="value" />
+							<item col="0" row="4" for="ean" type="label" />
+							<item col="1" row="4" for="ean" type="value" />
 						</item>
 					</item>
 					<item collapsed="%genre%" title="Genre" type="expander">
@@ -142,8 +141,8 @@ name="GCmusics">
 						<item col="1" row="1" type="value" for="location"/>
 						<item col="2" row="1" type="label" for="added"/>
 						<item col="3" row="1" type="value" for="added"/>
-                        <item col="0" row="2" for="origin" type="label" />
-                        <item col="1" row="2" for="origin" type="value" />
+						<item col="0" row="2" for="origin" type="label" />
+						<item col="1" row="2" for="origin" type="value" />
 						<item col="2" row="2" for="format" type="label" />
 						<item col="3" row="2" for="format" type="value" />
 						<item col="0" row="3" type="label" for="composer"/>
@@ -152,10 +151,10 @@ name="GCmusics">
 						<item col="3" row="3" type="value" for="producer"/>
 						<item col="0" row="4" for="playlist" type="label" />
 						<item type="line" col="1" row="4" colspan="3">
-						    <item type="value" for="playlist" expand="true" nomargin="true"/>
-						    <item type="launcher" for="playlist" nomargin="true"/>
-						    <item type="extractor" for="playlist" nomargin="true"/>
-					    </item>
+							<item type="value" for="playlist" expand="true" nomargin="true"/>
+							<item type="launcher" for="playlist" nomargin="true"/>
+							<item type="extractor" for="playlist" nomargin="true"/>
+						</item>
 						<item col="0" row="5" type="label" for="comments"/>
 						<item col="1" row="5" colspan="3" type="value" for="comments" expand="true"/>
 					</item>
@@ -215,8 +214,8 @@ name="GCmusics">
 						<item col="1" row="3" colspan="1" expand="true" for="location" type="value" flat="true"/>
 						<item col="0" row="4" for="origin" type="label" />
 						<item col="1" row="4" colspan="1" expand="true" for="origin" type="value"/>
-                                                <item col="0" row="5" for="ean" type="label" />
-                                                <item col="1" row="5" colspan="1" expand="true" for="ean" type="value"/>
+						<item col="0" row="5" for="ean" type="label" />
+						<item col="1" row="5" colspan="1" expand="true" for="ean" type="value"/>
 					</item>
 				</item>
 			</item>
