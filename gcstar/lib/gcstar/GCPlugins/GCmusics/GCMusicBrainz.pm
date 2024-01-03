@@ -291,7 +291,16 @@ use GCPlugins::GCmusics::GCmusicsCommon;
         my ($self, $word) = @_;
 
         my $key = ($self->{searchField} eq 'unique') ? 'barcode:' : '';
-        return "http://musicbrainz.org/ws/2/release/?query=$key$word&fmt=xml";
+
+        my $format;
+        if ($word =~ /format%3A([^\+]+)\+(.*)/)
+        {
+            $format = " AND format:".$1;
+            $word=$2;
+            $format =~ s/%22/%5C%22/g;
+        }
+        #$word =~ s/\+/%20/g;
+        return "http://musicbrainz.org/ws/2/release/?fmt=xml&query=$key$word".$format;
     }
 
     sub getItemUrl
