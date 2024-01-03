@@ -242,7 +242,13 @@ use GCPlugins::GCmusics::GCmusicsCommon;
         $searchVar = 'barcode' if ( $key eq 'unique' );
         $searchVar = 'barcode' if ( $key eq 'ean'    );
 
-        my $url = "$searchUrl?$searchVar=$word&per_page=".resultsPerPage."&page=1";
+        my $format;
+        if ($word =~ /format%3A([a-zA-Z]+)\+(.*)/)
+        {
+            $format="&format=".$1;
+            $word=$2;
+        }
+        my $url = "$searchUrl?$searchVar=$word&per_page=".resultsPerPage."&page=1".$format;
 
         return $url;
     }
