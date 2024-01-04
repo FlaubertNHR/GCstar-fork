@@ -203,18 +203,27 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             {
                 $self->{curInfo}->{release} = GCUtils::strToTime($self->{curInfo}->{release},"%Y-%m", $self->getLang());
             }
-            my $tracks;
+            my @tracks = ();
+            my $mediaNumber = 0;
             if (ref $xml->{release}->{'medium-list'}->{medium} eq 'ARRAY')
             {
-                $tracks = $xml->{release}->{'medium-list'}->{medium}[0]->{'track-list'}->{track};
+                for my $medium (@{$xml->{release}->{'medium-list'}->{medium}}) {
+                    $mediaNumber++;
+                    for my $track (@{$medium->{'track-list'}->{track}})
+                    {
+                        $track->{number} = $mediaNumber;
+                    }
+                    push @tracks, @{$medium->{'track-list'}->{track}};
+                }
             }
             else
             {
-                $tracks = $xml->{release}->{'medium-list'}->{medium}->{'track-list'}->{track};
+                push @tracks, @{$xml->{release}->{'medium-list'}->{medium}->{'track-list'}->{track}};
             };
-            for my $track(@{$tracks})
+            for my $track(@tracks)
             {
-                $self->addTrack($track->{recording}->{title}, $track->{length} / 1000,"");
+                my $medium = ($mediaNumber) ? "".$track->{number}."-" : "";
+                $self->addTrack($track->{recording}->{title}, $track->{length} / 1000,$medium.$track->{position});
             }
             $self->{curInfo}->{tracks} = $self->getTracks;
             $self->{curInfo}->{running} = $self->getTotalTime;
