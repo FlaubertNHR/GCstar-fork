@@ -608,21 +608,15 @@ use Gtk3;
                         $self->downloadItemInfoFromPlugin($plugin, $indexes->[0]);
                         # If more than one were selected, other items are automatically created
                         # and their information fetched
+                        $self->updateSelectedItemInfoFromGivenPanelAndSelect($self->{panel});
                         if (scalar(@$indexes) > 1)
                         {
                             shift @$indexes;
                             foreach my $idx(@$indexes)
                             {
-                                if ((exists $self->{previousPanel})
-                                 && ($self->{previousPanel}->isReadOnly))
-                                {
-                                    $self->updateSelectedItemInfoFromGivenPanelAndSelect($self->{panel}, $idx);
-                                }
-                                if ($pass == $plugin->getNumberPasses)
-                                {
-                                    $self->newItem(undef, 0);
-                                }
+                                $self->newItem(undef, 0);
                                 $self->downloadItemInfoFromPlugin($plugin, $idx);
+                                $self->updateSelectedItemInfoFromGivenPanelAndSelect($self->{panel});
                             }
                         }
                     }
@@ -1223,7 +1217,6 @@ use Gtk3;
 
         if ($newItem)
         {
-            $self->{items}->updateSelectedItemInfoFromPanel;
             $self->markAsUpdated;
             my $id = $self->{items}->addItem($info, $keepId);
             my @picFields = ();
@@ -1264,6 +1257,7 @@ use Gtk3;
             $self->setNbItems;
             my $idField = $self->{model}->{commonFields}->{id};
             $self->{panel}->$idField($id);
+            $self->markAsUpdated;
         }
         else
         {
