@@ -1442,7 +1442,7 @@ sub loadAllPlugins
             foreach my $field(@{$self->{fields}})
             {
                 my $value = '';
-                $value = $item->{$field} if exists $item->{$field};
+                $value = $item->{$field} if defined $item->{$field};
                 my $colWidth = 40;
                 $colWidth = 100 if ($col eq 0);
                 (my $shortField = $value) =~ s/(.{$colWidth}).*/$1.../;

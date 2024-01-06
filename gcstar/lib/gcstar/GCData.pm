@@ -134,7 +134,7 @@ use strict;
         my ($self, $withSelect, $forced) = @_;
 
         my $selectedChanged = 0;
-        return $selectedChanged if $self->{currentItem} == -1 || ! defined $self->{currentItem};
+        return $selectedChanged if (! defined $self->{currentItem} || $self->{currentItem} eq -1);
         return (0,0) if $self->{parent}->{itemsView}->{deactivateUpdate};
         $self->{parent}->{itemsView}->{deactivateUpdate} = 1;
         my $filtered = 0;
@@ -328,7 +328,7 @@ use strict;
         {
             $multipleMode = 0;
             $number = $numbers[0];
-            if ($number == -1)
+            if (! $number || $number == -1)
             {
                 $number = 0;
                 $noUpdate = 1;
@@ -338,7 +338,7 @@ use strict;
         }
         my ($selectedHasChanged, $filtered) = (0, 0);
 
-        if ($withSelect && (!$noUpdate) && ($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
+        if ($withSelect && (!$noUpdate) && $self->{currentItem} && ($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
         {
             ($selectedHasChanged, $filtered) = $self->updateSelectedItemInfoFromPanel($withSelect);
         }

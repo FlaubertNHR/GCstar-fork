@@ -857,8 +857,8 @@ my $timeOutBetweenEnhancements = 50;
         my ($self, $idx, $init, $keepPrevious) = @_;
         $self->{container}->setCurrentList($self)
             if $self->{container};
+        $idx = $self->{displayedToIdx}->{0} if $idx && $idx == -1;
         return if (! (defined $idx));
-        $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         if (! $self->{columns})
         {

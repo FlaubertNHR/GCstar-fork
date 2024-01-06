@@ -1304,7 +1304,7 @@ use Gtk3;
                         $info->{$pic} = $ignore;
                     }
                 }
-                $info->{$pic} = $previous->{$pic} if $info->{$pic} eq $ignore;
+                $info->{$pic} = $previous->{$pic} if ($info->{$pic} && $info->{$pic} eq $ignore);
             }
 
             $self->{items}->updateSelectedItemInfoFromPanel(1);

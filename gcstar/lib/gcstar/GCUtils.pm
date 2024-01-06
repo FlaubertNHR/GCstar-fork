@@ -418,6 +418,7 @@ sub ageContentRatingUSTV
         my ($prefix, $suffix) = ("", "");
         my $sign = ($date =~ /(^-).*/) ? -1 : 1;
         $prefix = $1;
+        $prefix = '' if (! $prefix);
         $sign = ($date =~ /[0-9]( *(BC|B\.C\.|BCE|B\.C\.E\.))/) ? -1 : $sign;
         $suffix = $date;
         $suffix =~ s/.*[0-9]//;
@@ -946,6 +947,7 @@ sub timeToStr
 {
     my ($date, $format) = @_;
 
+    return "" if (! $date);
     my ($year, $month, $day, $sign, $prefix, $suffix) = GCPreProcess::splitDate($date);
     return $date if (! $month || ! $day);
     $date = strftime($format, 0, 0, 0, $day,$month-1,$year-1900);
