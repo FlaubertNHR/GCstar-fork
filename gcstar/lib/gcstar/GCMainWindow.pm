@@ -1272,6 +1272,7 @@ use Gtk3;
                 }
                 #next if ($field eq $cover);
                 if (($self->{model}->{fieldsInfo}->{$field}->{imported} ne 'true')
+                 || (! $info->{$field})
                  || ($info->{$field} eq $ignore)
                  || ($info->{$field} eq ''))
                 {
