@@ -1871,6 +1871,7 @@ my $timeOutBetweenEnhancements = 50;
     {
         my ($self, $preferences) = @_;
         return if !$self->{orderSet};
+        return if ! $self->{currentList};
         $preferences->sortField($self->{currentList}->{titleField});
         $preferences->sortOrder($self->{currentList}->{currentOrder});
     }
