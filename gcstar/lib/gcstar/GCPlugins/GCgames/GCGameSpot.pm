@@ -84,7 +84,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isDate} = 1;
             }
-            elsif ($attr->{class} eq 'media-title' && $self->{isGame} eq 2)
+            elsif ($attr->{class} && $attr->{class} eq 'media-title' && $self->{isGame} eq 2)
             {
                 $self->{isName} = 1;
             }
@@ -108,11 +108,11 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isCheat} = 1;
             }
-            elsif (($tagname eq 'td') && ($attr->{class} eq 'cheats__effect') && ($self->{section} ne ''))
+            elsif (($tagname eq 'td') && $attr->{class} && ($attr->{class} eq 'cheats__effect') && ($self->{section} ne ''))
             {
                 $self->{isDesc} = 1;
             }
-            elsif (($tagname eq 'li') && ($attr->{class} eq 'cheats-list__item'))
+            elsif (($tagname eq 'li') && $attr->{class} && ($attr->{class} eq 'cheats-list__item'))
             {
                 $self->{section} = '';
             }
@@ -176,7 +176,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{curInfo}->{exclusive} = 0;
                 }
             }
-            elsif (($attr->{class} eq 'gameObject__title') && ($self->{isGame}))
+            elsif ($attr->{class} && ($attr->{class} eq 'gameObject__title') && ($self->{isGame}))
             {
                 $self->{isName} = 1 if ! $self->{curInfo}->{name};
             }
@@ -192,7 +192,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isBox} = 1;
             }
-            elsif (($attr->{class} =~  m/pod-object-stats/ || $attr->{class} =~ m/pod-videos/) && ($self->{isGame}))
+            elsif ($attr->{class} && ($attr->{class} =~  m/pod-object-stats/ || $attr->{class} =~ m/pod-videos/) && ($self->{isGame}))
             {
                 $self->{isEditor} = 0;
                 $self->{isDeveloper} = 0;
@@ -202,7 +202,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{curInfo}->{description} = $attr->{content};
             }
-            elsif (($tagname eq 'div') && ($attr->{class} =~  'average-score__score'))
+            elsif (($tagname eq 'div') && $attr->{class} && ($attr->{class} =~  'average-score__score'))
             {
                 $self->{isRating} = 1 if ! $self->{curInfo}->{ratingpress};
             }
