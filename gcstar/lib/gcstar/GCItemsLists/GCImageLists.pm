@@ -3,6 +3,7 @@ package GCImageLists;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2015-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -598,7 +599,6 @@ my $timeOutBetweenEnhancements = 50;
         # Should be >= for $direction == 1
         # This difference is because we didn't added it yet while it has
         # already been removed in the other direction
-        #$itemCol-- if ! (defined $maxPlace);
         $itemCol++ if ($direction < 0);
         # Same here
         $idx-- if $alreadyChanged;
@@ -731,7 +731,6 @@ my $timeOutBetweenEnhancements = 50;
         $self->{header}->hide if $self->{container}->{groupItems} && $self->{displayedNumber} <= 0;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my $itemLine = int $displayed / $self->{columns};
-        #my $itemCol = $displayed % $self->{columns};
         $self->{rowContainers}->[$itemLine]->remove(
             $self->{cache}->[$idx]->{imageBox}
         );
@@ -753,9 +752,8 @@ my $timeOutBetweenEnhancements = 50;
         {
             $self->shiftItems($displayed, -1);
         }
-
         splice @{$self->{itemsArray}}, $itemsArrayIdx, 1;
-        splice @{$self->{displayedToItemsArray}}, $displayed, 1;
+        splice @{$self->{displayedToItemsArray}}, $displayed, 1 if (scalar @{$self->{displayedToItemsArray}}); # if filter
         $self->initConversionTables;
 
         for (my $i = 0; $i < scalar @{$self->{displayedToItemsArray}} ; $i++)
@@ -770,16 +768,10 @@ my $timeOutBetweenEnhancements = 50;
         }
         $self->{current} = $displayed;
 
-        #my $last = (scalar @{$self->{itemsArray}})-1;
-        #delete $self->{displayedToIdx}->{$last};
         # To be sure we still have consistent data, we re-initialize the other hash by swapping keys and values.
         $self->{idxToDisplayed} = {};
         my ($k,$v);
         $self->{idxToDisplayed}->{$v} = $k while (($k,$v) = each %{$self->{displayedToIdx}});
-
-        # Fix to remove items from "displayed" list on delete
-        #my $numDisplayed = scalar(keys %{$self->{container}->{displayed}});
-        #delete $self->{container}->{displayed}->{$numDisplayed-1};
 
         $self->{number}--;
         return $next;
@@ -863,7 +855,8 @@ my $timeOutBetweenEnhancements = 50;
     sub select
     {
         my ($self, $idx, $init, $keepPrevious) = @_;
-        $self->{container}->setCurrentList($self);
+        $self->{container}->setCurrentList($self)
+            if $self->{container};
         return if (! (defined $idx));
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
@@ -906,9 +899,6 @@ my $timeOutBetweenEnhancements = 50;
 
         $boxes[$displayed]->highlight
             if exists $boxes[$displayed];
-
-        $self->{container}->setCurrentList($self)
-            if $self->{container};
 
         # Update menu items to reflect number of items selected
         $self->updateMenus(scalar keys %{$self->{selectedIndexes}});
@@ -1208,6 +1198,7 @@ my $timeOutBetweenEnhancements = 50;
         my $self  = $class->SUPER::new(0,0);
         bless ($self, $class);
 
+        $self->{computingAllocation} = 0;
         $self->{preferences} = $parent->{model}->{preferences};
         $self->{parent} = $parent;
         $self->{columns} = $self->{preferences}->columns;
@@ -1301,8 +1292,6 @@ my $timeOutBetweenEnhancements = 50;
         foreach (values %{$self->{lists}})
         {
             $_->done;
-#            $self->{style}->{vboxWidth} = $_->{style}->{vboxWidth}
-#                if !exists $self->{style}->{vboxWidth};
         }
         # We set a number of ms to wait before enhancing the pictures
         my $offset = 0;
@@ -1316,7 +1305,6 @@ my $timeOutBetweenEnhancements = 50;
             $self->signal_connect('size-allocate' => sub {
                 $self->computeAllocation;
             });
-            #$self->computeAllocation;
         }
         else
         {
@@ -1330,31 +1318,32 @@ my $timeOutBetweenEnhancements = 50;
     sub computeAllocation
     {
         my $self = shift;
+
+        return if $self->{computingAllocation};
         return if !$self->{style}->{vboxWidth};
         my $width = ($self->{scroll}->get_children)[0]->get_allocation->{width} - 15;
         return if $width < 0;
+        $self->{computingAllocation} = 1;
         if ( ($self->{scroll}->get_hscrollbar->get_visible) ||
              ($width > (($self->{columns} + 1) * $self->{style}->{vboxWidth})))
         {
             my $columns = int ($width / $self->{style}->{vboxWidth});
             if ($columns)
             {
+                $self->{computingAllocation} = 0 if $columns == $self->{columns};
                 return if $columns == $self->{columns};
                 $self->{columns} = $columns;
                 foreach (values %{$self->{lists}})
                 {
                     $_->setColumnsNumber($columns, 1);
                 }
-                # TODO : We should maybe select an item here
-                #$self->{parent}->display($self->select(-1, 1))
-                #    if !$self->{current};
             }
             else
             {
                 $self->{columns} = 1;
             }
         }
-
+        $self->{computingAllocation} = 0;
     }
 
     sub initStyle
@@ -1573,8 +1562,6 @@ my $timeOutBetweenEnhancements = 50;
             my @array = ($value);
             $value = \@array;
         }
-
-
         return $value;
     }
 
@@ -1584,6 +1571,7 @@ my $timeOutBetweenEnhancements = 50;
 
         # We insert it in the list
         my @tmpList = @{$self->{orderedLists}};
+        #TODO : check the missing push
         #push @tmpList, $group;
         # We sort it
         if ($self->{currentOrder} == 0)
