@@ -318,7 +318,6 @@ use utf8;
 
         my $displayedImage = $info->{picture};
         my $pixbuf = undef;
-
         my $borrower = $info->{borrower};
         my $favourite = $info->{favourite};
 
@@ -333,16 +332,14 @@ use utf8;
             if (! exists $self->{zoomedPixbufCache}->{$zoom})
             {
                 $self->{zoomedPixbufCache}->{$zoom} = $self->{imageCache}->getPixbuf($info, $zoom);
-            }           
-            $pixbuf = $self->{zoomedPixbufCache}->{$zoom}->copy;            
+            }
+            $pixbuf = $self->{zoomedPixbufCache}->{$zoom}->copy;
         }
         else
         {
             $pixbuf = $self->{imageCache}->getPixbuf($info, $zoom);
         }
 
-        my $width;
-        my $height;
         my $boxWidth = $self->{style}->{imgWidth};
         my $boxHeight = $self->{style}->{imgHeight};
 
@@ -355,16 +352,17 @@ use utf8;
         my $pixbufTempWidth;
         my $alpha = 1;
 
+        my $width = $pixbuf->get_width;
+        my $height = $pixbuf->get_height;
+
         if ($self->{style}->{useOverlays})
         {
             # Need to call this to get the overlay padding
-            ($imgWidth, $imgHeight, $overlay) = 
-                $self->{imageCache}->getDestinationImgSize($pixbuf->get_width, $pixbuf->get_height);
+            ($imgWidth, $imgHeight, $overlay) =
+                $self->{imageCache}->getDestinationImgSize($width, $height);
         }
-        $width = $pixbuf->get_width;
-        $height = $pixbuf->get_height;
-        # Do the composition
 
+        # Do the composition
         if ($self->{style}->{useOverlays})
         {
             if ($self->{style}->{withImage})
@@ -713,12 +711,11 @@ use utf8;
         }
         else
         {
-            $cacheFilename .= 'GCSDefaultImage';
+            $cacheFilename .= "Img_".$title;
         }
         $cacheFilename .= (defined $size ? $size : $self->{imageSize});
         $cacheFilename .= ".overlay"
             if $self->{style}->{useOverlays};
-
         return $cacheFilename;
     }
 
@@ -733,13 +730,9 @@ use utf8;
             $srcImage = $self->{defaultImage};
             $info->{picture} = "";
         }
-
         # Load in the original source image
         my $origPixbuf = GCPixbuf::new_from_file($srcImage, $self->{defaultImage});
 
-        my $gcsautoid = $info->{autoid};
-        #my $title = $info->{title};
-        #$title =~ s/[^a-zA-Z0-9]*//g;
         # Get original picture format
         my ($picFormat, $picWidth, $picHeight) = GCPixbuf::get_file_info($srcImage);
         #GTK TODO : picFormat may sometimes be corrupted
