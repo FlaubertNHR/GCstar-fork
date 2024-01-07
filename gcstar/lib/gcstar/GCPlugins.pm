@@ -1439,9 +1439,12 @@ sub loadAllPlugins
             $idx++;
         }
         $self->{results}->select(0);
-        $self->{results}->scroll_to_point(1,1);
         $self->{results}->columns_autosize;
         $self->set_default_size(-1,400);
+        #TODO : scroll to beginning of results list
+        # the following works but the scroll slider disappears
+        # $self->{results}->scroll_to_point(1,1);
+
     }
 }
 
