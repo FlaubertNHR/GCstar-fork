@@ -1,6 +1,6 @@
 {
     package GCPlugins;
-    
+
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
@@ -57,12 +57,12 @@ sub loadPlugins
         }
         else
         {
-	        $pluginsMap{$model}->{$obj->getName} = $obj;
+            $pluginsMap{$model}->{$obj->getName} = $obj;
         }
     }
     my @names = sort keys %{$pluginsMap{$model}};
     $pluginsNameArrays{$model} = \@names;
-    
+
 }
 
 sub loadAllPlugins
@@ -75,19 +75,19 @@ sub loadAllPlugins
         loadPlugins($model);
     }
 }
-    
+
     {
         package GCPluginJob;
-        
+
         use Storable qw(store_fd fd_retrieve);
         use IO::Handle;
         use GCPlugins::GCPluginsBase;
-        
+
         sub new
         {
             my ($proto, $command, $data) = @_;
             my $class = ref($proto) || $proto;
-            
+
             my $self  = {command => $command, data => $data};
             $command->autoflush(1);
             $data->autoflush(1);
@@ -96,7 +96,7 @@ sub loadAllPlugins
             bless ($self, $class);
             return $self;
         }
-        
+
         sub run
         {
             my $self = shift;
@@ -109,7 +109,7 @@ sub loadAllPlugins
                 eval {$self->beginSearch($info)};
             }
         }
-        
+
         sub quit
         {
             my $self = shift;
@@ -118,7 +118,7 @@ sub loadAllPlugins
             wait;
             exit;
         }
-        
+
         sub beginSearch
         {
             my ($self, $info) = @_;
@@ -156,11 +156,11 @@ sub loadAllPlugins
                     $plugin->{data} = $info->{data};      # get data shared between passes
 
                     $plugin->load;
-                    
+
                     # Remove the user agent part of the data, otherwise the Storable lib complains
                     # about not being able to store the sub's stored in it.
                     undef($plugin->{ua});
-                    
+
                     local $Storable::forgive_me = 1;
                     store_fd $plugin, $self->{data};
                 }
@@ -170,18 +170,18 @@ sub loadAllPlugins
                     my $plugin = $info;
                     store_fd $plugin->getItemInfo, $self->{data};
                 }
-                exit;   
+                exit;
             }
         }
     }
- 
+
     use Gtk3;
- 
+
     {
         package GCPluginsDialog;
-        
+
         use base 'GCModalDialog';
-    
+
         sub show
         {
             my $self = shift;
@@ -191,7 +191,7 @@ sub loadAllPlugins
             $self->{fieldsList}->hide if $self->{hideFieldsList};
             my ($rows, $model) = $self->{pluginsList}->get_selection->get_selected_rows;
             $self->{pluginsList}->scroll_to_cell(@{$rows}[0], undef, 0, 0, 0) if @{$rows}[0];
-            
+
             my $response = $self->run;
             $self->{plugin} = undef;
             if ($response eq 'ok')
@@ -210,7 +210,7 @@ sub loadAllPlugins
             }
             $self->hide;
         }
-        
+
         sub new
         {
             my ($proto, $parent) = @_;
@@ -219,9 +219,9 @@ sub loadAllPlugins
                                            $parent->{lang}->{PluginsTitle},
                                            'gtk-jump-to'
                                           );
-    
+
             bless ($self, $class);
-    
+
             $self->{parent} = $parent;
 
             $self->{titleGroup} = new GCGroup($parent->{lang}->{PluginsQuery});
@@ -236,11 +236,11 @@ sub loadAllPlugins
             $queryHbox->pack_start($self->{fieldsList}, 0, 0, $GCUtils::halfMargin);
             $self->{titleGroup}->addWidget($queryHbox);
             $self->get_content_area->pack_start($self->{titleGroup}, 0, 0, 0);
-        
-        
+
+
             my $pluginGroup = undef;
             my $pluginsFrame = new GCGroup($parent->{lang}->{PluginsFrame});
-             
+
             $self->{pluginsList} = new Gtk3::SimpleList($parent->{lang}->{PluginsName} => "text",
                                                         $parent->{lang}->{PluginsLang} => "text",
                                                         $parent->{lang}->{PluginsSearchFields} => "text",
@@ -288,7 +288,7 @@ sub loadAllPlugins
             $self->{currentPluginList} = undef;
 
             #$self->setModel;
-    
+
             my $scrollPanelList = new Gtk3::ScrolledWindow;
             $scrollPanelList->set_border_width(5);
             $scrollPanelList->set_policy ('never', 'automatic');
@@ -296,20 +296,20 @@ sub loadAllPlugins
             $scrollPanelList->add($self->{pluginsList});
 
             $self->{useThisSite} = Gtk3::CheckButton->new($parent->{lang}->{PluginsUseSite});
-            
+
             my $pluginBox = new Gtk3::VBox(0,0);
             $pluginBox->pack_start($scrollPanelList, 1, 1, 0);
             $pluginBox->pack_start(Gtk3::VBox->new, 0, 0, $GCUtils::halfMargin);
             $pluginBox->pack_start($self->{useThisSite}, 0, 0, 0);
-            
+
             $pluginsFrame->addWidget($pluginBox);
             $self->get_content_area->pack_start($pluginsFrame, 1, 1, 0);
 
             $self->set_default_size(1,550);
-            
+
             return $self;
         }
-    
+
         sub query
         {
             my $self = shift;
@@ -320,7 +320,7 @@ sub loadAllPlugins
                $self->{query}->setValue($query);
                $self->{queries} = $queries;
                $self->{fieldsList}->signal_connect('changed' => sub {
-                   # Only change the search query if it's not empty, otherwise keep existing value 
+                   # Only change the search query if it's not empty, otherwise keep existing value
                    if ($self->{queries}->{$self->{fieldsList}->getValue})
                    {
                        # the field can be a list
@@ -344,11 +344,11 @@ sub loadAllPlugins
             }
             return ($self->{query}->getValue, $self->{fieldsList}->getValue);
         }
-    
+
         sub plugin
         {
             my $self = shift;
-            
+
             return $self->{plugin};
         }
 
@@ -357,7 +357,7 @@ sub loadAllPlugins
             my ($self, $model, $list) = @_;
             $model ||= $self->{parent}->{model};
             my @plugins_array = sort split (",", $list) if $list;
-    
+
             my @fields = @{$model->getSearchFields};
             if ($#fields < 1)
             {
@@ -375,23 +375,15 @@ sub loadAllPlugins
                 $self->{fieldsList}->setValues(\@values);
             }
 
-#            if ($model)
-#            {
-#                my $titleField = $model->{commonFields}->{title};
-#                my $titleInfo = $self->{parent}->{model}->{fieldsInfo}->{$titleField};
-#                my $titleText = $model->getDisplayedText($titleInfo->{label});
-#                $self->{titleGroup}->setLabel($titleText);
-#            }
-
             return if $list && ($self->{currentPluginList} eq $list);
             $self->{currentPluginList} = $list;
 
             my $pluginGroup = undef;
             my $i = 0;
             my @newData;
-            
+
             $self->{model} = $model;
-            
+
             if ($model)
             {
                 foreach (sort keys %{$model->getAllPlugins})
@@ -418,20 +410,20 @@ sub loadAllPlugins
             @{$self->{pluginsList}->{data}} = sort {
                 if (($a->[4] == $self->{starPixbuf}) && ($b->[4] == $self->{starPixbuf}))
                     { return lc($a->[0]) cmp lc($b->[0]); }
-                elsif ($a->[4] == $self->{starPixbuf}) { return -1; } 
-                elsif ($b->[4] == $self->{starPixbuf}) { return 1; } 
+                elsif ($a->[4] == $self->{starPixbuf}) { return -1; }
+                elsif ($b->[4] == $self->{starPixbuf}) { return 1; }
                 else { return lc($a->[0]) cmp lc($b->[0]); }
                 }  @newData;
 
             $self->{pluginsList}->select(0);
         }
     }
-     
+
     {
         package GCAllPluginsDialog;
-        
+
         use base 'GCModalDialog';
-    
+
         sub show
         {
             my $self = shift;
@@ -441,7 +433,7 @@ sub loadAllPlugins
             my $response = $self->run;
             $self->hide;
         }
-        
+
         sub new
         {
             my ($proto, $parent) = @_;
@@ -450,7 +442,7 @@ sub loadAllPlugins
                                            $parent->{lang}->{PluginsFrame},
                                            'gtk-close'
                                           );
-    
+
             bless ($self, $class);
 
             $self->{parent} = $parent;
@@ -504,29 +496,22 @@ sub loadAllPlugins
                     ($method = 'get'.$_, $data{$i++} = $plugin->$method($model))
                         foreach (@columnsNames);
                     $self->{pluginsModel}->set($pluginIter, %data);
-#                                               (
-#                                                0 => $plugin->getName,
-#                                                1 => $plugin->getLang,
-#                                                2 => $plugin->getSearchFieldsAsString($model),
-#                                                4 => $plugin->getAuthor
-#                                               )
-#                                              );
                 }
             }
 
             $self->get_content_area->pack_start($pluginBox, 1, 1, 0);
 
             $self->set_default_size(1,550);
-            
+
             return $self;
         }
-    
+
         sub setModel
         {
             my ($self, $model, $list) = @_;
             $model ||= $self->{parent}->{model};
             my @plugins_array = sort split (",", $list) if $list;
-    
+
             my @fields = @{$model->getSearchFields};
             if ($#fields < 1)
             {
@@ -550,9 +535,9 @@ sub loadAllPlugins
             my $pluginGroup = undef;
             my $i = 0;
             my @newData;
-            
+
             $self->{model} = $model;
-            
+
             if ($model)
             {
                 foreach (sort keys %{$model->getAllPlugins})
@@ -571,8 +556,8 @@ sub loadAllPlugins
             @{$self->{pluginsList}->{data}} = sort {
                 if (($a->[4] == $self->{starPixbuf}) && ($b->[4] == $self->{starPixbuf}))
                     { return lc($a->[0]) cmp lc($b->[0]); }
-                elsif ($a->[4] == $self->{starPixbuf}) { return -1; } 
-                elsif ($b->[4] == $self->{starPixbuf}) { return 1; } 
+                elsif ($a->[4] == $self->{starPixbuf}) { return -1; }
+                elsif ($b->[4] == $self->{starPixbuf}) { return 1; }
                 else { return lc($a->[0]) cmp lc($b->[0]); }
                 }  @newData;
 
@@ -586,54 +571,54 @@ sub loadAllPlugins
         package GCMultiSiteDialog;
 
         use base 'GCDoubleListDialog';
-        
+
         sub getInitData
         {
             my $self = shift;
-            
+
             return $self->{model}->getPluginsNames;
         }
-        
+
         sub getData
         {
             my $self = shift;
-            
+
             my @array = split m/,/, $self->{model}->{preferences}->multisite;
             return \@array;
         }
-        
+
         sub init
         {
             my $self = shift;
             $self->{usedArray} = $self->getData;
         }
-        
+
         sub saveList
         {
             my ($self, $list) = @_;
-            
+
             my $value = join ',', @$list;
             $self->{model}->{preferences}->multisite($value);
         }
-        
+
         sub getPlugin
         {
             my ($self, $idx) = @_;
             $self->init;
             return $self->{usedArray}->[$idx];
         }
-        
+
         sub getPluginsNumber
         {
             my $self = shift;
             $self->init;
             return scalar @{$self->{usedArray}};
         }
-                
+
         sub preFill
         {
             my $self = shift;
-            
+
             my @data;
             my $langName = $self->{options}->lang;
             foreach (@{$self->{model}->getPluginsNames})
@@ -646,9 +631,9 @@ sub loadAllPlugins
         sub setModel
         {
             my ($self, $model) = @_;
-            
+
             $self->{model} = $model;
-        }               
+        }
 
         sub new
         {
@@ -683,23 +668,23 @@ sub loadAllPlugins
             $clearButton->set_border_width($GCUtils::margin);
             $clearButton->signal_connect('clicked' => sub {
                 $self->clearList;
-            });            
-            
+            });
+
             $self->getDoubleList->addBottomButtons($langButton,$clearButton);
-            
+
             return $self;
         }
     }
-    
+
     {
         #Class that is used to let user select
         #plugin order he wants to use for each imported fields
         package GCMultiSitePerFieldDialog;
         use base 'GCModalDialog';
-        
+
         our $removeValue = 'GCListRemove';
         my $startColMenus=1;
-        
+
         my $pluginListOrderPerField;
         my $fieldsToFetch;
         my $remainingSourcesOrderPerField;
@@ -707,10 +692,10 @@ sub loadAllPlugins
         sub show
         {
             my $self = shift;
-    
+
             $self->SUPER::show();
             $self->show_all;
-            
+
             my $response = $self->run;
             $self->hide;
             $self->cleanListOrder;
@@ -739,7 +724,7 @@ sub loadAllPlugins
                 $self->{fields}->{$field}->{'Cb'}->{mandatory} = 1;
             }
             $self->{table}->attach($self->{fields}->{$field}->{'Cb'}, 0, $row, 1, 1);
-            
+
             my $curNbSite=0;
             $self->{fields}->{$field}->{'SiteListMenus'}=[];
             $self->{fields}->{$field}->{'SiteListAddLast'}=new Gtk3::Button("+");
@@ -747,13 +732,13 @@ sub loadAllPlugins
                     $self->addSiteListToField($field,-1);
             });
             $self->{fields}->{$field}->{'SiteListAddLast'}->set_no_show_all(1);
-            
+
             $self->{fields}->{$field}->{'SiteListAddFirst'}=new Gtk3::Button("+");
             $self->{fields}->{$field}->{'SiteListAddFirst'}->signal_connect('clicked' => sub {
                     $self->addSiteListToField($field,0);
             });
             $self->{table}->attach($self->{fields}->{$field}->{'SiteListAddFirst'}, $startColMenus, $row, 1, 1);
-            
+
             my $Align = new Gtk3::Alignment(0.0, 0.5, 0.0, 0.0);
             my $Hbox = new Gtk3::HBox();
             $self->{fields}->{$field}->{'Hbox'}=$Hbox;
@@ -836,11 +821,11 @@ sub loadAllPlugins
             my $self  = $class->SUPER::new($parent,
                                            $parent->{lang}->{OptionsPluginsMultiPerFieldWindowTitle}
                                           );
-    
+
             bless ($self, $class);
             $model=$parent->{model} if !$model;
             $self->{parent} = $parent;
-     
+
             $self->set_modal(1);
             $self->set_position('center');
             $self->set_default_size(1,500);
@@ -848,24 +833,24 @@ sub loadAllPlugins
             $self->{layoutVBox} = new Gtk3::VBox(0,0);
             $self->get_content_area->pack_start($layoutHbox, 1,1,0);
             $layoutHbox->pack_start($self->{layoutVBox},0,0,$GCUtils::margin);
-    
+
             $self->{table} = new Gtk3::Grid();
             $self->{table}->set_row_spacing($GCUtils::halfMargin);
             $self->{table}->set_column_spacing($GCUtils::margin);
             $self->{table}->set_border_width($GCUtils::margin);
-    
+
             $self->{scrollPanelList} = new Gtk3::ScrolledWindow;
             $self->{scrollPanelList}->set_policy ('never', 'automatic');
             $self->{scrollPanelList}->set_shadow_type('none');
             $self->{scrollPanelList}->add_with_viewport($self->{table});
-    
+
             $self->{descriptionLabel}=new GCLabel($parent->{lang}->{OptionsPluginsMultiPerFieldDesc});
             $self->{layoutVBox}->pack_start($self->{descriptionLabel},0,0,$GCUtils::margin);
-    
+
             $self->{layoutVBox}->pack_start($self->{scrollPanelList},1,1,$GCUtils::margin);
-    
+
             $self->setModel($model);
-            
+
             $self->setSourceList($usePlugins,$otherSources);
             $self->initForm;
             if (! $self->{model}->{preferences}->exists('multisiteperfield'))
@@ -906,8 +891,8 @@ sub loadAllPlugins
         sub setModel
         {
             my ($self, $model) = @_;
-            
-            
+
+
             my $parent = $self->{parent};
             return if $self->{model} == $model;
             $self->{model} = $model;
@@ -916,17 +901,17 @@ sub loadAllPlugins
         sub initForm
         {
             my ($self) = @_;
-            
+
             my $parent = $self->{parent};
             my $fieldsInfo = $self->{model}->{fieldsInfo};
             $self->{urlField} = $self->{parent}->{model}->{commonFields}->{url};
-    
+
             foreach ($self->{table}->get_children)
             {
                 $self->{table}->remove($_);
                 $_->destroy;
             }
-            
+
             my $row = 0;
             my $field;
             foreach $field(@{$self->{model}->{fieldsNames}})
@@ -936,7 +921,7 @@ sub loadAllPlugins
                 $self->createRowForField($field, $row);
                 $row++;
             }
-            
+
             $row++;
             if($self->{bottomline})
             {
@@ -949,7 +934,7 @@ sub loadAllPlugins
                 undef $self->{bottomline};
             }
             $self->{bottomline}=new Gtk3::HBox;
-            
+
             $self->{bottomline}->{selectAll}=new Gtk3::Button($parent->{lang}->{ImportSelectAll});
             $self->{bottomline}->{selectAll}->signal_connect('clicked' => sub {
                 while ( my ($field, $row) = each(%{$self->{fields}}) ) {
@@ -957,7 +942,7 @@ sub loadAllPlugins
                 }
             });
             $self->{bottomline}->pack_start($self->{bottomline}->{selectAll},0,0,0);
-            
+
             $self->{bottomline}->{selectNone}=new Gtk3::Button($parent->{lang}->{ImportSelectNone});
             $self->{bottomline}->{selectNone}->signal_connect('clicked' => sub {
                 while ( my ($field, $row) = each(%{$self->{fields}}) ) {
@@ -965,7 +950,7 @@ sub loadAllPlugins
                 }
             });
             $self->{bottomline}->pack_start($self->{bottomline}->{selectNone},0,0,0);
-            
+
             $self->{bottomline}->{clear}=new Gtk3::Button($parent->{lang}->{OptionsPluginsMultiPerFieldClearSelected});
             $self->{bottomline}->{clear}->signal_connect('clicked' => sub {
                 while ( my ($field, $row) = each(%{$self->{fields}}) ) {
@@ -973,14 +958,14 @@ sub loadAllPlugins
                 }
             });
             $self->{bottomline}->pack_start($self->{bottomline}->{clear},0,0,0);
-            
+
             $self->{bottomline}->{positionAddToAll} = new GCMenuList([{value=>'First',displayed=>$parent->{lang}->{OptionsPluginsMultiPerFieldFirst}},
                                                     {value=>'Last',displayed=>$parent->{lang}->{OptionsPluginsMultiPerFieldLast}}]);
             $self->{bottomline}->pack_end($self->{bottomline}->{positionAddToAll},0,0,0);
-            
+
             $self->{bottomline}->{siteAddToAll} = $self->getSourcesListMenu;
             $self->{bottomline}->pack_end($self->{bottomline}->{siteAddToAll},0,0,0);
-            
+
             $self->{bottomline}->{addToAll} = GCButton->newFromStock('gtk-add', 0);
             $self->{bottomline}->{addToAll}->signal_connect('clicked' => sub {
                     my $positionAdd=$self->{bottomline}->{positionAddToAll}->getValue(0) eq 'First' ? 0:-1;
@@ -990,7 +975,7 @@ sub loadAllPlugins
                     }
             });
             $self->{bottomline}->pack_end($self->{bottomline}->{addToAll},0,0,0);
-            
+
             $self->{layoutVBox}->pack_start($self->{bottomline},0,0,$GCUtils::margin);
          }
 
@@ -1010,7 +995,7 @@ sub loadAllPlugins
                 $fieldsToFetch->{$field}=shift @line;
                 $pluginListOrderPerField->{$field}=\@line if scalar(@line);
             }
-            # add values in form 
+            # add values in form
             while ( my ($field, $row) = each(%{$self->{fields}}) ) {
                 $self->removeAllSourceListFromField($field);
                 $self->addSiteListToField($field,-1,$_) foreach (@{$pluginListOrderPerField->{$field}});
@@ -1069,7 +1054,7 @@ sub loadAllPlugins
             foreach (keys %$fieldsToFetch)
             {
                 $remainingSourcesOrderPerField->{$_}=Storable::dclone($pluginListOrderPerField->{$_}) if $fieldsToFetch->{$_} ;
-            
+
             }
         }
 
@@ -1237,17 +1222,17 @@ sub loadAllPlugins
     sub setWithNext
     {
         my ($self, $value) = @_;
-        
+
         $self->{withNext} = $value;
     }
 
     sub setSearchPlugin
     {
         my ($self, $plugin) = @_;
-       
+
         $self->{plugin} = $plugin;
         $self->set_title($self->{parent}->{lang}->{ResultsTitle}.' ('.$plugin->getName.')');
- 
+
         # If plugin is a multi-pass plugin, then update the column headers for this pass
         $plugin->getReturnedFields() if $plugin->getNumberPasses > 1;
 
@@ -1256,7 +1241,7 @@ sub loadAllPlugins
 
             $self->{results}->get_column($i)->set_visible($plugin->hasField($self->{fields}->[$i]));
         }
- 
+
         if ($plugin->getExtra)
         {
             $self->{results}->get_column($self->{nbCols} - 1)->set_visible(1);
@@ -1297,7 +1282,7 @@ sub loadAllPlugins
         $self->{scrollPanelList} = new Gtk3::ScrolledWindow;
         $self->{scrollPanelList}->set_policy ('never', 'automatic');
         $self->{scrollPanelList}->set_shadow_type('etched-in');
-                                            
+
         $self->get_content_area->pack_start($self->{scrollPanelList}, 1, 1, 0);
         $self->get_content_area->pack_start(Gtk3::HSeparator->new, 0, 0, 0);
         my $fillBox = new Gtk3::HBox(0,0);
@@ -1309,47 +1294,45 @@ sub loadAllPlugins
         $fillBox->pack_start($self->{multipleSelectionLabel}, 0, 0, $GCUtils::margin);
         $fillBox->pack_start(Gtk3::HBox->new(0,0),1,1,0);
         $self->get_content_area->pack_start($fillBox, 0 , 0, $GCUtils::margin);
-         
 
         $self->{tooltips} = Gtk3::Tooltip->new();
- 
+
         return $self;
     }
 
     sub setModel
     {
         my ($self, $model, $fieldsInfo) = @_;
-        
+
         if ($self->{results})
         {
             $self->{scrollPanelList}->remove($self->{results});
             $self->{results}->destroy;
         }
 
-        
         $self->{fields} = [];
         my @cols;
-        
+
         foreach my $field(@{$model->{resultsFields}})
         {
             push @cols, ($fieldsInfo->{$field}->{displayed} => 'text');
             push @{$self->{fields}}, $field;
         }
-        
+
         # Extra column
         push @cols, ('' => 'text');
         push @{$self->{fields}}, 'extra';
 
         $self->{nbCols} = scalar @{$self->{fields}};
-        
+
         $self->{results} = Gtk3::SimpleList->new(@cols);
-        
+
         $self->{results}->set_rules_hint(1);
         $self->{results}->set_headers_clickable(1);
 
         $self->{order} = 1;
         $self->{sort} = '';
-        
+
         for my $i (0..$self->{nbCols} - 1)
         {
             $self->{results}->get_column($i)->set_sort_indicator(0);
@@ -1359,7 +1342,7 @@ sub loadAllPlugins
             });
             $self->{results}->get_column($i)->{column_number} = $i;
         }
-         
+
         $self->{scrollPanelList}->add($self->{results});
         $self->{results}->set_has_tooltip(1);
         $self->{results}->signal_connect (query_tooltip => sub {
@@ -1370,7 +1353,6 @@ sub loadAllPlugins
             $self->{results}->set_tooltip_row($tooltip, $path);
             my $row = $path->to_string();
             my $col = $column->{column_number};
-            # my $height = $widget->get_cell_area($path,$column)->{height};
             my $str = $self->{tooltipsStrings}->{$row}->{$col};
             if ($str)
             {
@@ -1390,17 +1372,17 @@ sub loadAllPlugins
     sub sort
     {
         my ($self, $type) = @_;
-        
+
         my $col = 0;
-        
+
         for my $i (0..$self->{nbCols} - 1)
         {
             $self->{results}->get_column($i)->set_sort_indicator(0);
             $col = $i if $self->{fields}->[$i] eq $type;
         }
-        
+
         my @items = @{$self->{items}};
-        
+
         if ($self->{sort} eq $type)
         {
             $self->{order} = 1 - $self->{order}
@@ -1411,23 +1393,23 @@ sub loadAllPlugins
         }
 
         @items = sort {$a->{$type} cmp $b->{$type}} @items;
-        
+
         @items = reverse @items if ! $self->{order};
-        
+
         $self->{results}->get_column($col)->set_sort_indicator(1);
         $self->{results}->get_column($col)->set_sort_order($self->{order} ? 'ascending' : 'descending');
-        
+
         $self->setList('',@items);
 
         $self->{sort} = $type;
     }
-    
+
     sub setList
     {
         my ($self, $title, @items) = @_;
-        
+
         $self->set_title($self->get_title . ' - '.$title) if $title;
-        
+
         $self->{items} = \@items;
 
         @{$self->{results}->{data}} = ();
@@ -1457,6 +1439,7 @@ sub loadAllPlugins
             $idx++;
         }
         $self->{results}->select(0);
+        $self->{results}->scroll_to_point(1,1);
         $self->{results}->columns_autosize;
         $self->set_default_size(-1,400);
     }
@@ -1483,22 +1466,22 @@ sub loadAllPlugins
     sub info
     {
         my $self = shift;
-        
+
         my $fieldsInfo = $self->{parent}->{model}->{fieldsInfo};
-        
+
         if (@_)
         {
             my $info = shift;
 
             $self->{info} = $info;
-        
+
             my @children = $self->{table}->get_children;
             foreach (@children)
             {
                 $_->set_text('') if $_->get_name eq 'GtkEntry';
             }
 
-            my $fieldsInfo = $self->{parent}->{model}->{fieldsInfo};        
+            my $fieldsInfo = $self->{parent}->{model}->{fieldsInfo};
             foreach (keys %{$info})
             {
                 my $tmp = $info->{$_};
@@ -1523,7 +1506,7 @@ sub loadAllPlugins
         else
         {
             my $ignore = $self->{parent}->{ignoreString};
-            
+
             foreach my $field(@{$self->{parent}->{model}->{fieldsNames}})
             {
                 next if $fieldsInfo->{$field}->{imported} ne 'true';
@@ -1535,18 +1518,18 @@ sub loadAllPlugins
                         && ($self->{info}->{$field} !~ m,^(http|https)://,);
                     $self->{info}->{$field} = $ignore;
                 }
-            }            
+            }
 
             return $self->{info};
         }
     }
-    
+
     sub showImage
     {
         use File::Temp qw/ :POSIX  /;
-        
+
         my ($self, $field) = @_;
-        
+
         my $location = $self->{info}->{$field};
         if ($location =~ m|^https?://|)
         {
@@ -1564,7 +1547,7 @@ sub loadAllPlugins
             $self->{parent}->launch($location, 'image', 0, $self);
         }
     }
-    
+
     sub show
     {
         my $self = shift;
@@ -1577,7 +1560,7 @@ sub loadAllPlugins
             $self->{selectNone}->hide;
             ($self->get_action_area->get_children)[1]->hide;
         }
-        
+
         foreach (keys %{$self->{imagesButton}})
         {
             $self->{$_}->hide if $self->{info}->{$_};
@@ -1614,9 +1597,9 @@ sub loadAllPlugins
                                       );
 
         bless ($self, $class);
-        
+
         $self->{parent} = $parent;
- 
+
         $self->set_modal(1);
         $self->set_position('center');
         $self->set_default_size(1,500);
@@ -1637,13 +1620,13 @@ sub loadAllPlugins
 
         return $self;
     }
-    
+
     sub setModel
     {
         my ($self, $model) = @_;
-        
+
         my $parent = $self->{parent};
-        
+
         $self->{model} = $model;
         my $fieldsInfo = $model->{fieldsInfo};
         $self->{urlField} = $self->{parent}->{model}->{commonFields}->{url};
@@ -1655,7 +1638,7 @@ sub loadAllPlugins
         }
 
         my $row = 0;
-        
+
         my @picFields;
         my $field;
         foreach $field(@{$model->{fieldsNames}})
@@ -1670,7 +1653,7 @@ sub loadAllPlugins
             $self->createItem($field, $row);
             $row++;
         }
-        
+
         foreach $field(@picFields)
         {
             $self->createItem($field, $row);
@@ -1714,7 +1697,7 @@ sub loadAllPlugins
 
 
     }
-    
+
 }
 
 1;

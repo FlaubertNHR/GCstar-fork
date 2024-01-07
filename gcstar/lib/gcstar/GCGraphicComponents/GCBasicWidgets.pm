@@ -3016,7 +3016,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         }
         $self->{listModel}->foreach(sub {
             my ($model, $path, $iter) = @_;
-            if ($model->get_value($iter, 0) eq $value)
+            if ($model->get_value($iter, 0) && $model->get_value($iter, 0) eq $value)
             {
                 $self->set_active_iter($iter);
                 return 1;

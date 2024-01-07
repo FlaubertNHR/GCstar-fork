@@ -97,7 +97,7 @@ sub createWidget
     }
     elsif (($info->{type} eq 'history text')
            || (($info->{type} =~ /list/)
-               && ($info->{history} ne 'false')))
+               && $info->{history} && ($info->{history} ne 'false')))
     {
         $widget = new GCHistoryText;
     }
@@ -133,7 +133,7 @@ sub createWidget
     {
         $widget = new GCShortText;
     }
-    
+
     return ($widget, $withComparisonLabel);
 }
 
