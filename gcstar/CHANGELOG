@@ -3,17 +3,25 @@
 1.8.1
 
    * New features for users
-       - Improve consistency of drag'n drop of files : droping a single GCS file will
-         import it. To open it, use Shift Key while droping (not possible on Windows Gtk3)
+       - Improve consistency of drag'n drop of files : dropping a single GCS file will
+         import it. To open it, use Shift Key while dropping (not possible on Windows Gtk3)
        - Restore drag-and-drop in detailed item list to change the groups of selected items. 
          Use the control key to add to an additionnal group. Drop below the list to clear the
-         group (for multiple value fields like tags or authors or actors).
+         group (for multiple value fields like tags or authors or actors)
+       - The updater now supports changes of models (.gcm files) in addition to plugins and scripts (.pm files)
+       - The Gtk style adds arrows to Gtk3 scrollbars
+       - Limited support for negative dates
+       - Importation of GCstar files (.gcs) in the new collection dialog
 
    * New plugins
        - New videogames plugin for VGCollect thanks to Giacomo Monatgner
 
    * Plugins evolutions
-       - Update CSFD (Films) plugin to website
+       - Website evolutions : CSFD, FilmUp, Mobygames, IMDb
+       - JeuxVideo.com now requires the use of a cookies.txt file
+       - Multi-discs support on MusicBrainz
+       - Keyword search on format for MusicBrainz (format:12"Vinyl Eliminator for example)
+       - Keyword search on format for Discogs (format:vinyl OUtlandos for example)
 
    * Plugins unavailable
        - Website DVDPost (Films) closed (Belgium)
@@ -21,7 +29,9 @@
    * Bug fixes
        - Problems opening or importing user extended collections
        - Restore drag and drop of files and URLs (broken during Gtk3 migration)
-
+       - Plugin searches from the popup item panel
+       - Images list setting on empty collection (GCstar hanging)
+       - Problem when copying images when saving to a new collection
 
 --------------------------------------------------------------------------------
 1.8.0
