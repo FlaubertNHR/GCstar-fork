@@ -3,7 +3,7 @@ package GCPlugins::GCgames::GCJeuxVideoCom;
 ###################################################
 #
 #  Copyright 2005-2020 Tian - TPF
-#  Copyrigth 2022 Kerenoc
+#  Copyrigth 2022-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -29,7 +29,7 @@ use utf8;
 {
     package GCPlugins::GCgames::GCPluginJeuxVideoCom;
 
-    use base qw(GCPluginParser);
+    use base 'GCPlugins::GCgames::GCgamesPluginsBase';
 
     use GCUtils;
 
@@ -187,7 +187,7 @@ use utf8;
             return if $self->{ending};
             if ($tagname eq 'span')
             {
-                if (($attr->{class} =~ m/JvCare\s+([0-9A-F]*)\s+.*card__link/))
+                if ($attr->{class} && ($attr->{class} =~ m/JvCare\s+([0-9A-F]*)\s+.*card__link/))
                 {
                     my $url = $self->decryptUrl($1);
                     if (! exists $self->{urls}->{$url})
@@ -219,12 +219,12 @@ use utf8;
                     }
                 }
                 return if !$self->{isGame};
-                if ($attr->{class} =~ /recherche-aphabetique-item-machine/)
+                if ($attr->{class} && $attr->{class} =~ /recherche-aphabetique-item-machine/)
                 {
                     $self->{isPlatform} = 1;
                 }
             }
-            elsif ($tagname eq 'div' && $attr->{class} eq 'recherche-aphabetique-sous-titre')
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} eq 'recherche-aphabetique-sous-titre')
             {
                 $self->{ending} = 1;
             }
@@ -261,7 +261,7 @@ use utf8;
             {
                 $self->{curInfo}->{secrets} .= "\n - ";
             }
-            elsif ($tagname eq 'div' && $attr->{class} eq 'titre-bloc')
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} eq 'titre-bloc')
             {
                 $self->{curInfo}->{secrets} .= "\n\n";
             }
@@ -269,11 +269,11 @@ use utf8;
             {
                 $self->{isTip} = 2;
             }
-            elsif ($tagname eq 'div' && $attr->{class} =~ m/_shareLinks/)
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/_shareLinks/)
             {
                 $self->{isTip} = 2;
             }
-            elsif ($tagname eq 'div' && $attr->{class} =~ m/view-counter/)
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/view-counter/)
             {
                 $self->{isTip} = 2;
             }
@@ -287,11 +287,11 @@ use utf8;
             }
             elsif ($tagname eq 'span')
             {
-                if ($attr->{class} =~ m/platformLink--active/)
+                if ($attr->{class} && $attr->{class} =~ m/platformLink--active/)
                 {
                     $self->{is} = 'platform';
                 }
-                elsif ($attr->{class} eq 'verso-jaquette actif')
+                elsif ($attr->{class} && $attr->{class} eq 'verso-jaquette actif')
                 {
                     $self->{is} = 'backpic'; # A REVOIR => pour l instant le verso des jaquettes n a plus l air d etre sur le site
                 }
@@ -300,22 +300,18 @@ use utf8;
                     $self->{curInfo}->{$self->{is}} = 'http:'.$attr->{'data-selector'};
                     $self->{is} = '';
                 }
-                elsif ($attr->{class} =~ m/Banner__title/)
-                {
-                    $self->{is} = 'name';
-                }
-               elsif ($attr->{class} =~ m/gameHeaderBanner__platformLink/)
+               elsif ($attr->{class} && $attr->{class} =~ m/gameHeaderBanner__platformLink/)
                {
                     $self->{isExclu} = 1;
                 }
             }
             elsif ($tagname eq 'div')
             {
-                if ($attr->{class} eq 'latestImages__inner')
+                if ($attr->{class} && $attr->{class} eq 'latestImages__inner')
                 {
                     $self->{isScreenshot} = 1;
                 }
-                elsif ($attr->{class} eq 'latestImages__bottom')
+                elsif ($attr->{class} && $attr->{class} eq 'latestImages__bottom')
                 {
                     $self->{isScreenshot} = 0;
                 }
@@ -338,7 +334,7 @@ use utf8;
                         }
                     }
                 }
-                elsif ($attr->{class} =~ m/CharacteristicsDetailed__tr/)
+                elsif ($attr->{class} && $attr->{class} =~ m/CharacteristicsDetailed__tr/)
                 {
                     $self->{is} = undef;
                 }
@@ -371,11 +367,17 @@ use utf8;
             {
                 $self->{is} = 'description';
             }
-            elsif (($tagname eq 'a') && ($attr->{class} =~ /icon-menu-tips/))
+            elsif ($tagname eq 'a')
             {
-                my $newUrl = "http://www.jeuxvideo.com" . $attr->{href};
-                $self->{curInfo}->{nextUrl} = $newUrl;
-
+                if ($attr->{class} =~ /icon-menu-tips/)
+                {
+                    my $newUrl = "http://www.jeuxvideo.com" . $attr->{href};
+                    $self->{curInfo}->{nextUrl} = $newUrl;
+                }
+                elsif ($attr->{class} =~ m/Banner__title/)
+                {
+                    $self->{is} = 'name';
+                }
             }
         }
     }
@@ -598,6 +600,7 @@ use utf8;
             $self->{is} = '';
             $self->{curInfo}->{exclusive} = 1;
         }
+        $self->{parsingTips} = 0;
         return $html;
     }
 
