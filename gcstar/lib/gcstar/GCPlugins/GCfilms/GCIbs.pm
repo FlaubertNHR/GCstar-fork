@@ -62,10 +62,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{curInfo}->{image} = $attr->{href};
                 }
-                elsif (0 && $attr->{href} =~ m/^\/film\/registi\//)
-                {
-                    $self->{inside}->{director} = 1;
-                }
                 elsif ($attr->{href} =~ m/^\/film\/attori\//)
                 {
                     $self->{inside}->{actors}   = 1;
@@ -233,11 +229,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 return if $self->{curInfo}->{genre} =~ m/,\s*$origtext\s*$/;
                 $self->{curInfo}->{genre} .= $origtext . ',';
                 $self->{curInfo}->{genre} =~ s|\s*/\s*|,|g;
-            }
-            elsif (0 && $self->{inside}->{director})
-            {
-                $self->{curInfo}->{director} = $origtext;
-                $self->{inside}->{director} = 0;
             }
             elsif ($self->{inside}->{actors} )
             {
