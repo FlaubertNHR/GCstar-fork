@@ -209,9 +209,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 elsif (( $tagname eq "ul" ) && ( $attr->{class} eq "search-list" || $attr->{class} eq "nav-liste") ) {
                     $self->{inTable} = 1;
                 }
-                elsif (0 && ($self->{inTable}) && ( $tagname eq "li" ) ) {
-                    $self->{isVolume} = 1;
-                }
                 elsif ( ($self->{isVolume}) && ( $tagname eq "a" ) && ( $attr->{title} eq "tooltip" ) ) {
                     $self->{itemsList}[$self->{itemIdx}]->{image} = $attr->{rel};
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
