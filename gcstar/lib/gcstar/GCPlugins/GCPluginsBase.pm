@@ -341,7 +341,7 @@ use utf8;
         my @noConversion = @{$self->getNotConverted};
         foreach (keys %{$self->{curInfo}})
         {
-            next if $_ eq $self->{urlField};
+            next if $_ eq $self->{urlField} || ! $self->{curInfo}->{$_};
             $self->{curInfo}->{$_} = $self->convertCharset($self->{curInfo}->{$_})
                 if ! GCUtils::inArrayTest($_, @noConversion);
             if (ref($self->{curInfo}->{$_}) ne 'ARRAY')
