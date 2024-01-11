@@ -181,10 +181,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
         {
         	$self->{isScriptOrStyle} = 0;
         }
-        elsif (0 && $tagname eq 'h2' && $self->{isGame} > 0)
-        {
-            $self->{isGame} = 0;
-        }
     }
 
     sub text
