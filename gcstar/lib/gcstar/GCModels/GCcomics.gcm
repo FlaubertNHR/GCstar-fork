@@ -17,6 +17,7 @@ name="GCcomics">
 				<field>series</field>
 				<field>writer</field>
 				<field>title</field>
+				<field>isbn</field>
 			</search>
 			<results>
 				<field>series</field>

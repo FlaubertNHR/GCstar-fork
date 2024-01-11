@@ -77,7 +77,7 @@ use GCPlugins::GCbooks::GCAmazon;
 
     sub getSearchFieldsArray
     {
-        return ['series', 'title', 'ean'];
+        return ['series', 'title', 'isbn'];
     }
 
     sub initTranslations

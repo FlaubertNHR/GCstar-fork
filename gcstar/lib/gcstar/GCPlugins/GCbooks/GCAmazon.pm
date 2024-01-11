@@ -104,7 +104,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
 
             # Detection of book page count
-            elsif ($tagname eq 'td' && $self->{isPage} == 0 && $attr->{class} eq "bucket")
+            elsif ($tagname eq 'td' && $self->{isPage} == 0 && $attr->{class} && $attr->{class} eq "bucket")
             {
                 $self->{isPage} = 1 ;
             }
@@ -116,7 +116,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isBrand} = 0;
             }
 
-            elsif ($tagname eq 'span' && $self->{isAuthor} eq 2 && $attr->{class} eq 'contribution')
+            elsif ($tagname eq 'span' && $self->{isAuthor} eq 2 && $attr->{class} && $attr->{class} eq 'contribution')
             {
                 $self->{isAuthor} = 3;
             }
@@ -353,10 +353,14 @@ use GCPlugins::GCstar::GCAmazonCommon;
         else
         {
             # Capture of title
-            if ($self->{isTitle} == 1)
+            if ($self->{isTitle} == 1 && ! $self->{curInfo}->{title})
             {
                 $self->{isTitle} = 0 ;
                 $self->{curInfo}->{title} = $origtext;
+                my $volume = $self->{curInfo}->{title};
+                $volume =~ s/.*(T|[Vv]olume|[Vv]ol|[Tt]ome|n°)[ \.]?(\d+).*/$2/;
+                $volume =~ s/\#(\d+).*/$2/;
+                $self->{curInfo}->{volume} = $volume if ($volume =~ /^\d+$/);
                 $self->{isEdition} = 1;
             }
             elsif ($self->{isEdition} && $origtext ne $self->{translations}->{by})
@@ -396,25 +400,25 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 if ($origtext =~ m/$self->{translations}->{author}/i)
                 {
                     $self->{author} = ", ".$self->{author}
-                        if ($self->{curInfo}->{$self->{authorField}} ne '');
+                        if $self->{curInfo}->{$self->{authorField}};
                     $self->{curInfo}->{$self->{authorField}} .= $self->{author};
                 }
                 elsif ($origtext =~ m/$self->{translations}->{translator}/i)
                 {
                     $self->{author} = ", ".$self->{author}
-                        if ($self->{curInfo}->{translator} ne '');
+                        if $self->{curInfo}->{translator};
                     $self->{curInfo}->{translator} .= $self->{author};
                 }
                 elsif ($origtext =~ m/$self->{translations}->{artist}/i)
                 {
                     $self->{author} = ", ".$self->{author}
-                        if ($self->{curInfo}->{$self->{illustratorField}} ne '');
+                        if $self->{curInfo}->{$self->{illustratorField}};
                     $self->{curInfo}->{$self->{illustratorField}} .= $self->{author};
                 }
                 elsif ($origtext =~ m/$self->{translations}->{publisher}/i)
                 {
                     $self->{author} = ", ".$self->{author}
-                        if ($self->{curInfo}->{publisher} ne '');
+                        if $self->{curInfo}->{publisher};
                     $self->{curInfo}->{publisher} .= $self->{author};
                 }
                 else
@@ -492,7 +496,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isSerie} = 1 ;
             }
-            elsif ($self->{isSerie} == 1)
+            elsif ($self->{isSerie} == 1 && ! $self->{curInfo}->{$self->{seriesField}})
             {
                 $self->{curInfo}->{$self->{seriesField}} = $origtext;
                 $self->{isSerie} = 0 ;
@@ -507,12 +511,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{curInfo}->{format} = $origtext;
                 $self->{isSize} = 0 ;
-            }
-
-            # Detection of themes
-            elsif (0 && ($origtext eq '>' || $origtext =~ /#\d/) && $self->{isTheme} == 1)
-            {
-                $self->{isTheme} = 2 ;
             }
 
             # Capture of themes

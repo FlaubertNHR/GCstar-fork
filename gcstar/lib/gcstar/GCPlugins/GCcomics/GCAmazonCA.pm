@@ -79,7 +79,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
     sub getSearchFieldsArray
     {
-        return ['series','title', 'ean'];
+        return ['series','title', 'isbn'];
     }
 
     sub initTranslations

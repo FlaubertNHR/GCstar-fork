@@ -574,7 +574,9 @@ use GCImport::GCImportBase;
                 next if exists $info->{$field};
                 $info->{$field} = $defaultInfo->{$field};
             }
-            $previous = $info->{$titleField};
+            $previous = ($realModel eq 'GCcomics')
+                ? $info->{series}." ".$info->{volume}." ".$info->{title}
+                : $info->{$titleField};
             # set location from scanner
             if ($location)
             {
