@@ -4,7 +4,6 @@ package GCPlugins::GCbooks::GCAmazon;
 #
 #  Copyright 2005-2009 Tian
 #  Copyright 2016-2019 Kerenoc
-#
 #  This file is part of GCstar.
 #
 #  GCstar is free software; you can redistribute it and/or modify
@@ -125,12 +124,13 @@ use GCPlugins::GCstar::GCAmazonCommon;
             # Capture of image
             elsif ($tagname eq 'img' && $attr->{id} && ($attr->{id} =~ m/imgBlkFront/i || $attr->{id} =~ m/landingImage/i || $attr->{id} =~ m/main\-image/i))
             {
-                $self->{curInfo}->{cover} = $attr->{src};
-                $self->{curInfo}->{image} = $attr->{src};
+                $self->{curInfo}->{$self->{coverField}} = $attr->{src};
             }
 
             # Detection of book description
-            elsif ($tagname eq 'div' && $attr->{id} && ($attr->{id} eq "bookDescription_feature_div" || $attr->{id} eq "editorialReviews_feature_div"))
+            elsif ($tagname eq 'div' && $attr->{id} && ($attr->{id} eq "bookDescription_feature_div"
+                                                     || $attr->{id} eq "editorialReviews_feature_div"
+                                                     || $attr->{id} eq "productDescription_feature_div"))
             {
                 $self->{isDescription} = 1 ;
             }
@@ -144,7 +144,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($tagname eq 'br' && $self->{isDescription} eq 2 && $self->{curInfo}->{description})
             {
-                $self->{curInfo}->{description} .= "\n";
+                $self->{curInfo}->{$self->{descriptionField}} .= "\n";
             }
 
             # Detection title
@@ -166,7 +166,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
             elsif ($tagname eq 'style')
             {
                 $self->{isDetails} = 0;
-                $self->{isDescription} = 0;
             }
             elsif ($tagname eq 'li' && $self->{isDetails} eq 2)
             {
@@ -195,18 +194,22 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isPublication} = 0;
                 # TODO : add rating for Amazon books
             }
-            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ m/_feature_div/ )
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ m/globalStore/ )
             {
                 $self->{isDescription} = 0 ;
                 $self->{isPublication} = 0;
             }
-            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} eq 'celwidget')
-            {
-                $self->{isDescription} = 0;
-            }
             elsif ($tagname eq 'script' && $self->{isDescription} eq 2)
             {
                 $self->{isDescription} = 1;
+            }
+            elsif ($tagname eq 'span' && $self->{isDescription} eq 2)
+            {
+                $self->{curInfo}->{$self->{descriptionField}} .= " ";
+            }
+            elsif ($tagname eq 'br' && $self->{isDescription} eq 2)
+            {
+                $self->{curInfo}->{$self->{descriptionField}} .= "\n";
             }
             elsif ($tagname eq 'a' && $attr->{href} =~ m/zg_hrsr/)
             {
@@ -216,6 +219,14 @@ use GCPlugins::GCstar::GCAmazonCommon;
             elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/details-publisher/)
             {
                 $self->{isEditor} = 1;
+            }
+            elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/details-isbn13/)
+            {
+                $self->{isISBN} = 1;
+            }
+            elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/details-series/)
+            {
+                $self->{isSerie} = 1;
             }
             elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/details-(publication_date|release-date)/)
             {
@@ -269,6 +280,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isDetails} = 0;
             }
             elsif ($self->{isDescription} eq 1 && $tagname eq 'script')
+            {
+                $self->{isDescription} = 2;
+            }
+            elsif ($self->{isDescription} eq 1 && $tagname eq 'span')
             {
                 $self->{isDescription} = 2;
             }
@@ -349,12 +364,12 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isPublication} = 1;
                 if ($origtext =~ m/$self->{translations}->{brand}\s*:\s*(.*)/)
                 {
-                	$self->{curInfo}->{publisher} = $1;
-                	$self->{curInfo}->{brand} = $1;
+                    $self->{curInfo}->{publisher} = $1;
+                    $self->{curInfo}->{brand} = $1;
                 }
                 else
                 {
-                	$self->{curInfo}->{edition} = $origtext;
+                    $self->{curInfo}->{edition} = $origtext;
                 }
             }
 
@@ -362,7 +377,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             elsif ($origtext  =~ / $self->{translations}->{pages}$/)
             {
                 $origtext =~ s/[^0-9]*([0-9]+) $self->{translations}->{pages}/$1/;
-                $self->{curInfo}->{pages} = $origtext;
+                $self->{curInfo}->{$self->{nbpagesField}} = $origtext;
                 $self->{isPage} = 0 ;
             }
 
@@ -380,8 +395,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 if ($origtext =~ m/$self->{translations}->{author}/i)
                 {
                     $self->{author} = ", ".$self->{author}
-                        if ($self->{curInfo}->{authors} ne '');
-                    $self->{curInfo}->{authors} .= $self->{author};
+                        if ($self->{curInfo}->{$self->{authorField}} ne '');
+                    $self->{curInfo}->{$self->{authorField}} .= $self->{author};
                 }
                 elsif ($origtext =~ m/$self->{translations}->{translator}/i)
                 {
@@ -392,8 +407,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 elsif ($origtext =~ m/$self->{translations}->{artist}/i)
                 {
                     $self->{author} = ", ".$self->{author}
-                        if ($self->{curInfo}->{artist} ne '');
-                    $self->{curInfo}->{artist} .= $self->{author};
+                        if ($self->{curInfo}->{$self->{illustratorField}} ne '');
+                    $self->{curInfo}->{$self->{illustratorField}} .= $self->{author};
                 }
                 elsif ($origtext =~ m/$self->{translations}->{publisher}/i)
                 {
@@ -443,10 +458,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
                     $myDate =~ s/.*–\s+//; # beware : not the usual minus caracter
                     return if (! ($myDate =~ /\d\d\d\d/));
                 }
-                return if ($self->{curInfo}->{publication});
+                return if ($self->{curInfo}->{$self->{publicationField}});
                 # le champ contenant l'éditeur et la date de parution peut contenir plusieurs parenthèses
                 # on suppose que la dernière contient la date
-                $self->{curInfo}->{publication} = $self->decodeDate($myDate);
+                $self->{curInfo}->{$self->{publicationField}} = $self->decodeDate($myDate);
             }
 
             # Capture of language
@@ -460,11 +475,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isLanguage} = 0 ;
             }
 
-
             # Capture of ISBN
             elsif (($self->{isISBN} == 0) && index($origtext,$self->{translations}->{isbn}) eq 0)
             {
-                $self->{isISBN} =1 ;
+                $self->{isISBN} = 1 ;
             }
             elsif ($self->{isISBN} == 1)
             {
@@ -472,15 +486,14 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{curInfo}->{isbn} = $origtext;
                 $self->{isISBN} = 0 ;
             }
-
             # Capture of series
             elsif (($self->{isSerie} == 0) && index($origtext,$self->{translations}->{series}) eq 0)
             {
-                $self->{isSerie} =1 ;
+                $self->{isSerie} = 1 ;
             }
             elsif ($self->{isSerie} == 1)
             {
-                $self->{curInfo}->{serie} = $origtext;
+                $self->{curInfo}->{$self->{seriesField}} = $origtext;
                 $self->{isSerie} = 0 ;
             }
 
@@ -523,7 +536,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             # Capture of description
             elsif ($self->{isDescription} == 2)
             {
-                $self->{curInfo}->{description} .= $origtext."\n";
+                $self->{curInfo}->{$self->{descriptionField}} .= $origtext;
                 $self->{curInfo}->{brand} = $origtext if $self->{isBrand};
                 $self->{isBrand} = 0;
                 $self->{isBrand} = 1 if $origtext eq $self->{translations}->{brand};

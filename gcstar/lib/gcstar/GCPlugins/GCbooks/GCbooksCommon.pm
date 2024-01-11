@@ -31,22 +31,24 @@ use GCPlugins::GCPluginsBase;
 
     use base qw(GCPluginParser);
     use HTML::Entities;
-    
+
     sub new
     {
         my $proto = shift;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
-        $self->{searchType} = 'books';
+
+        $self->initFieldNames();
+
         return $self;
-    }    
+    }
 
     sub getSearchFieldsArray
     {
         return ['title'];
     }
-    
+
     sub getEanField
     {
         my $self = shift;
@@ -56,6 +58,23 @@ use GCPlugins::GCPluginsBase;
         return undef;
     }
 
+    sub initFieldNames
+    {
+        my $self = shift;
+
+        $self->{searchType} = 'books';
+
+        # some plugins are used for books, gadgets and comics that use different names for some fields
+        $self->{seriesField}      = 'serie';
+        $self->{coverField}       = 'cover';
+        $self->{illustratorField} = 'artist';
+        $self->{colouristField}   = 'artist';
+        $self->{lettererField}    = 'artist';
+        $self->{publicationField} = 'publication';
+        $self->{authorField}      = 'authors';
+        $self->{descriptionField} = 'description';
+        $self->{nbpagesField}     = 'pages';
+    }
 }
 
 1;

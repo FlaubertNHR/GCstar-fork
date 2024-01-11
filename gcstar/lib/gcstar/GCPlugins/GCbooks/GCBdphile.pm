@@ -625,7 +625,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         bless ($self, $class);
 
-        $self->initParams;
+        $self->initParams();
 
         return $self;
     }
@@ -633,17 +633,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub initParams
     {
         my $self = shift;
-
-        # plugin used for books and comics that use different names for some fields
-        $self->{seriesField}      = 'serie';
-        $self->{coverField}       = 'cover';
-        $self->{illustratorField} = 'artist';
-        $self->{colouristField}   = 'artist';
-        $self->{lettererField}    = 'artist';
-        $self->{publicationField} = 'publication';
-        $self->{authorField}      = 'authors';
-        $self->{descriptionField} = 'description';
-        $self->{nbpagesField}     = 'pages';
 
         # This member should be initialized as a reference
         # to a hash. Each keys is a field that could be
