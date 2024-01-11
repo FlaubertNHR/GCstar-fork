@@ -1012,7 +1012,7 @@ use Gtk3;
                         $sorttype = "date";
                     }
                     elsif (($parent->{model}->{fieldsInfo}->{$self->{collectionField}}->{type} eq 'number') ||
-                             ($parent->{model}->{fieldsInfo}->{$self->{collectionField}}->{sorttype} eq 'number'))
+                           ($parent->{model}->{fieldsInfo}->{$self->{collectionField}}->{sorttype} eq 'number'))
                     {
                         $sorttype = "number";
                     }
@@ -1716,11 +1716,8 @@ use Gtk3;
         my ($self, $iter, $model) = @_;
         $model ||= $self->{model};
         my $val = ($model->get($iter))[$self->{generatedIndex}];
-        if (1 || ($self->{addCount} && ($val =~ / \(\d+\)$/)))
-        {
-            $val = $self->{originalValue}->{$val}
-                if exists $self->{originalValue}->{$val};
-        }
+        $val = $self->{originalValue}->{$val}
+            if exists $self->{originalValue}->{$val};
         return $val;
     }
 
