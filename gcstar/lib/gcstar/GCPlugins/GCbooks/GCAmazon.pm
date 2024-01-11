@@ -166,6 +166,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             elsif ($tagname eq 'style')
             {
                 $self->{isDetails} = 0;
+                $self->{isDescription} = 0;
             }
             elsif ($tagname eq 'li' && $self->{isDetails} eq 2)
             {

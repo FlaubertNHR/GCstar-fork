@@ -63,6 +63,9 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 
 | Plugin          | Lang | Authors                  | Status     | Comment                             |
 | ------          | ---- | -------                  | ------     | -------                             |
+| Amazon CA-UK-US | EN   | Varkolak-Kerenoc         | ok         | |
+| Amazon DE       | DE   | Varkolak-Kerenoc         | ok         | |
+| Amazon FR-QC    | FR   | Varkolak-Kerenoc         | ok         | |
 | Bdphile         | FR   | Jonas-Kerenoc-MNormand   | ok         | migration from books plugin done    |
 | Bedetheque      | FR   | Mckmonster-Jpa31-Kerenoc | to improve | writer search not working           |
 | MangaSanctuary  | FR   | Biggriffon               | nok        | changes in web site, replaced by Sanctuary |
@@ -170,7 +173,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Amazon (UK)   | EN   | TPF            | ok     |         |
 | Amazon (US)   | EN   | TPF            | ok     |         |
 | GameSpot      | EN   | Tian - Kerenoc | ok     |         |
-| JeuxVideoCom  | FR   | Tian - TPF     | ok     |         |
+| JeuxVideoCom  | FR   | Tian - TPF     | ok     | require cookies.txt |
 | MobyGames     | EN   | TPF            | ok     |         |
 | JeuxVideoFr   | FR   | Tian           | nok    | some pages are broken |
 | NextGames     | IT   | TPF            | nok    | site moved to videogames.it |
