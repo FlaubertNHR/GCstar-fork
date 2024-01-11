@@ -56,18 +56,6 @@ use GCPlugins::GCbooks::GCBdphile;
     {
         my $self = shift;
 
-        $self->{searchType} = 'comics';
-
-        $self->{seriesField}      = 'series';
-        $self->{coverField}       = 'image';
-        $self->{illustratorField} = 'illustrator';
-        $self->{colouristField}   = 'colourist';
-        $self->{lettererField}    = 'letterer';
-        $self->{publicationField} = 'publishdate';
-        $self->{authorField}      = 'writer';
-        $self->{descriptionField} = 'synopsis';
-        $self->{nbpagesField}     = 'numberboards';
-
         # This member should be initialized as a reference
         # to a hash. Each keys is a field that could be
         # in results with value 1 or 0 if it is returned

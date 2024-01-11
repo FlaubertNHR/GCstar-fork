@@ -30,19 +30,40 @@ use GCPlugins::GCPluginsBase;
     package GCPlugins::GCcomics::GCcomicsPluginsBase;
 
     use base qw(GCPluginParser);
-    
+
     sub new
     {
         my $proto = shift;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
+
+        $self->initFieldNames();
+
         return $self;
     }
-    
+
     sub getSearchFieldsArray
     {
         return ['series'];
+    }
+
+    sub initFieldNames
+    {
+        my $self = shift;
+
+        $self->{searchType} = 'comics';
+
+        # some plugins are used for books, gadgets and comics that use different names for some fields
+        $self->{seriesField}      = 'series';
+        $self->{coverField}       = 'image';
+        $self->{illustratorField} = 'illustrator';
+        $self->{colouristField}   = 'colourist';
+        $self->{lettererField}    = 'letterer';
+        $self->{publicationField} = 'publishdate';
+        $self->{authorField}      = 'writer';
+        $self->{descriptionField} = 'synopsis';
+        $self->{nbpagesField}     = 'numberboards';
     }
 }
 
