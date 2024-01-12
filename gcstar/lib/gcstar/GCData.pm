@@ -155,7 +155,7 @@ use strict;
         {
             $previous->{$_} = 'GCS_FORCED' foreach @$forced;
         }
-        if ($changed)
+        if ($changed || $forced)
         {
             if ($self->{multipleMode})
             {

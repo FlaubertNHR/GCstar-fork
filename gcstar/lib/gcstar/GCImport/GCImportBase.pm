@@ -195,6 +195,7 @@ use GCExportImport;
             if (! $itemExists)
             {
                 $options->{parent}->{items}->addItem($info, !$generateId, 1);
+                $options->{parent}->{items}->updateSelectedItemInfoFromPanel(1,['name']);
             }
         }
         $options->{parent}->{items}->unselect;

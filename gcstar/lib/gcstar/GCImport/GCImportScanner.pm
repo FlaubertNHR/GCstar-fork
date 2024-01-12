@@ -559,7 +559,7 @@ use GCImport::GCImportBase;
 
                     foreach my $field(@{$self->{model}->{managedImages}})
                     {
-                        $info->{$field} = '' if $info->{$field} eq 'empty';
+                        $info->{$field} = '' if $info->{field} && $info->{$field} eq 'empty';
                         next if !$info->{$field};
                         ($info->{$field}) = $self->{options}->{parent}->downloadPicture($info->{$field}, $title);
                     }
@@ -569,6 +569,7 @@ use GCImport::GCImportBase;
             # Add the default values
             my $defaultInfo = $self->{model}->getDefaultValues;
             $info->{$titleField} = $info->{$overwriteName} if ! defined $defaultInfo->{$overwriteName};
+            # $info->{name} = '' if ($realModel eq 'GCcomics');
             foreach my $field(keys %$defaultInfo)
             {
                 next if exists $info->{$field};
