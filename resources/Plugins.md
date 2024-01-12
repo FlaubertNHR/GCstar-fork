@@ -61,16 +61,17 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 
 ## Comics
 
-| Plugin          | Lang | Authors                  | Status     | Comment                             |
-| ------          | ---- | -------                  | ------     | -------                             |
-| Amazon CA-UK-US | EN   | Varkolak-Kerenoc         | ok         | |
-| Amazon DE       | DE   | Varkolak-Kerenoc         | ok         | |
-| Amazon FR-QC    | FR   | Varkolak-Kerenoc         | ok         | |
-| Bdphile         | FR   | Jonas-Kerenoc-MNormand   | ok         | migration from books plugin done    |
-| Bedetheque      | FR   | Mckmonster-Jpa31-Kerenoc | to improve | writer search not working           |
-| MangaSanctuary  | FR   | Biggriffon               | nok        | changes in web site, replaced by Sanctuary |
-| Sanctuary       | FR   | Kerenoc                  | ok         | replaces MangaSanctuary             |
-| ~~ComicBookDb~~ | EN   | Zombiepig                | no         | site closed in 2019                 |
+| Plugin             | Lang | Authors                  | Status     | Comment                             |
+| ------             | ---- | -------                  | ------     | -------                             |
+| Amazon BR          | PT   | Varkolak-Kerenoc-Knight Rider | ok    | |
+| Amazon CA-UK-US    | EN   | Varkolak-Kerenoc         | ok         | |
+| Amazon DE          | DE   | Varkolak-Kerenoc         | ok         | |
+| Amazon FR-QC       | FR   | Varkolak-Kerenoc         | ok         | |
+| Bdphile            | FR   | Jonas-Kerenoc-MNormand   | ok         | migration from books plugin done    |
+| Bedetheque         | FR   | Mckmonster-Jpa31-Kerenoc | to improve | writer search not working           |
+| Sanctuary          | FR   | Kerenoc                  | ok         | replaces MangaSanctuary             |
+| ~~ComicBookDb~~    | EN   | Zombiepig                | no         | site closed in 2019                 |
+| ~~MangaSanctuary~~ | FR   | Biggriffon               | nok        | changes in web site, replaced by Sanctuary |
 
 
 ## Films
