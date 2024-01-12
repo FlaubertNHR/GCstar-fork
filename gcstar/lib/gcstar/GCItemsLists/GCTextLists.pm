@@ -89,7 +89,7 @@ use Gtk3;
         my ($self, $idx) = @_;
         $self->{completeModel}->foreach(sub {
             my ($model, $path, $iter) = @_;
-            if (($self->convertIterToIdx($iter) == $idx)
+            if ($idx && ($self->convertIterToIdx($iter) == $idx)
              && (!$model->iter_n_children($iter)))
             {
                 $self->{currentIterString} = $model->get_path($iter)->to_string;
@@ -1921,7 +1921,7 @@ use Gtk3;
         my ($self, $idx, $init) = @_;
 
         my $currentIter;
-        if ($idx == -1)
+        if (!$idx && $idx == -1)
         {
             $self->{currentIterString} = '0';
             $currentIter = $self->{completeModel}->get_iter_first;
