@@ -104,5 +104,4 @@ use GCPlugins::GCbooks::GCAmazon;
     }
 }
 
-
 1;

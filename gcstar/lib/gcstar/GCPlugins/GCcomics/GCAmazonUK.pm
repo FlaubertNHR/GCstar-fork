@@ -87,4 +87,5 @@ use GCPlugins::GCbooks::GCAmazon;
         $self->SUPER::initTranslations();
     }
 }
+
 1;

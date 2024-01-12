@@ -54,13 +54,6 @@ use GCPlugins::GCbooks::GCAmazon;
     {
         return ['series', 'title', 'isbn'];
     }
-
-    sub initTranslations
-    {
-        my $self = shift;
-
-        $self->SUPER::initTranslations();
-    }
 }
 
 1;

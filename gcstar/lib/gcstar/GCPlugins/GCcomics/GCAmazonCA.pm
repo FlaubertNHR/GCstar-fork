@@ -81,13 +81,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     {
         return ['series','title', 'isbn'];
     }
-
-    sub initTranslations
-    {
-        my $self = shift;
-
-        $self->SUPER::initTranslations();
-    }
 }
 
 1;

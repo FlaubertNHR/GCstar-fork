@@ -80,9 +80,34 @@ use GCPlugins::GCbooks::GCAmazon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?__mk_fr_CA=ÅMÅŽÕÑ&url=search-alias%3Delectronics&field-keywords=' . "$word";
+        return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?__mk_fr_CA=ÅMÅŽÕÑ&field-keywords=' . "$word";
     }
 
+    sub initTranslations
+    {
+        my $self = shift;
+
+        $self->{translations} = {
+            publisher     => "Editeur",
+            publication   => "Audible.com Release Date",
+            language      => "Langue",
+            isbn          => "ISBN-13",
+            dimensions    => "Dimensions du produit:",
+            series        => "Collection",
+            pages         => "pages",
+            by            => "de",
+            product       => "Informations sur le produit",
+            brand         => "Marque",
+            details       => "Descriptif technique",
+            additional    => "Informations compl",
+            end           => "Votre avis",
+            sponsored     => "Sponsorisé",
+            description   => "Description",
+            author        => "Auteur",
+            translator    => "Traduction",
+            artist        => "Illustration"
+        };
+    }
 }
 
 1;
