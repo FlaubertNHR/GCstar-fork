@@ -86,6 +86,7 @@ name="GCbooks">
         <field value="read" group="Details" init="0" label="Read" type="yesno" notnull="true" values="read" />
         <field value="added" group="Details" init="current" label="PanelAdded" type="date" />
         <field value="rating" group="Details" init="0" label="PanelRating" min="0" max="10" type="number" displayas="graphical" />
+        <field value="ratingpress" group="Details" init="0" label="PanelPressRating" min="0" max="10" type="number" displayas="graphical" imported="true"/>
         <field value="acquisition" group="Details" init="" label="Acquisition" type="date" />
         <field value="location" group="Details" init="" label="PanelLocation" type="history text" />
         <field value="comments" group="Details" init="" label="Comments" type="long text" />
@@ -103,6 +104,7 @@ name="GCbooks">
             <filter comparison="contain" field="language" numeric="false" quick="true" />
             <filter comparison="contain" field="genre" numeric="false" quick="true" />
             <filter comparison="ge" field="rating" labelselect="&gt;=" numeric="true" quick="false" />
+            <filter comparison="ge" field="ratingpress" labelselect="&gt;=" numeric="true" quick="false" />
         </group>
         <group label="Details">
             <filter comparison="eq" field="read" numeric="false" quick="true" />
@@ -159,7 +161,9 @@ name="GCbooks">
                             <item col="2" row="0" for="location" type="label" />
                             <item col="3" row="0" for="location" type="value" width="13" />    
                             <item col="0" row="1" for="rating" type="label" />
-                            <item col="1" row="1" for="rating" type="value" colspan="3" />
+                            <item col="1" row="1" for="rating" type="value" />
+                            <item col="2" row="1" for="ratingpress" type="label" />
+                            <item col="3" row="1" for="ratingpress" type="value" />
                             <item col="0" row="3" for="added" type="label" />
                             <item col="1" row="3" for="added" type="value" />
                             <item col="2" row="3" for="acquisition" type="label" />
