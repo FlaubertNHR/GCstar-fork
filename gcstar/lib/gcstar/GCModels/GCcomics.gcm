@@ -53,6 +53,7 @@ name="GCcomics">
 	<groups>
 		<group id="main" label="Main"/>
 		<group id="info" label="General"/>
+        <group id="details" label="Details"/>
 	</groups>
 
 	<random>
@@ -239,7 +240,7 @@ name="GCcomics">
 		<field value="ratingpress"
 				type="number"
 				label="PanelPressRating"
-				group="Details"
+				group="details"
 				init="0"
 				min="0"
 				max="10"
