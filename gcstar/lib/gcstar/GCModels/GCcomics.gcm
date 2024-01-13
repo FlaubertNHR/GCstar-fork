@@ -23,16 +23,16 @@ name="GCcomics">
 				<field>series</field>
 				<field>volume</field>
 				<field>title</field>
-                <field>writer</field>
+				<field>writer</field>
 				<field>type</field>
 				<field>format</field>
 				<field>publishdate</field>
-                <field>publisher</field>
+				<field>publisher</field>
 			</results>
 		</fields>
 
 		<overlay>
-            <image>subtle.png</image>
+			<image>subtle.png</image>
 			<paddingLeft>12</paddingLeft>
 			<paddingRight>11</paddingRight>
 			<paddingTop>12</paddingTop>
@@ -53,7 +53,6 @@ name="GCcomics">
 	<groups>
 		<group id="main" label="Main"/>
 		<group id="info" label="General"/>
-		<group id="details" label="Details"/>
 	</groups>
 
 	<random>
@@ -110,24 +109,24 @@ name="GCcomics">
 				init=""
 				group="info"
 				imported="true"/>
-                <field value="inker"
-                                type="history text"
-                                label="Inker"
-                                init=""
-                                group="info"
-                                imported="true"/>
-                <field value="artist"
-                                type="history text"
-                                label="Artist"
-                                init=""
-                                group="info"
-                                imported="true"/>
-                <field value="letterer"
-                                type="history text"
-                                label="Letterer"
-                                init=""
-                                group="info"
-                                imported="true"/>
+		<field value="inker"
+				type="history text"
+				label="Inker"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="artist"
+				type="history text"
+				label="Artist"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="letterer"
+				type="history text"
+				label="Letterer"
+				init=""
+				group="info"
+				imported="true"/>
 		<field value="publisher"
 				type="history text"
 				label="Publisher"
@@ -231,11 +230,20 @@ name="GCcomics">
 				imported="true"/>
 		<field value="rating"
 				type="number"
-                displayas="graphical"
+				displayas="graphical"
 				label="Rating"
 				init="0"
 				max="10"
 				group="details"
+				imported="false"/>
+		<field value="ratingpress"
+				type="number"
+				label="PanelPressRating"
+				group="Details"
+				init="0"
+				min="0"
+				max="10"
+				displayas="graphical"
 				imported="true"/>
 		<field value="comment"
 				type="long text"
@@ -265,6 +273,7 @@ name="GCcomics">
 		</group>
 		<group label="Details">
 			<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
+			<filter field="ratingpress" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
 		</group>
 		<group label="PanelLending">
 			<filter field="borrower" comparison="eq" quick="true"/>
@@ -293,20 +302,20 @@ name="GCcomics">
 							<item type="value" for="title" row="0" col="1" colspan="3"/>
 							<item type="label" for="writer" row="1" col="0"/>
 							<item type="value" for="writer" row="1" col="1" colspan="1"/>
-                                                        <item type="label" for="artist" row="1" col="2"/>
-                                                        <item type="value" for="artist" row="1" col="3" colspan="1"/>
+							<item type="label" for="artist" row="1" col="2"/>
+							<item type="value" for="artist" row="1" col="3" colspan="1"/>
 							<item type="label" for="illustrator" row="2" col="0"/>
 							<item type="value" for="illustrator" row="2" col="1" colspan="1"/>
-                                                        <item type="label" for="inker" row="2" col="2"/>
-                                                        <item type="value" for="inker" row="2" col="3" colspan="1"/>
+							<item type="label" for="inker" row="2" col="2"/>
+							<item type="value" for="inker" row="2" col="3" colspan="1"/>
 							<item type="label" for="colourist" row="3" col="0"/>
 							<item type="value" for="colourist" row="3" col="1" colspan="1"/>
-                                                        <item type="label" for="letterer" row="3" col="2"/>
-                                                        <item type="value" for="letterer" row="3" col="3" colspan="1"/>
+							<item type="label" for="letterer" row="3" col="2"/>
+							<item type="value" for="letterer" row="3" col="3" colspan="1"/>
 							<item type="label" for="publisher" row="4" col="0"/>
 							<item type="value" for="publisher" row="4" col="1" colspan="1"/>
-                                                        <item type="label" for="collection" row="4" col="2"/>
-                                                        <item type="value" for="collection" row="4" col="3" colspan="1"/>
+							<item type="label" for="collection" row="4" col="2"/>
+							<item type="value" for="collection" row="4" col="3" colspan="1"/>
  						</item>
 					</item>
 					<item type="line" expand="true">
@@ -314,36 +323,38 @@ name="GCcomics">
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
-				    <item type="line">
-    					<item type="table" rows="6" cols="4" expand="true">
-                            <item row="0" col="0" type="label" for="rating"/>
-                            <item row="0" col="1" type="value" for="rating" colspan="2"/>
-                            <item row="1" col="0" type="label" for="type" />
-                            <item row="0" col="3" type="value" for="signing" colspan="1"/>
-    						<item row="1" col="1" type="value" for="type"/>
-    						<item row="1" col="2" type="label" for="category"/>
-    						<item row="1" col="3" type="value" for="category"/>
-    						<item row="2" col="0" type="label" for="publishdate"/>
-    						<item row="2" col="1" type="value" for="publishdate"/>
-    						<item row="2" col="2" type="label" for="printdate"/>
-    						<item row="2" col="3" type="value" for="printdate"/>
-    						<item row="3" col="0" type="label" for="added"/>
-    						<item row="3" col="1" type="value" for="added"/>
-    						<item row="3" col="2" type="label" for="cost"/>
-    						<item row="3" col="3" type="value" for="cost"/>
-    						<item row="4" col="0" type="label" for="isbn"/>
-    						<item row="4" col="1" type="value" for="isbn"/>
-    						<item row="4" col="2" type="label" for="format"/>
-    						<item row="4" col="3" type="value" for="format"/>
-    						<item row="5" col="0" type="label" for="numberboards"/>
-    						<item row="5" col="1" type="value" for="numberboards"/>
-                            <item row="6" col="0" type="label" for="file"/>
-                            <item row="6" col="1" type="line" colspan="3">
-        						<item type="value" for="file" expand="true"/>
-    					       	<item type="launcher" for="file"/>
-    					    </item>
-                        </item>
-                    </item>
+					<item type="line">
+						<item type="table" rows="6" cols="4" expand="true">
+							<item row="0" col="0" type="label" for="rating"/>
+							<item row="0" col="1" type="value" for="rating"/>
+							<item row="0" col="2" type="label" for="ratingpress"/>
+							<item row="0" col="3" type="value" for="ratingpress"/>
+							<item row="1" col="0" type="label" for="type" />
+							<item row="1" col="1" type="value" for="type"/>
+							<item row="1" col="2" type="label" for="category"/>
+							<item row="1" col="3" type="value" for="category"/>
+							<item row="2" col="0" type="label" for="publishdate"/>
+							<item row="2" col="1" type="value" for="publishdate"/>
+							<item row="2" col="2" type="label" for="printdate"/>
+							<item row="2" col="3" type="value" for="printdate"/>
+							<item row="3" col="0" type="label" for="added"/>
+							<item row="3" col="1" type="value" for="added"/>
+							<item row="3" col="2" type="label" for="cost"/>
+							<item row="3" col="3" type="value" for="cost"/>
+							<item row="4" col="0" type="label" for="isbn"/>
+							<item row="4" col="1" type="value" for="isbn"/>
+							<item row="4" col="2" type="label" for="format"/>
+							<item row="4" col="3" type="value" for="format"/>
+							<item row="5" col="0" type="label" for="numberboards"/>
+							<item row="5" col="1" type="value" for="numberboards"/>
+							<item row="5" col="2" type="value" for="signing"/>
+							<item row="6" col="0" type="label" for="file"/>
+							<item row="6" col="1" type="line" colspan="3">
+								<item type="value" for="file" expand="true"/>
+								<item type="launcher" for="file"/>
+							</item>
+						</item>
+					</item>
 					<item type="line" expand="true">
 						<item type="label" for="comment"/>
 						<item type="value" for="comment" expand="true"/>
