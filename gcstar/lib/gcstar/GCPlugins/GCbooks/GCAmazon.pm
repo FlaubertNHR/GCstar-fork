@@ -188,12 +188,11 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isDetails} = 2;
             }
-            elsif ($tagname eq 'div' && $self->{isEdition} && $attr->{id} && $attr->{id} =~  m/averageCustomerReviews/)
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~  m/^averageCustomerReviews$/)
             {
                 $self->{isEdition} = 0;
-                $self->{isRating} = 0;
+                $self->{isRating} = 1;
                 $self->{isPublication} = 0;
-                # TODO : add rating for Amazon books
             }
             elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ m/globalStore/ )
             {
@@ -565,6 +564,12 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{curInfo}->{brand} = $origtext;
                 $self->{isBrand} = 0;
+            }
+            elsif ($self->{isRating})
+            {
+                $origtext =~ s/,/./;
+                $self->{curInfo}->{ratingpress} = $origtext * 2;
+                $self->{isRating} = 0;
             }
         }
     }
