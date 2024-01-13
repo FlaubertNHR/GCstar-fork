@@ -96,7 +96,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                         $self->{nextUrl} = pop @{$self->{nextUrlArray}};
                 }
             }
-            elsif ( $tagname eq "a" && $attr->{class} =~ m|easypiechart| )
+            elsif ( $tagname eq "a" && $attr->{class} && $attr->{class} =~ m|easypiechart| )
             {
                 $self->{notationDetected} = 1;
             }
@@ -397,7 +397,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         {
             if ($self->{rating})
             {
-                $self->{curInfo}->{rating} = $self->{rating};
+                $self->{curInfo}->{ratingpress} = $self->{rating};
                 $self->{rating} = undef;
             }
         }
