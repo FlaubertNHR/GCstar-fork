@@ -1503,7 +1503,7 @@ sub loadAllPlugins
                     $tmp =~ s/(.{50}).*/$1.../m;
                 }
                 $self->{$_}->set_text($tmp)
-                    if $self->{$_};
+                    if $tmp && $self->{$_};
             }
         }
         else
