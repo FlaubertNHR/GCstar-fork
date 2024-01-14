@@ -207,6 +207,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             my $mediaNumber = 0;
             if (ref $xml->{release}->{'medium-list'}->{medium} eq 'ARRAY')
             {
+                $self->{curInfo}->{format} = $xml->{release}->{'medium-list'}->{medium}[0]->{format}->{content};
                 for my $medium (@{$xml->{release}->{'medium-list'}->{medium}}) {
                     $mediaNumber++;
                     for my $track (@{$medium->{'track-list'}->{track}})
@@ -218,6 +219,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             }
             else
             {
+                $self->{curInfo}->{format} = $xml->{release}->{'medium-list'}->{medium}->{format}->{content};
                 push @tracks, @{$xml->{release}->{'medium-list'}->{medium}->{'track-list'}->{track}};
             };
             for my $track(@tracks)
