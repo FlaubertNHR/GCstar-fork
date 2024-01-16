@@ -35,6 +35,7 @@ use GCPlugins::GCbooks::GCBdphile;
     package GCPlugins::GCcomics::GCPluginBdphile;
 
     use base 'GCPlugins::GCbooks::GCPluginBdphile';
+    use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
 
     # new
     # Constructor.
@@ -47,9 +48,15 @@ use GCPlugins::GCbooks::GCBdphile;
 
         bless ($self, $class);
 
+        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
         $self->initParams;
 
         return $self;
+    }
+
+    sub getSearchFieldsArray
+    {
+        return ['series', 'title', 'writer', 'isbn'];
     }
 
     sub initParams

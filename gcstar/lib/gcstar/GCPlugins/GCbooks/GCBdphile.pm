@@ -3,7 +3,7 @@ package GCPlugins::GCbooks::GCBdphile;
 ###################################################
 #
 #  Copyright 2005-2007 Jonas
-#  Copyright 2016-2019 Kerenoc
+#  Copyright 2016-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -117,13 +117,21 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my $self = shift;
 
-        return ['title', $self->{seriesField}, $self->{authorField}, 'isbn', ];
+        return ['title', 'serie', 'authors', 'isbn', ];
     }
 
     # getNumberPasses
     # Used to set the number of search "passes" the plugin requires. This defaults to
     # a single pass, but for some sites 2 or more searches are required. See the GCTvdb
     # plugin for an example of such a site
+    # tests:
+    #    title:Pawnee => single one shot
+    #    serie:La Belette => multiple edition of one-shot
+    #    serie:Blanco => single serie
+    #    writer:Pellicer => single author/writer then only one-shots
+    #    writer:Lidwine => single author/writer then mix of one-shots and series
+    #    writer:Uderzo => multiple authors
+
     sub getNumberPasses
     {
         my $self = shift;
@@ -206,16 +214,18 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = $attr->{href} ;
         $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $self->{serie};
         #$self->{itemsList}[$self->{itemIdx}]->{cover} = "https://www.bdphile.info/static/images/media/cover/".substr($self->{itemsList}[$self->{itemIdx}]->{url},36,-1).".jpg" ;
-        if ($attr->{title})
+        my $title = $self->{titleAlbum};
+        $title = $attr->{title} if ($attr->{title});
+        if ($title)
         {
-            if ($attr->{title} =~ /^(\d+|INT|COF)\. (.*)/)
+            if ($title =~ /^(\d+|INT|COF)\. (.*)/)
             {
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $2;
                 $self->{itemsList}[$self->{itemIdx}]->{volume} = $1;
             }
             else
             {
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title} ;
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $title;
             }
         }
         else
@@ -236,6 +246,28 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
         $self->{inside}->{$tagname}++;
 
+        $self->{stopSearch} = 1 if ($tagname eq 'footer');
+        return if ($self->{stopSearch});
+        if (!$self->{started})
+        {
+            if ($tagname eq 'section' && $attr->{class} =~ m/details-section/)
+            {
+                $self->{started} = 1;
+                $self->{type} = 'album';
+            }
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} eq 'list_view')
+            {
+                $self->{started} = 1;
+                $self->{type} = 'serie';
+            }
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/wrapper padding/)
+            {
+                $self->{started} = 1;
+                $self->{type} = 'search';
+            }
+        }
+        return if ! $self->{started};
+
         if ($self->{parsingList})
         {
             # Your code for processing search results here
@@ -246,27 +278,39 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{itemsList}[0]->{url} = $self->{loadedUrl};
                 return;
             }
-            return if ($self->{stopSearch});
-
-            if ($tagname eq 'a')
+            elsif ($tagname eq 'link' && $attr->{rel} eq 'canonical' && $attr->{href} =~ m|/album/|)
             {
-                if (    ($self->{pass} > 0 && ( $attr->{href} =~ m|info/series/view| || $attr->{href} =~ m|info/author/view| ))
-                     || $attr->{href} =~ m;info/series/(bd|manga|comics);
-                     || $attr->{href} =~ m;info/album/(view|bd|manga|comics)/; )
+                # album after redirection 302 from serie
+                # exemple: author=Pellicer => serie=Le Charles de Gaulle)
+                $self->{url} = $attr->{href};
+                return;
+            }
+            elsif ($tagname eq 'a')
+            {
+                if (    ($self->{pass} eq 1 && ( $attr->{href} =~ m|/series/view| || $attr->{href} =~ m|/author/view| ))
+                     || ($attr->{href} =~ m;/(series|album)/(bd|manga|comics)/; )
+                     || ($attr->{href} =~ m;/album/view/; ) )
                 {
                     return if ($attr->{href} =~ m/series/ and $self->{pass} > 2);
-                    return if ($self->{pass} > 1 && $self->{isReeditions} eq 0);
+                    # return if ($self->{pass} > 1 && $self->{isReeditions} eq 0);
+                    (my $serie = $attr->{href}) =~ s/\/(bd|manga|comics)\/(\d+)\-?.*/\/view\/$2/;
+                    return if $self->{loadedUrl} eq $serie;
                     $attr->{href} =~ s|/$||;
+                    $attr->{href} =~ s|\#.*||;
                     return if $self->existsUrl($attr->{href});
                     $self->addSearchItem($attr);
                     $self->{lastPass} = 0 if (! ($attr->{href} =~ m;info/album;));
                 }
             }
-            elsif ($tagname eq 'h1')
+            elsif ($tagname eq 'h1' || $tagname eq 'h3')
             {
                 $self->{isSerie} = 1;
             }
-            elsif ($tagname eq 'h5' && $attr->{class} && $attr->{class} eq 'h-album')
+            elsif ($tagname eq 'h2' && $self->{serie} && ! $self->{titleAlbum})
+            {
+                $self->{isTitle} = 1;
+            }
+            elsif ($tagname eq 'h4' && $attr->{class} && $attr->{class} eq 'h-album')
             {
                 $self->{isTitle} = 1;
             }
@@ -294,7 +338,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            if (($tagname eq 'div') && ($attr->{id} eq "reeditions"))
+            if (($tagname eq 'div') && $attr->{id} && ($attr->{id} eq "reeditions"))
             {
                 $self->{isReeditions} = 1;
             }
@@ -304,11 +348,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     $self->{isSerie} = 1 ;
                 }
-                elsif ($tagname eq 'h2' && $self->{isTitle})
+                elsif ($tagname eq 'h2' && ! $self->{isTitle})
                 {
-                    $self->{isTitle} = 2 ;
+                    $self->{isTitle} = 1 ;
                 }
-                elsif (    $tagname eq 'div' && $attr->{id} eq 'album'
+                elsif (    $tagname eq 'div' && $attr->{id} && $attr->{id} eq 'album'
                         && $self->{curInfo}->{title} ne $self->{newTitle}
                         && $self->{curInfo}->{$self->{seriesField}} )
                 {
@@ -328,7 +372,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     $self->{isDescription} = 1;
                 }
-                elsif (($tagname eq 'div') && ($attr->{id} eq "book-picture"))
+                elsif (($tagname eq 'div') && $attr->{id} && ($attr->{id} eq "book-picture"))
                 {
                     $self->{isCover} = 1;
                 }
@@ -344,9 +388,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
                         if (! ($attr->{href} =~ m/http/));
                     $self->{isBackpic} = 0 ;
                 }
-                elsif ($tagname eq 'span' && $attr->{class} =~ m/language/)
+                elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/language/)
                 {
                     $self->{isSerie} = 2;
+                }
+                elsif ($tagname eq 'span' && $attr->{id} && $attr->{id} =~ m/rate/)
+                {
+                    $self->{isRating} = 1;
                 }
             }
         }
@@ -363,18 +411,17 @@ use GCPlugins::GCbooks::GCbooksCommon;
         if ($self->{parsingList})
         {
             # Your code for processing search results here
-            if (($self->{isTitle}) && ($tagname eq 'a'))
+            if ($self->{isTitle} && $tagname eq 'a')
             {
                 $self->{isTitle} = 0 ;
                 $self->{isPublication} = 1 ;
             }
-            elsif (($tagname eq 'footer') ||
-                   (($tagname eq 'script') && $self->{isReeditions}))
+            elsif ($tagname eq 'script' && $self->{isReeditions})
             {
                 $self->{stopSearch} = 1;
                 $self->{isReeditions} = 0;
             }
-            elsif (($tagname eq 'div') && $self->{isHiddenDiv})
+            elsif ($tagname eq 'div' && $self->{isHiddenDiv})
             {
                 $self->{isHiddenDiv} = 0;
             }
@@ -386,7 +433,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 if ($self->{isSerie} && ($tagname eq 'h1' || $tagname eq 'a'))
                 {
                     $self->{isSerie} = 0;
-                    $self->{isTitle} = 1;
                 }
                 elsif ($tagname eq 'h2' && $self->{isTitle})
                 {
@@ -432,6 +478,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $origtext) = @_;
 
         $origtext =~ s/^[\s\n]+//;
+        $origtext =~ s/\t*$//;
         return if $origtext eq '';
 
         if ($self->{parsingList})
@@ -442,6 +489,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 if ($origtext =~ m/La série/)
                 {
                     $self->{itemIdx}--;
+                    return;
+                }
+                elsif ($origtext eq 'Bibliographie' && $self->{searchField} eq $self->{authorField})
+                {
+                    # example : author=Pellicer
+                    $self->{isTitle} = 0;
                     return;
                 }
                 elsif ($origtext =~ /(.*)\s(\d+)\.\s(.*)/)
@@ -478,13 +531,32 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isSerie})
             {
-                $self->{serie} = $origtext
-                   if (!($origtext =~ m/votre recherche/) && ! $self->{serie});
-                $self->{isSerie} = 0;
+                if ($origtext =~ m/(Vous ne trouvez pas|Séries proches)/)
+                {
+                    $self->{stopSearch} = 1;
+                }
+                elsif (!($origtext =~ m/votre recherche/) && ! $self->{serie})
+                {
+                    $self->{serie} = $origtext;
+                }
+                else
+                {
+                    if ($origtext eq '(one-shot)')
+                    {
+                        $self->{titleAlbum} = $self->{serie};
+                        $self->{$self->{seriesField}} = 'One-shot';
+                    }
+                    $self->{isSerie} = 0;
+                }
             }
             elsif ($self->{isPublication})
             {
                 return if ($self->{itemIdx} < 0);
+                if ($origtext =~ /(\d+)\.(.*)/)
+                {
+                    $self->{itemsList}[$self->{itemIdx}]->{title} = substr($origtext, 2);
+                    $self->{itemsList}[$self->{itemIdx}]->{volume} = substr($origtext, 2);
+                }
                 $self->{itemsList}[$self->{itemIdx}]->{publication} = substr($origtext, 2);
                 $self->{isPublication} = 0;
             }
@@ -492,6 +564,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 # too many results, search for series instead of albums
                 $self->{nextUrl} = 'https://www.bdphile.info/search/series/?q='.$self->{searchWord};
+            }
+            elsif ($self->{isReeditions} && $origtext =~ m/Séries proches/)
+            {
+                $self->{isReeditions} = 0;
+                $self->{stopSearch} = 1;
             }
         }
         else
@@ -506,17 +583,17 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     $self->{curInfo}->{$self->{seriesField}} .= $origtext." " if ($origtext !~ m/\(\s*one-shot\s*\)/);
                 }
-                elsif ($self->{isTitle})
+                elsif ($self->{isTitle} && ! $self->{curInfo}->{title})
                 {
                     if ($origtext =~ m/^(Synopsis|Détails|BD)$/)
                     {
                         # one-shot
                         $self->{isTitle} = 0;
                         $self->{curInfo}->{title} = $self->{curInfo}->{$self->{seriesField}};
-                        $self->{curInfo}->{$self->{seriesField}} = '';
+                        $self->{curInfo}->{$self->{seriesField}} = 'One-shot' if ($self->{searchType} eq 'books');
+                        $self->{curInfo}->{title} = "One-shot" if ($self->{searchType} eq 'comics');
                         $self->{curInfo}->{volume} = 0;
                         $self->{curInfo}->{$self->{descriptionField}} = "One-shot\n\n";
-                        return;
                     }
                     $self->{curInfo}->{title} = $origtext;
                     if ($self->{curInfo}->{$self->{seriesField}} ne "")
@@ -604,12 +681,16 @@ use GCPlugins::GCbooks::GCbooksCommon;
                         $self->{curInfo}->{isbn} = $origtext;
                     }
                 }
+                elsif ($self->{isRating})
+                {
+                    $self->{curInfo}->{ratingpress} = 2 * $origtext if $origtext =~ m/[0-9,]+/;
+                    $self->{isRating} = 0;
+                }
                 elsif (($self->{isDescription}) && ($origtext ne "Synopsis"))
                 {
                     $self->{curInfo}->{$self->{descriptionField}} .= $origtext."\n";
                 }
-                $self->{curInfo}->{web} = $self->{itemsList}[$self->{wantedIdx}]->{url};
-
+                #$self->{curInfo}->{web} = $self->{itemsList}[$self->{wantedIdx}]->{url};
             }
         }
     }
@@ -678,9 +759,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{author} = "";
         $self->{stopSearch} = 0;
         $self->{serie} = "";
+        $self->{titleAlbum} = "";
+        $self->{started} = 0;
 
         $self->{lastPass} = 1 if ($self->{parsingList});
-
         return $html;
     }
 }
