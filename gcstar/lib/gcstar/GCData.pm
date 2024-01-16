@@ -305,7 +305,7 @@ use strict;
                 if $panel->{$field};
         }
 
-        $panel->dataChanged;
+        $panel->dataChanged($info);
         $GCGraphicComponent::somethingChanged = 0;
     }
 
@@ -331,14 +331,16 @@ use strict;
             if (! $number || $number == -1)
             {
                 $number = 0;
-                $noUpdate = 1;
+                $noUpdate = 0;
             }
             # We want a selection if user clicked on the same one
             $withSelect = 1;
         }
         my ($selectedHasChanged, $filtered) = (0, 0);
 
-        if ($withSelect && (!$noUpdate) && $self->{currentItem} && ($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
+        $self->{currentItem} = $number
+                if !$multipleMode;
+        if ($withSelect && (!$noUpdate) && defined $self->{currentItem} && ($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
         {
             ($selectedHasChanged, $filtered) = $self->updateSelectedItemInfoFromPanel($withSelect);
         }

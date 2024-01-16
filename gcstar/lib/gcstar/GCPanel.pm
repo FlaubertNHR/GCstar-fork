@@ -408,7 +408,7 @@ use strict;
         }
         else
         {
-            $self->$name($self->formatLabel($label->{format}));
+            $self->$name($self->formatLabel($label->{format}, $info));
             # We store here the value so it could be used by caller if needed
             # The user is GCData::updateSelectedItemInfoFromPanel
             $info->{$name} = $self->$name if defined $info;
