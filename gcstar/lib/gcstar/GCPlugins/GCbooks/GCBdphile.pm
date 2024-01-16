@@ -595,7 +595,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
                         $self->{curInfo}->{volume} = 0;
                         $self->{curInfo}->{$self->{descriptionField}} = "One-shot\n\n";
                     }
-                    $self->{curInfo}->{title} = $origtext;
+                    else
+                    {
+                        $self->{curInfo}->{title} = $origtext;
+                    }
                     if ($self->{curInfo}->{$self->{seriesField}} ne "")
                     {
                         $self->{curInfo}->{volume} = $1 if ($origtext =~ /Tome *([\d]*)/i);
