@@ -1270,8 +1270,8 @@ use Gtk3;
                     push @picFields, $field;
                     next;
                 }
-                #next if ($field eq $cover);
-                if (($self->{model}->{fieldsInfo}->{$field}->{imported} ne 'true')
+                if (  ($self->{model}->{fieldsInfo}->{$field}->{imported}
+                    && $self->{model}->{fieldsInfo}->{$field}->{imported} ne 'true')
                  || (! $info->{$field})
                  || ($info->{$field} eq $ignore)
                  || ($info->{$field} eq ''))
