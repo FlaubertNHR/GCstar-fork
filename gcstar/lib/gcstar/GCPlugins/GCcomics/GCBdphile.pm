@@ -30,16 +30,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 use GCPlugins::GCbooks::GCBdphile;
 
 {
-    # Replace SiteTemplate with your exporter name
-    # It must be the same name as the one used for file and main package name
     package GCPlugins::GCcomics::GCPluginBdphile;
 
     use base 'GCPlugins::GCbooks::GCPluginBdphile';
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
 
-    # new
-    # Constructor.
-    # Returns object reference.
     sub new
     {
         my $proto = shift;
@@ -63,12 +58,6 @@ use GCPlugins::GCbooks::GCBdphile;
     {
         my $self = shift;
 
-        # This member should be initialized as a reference
-        # to a hash. Each keys is a field that could be
-        # in results with value 1 or 0 if it is returned
-        # or not. For the list of keys, check the model file
-        # (.gcm) and search for tags <field> in
-        # /collection/options/fields/results
         $self->{hasField} = {
             series => 1,
             title => 1,

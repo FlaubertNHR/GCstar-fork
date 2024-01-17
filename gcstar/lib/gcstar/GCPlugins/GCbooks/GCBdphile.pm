@@ -29,8 +29,6 @@ use utf8;
 use GCPlugins::GCbooks::GCbooksCommon;
 
 {
-    # Replace SiteTemplate with your exporter name
-    # It must be the same name as the one used for file and main package name
     package GCPlugins::GCbooks::GCPluginBdphile;
 
     use base 'GCPlugins::GCbooks::GCbooksPluginsBase';
@@ -39,10 +37,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     use GCUtils;
 
-    # getSearchUrl
-    # Used to get the URL that to be used to perform searches.
-    # $word is the query
-    # Returns the full URL.
     sub getSearchUrl
     {
         my ($self, $word) = @_;
@@ -67,11 +61,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
     }
 
-    # getItemUrl
-    # Used to get the full URL of an item page.
-    # Useful when url on results pages are relative.
-    # $url is the URL as found with a search.
-    # Returns the absolute URL.
     sub getItemUrl
     {
         my ($self, $url) = @_;
@@ -79,9 +68,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return $url;
     }
 
-    # getCharset
-    # Used to convert charset in web pages.
-    # Returns the charset as specified in pages.
     sub getCharset
     {
         my $self = shift;
@@ -89,25 +75,16 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return "ISO-8859-1";
     }
 
-    # getName
-    # Used to display plugin name in GUI.
-    # Returns the plugin name.
     sub getName
     {
         return "Bdphile";
     }
 
-    # getAuthor
-    # Used to display the plugin author in GUI.
-    # Returns the plugin author name.
     sub getAuthor
     {
         return 'Jonas - Kerenoc';
     }
 
-    # getLang
-    # Used to fill in plugin list with user language plugins
-    # Return the language used for this site (2 letters code).
     sub getLang
     {
         return 'FR';
@@ -121,9 +98,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
     }
 
     # getNumberPasses
-    # Used to set the number of search "passes" the plugin requires. This defaults to
-    # a single pass, but for some sites 2 or more searches are required. See the GCTvdb
-    # plugin for an example of such a site
     # tests:
     #    title:Pawnee => single one shot
     #    serie:La Belette => multiple edition of one-shot
@@ -172,35 +146,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
     }
 
-    # changeUrl
-    # Can be used to change URL if item URL and the one used to
-    # extract information are different.
-    # Return the modified URL.
     sub changeUrl
     {
         my ($self, $url) = @_;
 
         return $url;
     }
-
-    # In processing functions below, self->{parsingList} can be used.
-    # If true, we are processing a search results page
-    # If false, we are processing a item information page.
-
-    # $self->{inside}->{tagname} (with correct value for tagname) can be used to test
-    # if we are in the corresponding tag.
-
-    # You have a counter $self->{itemIdx} that have to be used when processing search results.
-    # It is your responsability to increment it!
-
-    # When processing search results, you have to fill the available fields for results
-    #
-    #  $self->{itemsList}[$self->{movieIdx}]->{field_name}
-    #
-    # When processing a movie page, you need to fill the fields (if available)
-    # in $self->{curInfo}.
-    #
-    #  $self->{curInfo}->{field_name}
 
     sub addSearchItem
     {
@@ -213,7 +164,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href} ;
         $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = $attr->{href} ;
         $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $self->{serie};
-        #$self->{itemsList}[$self->{itemIdx}]->{cover} = "https://www.bdphile.info/static/images/media/cover/".substr($self->{itemsList}[$self->{itemIdx}]->{url},36,-1).".jpg" ;
         my $title = $self->{titleAlbum};
         $title = $attr->{title} if ($attr->{title});
         if ($title)
@@ -234,13 +184,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
     }
 
-    # start
-    # Called each time a new HTML tag begins.
-    # $tagname is the tag name.
-    # $attr is reference to an associative array of tag attributes.
-    # $attrseq is an array reference containing all the attributes name.
-    # $origtext is the tag text as found in source file
-    # Returns nothing
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
@@ -270,20 +213,17 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            # Your code for processing search results here
             if ($self->{loadedUrl} =~ m|/album/| && ! ($self->{loadedUrl} =~ m|info/search|))
             {
                 # album : end of search
                 $self->{itemIdx} = 0;
                 $self->{itemsList}[0]->{url} = $self->{loadedUrl};
-                return;
             }
             elsif ($tagname eq 'link' && $attr->{rel} eq 'canonical' && $attr->{href} =~ m|/album/|)
             {
                 # album after redirection 302 from serie
                 # exemple: author=Pellicer => serie=Le Charles de Gaulle)
                 $self->{url} = $attr->{href};
-                return;
             }
             elsif ($tagname eq 'a')
             {
@@ -292,7 +232,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                      || ($attr->{href} =~ m;/album/view/; ) )
                 {
                     return if ($attr->{href} =~ m/series/ and $self->{pass} > 2);
-                    # return if ($self->{pass} > 1 && $self->{isReeditions} eq 0);
                     (my $serie = $attr->{href}) =~ s/\/(bd|manga|comics)\/(\d+)\-?.*/\/view\/$2/;
                     return if $self->{loadedUrl} eq $serie;
                     $attr->{href} =~ s|/$||;
@@ -400,9 +339,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
     }
 
-    # end
-    # Called each time a HTML tag ends.
-    # $tagname is the tag name.
     sub end
     {
         my ($self, $tagname) = @_;
@@ -410,7 +346,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            # Your code for processing search results here
             if ($self->{isTitle} && $tagname eq 'a')
             {
                 $self->{isTitle} = 0 ;
@@ -470,32 +405,27 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
     }
 
-    # text
-    # Called each time some plain text (between tags) is processed.
-    # $origtext is the read text.
     sub text
     {
         my ($self, $origtext) = @_;
 
+        # Enleve les blancs en debut et fin de chaine
         $origtext =~ s/^[\s\n]+//;
-        $origtext =~ s/\t*$//;
+        $origtext =~ s/[\s\t]+$//;
         return if $origtext eq '';
 
         if ($self->{parsingList})
         {
-            # Your code for processing search results here
             if ($self->{isTitle})
             {
                 if ($origtext =~ m/La série/)
                 {
                     $self->{itemIdx}--;
-                    return;
                 }
                 elsif ($origtext eq 'Bibliographie' && $self->{searchField} eq $self->{authorField})
                 {
                     # example : author=Pellicer
                     $self->{isTitle} = 0;
-                    return;
                 }
                 elsif ($origtext =~ /(.*)\s(\d+)\.\s(.*)/)
                 {
@@ -506,7 +436,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 if ($origtext =~ /(\d+)\.\s(.*)/)
                 {
                     $self->{itemsList}[$self->{itemIdx}]->{title} = $2;
-                    #$self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $1 if $1;
                     $self->{itemsList}[$self->{itemIdx}]->{volume} = $1;
                 }
                 elsif ($origtext =~ /(.*)\s\((.*)\)\s(.*)/)
@@ -575,10 +504,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if ($self->{isReeditions} == 0)
             {
-                # Enleve les blancs en debut de chaine
-                $origtext =~ s/^\s+//;
-                $origtext =~ s/[\s\t]+$//;
-
                 if ($self->{isSerie} eq 1)
                 {
                     $self->{curInfo}->{$self->{seriesField}} .= $origtext." " if ($origtext !~ m/\(\s*one-shot\s*\)/);
@@ -693,14 +618,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     $self->{curInfo}->{$self->{descriptionField}} .= $origtext."\n";
                 }
-                #$self->{curInfo}->{web} = $self->{itemsList}[$self->{wantedIdx}]->{url};
             }
         }
     }
 
-    # new
-    # Constructor.
-    # Returns object reference.
     sub new
     {
         my $proto = shift;
@@ -718,12 +639,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my $self = shift;
 
-        # This member should be initialized as a reference
-        # to a hash. Each keys is a field that could be
-        # in results with value 1 or 0 if it is returned
-        # or not. For the list of keys, check the model file
-        # (.gcm) and search for tags <field> in
-        # /collection/options/fields/results
         $self->{hasField} = {
             serie => 1,
             title => 1,
@@ -747,10 +662,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         @{$self->{curInfo}{authors}} = ();
     }
 
-    # preProcess
-    # Called before each page is processed. You can use it to do some substitutions.
-    # $html is the page content.
-    # Returns modified version of page content.
     sub preProcess
     {
         my ($self, $html) = @_;
