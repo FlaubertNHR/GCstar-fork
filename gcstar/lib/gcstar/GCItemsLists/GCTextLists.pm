@@ -868,6 +868,7 @@ use Gtk3;
                     # and a grouping field is set.
                     # Remove trailing 0
                     $value =~ s/\.[0-9]*?0+$//;
+                    $value = '' if ($value eq 0);
                     $cell->set_property('text', $value);
                 }, $col);
             }
@@ -2113,6 +2114,7 @@ use Gtk3;
                     $model->set($iter, @data);
                 });
             }
+            $self->refreshGroups;
         }
         else
         {
