@@ -142,6 +142,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{seriesField} => 1,
                 title  => 1,
                 volume => 1,
+                $self->{publicationField} => 1,
             };
         }
     }
@@ -433,7 +434,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $1;
                     $self->{itemsList}[$self->{itemIdx}]->{volume} = $1;
                 }
-                if ($origtext =~ /(\d+)\.\s(.*)/)
+                elsif ($origtext =~ /(\d+)\.\s(.*)/)
                 {
                     $self->{itemsList}[$self->{itemIdx}]->{title} = $2;
                     $self->{itemsList}[$self->{itemIdx}]->{volume} = $1;
@@ -454,7 +455,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
                        if $self->{itemsList}[$self->{itemIdx}]->{url} =~ m,/series/,;
                 }
                 $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $self->{serie}
-                    if ($self->{serie} && ! $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} );
+                    if ($self->{itemIdx} ne -1 && $self->{serie}
+                        && ! $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} );
                 $self->{isTitle} = 0;
                 $self->{isPublication} = 1;
             }
@@ -486,7 +488,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     $self->{itemsList}[$self->{itemIdx}]->{title} = substr($origtext, 2);
                     $self->{itemsList}[$self->{itemIdx}]->{volume} = substr($origtext, 2);
                 }
-                $self->{itemsList}[$self->{itemIdx}]->{publication} = substr($origtext, 2);
+                $self->{itemsList}[$self->{itemIdx}]->{$self->{publicationField}} = substr($origtext, 2);
                 $self->{isPublication} = 0;
             }
             elsif ($origtext =~ m/affiner pour afficher/i || $origtext =~ m/Aucun r.*sultat/i )
