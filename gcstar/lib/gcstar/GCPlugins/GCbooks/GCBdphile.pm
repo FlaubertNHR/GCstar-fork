@@ -350,7 +350,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             if ($self->{isTitle} && $tagname eq 'a')
             {
                 $self->{isTitle} = 0 ;
-                $self->{isPublication} = 1 ;
             }
             elsif ($tagname eq 'script' && $self->{isReeditions})
             {
@@ -430,20 +429,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 elsif ($origtext =~ /(.*)\s(\d+)\.\s(.*)/)
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{title} = $2;
+                    $self->{itemsList}[$self->{itemIdx}]->{title} = $3;
                     $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $1;
-                    $self->{itemsList}[$self->{itemIdx}]->{volume} = $1;
+                    $self->{itemsList}[$self->{itemIdx}]->{volume} = $2;
                 }
                 elsif ($origtext =~ /(\d+)\.\s(.*)/)
                 {
                     $self->{itemsList}[$self->{itemIdx}]->{title} = $2;
                     $self->{itemsList}[$self->{itemIdx}]->{volume} = $1;
-                }
-                elsif ($origtext =~ /(.*)\s\((.*)\)\s(.*)/)
-                {
-                    $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $1 ;
-                    $self->{itemsList}[$self->{itemIdx}]->{extra} = $2 ;
-                    $self->{itemsList}[$self->{itemIdx}]->{title} = $3 ;
                 }
                 else
                 {
@@ -451,6 +444,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
                        if $self->{itemsList}[$self->{itemIdx}]->{url} =~ m,/author/,;
                     $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext
                        if $self->{itemsList}[$self->{itemIdx}]->{url} =~ m,/album/,;
+                    $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $1
+                        if $origtext =~ /(.*)\s(INT|COF)\.\s/;
                     $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $origtext
                        if $self->{itemsList}[$self->{itemIdx}]->{url} =~ m,/series/,;
                 }
@@ -458,7 +453,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     if ($self->{itemIdx} ne -1 && $self->{serie}
                         && ! $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} );
                 $self->{isTitle} = 0;
-                $self->{isPublication} = 1;
+                $self->{isPublication} = 1 if $self->{type} eq 'search' && $self->{searchField} eq 'title';
             }
             elsif ($self->{isSerie})
             {
@@ -483,12 +478,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($self->{isPublication})
             {
                 return if ($self->{itemIdx} < 0);
+                $origtext =~ s/^- *//;
+                return if ! $origtext;
                 if ($origtext =~ /(\d+)\.(.*)/)
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{title} = substr($origtext, 2);
-                    $self->{itemsList}[$self->{itemIdx}]->{volume} = substr($origtext, 2);
+                    $self->{itemsList}[$self->{itemIdx}]->{title} = $2;
+                    $self->{itemsList}[$self->{itemIdx}]->{volume} = $1;
                 }
-                $self->{itemsList}[$self->{itemIdx}]->{$self->{publicationField}} = substr($origtext, 2);
+                $self->{itemsList}[$self->{itemIdx}]->{$self->{publicationField}} = $origtext;
                 $self->{isPublication} = 0;
             }
             elsif ($origtext =~ m/affiner pour afficher/i || $origtext =~ m/Aucun r.*sultat/i )
@@ -500,6 +497,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isReeditions} = 0;
                 $self->{stopSearch} = 1;
+            }
+            elsif ($origtext =~ m/Publié (le|en)/)
+            {
+                $self->{isPublication} = 1;
             }
         }
         else
@@ -530,6 +531,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     {
                         $self->{curInfo}->{volume} = $1 if ($origtext =~ /Tome *([\d]*)/i);
                         $self->{curInfo}->{title} = $2 if ($origtext =~ /Tome *([\d]*) *: *(.*)/i);
+                        if ($origtext =~ /^([\d]+)\. *(.*)/i)
+                        {
+                            $self->{curInfo}->{volume} = $1;
+                            $self->{curInfo}->{title} = $2;
+                        }
                     }
                     $self->{newTitle} = $self->{curInfo}->{title};
                 }
