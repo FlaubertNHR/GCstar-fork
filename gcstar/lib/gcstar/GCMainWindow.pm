@@ -1310,7 +1310,7 @@ use Gtk3;
             $self->{items}->updateSelectedItemInfoFromPanel(1);
             $self->{itemsView}->showCurrent;
         }
-        $self->{panel}->dataChanged;
+        $self->{panel}->dataChanged($info);
     }
 
     sub downloadPicture
