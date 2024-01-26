@@ -28,7 +28,7 @@ use utf8;
 
 {
     package GCPluginParser;
-    
+
     use base qw(HTML::Parser);
     use LWP::Simple qw($ua);
     use LWP::Protocol::https;
@@ -71,11 +71,10 @@ use utf8;
     sub load
     {
         my $self = shift;
-        
+
         $self->checkProxy;
         $self->checkCookieJar;
-        $self->checkCacheWeb;
-         
+
         # reset list if in a new pass for multi-pass plugin
         if (! $self->{nextUrl} || $self->{pass} ne $self->{oldPass})
         {
@@ -84,12 +83,11 @@ use utf8;
             $self->{itemsList} = ();
         }
         $self->{oldPass} = $self->{pass};
-        
-        #my $word = uri_escape_utf8($self->{title});
+
         my $title2 = encode($self->getSearchCharset, $self->{title});
         my $word = uri_escape($title2);
         $word =~ s/%20/+/g;
-        
+
         # loop while a nextUrl is provided (multi-pass plugin)
         my $loop = 1;
         while ($loop)
@@ -98,7 +96,7 @@ use utf8;
             my $html;
             my $nextUrl;
             $loop = 0;
-            # For multi-pass plugins, the plugin will have set the url to load for
+            # for multi-pass plugins, the plugin will have set the url to load for
             # the next pass as nextUrl. If this doesn't exist, we're either on the
             # first pass, or only using a one-pass plugin, so call getSearchUrl
             # to find the url to retrieve
@@ -110,7 +108,7 @@ use utf8;
             {
                 $html = $self->loadPage($self->getSearchUrl($word));
             }
-            
+
             return if (length $html eq 0);
             $self->{parsingList} = 1;
             $html = $self->preProcess($html);
@@ -131,27 +129,25 @@ use utf8;
                     if ! GCUtils::inArrayTest($_, @noConversion);
             }
         }
-
     }
-    
+
     sub loadPage
     {
         my ($self, $url, $post, $noSave) = @_;
-        
-        # local: dummy URL when URL for item is unnecessary
+
+        # local: dummy URL when URL for item is unnecessary (see Brickset or UPCitemDB)
         return $url if ($url =~ m|^local://|);
-        
+
         $self->{loadedUrl} = $url if ! $noSave;
         return GCUtils::downloadFile($url, undef, $self, $post, $noSave);
-        
     }
-    
+
     sub capWord
     {
         my ($self, $msg) = @_;
-        
+
         use locale;
-        
+
         (my $newmsg = lc $msg) =~ s/(\s|,|^)(\w)(\w)(\w*?)/$1\U$2\E$3$4/gi;
         return $newmsg;
     }
@@ -164,7 +160,7 @@ use utf8;
     sub getSearchFields
     {
         my ($self, $model) = @_;
-        
+
         my $result = '';
         $result .= $model->getDisplayedLabel($_).', ' foreach (@{$self->getSearchFieldsArray});
         $result =~ s/, $//;
@@ -174,7 +170,7 @@ use utf8;
     sub hasField
     {
         my ($self, $field) = @_;
-    
+
         return $self->{hasField}->{$field};
     }
 
@@ -187,52 +183,52 @@ use utf8;
     sub getCharset
     {
         my $self = shift;
-    
+
         return "ISO-8859-1";
     }
-    
+
     # Character set for encoding search term, can sometimes be different
     # to the page encoding, but we default to the same as the page set
     sub getSearchCharset
     {
         my $self = shift;
-    
+
         return getCharset;
     }
-    
+
     # For some plugins, we need extra checks to determine if urls match
     # the language the plugin is written for. This allows us to correctly determine
     # if a drag and dropped url is handled by a particular plugin. If these
-    # checks are necessary, return 1, and make sure plugin handles the 
+    # checks are necessary, return 1, and make sure plugin handles the
     # the testURL function correctly
     sub needsLanguageTest
     {
         return 0;
-    }   
-    
-    # Used to test if a given url is handled by the plugin. Only required if 
+    }
+
+    # Used to test if a given url is handled by the plugin. Only required if
     # needsLanguageTest is true.
     sub testURL
     {
         my ($self, $url) = @_;
         return 1
     }
-    
+
     # Determines whether plugin should be the default plugins gcstar uses.
     # Plugins with this attribute set will appear first in plugin list,
-    # and will be highlighted with a star icon. A returned value of 1 
+    # and will be highlighted with a star icon. A returned value of 1
     # means the plugin is preferred if it's language matches the user's language,
     # a returned value of 2 mean's it's preferred regardless of the language.
     sub isPreferred
     {
         return 0;
     }
-    
+
     sub getPreferred
     {
         return isPreferred;
     }
-    
+
     sub getNotConverted
     {
         my $self = shift;
@@ -274,7 +270,7 @@ use utf8;
         }
         return $result;
     }
-    
+
     sub getItemInfo
     {
         my $self = shift;
@@ -287,9 +283,10 @@ use utf8;
         $self->{curInfo} = {};
         $self->loadUrl($url);
 
-        # multi-pass plugins that requires multiple web page to get all info on a single collection item
+        # use {nextUrl} for multi-pass plugins that requires multiple web page to get all info for a single item
+        # the information is cumulative in {curInfo}
         # for example : Allmovie (tabs to get casting), Allocine (idem)
-        # the plugin can set {nextUrl} to fetch next web page, the information is cumulative in {curInfo}
+
         while ($self->{curInfo}->{nextUrl})
         {
             my $nextUrl = $self->{curInfo}->{nextUrl};
@@ -298,7 +295,7 @@ use utf8;
         }
         return $self->{curInfo};
     }
-    
+
     sub existsUrl()
     {
        my ($self, $url) = @_;
@@ -308,25 +305,24 @@ use utf8;
        }
        return 0;
     }
-    
+
     sub changeUrl
     {
         my ($self, $url) = @_;
 
         return $url;
     }
-    
+
     sub loadUrl
     {
         my ($self, $url) = @_;
         $self->checkProxy;
         $self->checkCookieJar;
-        $self->checkCacheWeb;
+
         my $realUrl = $self->changeUrl($url);
         my $html = $self->loadPage($realUrl);
         $self->{parsingList} = 0;
-        #$html = $self->convertCharset($html);
-        
+
         return undef if (length $html eq 0);
         $html = $self->preProcess($html);
         decode_entities($html)
@@ -358,7 +354,7 @@ use utf8;
         {
                 $self->{curInfo}->{$self->{urlField}} .= $label.$self->getName;
         }
-        
+
         return $self->{curInfo};
     }
 
@@ -367,18 +363,18 @@ use utf8;
         my ($self, $proxy) = @_;
         if ($proxy =~ m/^#/)
         {
-            $self->{proxy} = '' 
+            $self->{proxy} = ''
         } else {
             $self->{proxy} = $proxy;
-        }      
+        }
     }
-    
+
     sub checkProxy
     {
         my $self = shift;
         $ua->proxy(['http','https'], $self->{proxy});
     }
-    
+
     sub setCookieJar
     {
         my ($self, $cookieJar) = @_;
@@ -399,25 +395,18 @@ use utf8;
         $self->{cacheWeb} = $cacheWeb;
     }
 
-    sub checkCacheWeb
-    {
-        my $self = shift;
-        
-    }
-
     # Used to set the number of passes the plugin requires
     sub getNumberPasses
     {
         # Most plugins only need to search once, so default to one pass
         return 1;
     }
-    
+
     # Returns undef if it doesn't support search using barcode scanner
     sub getEanField
     {
         return undef;
     }
-    
 }
 
 1;
