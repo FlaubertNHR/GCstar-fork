@@ -338,8 +338,6 @@ use strict;
         }
         my ($selectedHasChanged, $filtered) = (0, 0);
 
-        $self->{currentItem} = $number
-                if !$multipleMode;
         if ($withSelect && (!$noUpdate) && defined $self->{currentItem} && ($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
         {
             ($selectedHasChanged, $filtered) = $self->updateSelectedItemInfoFromPanel($withSelect);
@@ -558,31 +556,31 @@ use strict;
         }
         if (defined $self->{itemArray}->[$idx]->{tags})
         {
-	        if (ref $self->{itemArray}->[$idx]->{tags} ne "ARRAY" )
-	        {
-	            my @ar2 = ( $self->{itemArray}->[$idx]->{tags} );
-	            my @ar3 = ( \@ar2 );
-	            $self->{itemArray}->[$idx]->{tags} = \@ar3;
-	        }
-	        foreach my $tag (@{$self->{itemArray}->[$idx]->{tags}})
-	        {
-	            if ((@{$tag})[0] ne '')
-	            {
-	                if ((@{$info->{tags}})[0]->[0] eq '')
-	                {
-	                    (@{$info->{tags}})[0]->[0] = (@{$tag})[0] if (@{$tag})[0] ne '';
-	                }
-	                else
-	                {
-	                    my $tagExists = 0;
-	                    foreach my $infoTag (@{$info->{tags}})
-	                    {
-	                        $tagExists = 1 if ((@{$tag})[0] eq (@{$infoTag})[0]);
-	                    }
-	                    push @{$info->{tags}}, $tag if (! $tagExists);
-	                }
-	            }
-	        }
+            if (ref $self->{itemArray}->[$idx]->{tags} ne "ARRAY" )
+            {
+                my @ar2 = ( $self->{itemArray}->[$idx]->{tags} );
+                my @ar3 = ( \@ar2 );
+                $self->{itemArray}->[$idx]->{tags} = \@ar3;
+            }
+            foreach my $tag (@{$self->{itemArray}->[$idx]->{tags}})
+            {
+                if ((@{$tag})[0] ne '')
+                {
+                    if ((@{$info->{tags}})[0]->[0] eq '')
+                    {
+                        (@{$info->{tags}})[0]->[0] = (@{$tag})[0] if (@{$tag})[0] ne '';
+                    }
+                    else
+                    {
+                        my $tagExists = 0;
+                        foreach my $infoTag (@{$info->{tags}})
+                        {
+                            $tagExists = 1 if ((@{$tag})[0] eq (@{$infoTag})[0]);
+                        }
+                        push @{$info->{tags}}, $tag if (! $tagExists);
+                    }
+                }
+            }
         }
         undef $info->{tags} if ((@{$info->{tags}})[0]->[0] eq '');
         for my $field (@{$self->{model}->{fieldsNames}})
