@@ -40,6 +40,7 @@ use GCPlugins::GCPluginsBase;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
+        $self->initFieldNames();
         return $self;
     }
     
@@ -60,6 +61,26 @@ use GCPlugins::GCPluginsBase;
             $self->{curInfo}->{original} = '';
         }
         return $self->{curInfo};
+    }
+
+    sub initFieldNames
+    {
+        my $self = shift;
+
+        $self->{searchType} = 'tvepisodes';
+
+        # some plugins are used for books, gadgets and comics that use different names for some fields
+        $self->{titleField}       = 'name';
+        $self->{seriesField}      = 'series';
+        $self->{coverField}       = 'image';
+        $self->{illustratorField} = 'illustrator';
+        $self->{colouristField}   = 'colourist';
+        $self->{lettererField}    = 'letterer';
+        $self->{publisherField}   = 'publisher';
+        $self->{publicationField} = 'publishdate';
+        $self->{authorField}      = 'writer';
+        $self->{descriptionField} = 'synopsis';
+        $self->{nbpagesField}     = 'numberboards';
     }
     
 }
