@@ -44,8 +44,14 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
     {
         my ($self, $page) = @_;
 
+        if ($page =~ /^local:/)
+        {
+            # add episode info to serie info
+            $self->{curInfo} = { %{$self->{data}}, %{$self->{itemsList}[$self->{wantedIdx}]} };
+            return;
+        }
+
         my $json = decode_json($page);
-print "\nDBG ================== Themoviedb parse ".$self->{pass}." ".$self->{loadedUrl};
         if ($self->{parsingList} && $self->{pass} eq 1)
         {
             foreach my $item ( @{$json->{results}} )
@@ -108,30 +114,48 @@ print "\nDBG ================== Themoviedb parse ".$self->{pass}." ".$self->{loa
         }
         elsif ($self->{parsingList} && $self->{pass} eq 3)
         {
-            foreach my $item ( @{$json->{episodes}} )
+            foreach my $crew ( @{$json->{crew}} )
             {
-                $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{name} = $item->{name};
-                $self->{itemsList}[$self->{itemIdx}]->{series} = $self->{data}->{name};
-                $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
-                $item->{air_date} =~ s/-/\//g;
-                $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $item->{air_date};
-                $self->{itemsList}[$self->{itemIdx}]->{season} = $item->{season_number};
-                $self->{itemsList}[$self->{itemIdx}]->{episode} = $item->{episode_number};
-                $self->{itemsList}[$self->{itemIdx}]->{synopsis} = $item->{overview};
-                $self->{itemsList}[$self->{itemIdx}]->{image} = "https://image.tmdb.org/t/p/w440_and_h660_face".$item->{still_path}
-                    if $item->{still_path};
-                for my $crew ( @{$item->{crew}} )
+                $self->{data}->{director} .=  $crew->{name}.", "
+                    if ($crew->{job} eq 'Director');
+            }
+            $self->{data}->{director} =~ s/, $//;
+            my %actorsDict = map { "".@{$_}[0]."_".@{$_}[1] => 1 } @{$self->{data}->{actors}};
+            foreach my $episode ( @{$json->{episodes}} )
+            {
+                my $episodeInfo = {};
+
+                push @{$self->{data}->{episodes}}, [$episode->{episode_number}, $episode->{name}];
+                $self->{data}->{season_synopsis} .= $episode->{episode_number}." : ".$episode->{name};
+                $self->{data}->{season_ynopsis} .= "\n    ".$episode->{overview}."\n\n";
+
+                $episodeInfo->{name} = $episode->{name};
+                $episodeInfo->{series} = $self->{data}->{name};
+                $episodeInfo->{url} = "local://".$self->{loadedUrl};
+                $episode->{air_date} =~ s/-/\//g;
+                $episodeInfo->{firstaired} = $episode->{air_date};
+                $episodeInfo->{season} = $episode->{season_number};
+                $episodeInfo->{episode} = $episode->{episode_number};
+                $episodeInfo->{synopsis} = $episode->{overview};
+                $episodeInfo->{image} = "https://image.tmdb.org/t/p/w440_and_h660_face".$episode->{still_path}
+                    if $episode->{still_path};
+
+                for my $crew ( @{$episode->{crew}} )
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{director} .= $crew->{name}.", "
+                    $episodeInfo->{director} .= $crew->{name}.", "
                         if $crew->{job} eq 'Director'
-                           && ! ($self->{itemsList}[$self->{itemIdx}]->{director} =~ m/$crew->{name}/);
+                           && ! ($episodeInfo->{director} =~ m/$crew->{name}/);
                 }
-                $self->{itemsList}[$self->{itemIdx}]->{director} =~ s/, $//;
-                for my $actor ( @{$item->{guest_stars}} )
+                $episodeInfo->{director} =~ s/, $//;
+                $episodeInfo->{director} = $self->{data}->{director} if ! $episodeInfo->{director};
+                map { push @{$episodeInfo->{actors}}, $_ } @{$self->{data}->{actors}} ;
+                for my $actor ( @{$episode->{guest_stars}} )
                 {
-                    push @{$self->{itemsList}[$self->{itemIdx}]->{actors}}, [$actor->{name}, $actor->{character}];
+                    push @{$episodeInfo->{actors}}, [$actor->{name}, $actor->{character}]
+                        if ! %actorsDict{$actor->{name}."_".$actor->{character}};
                 }
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}] = $episodeInfo;
             }
             $self->{data}->{image} = "https://image.tmdb.org/t/p/w440_and_h660_face".$json->{poster_path};
         }
