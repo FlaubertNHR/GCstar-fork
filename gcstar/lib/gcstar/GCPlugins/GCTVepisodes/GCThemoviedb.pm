@@ -54,13 +54,13 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
         my $json = decode_json($page);
         if ($self->{parsingList} && $self->{pass} eq 1)
         {
-            foreach my $item ( @{$json->{results}} )
+            foreach my $serie ( @{$json->{results}} )
             {
                 $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} = $item->{name};
-                $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = $apiRoot."/tv/".$item->{id}.$self->{apiKey};
-                $item->{first_air_date} =~ s/-/\//g;
-                $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $item->{first_air_date};
+                $self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} = $serie->{name};
+                $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = $apiRoot."/tv/".$serie->{id}.$self->{apiKey};
+                $serie->{first_air_date} =~ s/-/\//g;
+                $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $serie->{first_air_date};
             }
         }
         elsif ($self->{parsingList} && $self->{pass} eq 2)
@@ -84,14 +84,15 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
             }
             else
             {
-                foreach my $item ( @{$json->{seasons}} )
+                foreach my $season ( @{$json->{seasons}} )
                 {
                     $self->{itemIdx}++;
                     $self->{itemsList}[$self->{itemIdx}]->{series} = $json->{name};
-                    $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = $apiRoot."/tv/".$json->{id}."/season/".$item->{season_number}.$self->{apiKey};
-                    $item->{air_date} =~ s/-/\//g;
-                    $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $item->{air_date};
-                    $self->{itemsList}[$self->{itemIdx}]->{season} = $item->{season_number};
+                    my $urlField = ($self->{searchType} eq 'tvseries') ? 'url' : 'nextUrl';
+                    $self->{itemsList}[$self->{itemIdx}]->{$urlField} = $apiRoot."/tv/".$json->{id}."/season/".$season->{season_number}.$self->{apiKey};
+                    $season->{air_date} =~ s/-/\//g;
+                    $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $season->{air_date};
+                    $self->{itemsList}[$self->{itemIdx}]->{season} = $season->{season_number};
                 }
                 $self->{data}->{name} = $json->{name};
                 $self->{data}->{time} = $json->{episode_run_time}[0];
@@ -112,7 +113,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                 $self->{nextUrl} = $apiRoot."/tv/".$self->{data}->{id}."/credits".$self->{apiKey};
             }
         }
-        elsif ($self->{parsingList} && $self->{pass} eq 3)
+        elsif ($self->{loadedUrl} =~ /season/)
         {
             foreach my $crew ( @{$json->{crew}} )
             {
@@ -120,68 +121,41 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                     if ($crew->{job} eq 'Director');
             }
             $self->{data}->{director} =~ s/, $//;
-            my %actorsDict = map { "".@{$_}[0]."_".@{$_}[1] => 1 } @{$self->{data}->{actors}};
-            foreach my $episode ( @{$json->{episodes}} )
-            {
-                my $episodeInfo = {};
-
-                push @{$self->{data}->{episodes}}, [$episode->{episode_number}, $episode->{name}];
-                $self->{data}->{season_synopsis} .= $episode->{episode_number}." : ".$episode->{name};
-                $self->{data}->{season_ynopsis} .= "\n    ".$episode->{overview}."\n\n";
-
-                $episodeInfo->{name} = $episode->{name};
-                $episodeInfo->{series} = $self->{data}->{name};
-                $episodeInfo->{url} = "local://".$self->{loadedUrl};
-                $episode->{air_date} =~ s/-/\//g;
-                $episodeInfo->{firstaired} = $episode->{air_date};
-                $episodeInfo->{season} = $episode->{season_number};
-                $episodeInfo->{episode} = $episode->{episode_number};
-                $episodeInfo->{synopsis} = $episode->{overview};
-                $episodeInfo->{image} = "https://image.tmdb.org/t/p/w440_and_h660_face".$episode->{still_path}
-                    if $episode->{still_path};
-
-                for my $crew ( @{$episode->{crew}} )
-                {
-                    $episodeInfo->{director} .= $crew->{name}.", "
-                        if $crew->{job} eq 'Director'
-                           && ! ($episodeInfo->{director} =~ m/$crew->{name}/);
-                }
-                $episodeInfo->{director} =~ s/, $//;
-                $episodeInfo->{director} = $self->{data}->{director} if ! $episodeInfo->{director};
-                map { push @{$episodeInfo->{actors}}, $_ } @{$self->{data}->{actors}} ;
-                for my $actor ( @{$episode->{guest_stars}} )
-                {
-                    push @{$episodeInfo->{actors}}, [$actor->{name}, $actor->{character}]
-                        if ! %actorsDict{$actor->{name}."_".$actor->{character}};
-                }
-                $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}] = $episodeInfo;
-            }
             $self->{data}->{image} = "https://image.tmdb.org/t/p/w440_and_h660_face".$json->{poster_path};
-        }
-        elsif ($self->{loadedUrl} =~ /season/)
-        {
-            foreach my $idx ('season', 'episode', 'name', 'director', 'image', 'synopsis', 'firstaired', 'actors', 'series')
+
+            if ($self->{searchType} eq 'tvepisodes')
             {
-                $self->{curInfo}->{$idx} = $self->{itemsList}[$self->{wantedIdx}]->{$idx};
-            }
-            $self->{curInfo}->{image} = $self->{data}->{image} if ! $self->{curInfo}->{image};
+                foreach my $episode ( @{$json->{episodes}} )
+                {
+                    my $episodeInfo = {};
 
-            # merge series actors with episode actors without duplicates
-            my %uniques;
-            @uniques{@{$self->{data}->{actors}}} = @{$self->{data}->{actors}} x (1);
-            for (@{$self->{curInfo}->{actors}}) {
-                push @{$self->{data}->{actors}}, $_ if ! $uniques{$_};
-            }
+                    $episodeInfo->{name} = $episode->{name};
+                    $episodeInfo->{series} = $self->{data}->{name};
+                    $episodeInfo->{url} = "local://".$self->{loadedUrl};
+                    my ($year, $month, $day) = split m|-|, $episode->{air_date};
+                    $episodeInfo->{firstaired} = "$day/$month/$year";
+                    $episodeInfo->{season} = $episode->{season_number};
+                    $episodeInfo->{episode} = $episode->{episode_number};
+                    $episodeInfo->{synopsis} = $episode->{overview};
+                    $episodeInfo->{image} = "https://image.tmdb.org/t/p/w440_and_h660_face".$episode->{still_path}
+                        if $episode->{still_path};
 
-            $self->{curInfo}->{audio} = '';
-            $self->{curInfo}->{age} = $self->{data}->{age};
-            $self->{curInfo}->{time} = $self->{data}->{time};
-            $self->{curInfo}->{genre} = $self->{data}->{genre};
-            $self->{curInfo}->{country} = $self->{data}->{country};
-            $self->{curInfo}->{actors} = $self->{data}->{actors};
-            $self->{curInfo}->{webPage} = "https://www.themoviedb.org/tv/".$self->{data}->{id}."/season/".$self->{curInfo}->{season}
-                ."?language=".$self->siteLanguage();
+                    for my $crew ( @{$episode->{crew}} )
+                    {
+                        $episodeInfo->{director} .= $crew->{name}.", "
+                            if $crew->{job} eq 'Director'
+                               && ! ($episodeInfo->{director} =~ m/$crew->{name}/);
+                    }
+                    $episodeInfo->{director} =~ s/, $//;
+                    map { push @{$episodeInfo->{actors}}, $_ } @{$self->{data}->{actors}} ;
+                    for my $actor ( @{$episode->{guest_stars}} )
+                    {
+                        push @{$episodeInfo->{actors}}, [$actor->{name}, $actor->{character}];
+                    }
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}] = $episodeInfo;
+                }
+            }
         }
     }
 

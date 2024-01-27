@@ -44,17 +44,23 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
     {
         my ($self, $page) = @_;
 
+        if ($page =~ /^local:/)
+        {
+            # add episode info to serie info
+            $self->{curInfo} = { %{$self->{data}}, %{$self->{itemsList}[$self->{wantedIdx}]} };
+            return;
+        }
+
         my $json = decode_json($page);
-print "\nDBG ================== Themoviedb parse ".$self->{pass}." ".$self->{loadedUrl};
         if ($self->{parsingList} && $self->{pass} eq 1)
         {
-            foreach my $item ( @{$json->{results}} )
+            foreach my $serie ( @{$json->{results}} )
             {
                 $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} = $item->{name};
-                $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = $apiRoot."/tv/".$item->{id}.$self->{apiKey};
-                $item->{first_air_date} =~ s/-/\//g;
-                $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $item->{first_air_date};
+                $self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} = $serie->{name};
+                $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = $apiRoot."/tv/".$serie->{id}.$self->{apiKey};
+                $serie->{first_air_date} =~ s/-/\//g;
+                $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $serie->{first_air_date};
             }
         }
         elsif ($self->{parsingList} && $self->{pass} eq 2)
@@ -78,14 +84,15 @@ print "\nDBG ================== Themoviedb parse ".$self->{pass}." ".$self->{loa
             }
             else
             {
-                foreach my $item ( @{$json->{seasons}} )
+                foreach my $season ( @{$json->{seasons}} )
                 {
                     $self->{itemIdx}++;
                     $self->{itemsList}[$self->{itemIdx}]->{series} = $json->{name};
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = $apiRoot."/tv/".$json->{id}."/season/".$item->{season_number}.$self->{apiKey};
-                    $item->{air_date} =~ s/-/\//g;
-                    $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $item->{air_date};
-                    $self->{itemsList}[$self->{itemIdx}]->{season} = $item->{season_number};
+                    my $urlField = ($self->{searchType} eq 'tvseries') ? 'url' : 'nextUrl';
+                    $self->{itemsList}[$self->{itemIdx}]->{$urlField} = $apiRoot."/tv/".$json->{id}."/season/".$season->{season_number}.$self->{apiKey};
+                    $season->{air_date} =~ s/-/\//g;
+                    $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $season->{air_date};
+                    $self->{itemsList}[$self->{itemIdx}]->{season} = $season->{season_number};
                 }
                 $self->{data}->{name} = $json->{name};
                 $self->{data}->{time} = $json->{episode_run_time}[0];
@@ -108,39 +115,38 @@ print "\nDBG ================== Themoviedb parse ".$self->{pass}." ".$self->{loa
         }
         elsif ($self->{loadedUrl} =~ /season/)
         {
-            $self->{curInfo}->{series} = $self->{data}->{name};
-            $self->{curInfo}->{title} = $self->{data}->{name}." - ".$json->{name};
-            $self->{curInfo}->{image} = "https://image.tmdb.org/t/p/w440_and_h660_face".$json->{poster_path};
-            $self->{curInfo}->{season} = $json->{season_number};
-            my ($year, $month, $day) = split m|-|, $json->{air_date};
-            $self->{curInfo}->{firstaired} = "$day/$month/$year";
-            $self->{curInfo}->{synopsis} = $json->{overview}."\n\n" if $json->{overview};
-            foreach my $lang ( @{$json->{spoken_languages}} )
-            {
-                   $self->{curInfo}->{audio} .= $lang->{name}.', ';
-            }
-            foreach my $episode ( @{$json->{episodes}} )
-            {
-                push @{$self->{curInfo}->{episodes}}, [$episode->{episode_number}, $episode->{name}];
-                $self->{curInfo}->{synopsis} .= $episode->{episode_number}." : ".$episode->{name};
-                $self->{curInfo}->{synopsis} .= "\n    ".$episode->{overview}."\n\n";
-            }
-
             foreach my $crew ( @{$json->{crew}} )
             {
-                $self->{curInfo}->{director} .=  $crew->{name}.", "
+                $self->{data}->{director} .=  $crew->{name}.", "
                     if ($crew->{job} eq 'Director');
             }
-            $self->{curInfo}->{director} =~ s/, $//;
+            $self->{data}->{director} =~ s/, $//;
+            $self->{data}->{image} = "https://image.tmdb.org/t/p/w440_and_h660_face".$json->{poster_path};
 
-            $self->{curInfo}->{audio} = '';
-            $self->{curInfo}->{age} = $self->{data}->{age};
-            $self->{curInfo}->{time} = $self->{data}->{time};
-            $self->{curInfo}->{genre} = $self->{data}->{genre};
-            $self->{curInfo}->{country} = $self->{data}->{country};
-            $self->{curInfo}->{actors} = $self->{data}->{actors};
-            $self->{curInfo}->{webPage} = "https://www.themoviedb.org/tv/".$self->{data}->{id}."/season/".$self->{curInfo}->{season}
-                ."?language=".$self->siteLanguage();
+            if ($self->{searchType} eq 'tvseries')
+            {
+                foreach my $episode ( @{$json->{episodes}} )
+                {
+                    push @{$self->{data}->{episodes}}, [$episode->{episode_number}, $episode->{name}];
+                    $self->{data}->{season_synopsis} .= $episode->{episode_number}." : ".$episode->{name};
+                    $self->{data}->{season_synopsis} .= "\n    ".$episode->{overview}."\n\n";
+                }
+                $self->{data}->{series} = $self->{data}->{name};
+                $self->{data}->{title} = $self->{data}->{name}." - ".$json->{name};
+
+                $self->{data}->{season} = $json->{season_number};
+                my ($year, $month, $day) = split m|-|, $json->{air_date};
+                $self->{data}->{firstaired} = "$day/$month/$year";
+                $self->{data}->{synopsis} = $json->{overview}."\n\n" if $json->{overview};
+                foreach my $lang ( @{$json->{spoken_languages}} )
+                {
+                    $self->{data}->{audio} .= $lang->{name}.', ';
+                }
+                $self->{curInfo} = { %{$self->{data}} };
+                $self->{data}->{webPage} = "https://www.themoviedb.org/tv/".$self->{data}->{id}."/season/".$self->{curInfo}->{season}
+                    ."?language=".$self->siteLanguage();
+                $self->{curInfo}->{synopsis} .= $self->{data}->{season_synopsis};
+            }
         }
     }
 
