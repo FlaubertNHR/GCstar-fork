@@ -21,7 +21,6 @@ name="GCTVepisodes">
 			<url>webPage</url>
 			<play>videofile</play>
 			<search>
-				<field>name</field>
 				<field>series</field>
 			</search>
 			<results>
