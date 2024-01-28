@@ -4,7 +4,7 @@ package GCPlugins::GCTVepisodes::GCthemoviedbDE;
 #
 #  Copyright 2005-2010 Christian Jodar
 #  Copyright 2010-2016 Zombiepig
-#  Copyright 2020-2021 Kerenoc
+#  Copyright 2020-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -30,12 +30,9 @@ use utf8;
 use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
 
 {
-
     package GCPlugins::GCTVepisodes::GCPluginThemoviedbDE;
 
     use base qw(GCPlugins::GCTVepisodes::GCPluginThemoviedb);
-
-    use JSON;
 
     sub getName
     {
@@ -53,7 +50,6 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
     {
         return 'DE';
     }
-
 }
 
 1;
