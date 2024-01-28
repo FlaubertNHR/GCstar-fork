@@ -172,7 +172,7 @@ use GCPlugins::GCPluginsBase;
                 foreach my $episode ( @{$json->{episodes}} )
                 {
                     push @{$self->{data}->{episodes}}, [$episode->{episode_number}, $episode->{name}];
-                    $self->{data}->{season_synopsis} .= $episode->{episode_number}." : ".$episode->{name}. "(".$episode->{runtime}."')";
+                    $self->{data}->{season_synopsis} .= $episode->{episode_number}." : ".$episode->{name}. " (".$episode->{runtime}."')";
                     $self->{data}->{season_synopsis} .= "\n    ".$episode->{overview}."\n\n";
                 }
                 $self->{data}->{series} = $self->{data}->{name};
@@ -248,7 +248,7 @@ use GCPlugins::GCPluginsBase;
     {
         my $self = shift;
 
-        return(($self->{searchType} eq 'series') ? 2 : 3);
+        return(($self->{searchType} eq 'tvseries') ? 2 : 3);
     }
 
     sub getReturnedFields
