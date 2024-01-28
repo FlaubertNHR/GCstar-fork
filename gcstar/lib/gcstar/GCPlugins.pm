@@ -379,17 +379,17 @@ sub loadAllPlugins
             $self->{currentPluginList} = $list;
 
             my $pluginGroup = undef;
-            my $i = 0;
             my @newData;
 
             $self->{model} = $model;
-
             if ($model)
             {
                 foreach (sort keys %{$model->getAllPlugins})
                 {
                     my $plugin = $model->getPlugin($_);
-                    if ((!$list) || ($plugin->getName eq $plugins_array[$i]))
+                    my $resu = "";
+                    map { $resu .= "1" if $plugin->getName() eq $_ } @plugins_array;
+                    if ((!$list) || $resu)
                     {
                         # Add plugin to list
                         # Plugin should be marked as a default if it's both preferred, and for the user's language,
@@ -400,8 +400,6 @@ sub loadAllPlugins
                                             && ($self->{parent}->{options}->lang eq $plugin->getLang))
                                             || ($plugin->isPreferred == 2))
                                             ? $self->{starPixbuf} : $self->{blankPixbuf}];
-
-                        $i++;
                     }
                 }
             }
