@@ -3,6 +3,7 @@ package GCPlugins::GCbooks::GCAmazonFR;
 ###################################################
 #
 #  Copyright 2005-2009 Tian
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -34,7 +35,7 @@ use GCPlugins::GCbooks::GCAmazon;
 
     sub baseWWWamazonUrl
     {
-		return "www.amazon.fr";    
+        return "www.amazon.fr";    
     }
     
     sub getName
@@ -52,23 +53,25 @@ use GCPlugins::GCbooks::GCAmazon;
         my $self = shift;
         
         $self->{translations} = {
-            publisher     => "(Editeur|Édition)",
-            publication   => "Date de publication :",
-            language      => "Langue :",
+            publisher     => "(Editeur|Édition|Fabricant|Marque)",
+            publication   => "Date de publication",
+            language      => "Langue",
             isbn          => "ISBN-13",
-            dimensions    => "Dimensions du produit:",
+            dimensions    => "Dimensions du produit",
             series        => "Collection",
             pages         => "pages",
             by            => "de",
-            product       => "Informations sur le produit",
+            product       => "(Informations sur le produit|Description du produit|Description du fabricant|Détails sur le produit)",
+            brand         => "Marque",
             details       => "Descriptif technique",
             additional    => "Informations complémentaires",
-            end           => "Votre avis",
             sponsored     => "Sponsorisé",
             description   => "Description",
             author        => "Auteur",
             translator    => "Traduction",
-            artist        => "Illustration"
+            artist        => "Illustration",
+            platform      => "Plate-forme",
+            end           => "(Votre avis|Questions et r|Produits li|Commentaires clients)"
         };
     }
 }

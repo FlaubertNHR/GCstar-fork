@@ -53,22 +53,24 @@ use GCPlugins::GCbooks::GCAmazon;
         
         $self->{translations} = {
             publisher     => "(Editora|Edição)",
-            publication   => "Data de publicação :",
-            language      => "Idioma :",
+            publication   => "Data de publicação",
+            language      => "Idioma",
             isbn          => "ISBN-13",
-            dimensions    => "Dimensões do produto:",
+            dimensions    => "Dimensões do produto",
             series        => "Coleção",
             pages         => "páginas",
             by            => "por",
-            product       => "Informações do produto",
-            details       => "Descrição técnica",
+            product       => "(Informações do produto|Descrição do produto)",
+            brand         => "Marca",
+            details       => "(Descrição técnica|Detalhes do produto)",
             additional    => "Informações complementares",
-            end           => "Sua opinião",
             sponsored     => "Patrocinados",
             description   => "Descrição",
             author        => "Autor",
             translator    => "Tradutor",
-            artist        => "Ilustrador"
+            artist        => "Ilustrador",
+            platform      => "Plataforma",
+            end           => "Sua opinião",
         };
     }
 }

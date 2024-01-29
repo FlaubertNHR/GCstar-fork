@@ -55,11 +55,13 @@ use GCPlugins::GCPluginsBase;
         $self->{searchType} = 'comics';
 
         # some plugins are used for books, gadgets and comics that use different names for some fields
+        $self->{titleField}       = 'title';
         $self->{seriesField}      = 'series';
         $self->{coverField}       = 'image';
         $self->{illustratorField} = 'illustrator';
         $self->{colouristField}   = 'colourist';
         $self->{lettererField}    = 'letterer';
+        $self->{publisherField}   = 'publisher';
         $self->{publicationField} = 'publishdate';
         $self->{authorField}      = 'writer';
         $self->{descriptionField} = 'synopsis';

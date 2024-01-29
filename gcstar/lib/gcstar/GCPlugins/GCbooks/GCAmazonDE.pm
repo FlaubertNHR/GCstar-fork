@@ -3,6 +3,7 @@ package GCPlugins::GCbooks::GCAmazonDE;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #

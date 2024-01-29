@@ -76,7 +76,11 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 return;
             }
-            # Capture URL of book
+            elsif ($tagname eq 'span' && $attr->{id} && $attr->{id} =~ /amazons-choice/)
+            {
+                $self->{isTitle} = 0;
+            }
+            # Capture URL of item
             elsif ($self->{isUrl} && $tagname eq 'a' && $attr->{href} =~ /keywords=/)
             {
                 return if ($self->{isSponsored});
@@ -134,11 +138,40 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isDescription} = 1 ;
             }
+
+            # Detection of brand
+            elsif ($tagname eq 'tr' && $attr->{class} && $attr->{class} =~ /po-brand/)
+            {
+                $self->{isField} = 1;
+                $self->{field} = $self->{publisherField};
+            }
+            elsif ($tagname eq 'tr' && $attr->{class} && $attr->{class} =~ /po-hardware_platform/)
+            {
+                $self->{isField} = 1;
+                $self->{field} = 'platform';
+            }
+            elsif ($tagname eq 'tr' && $attr->{class} && $attr->{class} =~ /po-publication_date/)
+            {
+                $self->{isField} = 1;
+                $self->{field} = $self->{publicationField};
+            }
+            elsif ($tagname eq 'tr' && $attr->{class} && $attr->{class} =~ /po-genre/)
+            {
+                $self->{isField} = 1;
+                $self->{field} = 'genre';
+            }
+
+            elsif($self->{isField} && $tagname eq 'span' && $attr->{class} && $attr->{class} =~ /po-break-word/)
+            {
+                $self->{isField} = 2;
+            }
+
             elsif ($tagname eq 'div' && $self->{isDescription} eq 1)
             {
                 $self->{isDescription} = 2 ;
             }
-            elsif ($tagname eq 'div' && $attr->{id} && ($attr->{id} =~ m/productDescription/ || $attr->{id} =~ m/productDetails/))
+            #elsif ($tagname eq 'div' && $attr->{id} && ($attr->{id} =~ m/productDescription/ || $attr->{id} =~ m/productDetails/))
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ m/productDescription/)
             {
                 $self->{isDescription} = 2;
             }
@@ -163,10 +196,11 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isDetails} += 1
                     if ($attr->{class} eq 'content' || $attr->{class} eq 'disclaim');
             }
-            elsif ($tagname eq 'style')
+            elsif ($tagname eq 'style' || $tagname eq 'script')
             {
                 $self->{isDetails} = 0;
                 $self->{isDescription} = 0;
+                $self->{isCode} = 1;
             }
             elsif ($tagname eq 'li' && $self->{isDetails} eq 2)
             {
@@ -175,6 +209,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
             elsif ($tagname eq 'td' && $self->{isDetails} eq 2 && $attr->{class} eq 'value')
             {
                 $self->{curInfo}->{characteristics} .= " : ";
+            }
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ m/productDetails/)
+            {
+                $self->{isDetails} = 1;
             }
             elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} eq 'feature-bullets')
             {
@@ -188,7 +226,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isDetails} = 2;
             }
-            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~  m/^averageCustomerReviews$/)
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~  m/^averageCustomerReviews/)
             {
                 $self->{isEdition} = 0;
                 $self->{isRating} = 1;
@@ -211,7 +249,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{curInfo}->{$self->{descriptionField}} .= "\n";
             }
-            elsif ($tagname eq 'a' && $attr->{href} =~ m/zg_hrsr/)
+            elsif ($tagname eq 'a' && $attr->{href} && $attr->{href} =~ m/zg_hrsr/)
             {
                 $self->{isTheme} = 2;
             }
@@ -287,7 +325,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isDescription} = 2;
             }
-            # Finishing product details
+            elsif ($self->{isCode} && ($tagname eq 'style' || $tagname eq 'script'))
+            {
+                $self->{isCode} = 0;
+            }
         }
     }
 
@@ -298,7 +339,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
         $origtext =~ s/^\s+//;
         $origtext =~ s/\s+$//g;
         $origtext =~ s/\n//g;
-        return if ($origtext eq '');
+        return if ($origtext eq ''  || $self->{isCode});
 
         if ($self->{parsingList})
         {
@@ -308,11 +349,11 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isTitle} = 0;
             }
 
-            elsif ($self->{isTitle} eq 1)
+            elsif ($self->{isTitle} eq 1 && $origtext ne 'Choix')
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{url};
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} = $origtext;
                 $self->{itemsList}[$self->{itemIdx}]->{authors} = '';
                 $self->{isTitle} = 0 ;
                 $self->{isPublication} = 1;
@@ -326,7 +367,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($self->{isPublication} && $origtext ne 'by')
             {
-                $self->{itemsList}[$self->{itemIdx}]->{publication} = $self->decodeDate($origtext);
+                $self->{itemsList}[$self->{itemIdx}]->{$self->{publicationField}} = $self->decodeDate($origtext);
                 $self->{isAuthor} = 1;
                 $self->{isPublication} = 0;
             }
@@ -352,7 +393,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
         else
         {
             # Capture of title
-            if ($self->{isTitle} == 1 && ! $self->{curInfo}->{title})
+            if ($self->{isTitle} eq 1 && ! $self->{curInfo}->{title})
             {
                 $self->{isTitle} = 0 ;
                 $self->{curInfo}->{title} = $origtext;
@@ -368,7 +409,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isPublication} = 1;
                 if ($origtext =~ m/$self->{translations}->{brand}\s*:\s*(.*)/)
                 {
-                    $self->{curInfo}->{publisher} = $1;
+                    $self->{curInfo}->{$self->{publisherField}} = $1;
                     $self->{curInfo}->{brand} = $1;
                 }
                 else
@@ -414,11 +455,11 @@ use GCPlugins::GCstar::GCAmazonCommon;
                         if $self->{curInfo}->{$self->{illustratorField}};
                     $self->{curInfo}->{$self->{illustratorField}} .= $self->{author};
                 }
-                elsif ($origtext =~ m/$self->{translations}->{publisher}/i)
+                elsif ($origtext =~ m/$self->{translations}->{$self->{publisherField}}/i)
                 {
                     $self->{author} = ", ".$self->{author}
-                        if $self->{curInfo}->{publisher};
-                    $self->{curInfo}->{publisher} .= $self->{author};
+                        if $self->{curInfo}->{$self->{publisherField}};
+                    $self->{curInfo}->{$self->{publisherField}} .= $self->{author};
                 }
                 else
                 {
@@ -451,7 +492,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                     my @array = split('\(',$origtext);
                     $self->{isEditor} = 0 ;
                     $array[0] =~ s/\;.*//g;
-                    $self->{curInfo}->{publisher} = $array[0] if (! $self->{curInfo}->{publisher});
+                    $self->{curInfo}->{$self->{publisherField}} = $array[0] if (! $self->{curInfo}->{$self->{publisherField}});
                     return if ($#array eq 0);
                     $myDate = $array[$#array];
                 }
@@ -515,29 +556,12 @@ use GCPlugins::GCstar::GCAmazonCommon;
             # Capture of themes
             elsif ($self->{isTheme} == 2 && $origtext ne 'in')
             {
-
                 $self->{isTheme} = 1 ;
+                foreach my $genre(@{$self->{curInfo}->{genre}})
+                {
+                    return if ($origtext eq @{$genre}[0]);
+                }
                 push @{$self->{curInfo}->{genre}}, [$origtext];
-                return;
-                if ($self->{curInfo}->{genre} eq '')
-                {
-                   $self->{curInfo}->{genre} = $origtext;
-                }
-                else
-                {
-                    $self->{curInfo}->{genre} .= ", " . $origtext
-                        if (! ($self->{curInfo}->{genre} =~ /$origtext/));
-                }
-
-            }
-
-            # Capture of description
-            elsif ($self->{isDescription} == 2)
-            {
-                $self->{curInfo}->{$self->{descriptionField}} .= $origtext;
-                $self->{curInfo}->{brand} = $origtext if $self->{isBrand};
-                $self->{isBrand} = 0;
-                $self->{isBrand} = 1 if $origtext eq $self->{translations}->{brand};
             }
 
             elsif ($origtext =~ /^$self->{translations}->{product}/)
@@ -548,12 +572,21 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isDetails} = 0;
             }
+            # Capture of description
+            elsif ($self->{isDescription} == 2)
+            {
+                $self->{curInfo}->{$self->{descriptionField}} .= $origtext;
+                $self->{curInfo}->{brand} = $origtext if $self->{isBrand};
+                $self->{isBrand} = 0;
+                $self->{isBrand} = 1 if $origtext eq $self->{translations}->{brand};
+            }
 
             # Capture of details
             elsif ($self->{isDetails} eq 2)
             {
                 $self->{curInfo}->{characteristics} .= $origtext." ";
             }
+
             # Capture of brand
             elsif ($self->{curInfo}->{title} && ! $self->{curInfo}->{brand} && $origtext eq $self->{translations}->{by})
             {
@@ -570,6 +603,23 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $origtext =~ s/,/./;
                 $self->{curInfo}->{ratingpress} = $origtext * 2;
                 $self->{isRating} = 0;
+            }
+            elsif ($self->{isField} eq 2)
+            {
+                $origtext =~ s/\.+$//;
+                if ($self->{field} eq 'genre')
+                {
+                    push @{$self->{curInfo}->{genre}}, [$origtext];
+                }
+                elsif ($self->{field} eq $self->{publicationField})
+                {
+                    $self->{curInfo}->{$self->{field}} = $self->decodeDate($origtext);
+                }
+                else
+                {
+                    $self->{curInfo}->{$self->{field}} = $origtext;
+                }
+                $self->{isField} = 0;
             }
         }
     }
@@ -588,6 +638,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
             format => 0,
             edition => 0,
         };
+
+        $self->{titleField} = 'title';
 
         $self->initTranslations();
 
@@ -621,6 +673,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
         $self->{isSponsored} = 0;
         $self->{isBrand} = 0;
         $self->{isRating} = 0;
+        $self->{isCode} = 0;
+        $self->{isField} = 0;
 
         if ($self->{parsingList})
         {
@@ -691,6 +745,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
     sub initTranslations
     {
         my $self = shift;
+
+        $self->{titleField} = 'title';
 
         $self->{translations} = {
             publisher     => "Publisher",
