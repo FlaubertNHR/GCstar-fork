@@ -3,6 +3,7 @@ package GCPlugins::GCgadgets::GCAmazonUS;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2016-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -25,11 +26,13 @@ package GCPlugins::GCgadgets::GCAmazonUS;
 use strict;
 
 use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCgadgets::GCgadgetsCommon;
 
 {
     package GCPlugins::GCgadgets::GCPluginAmazonUS;
     
     use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+    use base qw(GCPlugins::GCgadgets::GCgadgetsPluginsBase);
     
     sub getEanField
     {
@@ -38,15 +41,12 @@ use GCPlugins::GCbooks::GCAmazon;
 
     sub getSearchFieldsArray
     {
-        return ['title', 'ean'];
-    }
-    
-    sub initTranslations
-    {
         my $self = shift;
-    	$self->SUPER::initTranslations();
-             
-        $self->{searchType} = 'gadgets';
+
+        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
+        $self->{suffix} = 'com';
+
+        return ['title', 'ean'];
     }
 }
 

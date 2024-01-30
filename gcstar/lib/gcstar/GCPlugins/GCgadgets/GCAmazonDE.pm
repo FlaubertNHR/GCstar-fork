@@ -3,6 +3,7 @@ package GCPlugins::GCgadgets::GCAmazonDE;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2016-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -24,32 +25,14 @@ package GCPlugins::GCgadgets::GCAmazonDE;
 
 use strict;
 
-use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCbooks::GCAmazonDE;
+use GCPlugins::GCgadgets::GCgadgetsCommon;
 
 {
     package GCPlugins::GCgadgets::GCPluginAmazonDE;
     
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
-
-    sub baseWWWamazonUrl
-    {
-		return "www.amazon.de";    
-    }
-
-    sub baseAmazonUrl
-    {
-		return "ecs.amazonaws.de";    
-    }
-    
-    sub getName
-    {
-        return "Amazon (DE)";
-    }
-    
-    sub getLang
-    {
-        return 'DE';
-    }
+    use base qw(GCPlugins::GCbooks::GCPluginAmazonDE);
+    use base qw(GCPlugins::GCgadgets::GCgadgetsPluginsBase);
 
     sub getEanField
     {
@@ -58,39 +41,13 @@ use GCPlugins::GCbooks::GCAmazon;
 
     sub getSearchFieldsArray
     {
+        my $self = shift;
+
+        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
+        $self->{suffix} = 'fr';
+
         return ['title', 'ean'];
     }
-
-    sub initTranslations
-    {
-        my $self = shift;
-             
-        $self->{searchType} = 'gadgets';
-
-        $self->{translations} = {
-            publisher     => "Verlag",
-            publication   => "Audible.com Release Date",
-            publisher     => "Verlag:",
-            publication   => "Audible.de Erscheinungsdatum:",
-            language      => "Sprache:",
-            isbn          => "ISBN",
-            dimensions    => "e und/oder Gewicht",
-            series        => "Series",
-            pages         => "Seiten",
-            by            => "von",
-            product       => "Produktinformation",
-            brand         => "Marke",
-            details       => "Technische Details",
-            additional    => "Zusätzliche Produktinformationen",
-            end           => "Feedback",
-            sponsored     => "Gesponsert",
-            description   => "Produktbeschreibungen",
-            author        => "Autor",
-            translator    => "bersetzer",  # Übersetzer
-            artist        => "Illustrator"
-        };
-    }
 }
-
 
 1;

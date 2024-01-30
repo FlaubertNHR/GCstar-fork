@@ -24,37 +24,14 @@ package GCPlugins::GCgadgets::GCAmazonCA;
 
 use strict;
 
-use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCbooks::GCAmazonCA;
+use GCPlugins::GCgadgets::GCgadgetsCommon;
 
 {
     package GCPlugins::GCgadgets::GCPluginAmazonCA;
     
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
-
-    sub baseWWWamazonUrl
-    {
-		return "www.amazon.ca";    
-    }
-
-    sub baseAmazonUrl
-    {
-		return "ecs.amazonaws.ca";    
-    }
-    
-    sub getName
-    {
-        return "Amazon (CA)";
-    }
-    
-    sub getLang
-    {
-        return 'EN';
-    }
-    
-    sub isPreferred
-    {
-        return 0;
-    }
+    use base qw(GCPlugins::GCbooks::GCPluginAmazonCA);
+    use base qw(GCPlugins::GCgadgets::GCgadgetsPluginsBase);
 
     # TODO : check that ean field is ok with command line
     sub getEanField
@@ -64,15 +41,12 @@ use GCPlugins::GCbooks::GCAmazon;
 
     sub getSearchFieldsArray
     {
+        my $self = shift;
+
+        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
+        $self->{suffix} = 'ca';
+
         return ['title', 'ean'];
-    }
-    
-    sub initTranslations
-    {
-    	my $self = shift;
-    	$self->SUPER::initTranslations();
-    	
-        $self->{searchType} = 'gadgets';    	
     }
 }
 

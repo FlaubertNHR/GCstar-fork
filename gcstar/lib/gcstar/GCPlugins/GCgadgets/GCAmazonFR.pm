@@ -3,6 +3,7 @@ package GCPlugins::GCgadgets::GCAmazonFR;
 ###################################################
 #
 #  Copyright 2005-2009 Tian
+#  Copyright 2016-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -23,29 +24,15 @@ package GCPlugins::GCgadgets::GCAmazonFR;
 ###################################################
 
 use strict;
-use utf8;
 
-use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCbooks::GCAmazonFR;
+use GCPlugins::GCgadgets::GCgadgetsCommon;
 
 {
     package GCPlugins::GCgadgets::GCPluginAmazonFR;
-    
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
 
-    sub baseWWWamazonUrl
-    {
-		return "www.amazon.fr";    
-    }
-    
-    sub getName
-    {
-        return "Amazon (FR)";
-    }
-    
-    sub getLang
-    {
-        return 'FR';
-    }
+    use base qw(GCPlugins::GCbooks::GCPluginAmazonFR);
+    use base qw(GCPlugins::GCgadgets::GCgadgetsPluginsBase);
 
     sub getEanField
     {
@@ -54,35 +41,12 @@ use GCPlugins::GCbooks::GCAmazon;
 
     sub getSearchFieldsArray
     {
-        return ['title', 'ean'];
-    }
-
-    sub initTranslations
-    {
         my $self = shift;
-        
-        $self->{searchType} = 'gadgets';
-        
-        $self->{translations} = {
-            publisher     => "Editeur",
-            publication   => "Audible.com Release Date",
-            language      => "Langue",
-            isbn          => "ISBN-13",
-            dimensions    => "Dimensions du produit:",
-            series        => "Collection",
-            pages         => "pages",
-            by            => "de",
-            product       => "Informations sur le produit",
-            brand         => "Marque",
-            details       => "Descriptif technique",
-            additional    => "Informations compl",
-            end           => "Votre avis",
-            sponsored     => "Sponsorisé",
-            description   => "Description",
-            author        => "Auteur",
-            translator    => "Traduction",
-            artist        => "Illustration"
-        };
+
+        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
+        $self->{suffix} = 'fr';
+
+        return ['title', 'ean'];
     }
 }
 

@@ -3,6 +3,7 @@ package GCPlugins::GCgadgets::GCAmazonUK;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2016-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -24,37 +25,14 @@ package GCPlugins::GCgadgets::GCAmazonUK;
 
 use strict;
 
-use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCbooks::GCAmazonUK;
+use GCPlugins::GCgadgets::GCgadgetsCommon;
 
 {
     package GCPlugins::GCgadgets::GCPluginAmazonUK;
     
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
-
-    sub baseWWWamazonUrl
-    {
-		return "www.amazon.co.uk";    
-    }
-
-    sub baseAmazonUrl
-    {
-		return "ecs.amazonaws.co.uk";    
-    }
-    
-    sub getName
-    {
-        return "Amazon (UK)";
-    }
-    
-    sub getLang
-    {
-        return 'EN';
-    }
-    
-    sub isPreferred
-    {
-        return 0;
-    }
+    use base qw(GCPlugins::GCbooks::GCPluginAmazonUK);
+    use base qw(GCPlugins::GCgadgets::GCgadgetsPluginsBase);
 
     sub getEanField
     {
@@ -63,15 +41,13 @@ use GCPlugins::GCbooks::GCAmazon;
 
     sub getSearchFieldsArray
     {
+        my $self = shift;
+
+        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
+        $self->{suffix} = 'co.uk';
+
         return ['title', 'ean'];
     }
-    
-    sub initTranslations
-    {
-        my $self = shift;
-    	$self->SUPER::initTranslations();
-             
-        $self->{searchType} = 'gadgets';
-    }   
 }
+
 1;

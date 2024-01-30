@@ -3,6 +3,7 @@ package GCPlugins::GCgadgets::GCAmazonQC;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2016-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -24,43 +25,22 @@ package GCPlugins::GCgadgets::GCAmazonQC;
 
 use strict;
 
-use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCbooks::GCAmazonQC;
+use GCPlugins::GCgadgets::GCgadgetsCommon;
 
 {
     package GCPlugins::GCgadgets::GCPluginAmazonQC;
     
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
-
-    sub baseWWWamazonUrl
-    {
-		return "www.amazon.ca";    
-    }
-
-    sub baseAmazonUrl
-    {
-		return "ecs.amazonaws.ca";    
-    }
-    
-    sub getName
-    {
-        return "Amazon (QC)";
-    }
-    
-    sub getLang
-    {
-        return 'FR';
-    }
-    
-    sub isPreferred
-    {
-        return 0;
-    }
+    use base qw(GCPlugins::GCbooks::GCPluginAmazonQC);
+    use base qw(GCPlugins::GCgadgets::GCgadgetsPluginsBase);
 
     sub getSearchFieldsArray
     {
         my $self = shift;
-        
-        $self->{searchType} = 'gadgets';
+
+        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
+        $self->{suffix} = 'fr';
+
         return ['title', 'ean'];
     }
 
@@ -69,7 +49,6 @@ use GCPlugins::GCbooks::GCAmazon;
         my ($self, $word) = @_;
         return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?__mk_fr_CA=ÅMÅŽÕÑ&url=search-alias%3Delectronics&field-keywords=' . "$word";
     }
-
 }
 
 1;
