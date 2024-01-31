@@ -2,7 +2,8 @@ package GCPlugins::GCbooks::GCAmazonBR;
 
 ###################################################
 #
-#  Copyright 2005-2009 Tian
+#  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -70,6 +71,7 @@ use GCPlugins::GCbooks::GCAmazon;
             translator    => "Tradutor",
             artist        => "Ilustrador",
             platform      => "Plataforma",
+            skip          => "Leia mais",
             end           => "Sua opinião",
         };
     }

@@ -24,6 +24,7 @@ package GCPlugins::GCbooks::GCAmazonDE;
 ###################################################
 
 use strict;
+use utf8;
 
 use GCPlugins::GCbooks::GCAmazon;
 
@@ -37,11 +38,6 @@ use GCPlugins::GCbooks::GCAmazon;
 		return "www.amazon.de";    
     }
 
-    sub baseAmazonUrl
-    {
-		return "ecs.amazonaws.de";    
-    }
-    
     sub getName
     {
         return "Amazon (DE)";
@@ -59,24 +55,26 @@ use GCPlugins::GCbooks::GCAmazon;
         $self->{translations} = {
             publisher     => "Verlag",
             publication   => "Audible.de Erscheinungsdatum:",
-            language      => "Sprache:",
+            language      => "Sprache",
             isbn          => "ISBN",
             dimensions    => "e und/oder Gewicht",
             series        => "Series",
             pages         => "Seiten",
             by            => "von",
-            product       => "Produktinformation",
+            product       => "(Produktinformation|Produktbeschreibungen)",
+            brand         => "Marke",
             details       => "Technische Details",
             additional    => "Zusätzliche Produktinformationen",
-            end           => "Feedback",
             sponsored     => "Gesponsert",
             description   => "Produktbeschreibungen",
             author        => "Autor",
             translator    => "bersetzer",  # Übersetzer
-            artist        => "Illustrator"
+            artist        => "Illustrator",
+            platform      => "(Platform|Plattform)",
+            skip          => "Read more",
+            end           => "(Feedback|Kundenfragen|Kundenrezensionen)"
         };
     }
 }
-
 
 1;

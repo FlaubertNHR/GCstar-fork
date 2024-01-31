@@ -54,7 +54,7 @@ use GCPlugins::GCbooks::GCAmazon;
         
         $self->{translations} = {
             publisher     => "(Editeur|Édition|Fabricant|Marque)",
-            publication   => "Date de publication",
+            publication   => "(Date de publication|Date de sortie)",
             language      => "Langue",
             isbn          => "ISBN-13",
             dimensions    => "Dimensions du produit",
@@ -71,6 +71,7 @@ use GCPlugins::GCbooks::GCAmazon;
             translator    => "Traduction",
             artist        => "Illustration",
             platform      => "Plate-forme",
+            skip          => "En lire plus",
             end           => "(Votre avis|Questions et r|Produits li|Commentaires clients)"
         };
     }

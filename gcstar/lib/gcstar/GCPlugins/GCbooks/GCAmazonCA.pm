@@ -3,6 +3,7 @@ package GCPlugins::GCbooks::GCAmazonCA;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -23,6 +24,7 @@ package GCPlugins::GCbooks::GCAmazonCA;
 ###################################################
 
 use strict;
+use utf8;
 
 use GCPlugins::GCbooks::GCAmazon;
 
@@ -36,11 +38,6 @@ use GCPlugins::GCbooks::GCAmazon;
 		return "www.amazon.ca";    
     }
 
-    sub baseAmazonUrl
-    {
-		return "ecs.amazonaws.ca";    
-    }
-    
     sub getName
     {
         return "Amazon (CA)";
@@ -49,13 +46,7 @@ use GCPlugins::GCbooks::GCAmazon;
     sub getLang
     {
         return 'EN';
-    }
-    
-    sub isPreferred
-    {
-        return 0;
-    }
-
+    }    
 }
 
 1;

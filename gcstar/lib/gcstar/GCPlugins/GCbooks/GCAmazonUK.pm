@@ -3,6 +3,7 @@ package GCPlugins::GCbooks::GCAmazonUK;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -36,11 +37,6 @@ use GCPlugins::GCbooks::GCAmazon;
 		return "www.amazon.co.uk";    
     }
 
-    sub baseAmazonUrl
-    {
-		return "ecs.amazonaws.co.uk";    
-    }
-    
     sub getName
     {
         return "Amazon (UK)";
@@ -49,13 +45,7 @@ use GCPlugins::GCbooks::GCAmazon;
     sub getLang
     {
         return 'EN';
-    }
-    
-    sub isPreferred
-    {
-        return 0;
-    }
-
+    }    
 }
 
 1;
