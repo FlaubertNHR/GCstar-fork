@@ -3,6 +3,7 @@ package GCPlugins::GCcomics::GCAmazonCA;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -24,62 +25,28 @@ package GCPlugins::GCcomics::GCAmazonCA;
 
 use strict;
 
-use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCbooks::GCAmazonCA;
 use GCPlugins::GCcomics::GCcomicsCommon;
 
 {
     package GCPlugins::GCcomics::GCPluginAmazonCA;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+    use base qw(GCPlugins::GCbooks::GCPluginAmazonCA);
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
 
-    sub new
-    {
-        my $proto = shift;
-        my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new();
-
-        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
-
-        bless ($self, $class);
-
-        return $self;
-    }
-
-    sub baseWWWamazonUrl
-    {
-        return "www.amazon.ca";
-    }
-
-    sub baseAmazonUrl
-    {
-        return "ecs.amazonaws.ca";
-    }
-
-    sub getName
-    {
-        return "Amazon (CA)";
-    }
-
-    sub getLang
-    {
-        return 'EN';
-    }
-
-    sub isPreferred
-    {
-        return 0;
-    }
-
-    # TODO : check that ean field is ok with command line
     sub getEanField
     {
-        return 'ean'
+        return 'isbn';
     }
 
     sub getSearchFieldsArray
     {
-        return ['series','title', 'isbn'];
+        my $self = shift;
+
+        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
+        $self->{suffix} = 'ca';
+
+        return ['series', 'title', 'writer', 'isbn'];
     }
 }
 

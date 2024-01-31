@@ -3,6 +3,7 @@ package GCPlugins::GCcomics::GCAmazonDE;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -24,83 +25,28 @@ package GCPlugins::GCcomics::GCAmazonDE;
 
 use strict;
 
-use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCbooks::GCAmazonDE;
+use GCPlugins::GCcomics::GCcomicsCommon;
 
 {
     package GCPlugins::GCcomics::GCPluginAmazonDE;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+    use base qw(GCPlugins::GCbooks::GCPluginAmazonDE);
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
-
-    sub new
-    {
-        my $proto = shift;
-        my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new();
-
-        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
-
-        bless ($self, $class);
-
-        return $self;
-    }
-
-    sub baseWWWamazonUrl
-    {
-        return "www.amazon.de";
-    }
-
-    sub baseAmazonUrl
-    {
-        return "ecs.amazonaws.de";
-    }
-
-    sub getName
-    {
-        return "Amazon (DE)";
-    }
-
-    sub getLang
-    {
-        return 'DE';
-    }
 
     sub getEanField
     {
-        return 'ean'
+        return 'isbn';
     }
 
     sub getSearchFieldsArray
     {
-        return ['series', 'title', 'isbn'];
-    }
-
-    sub initTranslations
-    {
         my $self = shift;
 
-        $self->{translations} = {
-            publisher     => "Verlag",
-            publication   => "Audible.com Release Date",
-            publisher     => "Verlag:",
-            publication   => "Audible.de Erscheinungsdatum:",
-            language      => "Sprache:",
-            isbn          => "ISBN",
-            dimensions    => "e und/oder Gewicht",
-            series        => "Series",
-            pages         => "Seiten",
-            by            => "von",
-            product       => "Produktinformation",
-            brand         => "Marke",
-            details       => "Technische Details",
-            additional    => "Zusätzliche Produktinformationen",
-            end           => "Feedback",
-            sponsored     => "Gesponsert",
-            description   => "Produktbeschreibungen",
-            author        => "Autor",
-            translator    => "bersetzer",  # Übersetzer
-            artist        => "Illustrator"
-        };
+        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
+        $self->{suffix} = 'de';
+
+        return ['series', 'title', 'writer', 'isbn'];
     }
 }
 

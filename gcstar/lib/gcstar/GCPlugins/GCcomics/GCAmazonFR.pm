@@ -2,7 +2,8 @@ package GCPlugins::GCcomics::GCAmazonFR;
 
 ###################################################
 #
-#  Copyright 2005-2009 Tian
+#  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -23,78 +24,29 @@ package GCPlugins::GCcomics::GCAmazonFR;
 ###################################################
 
 use strict;
-use utf8;
 
-use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCbooks::GCAmazonFR;
+use GCPlugins::GCcomics::GCcomicsCommon;
 
 {
     package GCPlugins::GCcomics::GCPluginAmazonFR;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+    use base qw(GCPlugins::GCbooks::GCPluginAmazonFR);
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
-
-    sub new
-    {
-        my $proto = shift;
-        my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new();
-
-        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
-
-        bless ($self, $class);
-
-        return $self;
-    }
-
-    sub baseWWWamazonUrl
-    {
-        return "www.amazon.fr";
-    }
-
-    sub getName
-    {
-        return "Amazon (FR)";
-    }
-
-    sub getLang
-    {
-        return 'FR';
-    }
 
     sub getEanField
     {
-        return 'ean';
+        return 'isbn';
     }
 
     sub getSearchFieldsArray
     {
-        return ['series', 'title', 'isbn'];
-    }
-
-    sub initTranslations
-    {
         my $self = shift;
 
-        $self->{translations} = {
-            publisher     => "Editeur",
-            publication   => "Audible.com Release Date",
-            language      => "Langue",
-            isbn          => "ISBN-13",
-            dimensions    => "Dimensions du produit:",
-            series        => "Collection",
-            pages         => "pages",
-            by            => "de",
-            product       => "Informations sur le produit",
-            brand         => "Marque",
-            details       => "Descriptif technique",
-            additional    => "Informations compl",
-            end           => "Votre avis",
-            sponsored     => "Sponsorisé",
-            description   => "Description",
-            author        => "Auteur",
-            translator    => "Traduction",
-            artist        => "Illustration"
-        };
+        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
+        $self->{suffix} = 'fr';
+
+        return ['series', 'title', 'writer', 'isbn'];
     }
 }
 

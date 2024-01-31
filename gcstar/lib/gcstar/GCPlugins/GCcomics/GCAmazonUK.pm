@@ -3,6 +3,7 @@ package GCPlugins::GCcomics::GCAmazonUK;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -24,67 +25,28 @@ package GCPlugins::GCcomics::GCAmazonUK;
 
 use strict;
 
-use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCbooks::GCAmazonUK;
+use GCPlugins::GCcomics::GCcomicsCommon;
 
 {
     package GCPlugins::GCcomics::GCPluginAmazonUK;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+    use base qw(GCPlugins::GCbooks::GCPluginAmazonUK);
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
-
-    sub new
-    {
-        my $proto = shift;
-        my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new();
-
-        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
-
-        bless ($self, $class);
-
-        return $self;
-    }
-
-    sub baseWWWamazonUrl
-    {
-        return "www.amazon.co.uk";
-    }
-
-    sub baseAmazonUrl
-    {
-        return "ecs.amazonaws.co.uk";
-    }
-
-    sub getName
-    {
-        return "Amazon (UK)";
-    }
-
-    sub getLang
-    {
-        return 'EN';
-    }
-
-    sub isPreferred
-    {
-        return 0;
-    }
 
     sub getEanField
     {
-        return 'ean';
+        return 'isbn';
     }
 
     sub getSearchFieldsArray
     {
-        return ['series', 'title', 'isbn'];
-    }
-
-    sub initTranslations
-    {
         my $self = shift;
 
-        $self->SUPER::initTranslations();
+        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
+        $self->{suffix} = 'co.uk';
+
+        return ['series', 'title', 'writer', 'isbn'];
     }
 }
 

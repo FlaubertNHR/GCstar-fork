@@ -3,6 +3,7 @@ package GCPlugins::GCcomics::GCAmazonQC;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -24,89 +25,34 @@ package GCPlugins::GCcomics::GCAmazonQC;
 
 use strict;
 
-use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCbooks::GCAmazonQC;
+use GCPlugins::GCcomics::GCcomicsCommon;
 
 {
     package GCPlugins::GCcomics::GCPluginAmazonQC;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+    use base qw(GCPlugins::GCbooks::GCPluginAmazonQC);
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
 
-    sub new
+    sub getEanField
     {
-        my $proto = shift;
-        my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new();
-
-        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
-
-        bless ($self, $class);
-
-        return $self;
-    }
-
-    sub baseWWWamazonUrl
-    {
-        return "www.amazon.ca";
-    }
-
-    sub baseAmazonUrl
-    {
-        return "ecs.amazonaws.ca";
-    }
-
-    sub getName
-    {
-        return "Amazon (QC)";
-    }
-
-    sub getLang
-    {
-        return 'FR';
-    }
-
-    sub isPreferred
-    {
-        return 0;
+        return 'isbn';
     }
 
     sub getSearchFieldsArray
     {
         my $self = shift;
 
-        return ['series', 'title', 'isbn'];
+        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
+        $self->{suffix} = 'fr';
+
+        return ['series', 'title', 'writer', 'isbn'];
     }
 
     sub getSearchUrl
     {
         my ($self, $word) = @_;
         return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?__mk_fr_CA=ÅMÅŽÕÑ&field-keywords=' . "$word";
-    }
-
-    sub initTranslations
-    {
-        my $self = shift;
-
-        $self->{translations} = {
-            publisher     => "Editeur",
-            publication   => "Audible.com Release Date",
-            language      => "Langue",
-            isbn          => "ISBN-13",
-            dimensions    => "Dimensions du produit:",
-            series        => "Collection",
-            pages         => "pages",
-            by            => "de",
-            product       => "Informations sur le produit",
-            brand         => "Marque",
-            details       => "Descriptif technique",
-            additional    => "Informations compl",
-            end           => "Votre avis",
-            sponsored     => "Sponsorisé",
-            description   => "Description",
-            author        => "Auteur",
-            translator    => "Traduction",
-            artist        => "Illustration"
-        };
     }
 }
 
