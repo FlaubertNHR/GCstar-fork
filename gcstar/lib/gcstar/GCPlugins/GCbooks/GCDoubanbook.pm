@@ -198,7 +198,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     
     sub isPreferred
     {
-        return 1;
+        return 0;
     }
     
     sub getSearchCharset
