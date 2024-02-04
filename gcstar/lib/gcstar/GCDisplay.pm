@@ -23,6 +23,8 @@ package GCDisplay;
 ###################################################
 
 use strict;
+use utf8;
+
 use GCUtils;
 
 {

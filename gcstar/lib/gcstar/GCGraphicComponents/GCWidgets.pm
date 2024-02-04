@@ -21,10 +21,11 @@ package GCWidgets;
 #  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
 #
 ###################################################
-use utf8;
-use Gtk3;
 
 use strict;
+use utf8;
+
+use Gtk3;
 
 use GCGraphicComponents::GCBasicWidgets;
 use GCGraphicComponents::GCDoubleLists;
@@ -97,7 +98,7 @@ sub createWidget
     }
     elsif (($info->{type} eq 'history text')
            || (($info->{type} =~ /list/)
-               && $info->{history} && ($info->{history} ne 'false')))
+                && (! $info->{history} || ($info->{history} ne 'false'))))
     {
         $widget = new GCHistoryText;
     }
@@ -117,7 +118,7 @@ sub createWidget
     }
     elsif ($info->{type} eq 'date')
     {
-    	if ($comparison eq 'range')
+        if ($comparison eq 'range')
         {
             $widget = new GCRange('date', $parent->{lang}, undef, undef, undef, $parent);
             $widget->setWidth(16);
@@ -125,12 +126,13 @@ sub createWidget
         }
         else
         {
-			$widget = new GCDate($parent->{window}, $parent->{lang}, 0,
-            	                 $parent->{options}->dateFormat);
+            $widget = new GCDate($parent->{window}, $parent->{lang}, 0,
+                                 $parent->{options}->dateFormat);
         }
     }
     else
     {
+        print "\nDBG ".$info->{value}." type ".$info->{type}." history ".$info->{history};
         $widget = new GCShortText;
     }
 
