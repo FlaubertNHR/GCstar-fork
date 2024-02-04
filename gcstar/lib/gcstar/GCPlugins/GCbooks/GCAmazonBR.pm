@@ -54,7 +54,7 @@ use GCPlugins::GCbooks::GCAmazon;
         
         $self->{translations} = {
             publisher     => "(Editora|Edição)",
-            publication   => "Data de publicação",
+            publication   => "(Data de publicação|Data de lançamento)",
             language      => "Idioma",
             isbn          => "ISBN-13",
             dimensions    => "Dimensões do produto",
