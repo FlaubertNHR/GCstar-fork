@@ -54,7 +54,7 @@ use GCPlugins::GCbooks::GCAmazon;
         
         $self->{translations} = {
             publisher     => "Verlag",
-            publication   => "Audible.de Erscheinungsdatum:",
+            publication   => "(Erscheinungsdatum|Erscheinungstermin)",
             language      => "Sprache",
             isbn          => "ISBN",
             dimensions    => "e und/oder Gewicht",
