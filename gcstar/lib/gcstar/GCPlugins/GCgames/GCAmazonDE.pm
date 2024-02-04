@@ -3,7 +3,7 @@ package GCPlugins::GCgames::GCAmazonDE;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
-#  Copyright 2017-2022 Kerenoc
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -26,66 +26,41 @@ package GCPlugins::GCgames::GCAmazonDE;
 use strict;
 use utf8;
 
-use GCPlugins::GCgames::GCgamesAmazonCommon;
+use GCPlugins::GCbooks::GCAmazonDE;
+use GCPlugins::GCgames::GCgamesCommon;
 
 {
     package GCPlugins::GCgames::GCPluginAmazonDE;
 
-    use base 'GCPlugins::GCgames::GCgamesAmazonPluginsBase';
-    use Encode;
-    use URI::Escape;
+    use base qw(GCPlugins::GCbooks::GCPluginAmazonDE);
+    use base 'GCPlugins::GCgames::GCgamesPluginsBase';
 
-    sub new
+    sub getEanField
     {
-        my $proto = shift;
-        my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new();
-        bless ($self, $class);
-
-        $self->{suffix} = 'de';
-
-        $self->initTranslations;
-        
-        return $self;
+        return 'ean';
     }
 
-    sub initTranslations
+    sub getSearchFieldsArray
     {
         my $self = shift;
-        
-        $self->{translations} = {
-            publisher     => "Verlag:",
-            publication   => "Audible.de Erscheinungsdatum:",
-            language      => "Sprache:",
-            isbn          => "ISBN",
-            dimensions    => "e und/oder Gewicht",
-            series        => "Series",
-            pages         => "Seiten",
-            by            => "von",
-            product       => "(Produktinformation|Produktbeschreibungen)",
-            details       => "Technische Details",
-            additional    => "Zusätzliche Produktinformationen",
-            end           => "Feedback",
-            sponsored     => "Gesponsert",
-            description   => "Produktbeschreibungen",
-            author        => "Autor",
-            translator    => "bersetzer",  # Übersetzer
-            artist        => "Illustrator",
-            platform      => "(Platform|Plattform)",
-            end           => "(Kundenfragen|Kundenrezensionen)",
-        };
+
+        GCPlugins::GCgames::GCgamesPluginsBase::initFieldNames($self);
+        $self->{suffix} = 'de';
+
+        return ['name', 'ean'];
     }
 
-    sub getName
+    sub getSearchUrl
     {
-        return 'Amazon (DE)';
-    }
-    
-    sub getLang
-    {
-        return 'DE';
-    }
+        my ($self, $word) = @_;
 
+        # load home page first to set cookies
+        my $html = $self->loadPage('http://www.amazon.de');
+
+        return 'http://www.amazon.de/s?i=aps&k='.$word.'&ref=nb_sb_noss_1&sprefix='.$word.',aps,606&url=search-alias=aps';
+        #return 'http://www.amazon.'.$self->{suffix}.'/s/ref=nb_sb_noss_1?url=search-alias=videogames&field-keywords=' .$word;
+        #return 'http://'. $self->baseWWWamazonUrl.'/s/ref=nb_sb_noss_1?url=search-alias=videogames&field-keywords=' .$word;
+    }
 }
 
 1;

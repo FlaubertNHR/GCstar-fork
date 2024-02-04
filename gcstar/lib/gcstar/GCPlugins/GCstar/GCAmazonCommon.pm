@@ -114,6 +114,19 @@ use GCPlugins::GCPluginsBase;
         return 'Tian';
     }
 
+    sub transformPlatform
+    {
+        my ($self, $platform) = @_;
+        
+        $platform =~ s/^([\w ]*)\W{2}.*$/$1/ms;
+        $platform =~ s/SONY //i;
+        if ($platform =~ m/windows/i)
+        {
+           $platform = 'PC';
+        }
+        return $platform;
+    }
+
     sub preProcess
     {
         my ($self, $html) = @_;
@@ -133,6 +146,9 @@ use GCPlugins::GCPluginsBase;
     {
         my ($self, $date) = @_;
 
+
+        $date =~ s/^(\d\d\d\d).$/$1/; # Japanese character at the end
+        $date =~ s|^(\d\d\d\d)/(\d+)/(\d+)|$3/$2/$1|;
         # date déjà dans le bon format
         return $date if ($date =~ m|/.*/|);
         # année seule

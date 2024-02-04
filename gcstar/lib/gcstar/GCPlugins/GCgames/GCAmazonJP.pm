@@ -3,7 +3,7 @@ package GCPlugins::GCgames::GCAmazonJP;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
-#  Copyright 2017-2022 Kerenoc
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -26,41 +26,30 @@ package GCPlugins::GCgames::GCAmazonJP;
 use strict;
 use utf8;
 
-use GCPlugins::GCgames::GCgamesAmazonCommon;
+use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCgames::GCgamesCommon;
 
 {
     package GCPlugins::GCgames::GCPluginAmazonJP;
 
-    use base 'GCPlugins::GCgames::GCgamesAmazonPluginsBase';
-
-    sub new
-    {
-        my $proto = shift;
-        my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new();
-        bless ($self, $class);
-
-        $self->{suffix} = 'co.jp';
-
-        $self->initTranslations;
-        
-        return $self;
-    }
+    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+    use base 'GCPlugins::GCgames::GCgamesPluginsBase';
 
     sub initTranslations
     {
         my $self = shift;
 
         $self->{translations} = {
-            publisher     => "Publisher",
-            publication   => "Release date",
-            language      => "Language:",
-            isbn          => "isbn",
+            publisher     => "(Publisher|Manufacturer)",
+            publication   => "(Release Date|Date First Available|発売日)",
+            language      => "Language",
+            isbn          => "ISBN",
             dimensions    => "Product Dimensions",
             series        => "Series",
             pages         => "pages",
             by            => "by",
-            product       => "(登録情報|商品の説明|Product [Dd]escription)",
+            product       => "(登録情報|商品の説明|Product [Dd]escription|Product information|Product details)",
+            brand         => "Brand",
             details       => "Technical Details",
             additional    => "Additional Information",
             end           => "Feedback",
@@ -69,9 +58,15 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
             author        => "Author",
             translator    => "Translator",
             artist        => "Illustrator",
-            platform      => "プラットフォーム :",
+            platform      => "プラットフォーム",
+            skip          => "Read more",
             end           => "(Frequently bought|Sponsored products|Customers who|Customer question|Customer reviews|What other items)",
         };
+    }
+
+    sub baseWWWamazonUrl
+    {
+        return "www.amazon.co.jp";    
     }
 
     sub getName
@@ -90,6 +85,33 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
         return 'JA';
     }
 
+    sub getEanField
+    {
+        return 'ean';
+    }
+
+    sub getSearchFieldsArray
+    {
+        my $self = shift;
+
+        GCPlugins::GCgames::GCgamesPluginsBase::initFieldNames($self);
+        $self->{suffix} = 'co.jp';
+        $self->initTranslations;
+
+        return ['name', 'ean'];
+    }
+
+    sub getSearchUrl
+    {
+        my ($self, $word) = @_;
+
+        my $html = $self->loadPage('http://www.amazon.co.jp');
+
+        return 'http://www.amazon.co.jp/s?i=aps&k='.$word.'&ref=nb_sb_noss_1&sprefix='.$word.',aps,606&url=search-alias=aps';
+        #return 'http://www.amazon.co.jp/s?i=videogames&k='.$word.'&ref=nb_sb_noss_1&sprefix='.$word.',videogames,606&url=search-alias=videogames';
+        #return 'http://www.amazon.co.jp/s?i=videogames&k=uncharted&ref=nb_sb_noss_1&url=search-alias=videogames';
+        #return 'http://'. $self->baseWWWamazonUrl.'/s/ref=nb_sb_noss_1?url=search-alias=videogames&field-keywords=' .$word;
+    }
 }
 
 1;

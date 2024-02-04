@@ -369,6 +369,13 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
             elsif ($self->{isTitle} eq 1 && $origtext ne 'Choix')
             {
+            	if ($self->{searchType} eq 'games' && $self->{itemIdx} ne -1 
+            	    && (! $self->{itemsList}[$self->{itemIdx}]->{platform} 
+            	        || $self->{itemsList}[$self->{itemIdx}]->{platform} eq 'Prime Video'))
+            	{ 
+            		$self->{itemsList}[$self->{itemIdx}] = undef;
+            		$self->{itemIdx}--;
+            	}	
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{url};
                 $self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} = $origtext;
@@ -407,7 +414,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                     $self->{itemsList}[$self->{itemIdx}]->{authors} .= " " . $origtext;
                 }
             }
-            elsif ($self->{isPlatform} == 2 && $self->{itemIdx} ne -1)
+            elsif ($self->{isPlatform} eq 2 && $self->{itemIdx} ne -1)
             {
                 $self->{itemsList}[$self->{itemIdx}]->{platform} = $origtext; #$self->transformPlatform($origtext);
                 $self->{isPlatform} = 0; # platform found
@@ -478,7 +485,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                         if $self->{curInfo}->{$self->{illustratorField}};
                     $self->{curInfo}->{$self->{illustratorField}} .= $self->{author};
                 }
-                elsif ($origtext =~ m/$self->{translations}->{$self->{publisherField}}/i)
+                elsif ($origtext =~ m/$self->{translations}->{publisher}/i)
                 {
                     $self->{author} = ", ".$self->{author}
                         if $self->{curInfo}->{$self->{publisherField}};
@@ -508,7 +515,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isPlatform} = 0;
             }
             # Capture of editor and publication date
-            elsif ($origtext =~ /^\(*$self->{translations}->{publisher}.*:/)
+            elsif ($origtext =~ /^\(*$self->{translations}->{publisher}/)
             {
                 $self->{isEditor} = 1 ;
             }
@@ -708,6 +715,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
         $self->{isRating} = 0;
         $self->{isCode} = 0;
         $self->{isField} = 0;
+        $self->{isPlatform} = 0;
 
         if ($self->{parsingList})
         {
@@ -783,15 +791,15 @@ use GCPlugins::GCstar::GCAmazonCommon;
         $self->{titleField} = 'title';
 
         $self->{translations} = {
-            publisher     => "Publisher",
-            publication   => "Release Date",
+            publisher     => "(Publisher|Manufacturer)",
+            publication   => "(Release [dD]ate|Date First Available)",
             language      => "Language",
             isbn          => "ISBN",
             dimensions    => "Product Dimensions",
             series        => "Series",
             pages         => "pages",
             by            => "by",
-            product       => "(Product information|Product details)",
+            product       => "(Product information|Product details|Product [Dd]escription|About the product)",
             brand         => "Brand",
             details       => "Technical Details",
             additional    => "Additional Information",
@@ -801,8 +809,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
             translator    => "Translator",
             artist        => "Illustrator",
             platform      => "Platform",
-            skip          => "Read more",
-            end           => "Feedback",
+            skip          => "(Read more|Learn more)",
+            end           => "(Frequently bought|Sponsored products|Customers who|Customer question|Customer reviews|What other items|Feedback)",
         };
     }
 }

@@ -35,15 +35,6 @@ use GCPlugins::GCPluginsBase;
     use base qw(GCPluginParser);
     use HTML::Entities;
     
-    sub new
-    {
-        my $proto = shift;
-        my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new();
-        bless ($self, $class);
-        return $self;
-    }    
-    
     sub getSearchFieldsArray
     {
         return ['name'];
@@ -80,6 +71,32 @@ use GCPlugins::GCPluginsBase;
         $self->getTips;
         
         return $self->{curInfo};
+    }
+
+    sub initFieldNames
+    {
+        my $self = shift;
+
+        $self->{searchType} = 'games';
+
+        $self->{hasField} = {
+            name => 1,
+            platform => 1
+        };
+
+        # some plugins are used for different models that use different names for some fields
+        # models : books, comics, gadgets, games
+        $self->{titleField}       = 'name';
+        $self->{seriesField}      = 'series';
+        $self->{coverField}       = 'boxpic';
+        $self->{publisherField}   = 'editor';
+        $self->{illustratorField} = 'illustrator';
+        $self->{colouristField}   = 'colourist';
+        $self->{lettererField}    = 'letterer';
+        $self->{publicationField} = 'released';
+        $self->{authorField}      = 'writer';
+        $self->{descriptionField} = 'description';
+        $self->{nbpagesField}     = 'numberboards';
     }
     
 }

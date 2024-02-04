@@ -3,6 +3,7 @@ package GCPlugins::GCgames::GCAmazonCA;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2022 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -25,37 +26,40 @@ package GCPlugins::GCgames::GCAmazonCA;
 use strict;
 use utf8;
 
-use GCPlugins::GCgames::GCgamesAmazonCommon;
+use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCgames::GCgamesCommon;
 
 {
     package GCPlugins::GCgames::GCPluginAmazonCA;
 
-    use base 'GCPlugins::GCgames::GCgamesAmazonPluginsBase';
-
-    sub new
-    {
-        my $proto = shift;
-        my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new();
-        bless ($self, $class);
-
-        $self->{suffix} = 'ca';
-
-        $self->initTranslations;
-        
-        return $self;
-    }
+    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+    use base qw(GCPlugins::GCgames::GCgamesPluginsBase);
 
     sub getName
     {
-        return 'Amazon (CA)';
-    }
-    
-    sub getLang
-    {
-        return 'EN';
+        return "Amazon (CA)";
     }
 
+    sub getEanField
+    {
+        return 'ean';
+    }
+
+    sub getSearchFieldsArray
+    {
+        my $self = shift;
+
+        GCPlugins::GCgames::GCgamesPluginsBase::initFieldNames($self);
+        $self->{suffix} = 'ca';
+
+        return ['name', 'ean'];
+    }
+
+    sub getSearchUrl
+    {
+        my ($self, $word) = @_;
+        return 'http://www.amazon.' . $self->{suffix} .'/gp/search/?redirect=true&search-alias=videogames&keywords='.$word;
+    }
 }
 
 1;

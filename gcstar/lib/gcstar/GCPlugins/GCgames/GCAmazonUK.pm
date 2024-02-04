@@ -3,6 +3,7 @@ package GCPlugins::GCgames::GCAmazonUK;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -25,25 +26,18 @@ package GCPlugins::GCgames::GCAmazonUK;
 use strict;
 use utf8;
 
-use GCPlugins::GCgames::GCgamesAmazonCommon;
+use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCgames::GCgamesCommon;
 
 {
     package GCPlugins::GCgames::GCPluginAmazonUK;
 
-    use base 'GCPlugins::GCgames::GCgamesAmazonPluginsBase';
+    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+    use base 'GCPlugins::GCgames::GCgamesPluginsBase';
 
-    sub new
+    sub baseWWWamazonUrl
     {
-        my $proto = shift;
-        my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new();
-        bless ($self, $class);
-
-        $self->{suffix} = 'co.uk';
-
-        $self->initTranslations;
-        
-        return $self;
+        return "www.amazon.co.uk";
     }
 
     sub getName
@@ -56,6 +50,28 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
         return 'EN';
     }
 
+    sub getEanField
+    {
+        return 'ean';
+    }
+
+   sub getSearchFieldsArray
+    {
+        my $self = shift;
+
+        GCPlugins::GCgames::GCgamesPluginsBase::initFieldNames($self);
+        $self->{suffix} = 'co.uk';
+
+        return ['name', 'ean'];
+    }
+
+    sub getSearchUrl
+    {
+        my ($self, $word) = @_;
+
+        my $html = $self->loadPage('http://www.amazon.co.uk');
+        return 'http://www.amazon.'.$self->{suffix}.'/s/ref=nb_sb_noss_1?url=search-alias=videogames&field-keywords=' .$word;
+    }
 }
 
 1;
