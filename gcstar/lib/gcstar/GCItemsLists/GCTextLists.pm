@@ -3,7 +3,7 @@ package GCTextLists;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
-#  Copyright 2016-2022 Kerenoc
+#  Copyright 2016-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -1066,7 +1066,6 @@ use Gtk3;
                 }
                 else
                 {
-                    #push @$data, \&uc;
                     push @$data, sub {
                         return uc $_[0]};
                 }
@@ -1302,7 +1301,6 @@ use Gtk3;
 
         my $hasChildren1 = $childModel->iter_has_child($iter1);
         my $hasChildren2 = $childModel->iter_has_child($iter2);
-
         my $colId;
         my $converter;
         if ($hasChildren1 == $hasChildren2)
@@ -1752,6 +1750,7 @@ use Gtk3;
     sub findMaster
     {
         my ($self, $collection) = @_;
+
         my $realCollection = $self->{parent}->transformTitle($collection);
         my $master = $self->{model}->get_iter_first;
 
@@ -2027,12 +2026,10 @@ use Gtk3;
                 $newCollectionArray = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField}, 0, $self->{groupItems}, 0, 1);
                 foreach my $collec(@$newCollectionArray)
                 {
-                    next if $collec eq '';
                     push @parents, $self->findMaster($collec);
-
-                    if (!$parents[-1])
+                    $refilterNeeded = 1;
+                    if (!$parents[-1] && $collec)
                     {
-                        $refilterNeeded = 1;
                         #We have to create a new parent
                         #Create the master
                         $parents[-1] = $self->{model}->append(undef);
@@ -2049,15 +2046,16 @@ use Gtk3;
                     {
                         # The parent already exists
                         # Check if the child were already there
-
                         # If it was, we remove it from parents
                         pop @parents if GCUtils::inArrayTest($collec, @$previousCollectionArray);
                     }
                 }
 
                 my $childIter = 0;
-                if (!(scalar @$newCollectionArray))
+                if (   !(scalar @$newCollectionArray)
+                    || ((scalar @$newCollectionArray) eq 1 && @$newCollectionArray[0] eq ''))
                 {
+                    # orphan item
                     $childIter = $self->{model}->append(undef);
                     $self->{model}->set($childIter, @data);
                 }
