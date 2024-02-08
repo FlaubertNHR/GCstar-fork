@@ -22,6 +22,7 @@ package GCMainWindow;
 #
 ###################################################
 
+use strict;
 use utf8;
 
 BEGIN {
@@ -32,7 +33,6 @@ BEGIN {
     package => 'Glib::IO');
 }
 
-use strict;
 use Gtk3;
 
 {
@@ -1787,6 +1787,7 @@ use Gtk3;
     sub search
     {
         my ($self, $self2, $value) = @_;
+
         $self = $self2 if ($self2 ne 'all') && ($self2 ne 'displayed');
         $self->{items}->updateSelectedItemInfoFromPanel;
         $self->{items}->displayCurrent;
@@ -2098,7 +2099,6 @@ use Gtk3;
     sub setFilter
     {
         my ($self, $filter, $parameter, $noRefresh) = @_;
-        #$self->{items}->updateSelectedItemInfoFromPanel(0);
         $self->{filterSearch}->setFilter($filter, $parameter,
                                          $self->{model}->getFilterType($filter),
                                          $self->{model});
@@ -2108,8 +2108,8 @@ use Gtk3;
     sub setQuickSearch
     {
         my ($self, $field, $value) = @_;
-        #$self->{items}->updateSelectedItemInfoFromPanel(0);
         my $isNumeric = ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'number');
+        $self->{filterSearch}->clear;
         $self->{filterSearch}->setFilter($field, $value,
                                          ['contain', $isNumeric, undef],
                                          $self->{model});
@@ -2125,7 +2125,6 @@ use Gtk3;
                                          $self->{model}->getFilterType($_),
                                          $self->{model})
             foreach (keys %$info);
-
         $self->filter(1);
     }
 

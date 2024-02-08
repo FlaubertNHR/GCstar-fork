@@ -21,10 +21,12 @@ package GCMenu;
 #  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
 #
 ###################################################
-use utf8;
-use Gtk3;
 
 use strict;
+use utf8;
+
+use Gtk3;
+
 {
     package GCMenuBar;
     use base 'Gtk3::MenuBar';
@@ -78,7 +80,7 @@ use strict;
             $_->destroy;
         }
     }
-    
+
     sub addBookmarksDir
     {
         my ($self, $dir, $parent) = @_;
@@ -105,17 +107,17 @@ use strict;
             $self->addBookmark($file, $parent);
         }
     }
-    
+
     sub addBookmark
     {
         my ($self, $bookmark, $parent) = @_;
-        
+
         my $item = Gtk3::MenuItem->new_with_mnemonic($bookmark->{name});
         $item->signal_connect ('activate' => sub {
                     $self->{parent}->openFile($bookmark->{path});
-                });        
+                });
         $parent->append($item);
-        
+
     }
 
     sub setModel
@@ -125,12 +127,12 @@ use strict;
         $self->createFilters($model,
                              $model->{fieldsInfo});
         $self->initExportImportList($model);
-        
+
         # Update menu labels which are collection dependant
         $self->updateMenus;
 
     }
-    
+
     sub updateItem
     {
         my ($self, $item, $label) = @_;
@@ -146,9 +148,9 @@ use strict;
     sub updateMenus
     {
         my ($self) = @_;
-        
+
         # Update labels which are collection dependant
-	# list for each item is: [parent, item name, label index in language]
+        # list for each item is: [parent, item name, label index in language]
         foreach (
                  # Menu labels
                  [$self, 'viewAllItems', 'MenuViewAllItems'],
@@ -182,7 +184,7 @@ use strict;
             my $activeIdx = 0;
             my $filtersInfo = $self->{filtersInfo}->{$_};
             next if !$filtersInfo;
-            
+
             if ($fieldsInfo->{$_}->{type} eq 'options')
             {
                 foreach my $valueInfo(@{$self->{model}->getValues($fieldsInfo->{$_}->{'values'})})
@@ -235,18 +237,18 @@ use strict;
                                || (($filtersInfo->{values} eq 'on') && ($info->{$_} == 0));
                 $activeIdx = 2 if ($filtersInfo->{values} eq 'both') && ($info->{$_} == 0);
             }
-            
+
             $self->{'menuFilter'.$_}->set_active($activeIdx);
             $self->{'menuFilter'.$_}->get_active->set_active(1);
         }
 
         $self->unblock;
     }
-    
+
     sub initExportImportList
     {
         my ($self, $model) = @_;
-        
+
         my $modelName = $model->getName;
         #It will hide the export/import modules that don't support current model
         # This code may be factorized.
@@ -279,7 +281,7 @@ use strict;
             $item->show if $show;
         }
     }
-    
+
     sub createFilters
     {
         my ($self, $model, $fieldsInfo) = @_;
@@ -304,7 +306,7 @@ use strict;
             $self->{'menuFilter'.$field} = Gtk3::Menu->new;
             $self->{'menuFilter'.$field}->set_accel_path("<main>/Filter/$field");
             $self->{'menuFilter'.$field}->set_accel_group($self->{accel});
-            
+
             my $all = Gtk3::RadioMenuItem->new_with_mnemonic(undef,$self->{parent}->{lang}->{MenuNoFilter});
             $self->{'group'.$field} = $all->get_group();
             $self->{'menuFilter'.$field}->append($all);
@@ -413,18 +415,18 @@ use strict;
                     }
                 });
             }
-            
+
             my $label = $fieldsInfo->{$field}->{displayed};
-            $label = $model->getDisplayedText($filter->{label}) if $filter->{label};            
+            $label = $model->getDisplayedText($filter->{label}) if $filter->{label};
             $self->{'item'.$field} = Gtk3::MenuItem->new_with_mnemonic($label);
             $self->{'item'.$field}->set_accel_path("<main>/Display/$field");
             $self->{'item'.$field}->set_submenu($self->{'menuFilter'.$field});
             $self->{menuDisplay}->insert($self->{'item'.$field}, $position);
             $self->{'item'.$field}->show_all;
-            
+
             push @{$self->{existingFilters}}, $self->{'item'.$field};
             push @{$self->{existingFiltersMenu}}, $self->{'menuFilter'.$field};
-            
+
             $position++;
         }
     }
@@ -505,7 +507,7 @@ use strict;
             $self->checkFilter($_);
         }
     }
-    
+
     sub checkFilter
     {
         my ($self, $field) = @_;
@@ -555,7 +557,7 @@ use strict;
 
         $self->{deactivated} = 0;
     }
-    
+
     sub changeFilter
     {
         my ($self, $widget, $filter, $value) = @_;
@@ -563,25 +565,25 @@ use strict;
         return if ! $widget->get_active;
         $self->{parent}->setFilter($filter, $value);
     }
-    
+
     sub setSaveActive
     {
         my ($self, $value) = @_;
         $self->{savedb}->set_sensitive($value);
     }
-    
+
     sub setAddBookmarkActive
     {
         my ($self, $value) = @_;
         $self->{addBookmark}->set_sensitive($value);
     }
-    
+
     sub setCollectionLock
     {
         my ($self, $value) = @_;
         $self->{menuEditLockItemsItem}->set_active(0);
     }
-    
+
     sub new
     {
         my ($proto, $parent, $accelMapFile) = @_;
@@ -644,7 +646,7 @@ use strict;
 
         $self->{newitem} = Gtk3::ImageMenuItem->new_from_stock('gtk-add');
         $self->{newitem}->set_accel_path('<main>/File/gtk-add');
-        $self->{newitem}->signal_connect ('activate' => sub { 
+        $self->{newitem}->signal_connect ('activate' => sub {
                    $self->{parent}->newItem;
         });
         $self->{menuFile}->append($self->{newitem});
@@ -684,7 +686,7 @@ use strict;
 
         $self->{menuFile}->append(Gtk3::SeparatorMenuItem->new);
         ############################
-                
+
         my $importItem = Gtk3::MenuItem->new_with_mnemonic($parent->{lang}->{MenuImport});
         $importItem->set_accel_path('<main>/File/gtk-convert');
         $self->{menuImport} = Gtk3::Menu->new;
@@ -705,9 +707,9 @@ use strict;
         foreach my $importerName(sort keys %{$self->{importers}})
         {
             $self->{menuImport}->append($self->{importers}->{$importerName});
-        }        
+        }
         $importItem->set_submenu($self->{menuImport});
-        $self->{menuFile}->append($importItem);        
+        $self->{menuFile}->append($importItem);
 
         my $exportItem = Gtk3::MenuItem->new_with_mnemonic($parent->{lang}->{MenuExport});
         $self->{menuExport} = Gtk3::Menu->new;
@@ -728,7 +730,7 @@ use strict;
             $self->{menuExport}->append($self->{exporters}->{$exportName});
         }
         $exportItem->set_submenu($self->{menuExport});
-        $self->{menuFile}->append($exportItem);        
+        $self->{menuFile}->append($exportItem);
 
         $self->{menuFile}->append(Gtk3::SeparatorMenuItem->new);
         ############################
@@ -833,14 +835,14 @@ use strict;
             $self->{menuDisplay}->append($dto);
         }
         ############################
-        
+
         $self->{menuDisplay}->append(Gtk3::SeparatorMenuItem->new);
 
         my $search = Gtk3::ImageMenuItem->new_from_stock('gtk-find');
         $search->set_accel_path('<main>/Display/gtk-find');
         $search->signal_connect('activate' , sub {
                 $self->{parent}->search('all');
-        }); 
+        });
         $self->{menuDisplay}->append($search);
 
         my $advancedSearch = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuAdvancedSearch});
@@ -849,14 +851,14 @@ use strict;
         $advancedSearch->set_image($advancedImage);
         $advancedSearch->signal_connect('activate' , sub {
                 $self->{parent}->advancedSearch;
-        }); 
+        });
         $self->{menuDisplay}->append($advancedSearch);
 
         my $random = Gtk3::ImageMenuItem->new_from_stock('gtk-execute');
         $random->set_accel_path('<main>/Display/gtk-execute');
         $random->signal_connect('activate' , sub {
                 $self->{parent}->randomItem;
-        }); 
+        });
         $self->{menuDisplay}->append($random);
 
         $self->{menuDisplay}->append(new Gtk3::SeparatorMenuItem);
@@ -1042,7 +1044,7 @@ use strict;
         $self->get_settings->set(gtk_can_change_accels => 1);
 
         return $self;
-        
+
     }
 
     sub save
@@ -1081,9 +1083,9 @@ use strict;
 
         Gtk3::AccelMap::change_entry('<main>/Bookmarks/Add',
                                      ord('d'),
- 	                                 'control-mask',
+                                     'control-mask',
                                      1);
-        
+
         return $self;
     }
 
@@ -1098,7 +1100,7 @@ use strict;
     sub selectAll
     {
         my ($self, $noRefresh) = @_;
-        
+
         $self->block;
         $self->{parent}->removeSearch($noRefresh);
 
@@ -1109,7 +1111,7 @@ use strict;
         }
         $self->unblock;
     }
-    
+
     sub block
     {
         my $self = shift;
@@ -1117,7 +1119,7 @@ use strict;
         $self->{parent}->blockListUpdates(1);
         $self->{deactivated} = 1;
     }
-    
+
     sub unblock
     {
         my $self = shift;
@@ -1125,7 +1127,7 @@ use strict;
         $self->{deactivated} = 0;
         $self->{parent}->blockListUpdates(0);
     }
-    
+
     sub attachDisplayMenu
     {
         my ($self, $newParent) = @_;
@@ -1144,7 +1146,7 @@ use strict;
             $displayMenu = Gtk3::Menu->new;
             $displayMenu->set_accel_path('<main>/Config/DisplayMenu');
             $displayMenu->set_accel_group($self->{accel});
-    
+
             my $fullScreen = Gtk3::CheckMenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuDisplayFullScreen});
             $fullScreen->set_accel_path('<main>/Config/DisplayMenu/Fullscreen');
             $fullScreen->signal_connect ('activate' => sub {
@@ -1154,9 +1156,9 @@ use strict;
                             $self->toggled();
             }, $fullScreen);
             $displayMenu->append($fullScreen);
-            
+
             $displayMenu->append(new Gtk3::SeparatorMenuItem);
-    
+
             my $menuBar = Gtk3::CheckMenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuDisplayMenuBar});
             $menuBar->set_accel_path('<main>/Config/DisplayMenu/MenuBar');
             $menuBar->set_active($self->{parent}->{options}->displayMenuBar);
@@ -1183,7 +1185,7 @@ use strict;
                             $menuBar->toggled();
             }, $menuBar);
             $displayMenu->append($menuBar);
-            
+
             $self->{displayToolBar} = Gtk3::CheckMenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuDisplayToolBar});
             $self->{displayToolBar}->set_accel_path('<main>/Config/DisplayMenu/ToolBar');
             $self->{displayToolBar}->set_active($self->{parent}->{options}->toolbar);
@@ -1219,7 +1221,7 @@ use strict;
         $newParent->show_all;
         #return $self->{displayMenu};
     }
-    
+
     sub setDisplayToolbarState
     {
         my ($self, $value) = @_;
@@ -1231,7 +1233,7 @@ use strict;
 
 {
     package GCToolBar;
-    
+
     use base 'Gtk3::Toolbar';
     use GCUtils 'localName';
 
@@ -1241,7 +1243,7 @@ use strict;
             'ToolbarSeparator',
             'gtk-find', 'gtk-refresh', 'gtk-execute', 'gtk-media-play',
             'ToolbarSeparator',
-            'ToolbarGroupBy'        
+            'ToolbarGroupBy'
     );
 
     sub new
@@ -1254,12 +1256,12 @@ use strict;
 
         $self->{parent} = $parent;
         $self->{lang} = $parent->{lang};
-        
+
         $self->set_name('GCToolbar');
         $self->set_show_arrow (1);
 
         $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$GCToolBar::CONFIGURATION_FILE;
-        
+
         $self->{stockIdToWidget} = {
             'gtk-add' => {
                            tooltip => $self->{lang}->{NewItemTooltip},
@@ -1322,7 +1324,7 @@ use strict;
                            callback => sub {$parent->help}
             },
         };
-        
+
         $self->loadControls;
 
         $self->{blocked} = 1;
@@ -1356,7 +1358,7 @@ use strict;
             if (/^gtk-/)
             {
                 $self->{controls}->{$_} = Gtk3::ToolButton->new_from_stock($_);
-                
+
                 # Set the important property on the add and save buttons
                 # (shows text in toolbar, depending on gtk settings)
                 if (/add|save/)
@@ -1399,7 +1401,7 @@ use strict;
                     $self->insert($groupItem, -1);
                 }
                 elsif ($_ eq 'OptionsView')
-                {                    
+                {
                     my %views = %{$self->{lang}->{OptionsViews}};
                     $self->{controls}->{viewOption} = new GCMenuList;
                     my @viewsOptions = map {{value => $_, displayed => $views{$_}}}
@@ -1418,7 +1420,7 @@ use strict;
                     $self->insert($viewItem, -1);
                 }
                 elsif ($_ eq 'OptionsLayout')
-                {                    
+                {
                     $self->{controls}->{layoutOption} = new GCMenuList;
                     $self->{controls}->{layoutOption}->signal_connect('changed' => sub {
                         return if $self->{blocked};
@@ -1433,7 +1435,7 @@ use strict;
                     $self->insert($layoutItem, -1);
                 }
                 elsif ($_ eq 'MenuSavedSearches')
-                {                    
+                {
                     $self->{controls}->{userFiltersOption} = new GCMenuList;
                     $self->{controls}->{userFiltersOption}->setTitle($self->{parent}->{lang}->{MenuSavedSearches});
                     $self->{controls}->{userFiltersOption}->signal_connect('changed' => sub {
@@ -1451,7 +1453,7 @@ use strict;
                         }
                         $self->{controls}->{userFiltersOption}->{changeInProgress} = 0;
                     });
-                    
+
                     my $filterBox = new Gtk3::VBox(0,0);
                     $filterBox->set_border_width(0);
                     $filterBox->pack_start($self->{controls}->{userFiltersOption}, 1, 0, 0);
@@ -1521,7 +1523,7 @@ use strict;
         #GTK my ($width, $height) = Gtk3::IconSize::lookup($self->get_icon_size);
         my ($width, $height) = Gtk3::IconSize::lookup(2);
         $logoPixbuf = GCUtils::scaleMaxPixbuf($logoPixbuf, $width, $height);
-        
+
         my $logo = Gtk3::Image->new_from_pixbuf($logoPixbuf);
         my $logoButton = new Gtk3::Button;
         $logoButton->add($logo);
@@ -1576,14 +1578,14 @@ use strict;
         $self->{controls}->{'gtk-save'}->set_sensitive($value)
             if $self->{controls}->{'gtk-save'};
     }
-    
+
     sub setAddActive
     {
         my ($self, $value) = @_;
         $self->{controls}->{'gtk-add'}->set_sensitive($value)
             if $self->{controls}->{'gtk-add'};
     }
-    
+
     sub setModel
     {
         my ($self, $model) = @_;
@@ -1592,7 +1594,7 @@ use strict;
         $self->{controls}->{groupOption}->setModel($model)
             if $self->{controls}->{groupOption};
         $self->setGroupField($model->{preferences}->groupBy, 1);
-        
+
         if ($self->{controls}->{quickFields})
         {
             $self->{controls}->{quickFields}->signal_handler_disconnect(
@@ -1601,11 +1603,14 @@ use strict;
             $self->{controls}->{quickFields}->setModel($model);
             $self->{controls}->{quickFields}->setValue($model->{preferences}->quickSearchField);
             $self->{quickFieldsHandler} = $self->{controls}->{quickFields}->signal_connect(
-            'changed' => sub {
-               my $value = $self->{controls}->{quickFields}->getValue;
-               $self->{model}->{preferences}->quickSearchField($value)
-                    if $value;
-            });
+                'changed' => sub {
+                                my $value = $self->{controls}->{quickFields}->getValue;
+                                return if ! $value;
+                                $self->{model}->{preferences}->quickSearchField($value);
+                                my $entry = $self->{controls}->{quickEntry}->getValue;
+                                return if !$entry;
+                                $self->{parent}->setQuickSearch($value, $entry);
+                });
         }
 
         if ($self->{controls}->{layoutOption})
@@ -1625,7 +1630,7 @@ use strict;
             if $self->{controls}->{'gtk-find'};
         $self->{controls}->{'gtk-refresh'}->set_tooltip_text($self->{lang}->{ToolbarAllTooltip})
             if $self->{controls}->{'gtk-refresh'};
-        
+
         # Update add button text
         if ($self->{controls}->{'gtk-add'})
         {
@@ -1646,14 +1651,14 @@ use strict;
                 $widget = $widget->get_children;
             }
         }
-        
+
         # Hide tonight button if needed
         if ($self->{controls}->{'gtk-execute'})
         {
             $self->{controls}->{'gtk-execute'}->show;
             $self->{controls}->{'gtk-execute'}->hide if !$model->hasRandom;
         }
-        
+
         # Hide play button if needed
         if ($self->{controls}->{'gtk-media-play'})
         {
@@ -1665,7 +1670,7 @@ use strict;
 
         $self->{blocked} = 0;
     }
-    
+
     sub setGroupField
     {
         my ($self, $field, $force) = @_;
@@ -1675,25 +1680,25 @@ use strict;
         $self->{controls}->{groupOption}->setValue($field)
             if $self->{controls}->{groupOption};
     }
-    
+
     sub setItemsList
     {
         my ($self, $view) = @_;
         return if ! $self->{controls}->{viewOption};
         $self->{controls}->{viewOption}->setValue($view);
     }
-    
+
     sub setLayout
     {
         my ($self, $layout) = @_;
         return if ! $self->{controls}->{layoutOption};
         $self->{controls}->{layoutOption}->setValue($layout);
     }
-    
+
     sub setSize
     {
         my ($self, $size) = @_;
-        
+
         if ($size == 3)
         {
             $self->unset_icon_size;
@@ -1745,8 +1750,8 @@ use strict;
         $clearButton->set_border_width($GCUtils::margin);
         $clearButton->signal_connect('clicked' => sub {
             $self->clearList;
-        });            
-        
+        });
+
         $self->getDoubleList->addToPermanent($self->{separatorString});
         $self->getDoubleList->setDataHandler($self);
         $self->getDoubleList->addBottomButtons($defaultButton,$clearButton);
@@ -1756,7 +1761,7 @@ use strict;
 
         my @separatorXpm = (
             '16 16 3 1',
-            ' 	c None', '-	c grey', '+	c black',
+            '   c None', '- c grey', '+ c black',
             '       +-       ', '       +-       ', '       +-       ', '       +-       ',
             '       +-       ', '       +-       ', '       +-       ', '       +-       ',
             '       +-       ', '       +-       ', '       +-       ', '       +-       ',
@@ -1769,7 +1774,7 @@ use strict;
     sub getInitData
     {
         my $self = shift;
-        
+
         return $self->getDataFromList([
             'ToolbarSeparator',
             'gtk-add', 'gtk-save', 'gtk-preferences',
@@ -1781,7 +1786,7 @@ use strict;
             'MenuSavedSearches'
         ], 1);
     }
-    
+
     sub getData
     {
         my $self = shift;
@@ -1799,7 +1804,7 @@ use strict;
         close CONFIG;
         return $self->getDataFromList(\@array);
     }
-    
+
     sub getDefaultData
     {
         my $self = shift;
@@ -1817,15 +1822,15 @@ use strict;
         }
         close CONFIG;
     }
-        
+
     sub preFill
     {
         my $self = shift;
-        
+
         my @data;
         $self->getDoubleList->setListData($self->getDefaultData);
     }
-    
+
     sub getDataFromList
     {
         my ($self, $list, $init) = @_;
@@ -1837,7 +1842,7 @@ use strict;
                 my $stockItem = Gtk3::Stock::lookup($id);
                 # Make sure string has model dependant parts translated:
                 (my $label = $self->{parent}->GCLang::getGenericModelString($stockItem->{label})) =~ s/_//g;
-                my $pixbuf = $self->{parent}->render_icon($id, 'menu');                            
+                my $pixbuf = $self->{parent}->render_icon($id, 'menu');
                 push @data, [$pixbuf, $label];
                 $self->{conversionMap}->{$label} = $id if $init;
             }
