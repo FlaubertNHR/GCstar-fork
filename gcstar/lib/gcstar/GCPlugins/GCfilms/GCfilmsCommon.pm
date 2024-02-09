@@ -3,6 +3,7 @@ package GCPlugins::GCfilms::GCfilmsCommon;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2015-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -41,6 +42,9 @@ use GCPlugins::GCPluginsBase;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         bless($self, $class);
+
+        $self->initFieldNames();
+
         return $self;
     }
 
@@ -65,6 +69,25 @@ use GCPlugins::GCPluginsBase;
         return $self->{curInfo};
     }
 
+    sub initFieldNames
+    {
+        my $self = shift;
+
+        $self->{searchType} = 'films';
+
+        # some plugins are used for books, gadgets and comics that use different names for some fields
+        $self->{titleField}       = 'title';
+        $self->{seriesField}      = 'series';
+        $self->{coverField}       = 'image';
+        $self->{illustratorField} = 'illustrator';
+        $self->{colouristField}   = 'colourist';
+        $self->{lettererField}    = 'letterer';
+        $self->{publisherField}   = 'publisher';
+        $self->{publicationField} = 'date';
+        $self->{authorField}      = 'director';
+        $self->{descriptionField} = 'synopsis';
+        $self->{nbpagesField}     = 'numberboards';
+    }
 }
 
 1;

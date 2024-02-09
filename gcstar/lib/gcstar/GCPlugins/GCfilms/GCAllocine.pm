@@ -3,7 +3,7 @@ package GCPlugins::GCfilms::GCAllocine;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
-#  Copyright 2015-2018 Kerenoc
+#  Copyright 2015-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -29,7 +29,6 @@ use utf8;
 use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
-
     package GCPlugins::GCfilms::GCPluginAllocine;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
@@ -116,7 +115,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideSynopsis} = 2;
             }
-            elsif (($tagname eq 'span') && ($attr->{class} =~ /date/) && ! $self->{curInfo}->{date})
+            elsif (($tagname eq 'span') && ($attr->{class} =~ /date/) && ! $self->{curInfo}->{$self->{publicationField}})
             {
                 $self->{insideDate} = 2;
             }
@@ -147,7 +146,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideActor} = 3;
             }
-            elsif ($tagname eq 'section' || ($tagname eq 'div' && $attr->{class} =~ m/section/))
+            elsif ($tagname eq 'section' || ($tagname eq 'div' && $attr->{class} =~ m/section /))
             {
                 $self->{insideActor} = 0;
             }
@@ -221,7 +220,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isInfo} eq 1 && !($origtext =~ /inconnu/))
             {
-                $self->{itemsList}[ $self->{itemIdx} ]->{date} = GCUtils::strToTime($origtext,'%d %B %Y',$self->getLang());
+                $self->{itemsList}[ $self->{itemIdx} ]->{$self->{publicationField}} = GCUtils::strToTime($origtext,'%d %B %Y',$self->getLang());
                 $self->{isInfo} = 0;
             }
             elsif ($self->{isInfo} eq 2)
@@ -268,7 +267,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideDate} eq 2)
             {
-                $self->{curInfo}->{date} = GCUtils::strToTime($origtext,'%d %B %Y',$self->getLang())
+                $self->{curInfo}->{$self->{publicationField}} = GCUtils::strToTime($origtext,'%d %B %Y',$self->getLang())
                     if !($origtext =~ /inconnu/);
                 $self->{insideDate} = 0;
                 $self->{insideTime} = 1;
@@ -304,12 +303,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $origtext = ',' if $origtext =~ m/^,/;
                 $self->{curInfo}->{country} .= $origtext;
             }
-            elsif ($self->{insideSerie} && (! $self->{curInfo}->{date}))
+            elsif ($self->{insideSerie} && (! $self->{curInfo}->{$self->{publicationField}}))
             {
                 if ($origtext =~ m/\(.*\)/)
                 {
                     $origtext =~ s/[()]*//g;
-                    $self->{curInfo}->{date} = $origtext;
+                    $self->{curInfo}->{$self->{publicationField}} = $origtext;
                 }
             }
             elsif ($self->{insideActor} eq 1 && $origtext =~ m/Acteur/)
@@ -375,7 +374,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insidePressRating} = 0;
             }
             elsif (($origtext =~ /Date de reprise$/)
-                   && (!$self->{curInfo}->{date}))
+                   && (!$self->{curInfo}->{$self->{publicationField}}))
             {
                 $self->{insideDate} = 1;
             }
@@ -401,15 +400,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideOriginal} = 1;
             }
-            elsif ($self->{isSerie} && $origtext =~ m/^Depuis / && ! $self->{curInfo}->{date})
+            elsif ($self->{isSerie} && $origtext =~ m/^Depuis / && ! $self->{curInfo}->{$self->{publicationField}})
             {
                 $origtext =~ s/Depuis //;
-                $self->{curInfo}->{date} = $origtext;
+                $self->{curInfo}->{$self->{publicationField}} = $origtext;
                 $self->{insideTime} = 2;
             }
-            elsif ($self->{isSerie} && $origtext =~ m/(\d+) - (\d+)/ && (! $self->{curInfo}->{date}))
+            elsif ($self->{isSerie} && $origtext =~ m/(\d+) - (\d+)/ && (! $self->{curInfo}->{$self->{publicationField}}))
             {
-                $self->{curInfo}->{date} = $origtext;
+                $self->{curInfo}->{$self->{publicationField}} = $origtext;
                 $self->{insideTime} = 2;
             }
             elsif ($self->{insideOriginal} eq 1)
@@ -468,7 +467,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
-        return "http://www.allocine.fr/rechercher/?q=$word";
+        return "http://www.allocine.fr/rechercher/movie/?q=$word";
     }
 
     sub getSearchCharset

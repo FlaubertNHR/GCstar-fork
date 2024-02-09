@@ -158,6 +158,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 
 | Plugin       | Lang         | Authors             | Status | Comment |
 | ------       | ----         | -------             | ------ | ------- |
+| Allocine     | FR           | Tian - Kerenoc      | ok     | limited initial implementation |
 | Imdb         | EN           | Kerenoc             | testing |         |
 | TheMovieDB   | DE EN ES FR  | Zombiepig - Kerenoc | ok     |         |
 | Tvdb         | EN ES FR IT  | Zombiepieg          | ok     |         |

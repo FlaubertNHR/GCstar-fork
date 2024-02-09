@@ -3,6 +3,7 @@ package GCPlugins::GCTVseries::GCTVseriesCommon;
 ###################################################
 #
 #  Copyright 2005-2009 Tian
+#  Copyright 2015-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -62,13 +63,12 @@ use GCPlugins::GCPluginsBase;
         $self->{illustratorField} = 'illustrator';
         $self->{colouristField}   = 'colourist';
         $self->{lettererField}    = 'letterer';
-        $self->{publisherField}   = 'publisher';
-        $self->{publicationField} = 'publishdate';
+        $self->{publisherField}   = 'producer';
+        $self->{publicationField} = 'firstaired';
         $self->{authorField}      = 'writer';
         $self->{descriptionField} = 'synopsis';
         $self->{nbpagesField}     = 'numberboards';
     }
-
 }
 
 1;
