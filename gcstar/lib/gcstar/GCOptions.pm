@@ -145,7 +145,6 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 articles         => "le,la,les,l,un,une,des,a,the,der,die,das,ein,eine,el,los,una",
                 askImport        => 0,
                 searchStop       => 1,
-                alwaysOriginal   => 0,
                 proxy            => "",
                 cookieJar        => "",
                 borrowers        => "",
@@ -637,19 +636,14 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{options}->bigPics(($self->{bigPics}->get_active) ? 1 : 0);
         $self->{options}->cacheWeb(($self->{cacheWeb}->get_active) ? 1 : 0);
 
-        #$self->{options}->alwaysOriginal(($self->{alwaysOriginal}->get_active) ? 1 : 0);
-
         $self->{options}->mailer($self->{mailerOption}->getValue);
         $self->{options}->smtp($self->{smtp}->get_text);
         $self->{options}->from($self->{from}->get_text);
 
         $self->{parent}->checkImagesDirectory(1);
         $self->{options}->historysize($self->{historysize}->get_value);
-        #GTK $self->{parent}->{menubar}->{menuHistoryItem}->remove_submenu();
         $self->{parent}->{menubar}->{menuHistory} = Gtk3::Menu->new();
         $self->{parent}->{menubar}->addHistoryMenu();
-
-        #$self->{model}->{preferences}->details($self->{details});
 
         $self->{options}->save;
     }
@@ -942,7 +936,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 }
         });
         $tableDisplay->attach($self->{hboxImages}, 4, 1, 1, 1);
-        $tableDisplay->attach($self->{hboxDetails}, 5, 1, 1, 1);
+        $tableDisplay->attach($self->{hboxDetails}, 4, 1, 1, 1);
 
         my $labelLayout = new GCLabel($parent->{lang}->{OptionsLayout});
         $self->{layoutOption} = new GCMenuList;
@@ -1317,7 +1311,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         $mainButton = GCImageBox->new_from_stock('gtk-home',
                                                   $parent->{lang}->{OptionsMain});
-        $displayButton = GCImageBox->new_from_stock('gtk-select-color',  #GTK3 : deprecated stock
+        $displayButton = GCImageBox->new_from_stock('gtk-select-color',
                                                      $parent->{lang}->{OptionsDisplay});
         $pathButton = GCImageBox->new_from_stock('gtk-directory',
                                                   $parent->{lang}->{OptionsPaths});
