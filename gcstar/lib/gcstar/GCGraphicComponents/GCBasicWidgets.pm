@@ -22,11 +22,10 @@ package GCBasicWidgets;
 #
 ###################################################
 
-use utf8;
-use Gtk3;
-use Encode;
-
 use strict;
+use utf8;
+
+use Gtk3;
 
 our @videoExtensions = ('.aaf','.3gp','.asf','.avi','.flv','.m1v','.m2v','.m4v','.mkv','.mov',
                            '.mp4','.mpeg','.mpg','.mpe','.mxf','.nsv','.ogg','.ogv','.rm','.swf','.wmv',
@@ -38,7 +37,6 @@ our @ebookExtensions = ('.txt','.htm','.html','.azw','.opf','.tr2','.tr3','.aeh'
 
 our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram','.smil','.iso',
                             '.cue','.bin','.mp3','.ogg','.oga','.flac');
-
 
 {
     package GCGraphicComponent;
@@ -372,7 +370,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setValue
     {
         my ($self, $value) = @_;
-        $value = '' if (! defined $value); #GTK
+        $value = '' if (! defined $value);
         $self->set_text($value);
     }
 
@@ -638,9 +636,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $self = shift;
         my @values = (scalar @_) ? @_ : sort keys %{$self->{history}};
         my $previousValue = $self->getValue;
-
-        # Update history list
-        #GTK $self->set_popdown_strings(@values); #GTK
 
         # Restore value as it is lost when updating list
         $self->setValue($previousValue);
@@ -1085,7 +1080,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setValue
     {
         my ($self, $text) = @_;
-        $text = '' if (! $text); #GTK
+        $text = '' if (! $text);
         $text = GCPreProcess::restoreDate($text) if $self->{reverseDate};
         if ($text eq 'current')
         {
@@ -1300,7 +1295,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setValue
     {
         my ($self, $text) = @_;
-        $text = '' if (! $text); #GTK
+        $text = '' if (! $text);
         $self->{entry}->set_text($text);
     }
 
@@ -1763,16 +1758,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
                 elsif ($withHistory && (!$types || $types->[$i] eq 'history'))
                 {
                     $self->{entries}->[$i] = GCHistoryText->new;
-                    #GTK $self->{entries}->[$i]->entry->signal_connect('activate' => sub {
-                    #GTK     my $widget = $self->{entries}->[$i];
-                    #GTK     if ($widget->getValue)
-                    #GTK     {
-                    #GTK         $self->addValues;
-                    #GTK         # FIXME. It seems this does nothing:
-                    #GTK         $self->{entries}->[0]->grab_focus;
-                    #GTK     }
-                    #GTK     $widget->entry->signal_stop_emission_by_name('activate');
-                    #GTK });
                     $self->{withHistoryField}->[$i]=1;
                 }
                 else
@@ -1785,7 +1770,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
                     $self->{withHistoryField}->[$i]=0 if $withHistory;
                 }
             }
-            #GTK $self->{entries}->[$i]->setWidth(12);
             $hboxActions->pack_start($self->{entries}->[$i], 1, 1, 6);
         }
 
@@ -1811,7 +1795,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{list}->unset_rows_drag_source;
         $self->{list}->unset_rows_drag_dest;
         $self->{list}->set_reorderable(1);
-        #($self->{list}->get_column(0)->get_cell_renderers)[0]->set('wrap-mode' => 'word');
 
         for $i (0..($number - 1))
         {
@@ -1863,7 +1846,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
                 $self->{removeButton}->activate;
                 return 1;
             }
-            # Let key be managed by Gtk3
+            # Let key be managed by Gtk
             return 0;
         });
 
@@ -2134,7 +2117,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         return $value if ($self->get_active() eq -1);
         my $iter = $self->get_active_iter;
         $value = ($self->{listModel}->get($iter))[0] if ($iter);
-        #GTK bug in ComboBox if ($@) { print "\n !!!! GTK3 migration for ComboBox ".(ref $self); }
         $value = $self->valueToDisplayed($value) if $formatted;
         return $value;
     }
@@ -2146,7 +2128,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         return $value if ($self->get_active() eq -1);
         my $iter = $self->get_active_iter;
         $value = ($self->{listModel}->get($iter))[1] if ($iter);
-        #GTK bug in ComboBox if ($@) { print "\nDBG !!!! GTK3 migration for ComboBox ".(ref $self); }
         return $value;
     }
 
@@ -2204,8 +2185,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{values} = $values;
         $self->{separatorPosition} = $separatorPosition || 9999;
 
-        #GTK TODO : sometime, clear trigger an exception
-        #GTK my $modelCount = $model->iter_n_children(undef);
         $model->clear;
         my $i = 0;
         foreach (@$values)
@@ -2830,7 +2809,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         bless ($self, $class);
 
-        #my $image = Gtk3::Image::new_from_stock($stockId, 'large-toolbar');
         my $image = Gtk3::Image->new_from_stock($stockId, 6);
         $self->init($image, $label);
 
@@ -3010,10 +2988,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $value) = @_;
 
-        if (! defined $value)
-        {
-        	print "\nDBG FieldSelector setValue with no value";
-        }
         $self->{listModel}->foreach(sub {
             my ($model, $path, $iter) = @_;
             if ($model->get_value($iter, 0) && $model->get_value($iter, 0) eq $value)

@@ -21,18 +21,19 @@ package GCImageListWidget;
 #  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
 #
 ###################################################
-use utf8;
-use Gtk3;
 
 use strict;
+use utf8;
+
+use Gtk3;
 
 {
     package GCItemImage;
-    
+
     use Glib::Object::Subclass
                 Gtk3::Image::
     ;
-    
+
     @GCItemImage::ISA = ('Gtk3::Image', 'GCGraphicComponent');
 
     use File::Spec;
@@ -44,11 +45,10 @@ use strict;
     sub new
     {
         my ($proto, $options, $parent, $fixedSize, $width, $height) = @_;
+
         my $class = ref($proto) || $proto;
-#        my $self  = Gtk3::Image->new_from_file($parent->{defaultImage});
         my $self  = Gtk3::Image->new;
         $self->{options} = $options;
-        #$self->{defaultImage} = $defaultImage;
         $self->{parent} = $parent;
         $self->{displayedImage} = '';
         $self->{fixedSize} = $fixedSize;
@@ -81,10 +81,10 @@ use strict;
     sub isEmpty
     {
         my $self = shift;
-        
+
         return $self->getValue eq '';
     }
-    
+
     sub setValue
     {
         my ($self, $displayedImage, $placer) = @_;
@@ -123,7 +123,7 @@ use strict;
         $self->set_from_pixbuf($pixbuf);
         $self->set_size_request($self->{width}, $self->{height}) if $self->{fixedSize};
     }
-    
+
     sub getValue
     {
         my $self = shift;
@@ -141,12 +141,12 @@ use strict;
         my $self = shift;
         $self->setValue('');
     }
-    
+
     sub lock
     {
         my ($self, $locked) = @_;
     }
-    
+
     sub setWidth
     {
         my ($self, $value) = @_;
@@ -158,7 +158,7 @@ use strict;
         my ($self, $value) = @_;
         $self->{height} = $value;
     }
-    
+
     sub getSize
     {
         my $self = shift;
@@ -188,7 +188,7 @@ BEGIN {
     use Glib::Object::Subclass
                 Gtk3::Button::
     ;
-    
+
     our $defaultImageDirectory = ''; # when adding a new picture
 
     @GCImageButton::ISA = ('Gtk3::Button', 'GCGraphicComponent');
@@ -202,9 +202,9 @@ BEGIN {
     {
         my $self = shift;
         $self->SUPER::setChanged;
-        $self->{watcher}->notifyImgChange($self) if $self->{watcher};   
+        $self->{watcher}->notifyImgChange($self) if $self->{watcher};
     }
-    
+
     sub setWatcher
     {
         my ($self, $watcher) = @_;
@@ -249,7 +249,7 @@ BEGIN {
         $x = 0 if ($x < 0);
         $y = 0 if ($y < 0);
         if ($self->{img}->get_parent)
-        {   
+        {
             $self->{layout}->move($self->{img}, $x, $y);
         }
         else
@@ -330,19 +330,19 @@ BEGIN {
         }
         my $image = $self->{mainParent}->transformPicturePath($fileName);
         $self->setValueWithParent($image);
-        return;        
+        return;
     }
-    
+
     sub isEmpty
     {
         my $self = shift;
-        
+
         return $self->getValue eq '';
     }
-    
+
     sub setValue
     {
-        my ($self, $value) = @_;        
+        my ($self, $value) = @_;
         $self->setChanged if $self->{trackState};
         $self->setActualValue($value);
     }
@@ -350,7 +350,7 @@ BEGIN {
     sub setValueWithParent
     {
         my ($self, $value, $keepWatcher) = @_;
-        
+
         $self->setActualValue($value, $keepWatcher, $self->{flipped});
         if ($self->{isCover} && !$self->{flipped})
         {
@@ -485,12 +485,12 @@ BEGIN {
                 return 0;
             }
         });
-        
+
         $self->signal_connect('key-press-event' => sub {
             return 0 if ! $self->{flipActivated};
             my ($widget, $event) = @_;
             my $key = Gtk3::Gdk::keyval_name($event->keyval);
-            
+
             if (($key eq 'f') || ($key eq 'BackSpace'))
             {
                 $self->flipImage;
@@ -498,7 +498,7 @@ BEGIN {
             }
             return 0;
         });
-        
+
         $self->signal_connect('query_tooltip' => sub {
             my ($window, $x, $y, $keyboard_mode, $tip) = @_;
             return if $self->{settingTip};
@@ -516,7 +516,6 @@ BEGIN {
             $self->{settingTip} = 0;
             return 0;
         });
-        
     }
 
     sub clear
@@ -537,7 +536,7 @@ BEGIN {
         $self->{layout} = new Gtk3::Fixed;
         $self->{layout}->put($img, 0, 0);
         $self->add($self->{layout});
-        
+
         $self->{img} = $img;
         $self->{default} = $default;
         #$self->set_size_request(130,170);
@@ -594,8 +593,8 @@ BEGIN {
             }
             else
             {
-                $fileName =  Glib::filename_from_uri  $fileName; 
-                $fileName = decode('utf8', $fileName);           
+                $fileName =  Glib::filename_from_uri  $fileName;
+                $fileName = decode('utf8', $fileName);
                 $fileName =~ s|^file://?(.*)\W*$|$1|;
                 $fileName =~ s|^/*|| if ($^O =~ /win32/i);
                 $fileName =~ s/.$//ms;
@@ -610,7 +609,7 @@ BEGIN {
 
         return $self;
     }
-    
+
     sub createContextMenu
     {
         my $self = shift;
@@ -659,7 +658,7 @@ BEGIN {
         $self->{itemClear}->signal_connect("activate" , sub {
             $self->clearImage;
         });
-        $self->{imgContext}->append($self->{itemClear});        
+        $self->{imgContext}->append($self->{itemClear});
         # Disable for default image
         $self->{itemClear}->set_sensitive(0) if $self->isDefaultImage();
         $self->{imgContext}->show_all;
@@ -668,7 +667,7 @@ BEGIN {
         $self->{menuOpenWith} = Gtk3::Menu->new;
 
         if ($hasGnome2VFS && ($parent->{options}->programs eq 'system' || $parent->{options}->imageEditor eq ''))
-        { 
+        {
             # Get applications for mime types corresponding with image
 
             # Get all editors/viewers for jpeg file format
@@ -685,12 +684,10 @@ BEGIN {
                 });
                 $self->{menuOpenWith}->append($item);
             }
-
-            #Gnome2::VFS -> shutdown();
         }
         elsif ($parent->{options}->programs eq 'system' || $parent->{options}->imageEditor eq '')
         {
-            # Can't parse applications, so use system default app  
+            # Can't parse applications, so use system default app
             my $item = Gtk3::MenuItem->new_with_mnemonic($parent->{lang}->{ContextImageEditor});
 
             my $command;
@@ -712,7 +709,7 @@ BEGIN {
         }
         else
         {
-            # Use user defined app  
+            # Use user defined app
             my $item = Gtk3::MenuItem->new_with_mnemonic($parent->{lang}->{ContextImageEditor});
             $item->signal_connect ('activate' => sub {
                      $self->openWithImageEditor($parent->{options}->imageEditor);
@@ -721,9 +718,8 @@ BEGIN {
             $self->{menuOpenWith}->append($item);
         }
 
-
         $itemOpenWith->set_submenu($self->{menuOpenWith});
-       
+
         # Disable for default image
         $itemOpenWith->set_sensitive(0) if $self->isDefaultImage();
 
@@ -752,20 +748,20 @@ BEGIN {
         $self->{extraStock} = $stock;
         $self->{extraCallback} = $callback;
     }
-    
+
     sub lock
     {
         my ($self, $locked) = @_;
-    
+
         $self->{locked} = $locked;
     }
-    
+
     sub showImage
     {
         my $self = shift;
         $self->{mainParent}->launch($self->{img}->getValue, 'image');
     }
-    
+
     sub isDefaultImage
     {
         my ($self) = @_;
@@ -813,7 +809,7 @@ BEGIN {
         my $file = $self->{img}->getFile;
 
         my $flipped = $self->{flipped};
-        $self->{fileWatchDays} = -M $file; 
+        $self->{fileWatchDays} = -M $file;
         $self->{fileWatcher} = Glib::Timeout->add(1000, sub {
             my $currentDays = -M $file;
             if ($currentDays < $self->{fileWatchDays})
@@ -824,7 +820,7 @@ BEGIN {
                 delete $self->{mainParent}->{itemsView}->{cache}->{$file}
                     if $self->{mainParent}->{itemsView}->{cache};
                 $self->setValueWithParent($self->{img}->getValue, 1, $flipped);
-                $self->{fileWatchDays} = $currentDays; 
+                $self->{fileWatchDays} = $currentDays;
             }
             return 1;
         });
@@ -846,27 +842,23 @@ BEGIN {
         $self->set_size_request($self->{width}, $value);
         $self->{img}->setHeight($value - $GCUtils::margin);
     }
-    
-}
 
+}
 
 {
     package GCImageListWidget;
-    
+
         use Glib::Object::Subclass
                 Gtk3::VBox::
     ;
-    
+
     @GCImageListWidget::ISA = ('Gtk3::VBox', 'GCGraphicComponent');
-    
-    
-    
-    
+
     sub new
     {
         my ($proto, $parent, $readonly, $info) = @_;
         my $class = ref($proto) || $proto;
-    
+
         my $self = $class->SUPER::new;
 
         $self->{parent} = $parent;
@@ -874,8 +866,8 @@ BEGIN {
         $self->{itemsPerRow} = 2;
         $self->{pictureHeight} = 50;
         $self->{nbLines} = 0;
-        
-		my $hboxActions = new Gtk3::HBox(0,0);
+
+        my $hboxActions = new Gtk3::HBox(0,0);
 
         # If list belongs to an expander, set box size to a reasonable size
         $self->{signalHandler} = $self->signal_connect('size-allocate' => sub {
@@ -894,8 +886,7 @@ BEGIN {
         $scroll->set_size_request(-1, 120);
         $scroll->add_with_viewport($self->{list});
         $self->pack_start($scroll, 1, 1, 2);
-        
-        
+
         if (!$readonly)
         {
             $self->{addButton} = GCButton->newFromStock('gtk-add', 0);
@@ -903,7 +894,7 @@ BEGIN {
                 $self->addImage;
                 $self->show_all;
                 $self->setChanged;
-                $self->forceDisplay;                
+                $self->forceDisplay;
             });
             $hboxActions->pack_start($self->{addButton}, 0, 0, 6);
         }
@@ -923,7 +914,6 @@ BEGIN {
         #FIXME Without this hack, the pictures are not initially shown until something is done
         #It seems to force a refresh
         Glib::Timeout->add(100, sub {
-            #GTK $self->{list}->signal_emit('size-allocate', Gtk3::Gdk::Rectangle::new(0,0,$self->{list}->get_allocation->{width},$self->{list}->get_allocation->{height}));
             $self->{list}->signal_emit('size-allocate', {x=>0,y=>0,width=>$self->{list}->get_allocation->{width},height=>$self->{list}->get_allocation->{height}});
             return 0;
         });
@@ -938,7 +928,7 @@ BEGIN {
     sub addImage
     {
         my ($self, @values) = @_;
-        my $img = new GCItemImage($self->{parent}->{options}, 
+        my $img = new GCItemImage($self->{parent}->{options},
                                   $self->{parent},
                                   0,
                                   300,
@@ -961,13 +951,13 @@ BEGIN {
 
         return $widget;
     }
-    
+
     sub coordToIdx
     {
         my ($self, $line, $col) = @_;
         return ($line * $self->{itemsPerRow}) + $col;
     }
-    
+
     sub idxToCoord
     {
         my ($self, $idx) = @_;
@@ -976,11 +966,11 @@ BEGIN {
         $col = $idx % $self->{itemsPerRow};
         return ($line, $col);
     }
-    
+
     sub removeImage
     {
         my ($self, $imgToRemove) = @_;
-        
+
         my @imgs = $self->getOrderedChildren;
         my $imgIdx = 0;
         my $found = 0;
@@ -1005,10 +995,10 @@ BEGIN {
     sub isEmpty
     {
         my $self = shift;
-        
+
         return $self->getValue eq '';
     }
-    
+
     sub setHeight
     {
         my ($self, $value) = @_;
@@ -1026,9 +1016,9 @@ BEGIN {
             my ($col, $line) = $self->{list}->child_get($img, qw(left-attach top-attach));
             $orderedChildren[$self->coordToIdx($line, $col)] = $img;
         }
-        return @orderedChildren;        
+        return @orderedChildren;
     }
-    
+
     sub getValue
     {
         my $self = shift;
@@ -1038,10 +1028,10 @@ BEGIN {
         {
             push @value, [$img->getValue]
         }
-        
+
         return \@value;
     }
-    
+
     sub setValue
     {
         my ($self, $value) = @_;
@@ -1054,7 +1044,6 @@ BEGIN {
             # The separator used was ; instead of ,
             $value =~ s/;/,/g if $value !~ /,/;
             my @values = split m/,/, $value;
-            #TODO
             push @arrayValues, [$_] foreach @values;
             $value = \@arrayValues;
         }
@@ -1067,18 +1056,18 @@ BEGIN {
         $self->forceDisplay;
         $self->show_all;
     }
-    
+
     sub clear
     {
         my $self = shift;
-        
+
         for my $img($self->{list}->get_children)
         {
             $self->{list}->remove($img);
             $img->destroy;
-        }        
+        }
     }
-    
+
     sub lock
     {
         my ($self, $locked) = @_;
@@ -1088,8 +1077,7 @@ BEGIN {
         {
             $_->lock($locked);
         }
-    }    
-    
+    }
 }
 
 1;

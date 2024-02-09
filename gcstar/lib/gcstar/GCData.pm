@@ -1015,7 +1015,7 @@ use strict;
         for my $field (@{$self->{model}->getSummaryFields})
         {
             my $value = $info->{$field};
-
+            next if ! defined $value;
             if ($self->{model}->{commonFields}->{borrower}->{name} && $field eq $self->{model}->{commonFields}->{borrower}->{name})
             {
                 $value = $self->{parent}->{lang}->{PanelNobody}

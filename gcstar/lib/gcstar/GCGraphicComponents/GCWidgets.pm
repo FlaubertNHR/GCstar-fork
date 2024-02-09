@@ -132,7 +132,6 @@ sub createWidget
     }
     else
     {
-        print "\nDBG ".$info->{value}." type ".$info->{type}." history ".$info->{history};
         $widget = new GCShortText;
     }
 

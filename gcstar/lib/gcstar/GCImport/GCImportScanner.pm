@@ -148,14 +148,14 @@ use GCImport::GCImportBase;
 
         $self->{ean}->setValue($code);
         $self->{previousCode} = $code;
-        $scanned = $code if ($^O =~ /win32/i && $scanned ne '_STOP_'); #GTK3
+        $scanned = $code if ($^O =~ /win32/i && $scanned ne '_STOP_');
         $apiVersion = '1' if defined $scan->{location};
         $scan->{location} = '' if ! $scan->{location} || ref($scan->{location}) eq 'HASH';
         $scanLocation = $scan->{location};
         $scan->{tags} = '' if ! $scan->{tags} || ref($scan->{tags}) eq 'HASH';
         $scanTags = $scan->{tags};
 
-        $self->response('apply') if ($^O !~ /win32/i); #GTK3
+        $self->response('apply') if ($^O !~ /win32/i);
         if ($^O =~ /win32/i)
         {
             lock($scanResult);

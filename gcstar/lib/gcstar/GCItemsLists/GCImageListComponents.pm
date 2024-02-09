@@ -735,7 +735,6 @@ use utf8;
 
         # Get original picture format
         my ($picFormat, $picWidth, $picHeight) = GCPixbuf::get_file_info($srcImage);
-        #GTK TODO : picFormat may sometimes be corrupted
         # Loop through possible sizes
         for (my $size = 0; $size < 5; $size++) {
             my $imgWidth;

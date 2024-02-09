@@ -42,11 +42,11 @@ use strict;
         $self->load;
         return $self;
     }
-    
+
     sub load
     {
         my $self = shift;
-        
+
         my $bookmarks;
         $self->{bookmarks} = $bookmarks;
         return if (! -f localName($ENV{GCS_CONFIG_HOME}."/$bookmarksFile"));
@@ -66,11 +66,11 @@ use strict;
         }
         $self->{bookmarks} = $bookmarks;
     }
-    
+
     sub save
     {
         my ($self, $bookmarks) = @_;
-        
+
         return if !$bookmarks->{file};
         $self->{bookmarks} = $bookmarks;
         my $xs = XML::Simple->new;
@@ -100,10 +100,10 @@ use strict;
         $self->{model} = new Gtk3::TreeStore('Glib::String', 'Glib::Int');
         $self->set_model($self->{model});
         $self->{parent} = $parent;
-        my $column = Gtk3::TreeViewColumn->new_with_attributes($parent->{lang}->{BookmarksFolder}, Gtk3::CellRendererText->new, 
+        my $column = Gtk3::TreeViewColumn->new_with_attributes($parent->{lang}->{BookmarksFolder}, Gtk3::CellRendererText->new,
                                                                'text' => 0, 'editable' => 1);
         $self->append_column($column);
-        
+
         $self->signal_connect (cursor_changed => sub {
             my ($sl, $path, $column) = @_;
             my $iter = $sl->get_selection->get_selected;
@@ -115,7 +115,7 @@ use strict;
                 Gtk3::TargetEntry->new('text/plain', ['same-app'], 1),
                 Gtk3::TargetEntry->new('text/plain', ['same-widget'], 0)
         ];
-        
+
         $self->enable_model_drag_source('button1-mask', $targetEntryMoves, 'move');
         $self->enable_model_drag_dest($targetEntryMoves, 'move');
         $self->signal_connect_after('drag_data_received' => \&dropHandler, $self);
@@ -134,7 +134,7 @@ use strict;
         bless($self, $class);
         return $self;
     }
-    
+
     sub dropHandler
     {
         my ($treeview, $context, $widget_x, $widget_y, $data, $info,$time, $self) = @_;
@@ -192,7 +192,7 @@ use strict;
     sub copyIter
     {
         my ($self, $iter, $parent, $pos, $ref) = @_;
-        
+
         my @origData;
         my $i = 0;
         foreach ($self->get_model->get_value($iter))
@@ -226,7 +226,7 @@ use strict;
             $self->{model}->iter_next($childIter);
         }
     }
-    
+
     sub setBookmarks
     {
         my ($self, $bookmarks) = @_;
@@ -254,13 +254,13 @@ use strict;
             $self->addBookmarksDir($sub, $newDir);
         }
     }
-    
+
     sub addBookmark
     {
         my ($self, $path, $name) = @_;
         push(@{$self->{bookmarks}->[$self->{currentIdx}]}, {name => $name, path => $path});
     }
-    
+
     sub addFolder
     {
         my ($self, $name) = @_;
@@ -278,16 +278,16 @@ use strict;
         my $iter = $self->get_selection->get_selected;
         $self->{model}->remove($iter);
     }
-    
+
     sub getBookmarks
     {
         my $self = shift;
-        
+
         my $result = {};
         $self->dumpTree($result, $self->{model}->get_iter_first, 1);
         return $result;
     }
-    
+
     sub dumpTree
     {
         my ($self, $dir, $iter, $first) = @_;
@@ -304,11 +304,11 @@ use strict;
             $i++;
         }
     }
-    
+
     sub setBookmarksInCurrentFolder
     {
         my ($self, $bookmarksList) = @_;
-        
+
         $self->{bookmarks}->[$self->{currentIdx}] = $bookmarksList;
     }
 }
@@ -318,7 +318,7 @@ use GCDialogs;
 {
     package GCBookmarkNewFolderDialog;
     use base 'GCModalDialog';
-    
+
     sub new
     {
         my ($proto, $parent) = @_;
@@ -335,7 +335,7 @@ use GCDialogs;
         $self->get_content_area->pack_start($hbox,1,1,$GCUtils::margin);
         return $self;
     }
-    
+
     sub show
     {
         my $self = shift;
@@ -351,7 +351,7 @@ use GCDialogs;
 {
     package GCBookmarkPropertiesDialog;
     use base 'GCModalDialog';
-    
+
     sub new
     {
         my ($proto, $parent, $title, $okLabel) = @_;
@@ -380,7 +380,7 @@ use GCDialogs;
         $table->show_all;
         return $self;
     }
-    
+
     sub show
     {
         my $self = shift;
@@ -397,7 +397,7 @@ use GCDialogs;
 {
     package GCBookmarkAdderDialog;
     use base 'GCModalDialog';
-    
+
     sub new
     {
         my ($proto, $parent) = @_;
@@ -409,7 +409,7 @@ use GCDialogs;
                                        0,
                                        $parent->{lang}->{BookmarksNewFolder} => 'yes',
                                       );
-                                      
+
         $self->{lang} = $parent->{lang};
 
         my $table = new Gtk3::Grid();
@@ -420,13 +420,13 @@ use GCDialogs;
         $self->{label} = new GCShortText;
         my $pathLabel = new GCLabel($parent->{lang}->{BookmarksPath});
         $self->{path} = new GCShortText;
-        
+
         $table->attach($labelLabel, 0, 0, 1, 1);
         $table->attach($self->{label}, 1, 0, 1, 1);
         $table->attach($pathLabel, 0, 1, 1, 1);
         $table->attach($self->{path}, 1, 1, 1, 1);
-        
-        $self->{folders} = new GCBookmarksFolders($self);        
+
+        $self->{folders} = new GCBookmarksFolders($self);
         my $scroller = new Gtk3::ScrolledWindow;
         $scroller->set_policy ('automatic', 'automatic');
         $scroller->add($self->{folders});
@@ -434,10 +434,10 @@ use GCDialogs;
 
         $self->get_content_area->pack_start($table, 1, 1, 0);
         $self->set_default_size(400, 300);
-        
+
         bless ($self, $class);
     }
-    
+
     sub setBookmark
     {
         my ($self, $path, $label) = @_;
@@ -449,7 +449,7 @@ use GCDialogs;
     {
         my ($self, $bookmarks) = @_;
         $self->{folders}->setBookmarks($bookmarks);
-        
+
     }
 
     sub setBookmarksList
@@ -494,7 +494,7 @@ use GCDialogs;
 {
     package GCBookmarksEditDialog;
     use base 'GCModalDialog';
-    
+
     sub new
     {
         my ($proto, $parent) = @_;
@@ -505,10 +505,10 @@ use GCDialogs;
                                        'gtk-save',
                                       );
         bless ($self, $class);
-                                      
+
         $self->{lang} = $parent->{lang};
 
-        $self->{folders} = new GCBookmarksFolders($self);        
+        $self->{folders} = new GCBookmarksFolders($self);
         my $scroller1 = new Gtk3::ScrolledWindow;
         $scroller1->set_policy ('automatic', 'automatic');
         $scroller1->set_shadow_type('etched-in');
@@ -554,17 +554,16 @@ use GCDialogs;
         $hboxFolders->pack_start($vboxFolders,0,0,$GCUtils::margin);
         $hboxFolders->pack_start($scroller1,1,1,0);
 
-
         my $scroller2 = new Gtk3::ScrolledWindow;
         $scroller2->set_policy ('automatic', 'automatic');
         $scroller2->set_shadow_type('etched-in');
         $scroller2->add($self->{bookmarksList});
-        
+
         my $hboxList = new Gtk3::HBox(0,0);
         $hboxList->pack_start($scroller2,1,1,0);
         my $vboxList = new Gtk3::VBox(0,0);
         $hboxList->pack_start($vboxList,0,0,$GCUtils::margin);
-        
+
         my $up = new Gtk3::Button->new_from_stock('gtk-go-up');
         $up->signal_connect('clicked' => sub {
             $self->moveDownUp(-1);
@@ -573,7 +572,7 @@ use GCDialogs;
         $down->signal_connect('clicked' => sub {
             $self->moveDownUp(1);
         });
-        my $edit = new Gtk3::Button->new_from_stock('gtk-edit'); #GTK3 : deprecated stock
+        my $edit = new Gtk3::Button->new_from_stock('gtk-edit');
         $edit->signal_connect('clicked' => sub {
             $self->edit;
         });
@@ -590,7 +589,7 @@ use GCDialogs;
         $vboxList->pack_start($edit,0,0,$GCUtils::halfMargin);
         $vboxList->pack_start($new,0,0,$GCUtils::halfMargin);
         $vboxList->pack_start($delete,0,0,$GCUtils::halfMargin);
-        
+
         my $paned = new Gtk3::HPaned;
         $paned->pack1($hboxFolders, 1, 0);
         $paned->pack2($hboxList, 1, 0);
@@ -599,7 +598,7 @@ use GCDialogs;
         $self->set_default_size(600, 400);
         return $self;
     }
-    
+
     sub edit
     {
         my $self = shift;
@@ -618,7 +617,7 @@ use GCDialogs;
         }
         $dialog->destroy;
     }
-    
+
     sub newBookmark
     {
         my $self = shift;
@@ -636,7 +635,7 @@ use GCDialogs;
         $dialog->destroy;
         $self->{blockAddSignal} = 0;
     }
-    
+
     sub deleteBookmark
     {
         my $self = shift;
@@ -678,9 +677,8 @@ use GCDialogs;
     sub setBookmarksFolders
     {
         my ($self, $bookmarks) = @_;
-        
+
         $self->{folders}->setBookmarks($bookmarks);
-        
     }
 
     sub setBookmarksList

@@ -23,10 +23,13 @@ package GCListOptions;
 ###################################################
 
 use strict;
+use utf8;
+
 use Gtk3;
 
 {
     package GCListOptionsPanel;
+
     use base "Gtk3::Frame";
     
     sub setView
@@ -78,7 +81,7 @@ use Gtk3;
         $self->{scroll}->set_shadow_type('none');
         $self->{hboxButtons} = new Gtk3::HBox(0,0);
         $self->{cancel} = GCButton->newFromStock('gtk-clear');
-        $self->{apply} = GCButton->newFromStock('gtk-apply'); #GTK3 : deprecated stock
+        $self->{apply} = GCButton->newFromStock('gtk-apply');
         
         $self->{vbox} = new Gtk3::VBox(0,0);
 
@@ -139,8 +142,8 @@ use Gtk3;
 {
     # Class used to let user select images options
     package GCImagesOptionsPanel;
+
     use base "Gtk3::Grid";
-    #use base "Gtk3::VBox";
     use GCStyle;
     
     sub initValues
@@ -370,6 +373,7 @@ use Gtk3;
 {
     # Class used to let user select detailed options
     package GCDetailedOptionsPanel;
+
     use base "Gtk3::VBox";
    
     

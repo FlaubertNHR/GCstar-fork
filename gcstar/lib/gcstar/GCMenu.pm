@@ -1520,7 +1520,6 @@ use Gtk3;
         $separator->set_draw(0);
 
         my $logoPixbuf = Gtk3::Gdk::Pixbuf->new_from_file($self->{parent}->{logosDir}.'/button.png');
-        #GTK my ($width, $height) = Gtk3::IconSize::lookup($self->get_icon_size);
         my ($width, $height) = Gtk3::IconSize::lookup(2);
         $logoPixbuf = GCUtils::scaleMaxPixbuf($logoPixbuf, $width, $height);
 

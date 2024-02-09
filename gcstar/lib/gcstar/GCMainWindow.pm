@@ -1440,7 +1440,6 @@ use Gtk3;
             $#historyArray = $maxSize - 1;
         }
         $self->{options}->history(join '|', @historyArray);
-        #GTK TODO self->{menubar}->{menuHistoryItem}->remove_submenu;
         $self->{menubar}->{menuHistory} = new Gtk3::Menu;
         $self->{menubar}->addHistoryMenu(\@historyArray);
     }
@@ -1693,7 +1692,7 @@ use Gtk3;
                                               $self->{lang}->{SaveUnsavedChanges});
         my $noButton = Gtk3::Button->new($self->{lang}->{SaveDontSave});
         $dialog->add_action_widget($noButton, 'no');
-        my $cancelButton = Gtk3::Button->new_from_stock('gtk-cancel'); #GTK3 : deprecated stock
+        my $cancelButton = Gtk3::Button->new_from_stock('gtk-cancel');
         $dialog->add_action_widget($cancelButton, 'cancel');
         my $saveButton = Gtk3::Button->new_from_stock('gtk-save');
         $saveButton->set_can_default(1);
@@ -3251,11 +3250,9 @@ use Gtk3;
         });
         $self->{context}->append($self->{contextExpand}->{collapse});
 
-
-        #$self->{contextExpand}->{separator} = new Gtk3::SeparatorMenuItem;
         $self->{context}->append(Gtk3::SeparatorMenuItem->new);
 
-        $self->{contextDuplicateItem} = Gtk3::ImageMenuItem->new_from_stock('gtk-dnd'); #GTK3 : deprecated stock
+        $self->{contextDuplicateItem} = Gtk3::ImageMenuItem->new_from_stock('gtk-dnd');
         $self->{contextDuplicateItem}->set_accel_path('<main>/Edit/gtk-dnd');
         $self->{contextDuplicateItem}->signal_connect('activate' , sub {
             $self->duplicateItem;
@@ -3659,7 +3656,6 @@ use Gtk3;
         $self->{mainVbox}->pack_start($self->{mainHbox}, 1, 1, 0);
 
         $self->{status} = Gtk3::Statusbar->new;
-        #GTK deprecated $self->{status}->set_has_resize_grip(1);
         $self->{progress} = new Gtk3::ProgressBar;
         $self->{progress}->set_size_request(100,-1);
         $self->{status}->pack_start($self->{progress}, 0, 0, 5);
@@ -4135,7 +4131,7 @@ use Gtk3;
             $self->leave;
         }
 
-        $self->{changedChecked} = Glib::Timeout->add(2000 , sub {
+        $self->{changedChecked} = Glib::Timeout->add(1000 , sub {
             if ($GCGraphicComponent::somethingChanged)
             {
                 $self->markAsUpdated;

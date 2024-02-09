@@ -22,16 +22,16 @@ package GCCustomWidgets;
 #
 ###################################################
 
-use utf8;
 use strict;
+use utf8;
+
+use Gtk3;
 
 {
     package GCRatingWidget;
     
-    use Gtk3;
     use POSIX;
     use Cairo::GObject;
-
 
     use Glib::Object::Subclass
         Gtk3::DrawingArea::,

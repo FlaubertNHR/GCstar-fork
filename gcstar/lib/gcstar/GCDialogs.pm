@@ -23,13 +23,15 @@ package GCDialogs;
 ###################################################
 
 use strict;
-use Gtk3;
 use utf8;
+
+use Gtk3;
 
 our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
 
 {
     package GCModalDialog;
+
     use base "Gtk3::Dialog";
 
     sub showMe
@@ -54,8 +56,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
     sub setOkLabel
     {
         my ($self, $label) = @_;
-        #GTK my @buttons = $self->get_action_area->get_children;
-        #GTK my $tmpWidget = $buttons[0];
+
         foreach my $tmpWidget ($self->get_action_area->get_children)
         {
             if ($tmpWidget->get_label eq 'gtk-ok')
@@ -467,8 +468,6 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
         @saw{@optionals} = ();
         @optionals = sort keys %saw;
 
-        #GTK3 $self->{tableDepend}->resize(1 +  scalar(@optionals),2);
-
         my @missings = ();
         my @oks = ();
         foreach my $opt(sort @optionals)
@@ -559,6 +558,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
 
 {
     package GCDateSelectionDialog;
+
     use base "GCModalDialog";
 
     sub show
@@ -619,11 +619,9 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
 {
     package GCPropertiesDialog;
 
-    #use Glib::Object::Subclass
-    #            Gtk3::Dialog::
-    #;
-
-    use base 'Gtk3::Dialog';
+    use Glib::Object::Subclass
+                Gtk3::Dialog::
+    ;
 
     use GCUtils 'localName';
 

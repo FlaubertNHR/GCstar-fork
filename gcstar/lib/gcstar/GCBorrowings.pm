@@ -23,6 +23,8 @@ package GCBorrowings;
 ###################################################
 
 use strict;
+use utf8;
+
 use GCDialogs;
 use GCUtils;
 
@@ -186,12 +188,13 @@ use GCUtils;
 
 {
     package GCBorrowersDialog;
+
     use base 'GCModalDialog';
 
     sub initValues
     {
         use locale;
-        
+
         my $self = shift;
         my $keepPrevious = shift;
 
@@ -211,15 +214,15 @@ use GCUtils;
             @borrowers = split m/\|/, $self->{options}->borrowers;
             @emails = split m/\|/, $self->{options}->emails;
         }
-        
+
         @{$self->{people}->{data}} = ();
         my %directory;
-        
+
         for (my $i = 0; $i < scalar(@borrowers); $i++)
         {
             $directory{$borrowers[$i]} = $emails[$i];
         }
-        
+
         my @keys = sort keys %directory;
         @keys = reverse @keys if $self->{reverse};
         foreach (@keys)
@@ -228,17 +231,17 @@ use GCUtils;
             push @{$self->{people}->{data}}, @infos;
         }
         $self->{people}->select(0);
-        
+
         (my $template = $self->{options}->template) =~ s|<br/>|\n|g;
         $self->{mailTemplate}->setValue($template);
-        
+
         $self->{subject}->set_text($self->{options}->subject);
    }
-    
+
    sub saveValues
    {
         my $self = shift;
-       
+
         my $borrowers = '';
         my $emails = '';
         foreach (@{$self->{people}->{data}})
@@ -250,24 +253,24 @@ use GCUtils;
         $emails =~ s/.$//;
         $self->{options}->borrowers($borrowers);
         $self->{options}->emails($emails);
-        
+
         (my $template = $self->{mailTemplate}->getValue) =~ s/\n/<br\/>/g;
         $self->{options}->template($template);
- 
+
         $self->{options}->subject($self->{subject}->get_text);
-        
+
         $self->{options}->save;
     }
-   
+
     sub show
     {
         my $self = shift;
 
         $self->initValues;
-        
+
         $self->SUPER::show();
         $self->show_all;
-        
+
         if ($self->run eq 'ok')
         {
             $self->saveValues;
@@ -278,10 +281,10 @@ use GCUtils;
     sub importBorrowers
     {
         my $self = shift;
-        
+
         $self->{importDialog} = new GCImportBorrowersDialog($self)
             if ! $self->{importDialog};
-            
+
         if ($self->{importDialog}->show)
         {
             unshift @{$self->{people}->{data}}, @{$self->{importDialog}->getBorrowers};
@@ -292,7 +295,7 @@ use GCUtils;
     {
         my $self = shift;
         my @idx = $self->{people}->get_selected_indices;
-                
+
         if ($^O =~ /win32/i)
         {
             my @newData;
@@ -309,42 +312,42 @@ use GCUtils;
             splice @{$self->{people}->{data}}, $idx[0], 1;
         }
     }
-    
+
     sub add
     {
         my $self = shift;
-        
+
         my $dialog = new Gtk3::Dialog($self->{parent}->{lang}->{BorrowersAdd},
                                                         $self,
                                                         [qw/modal destroy-with-parent/],
                                                         @GCDialogs::okCancelButtons
                                                     );
-        
+
         my $table = new Gtk3::Grid();
-                                                    
+
         my $labelName = new Gtk3::Label($self->{parent}->{lang}->{BorrowersName});
         $table->attach($labelName, 0, 0, 1, 1);
         my $name = new Gtk3::Entry;
         $name->signal_connect('activate' => sub {$dialog->response('ok')});
         $table->attach($name, 1, 0, 1, 1);
- 
+
         my $labelEmail = new Gtk3::Label($self->{parent}->{lang}->{BorrowersEmail});
         $table->attach($labelEmail, 0, 1, 1, 1);
         my $email = new Gtk3::Entry;
         $email->signal_connect('activate' => sub {$dialog->response('ok')});
         $table->attach($email, 1, 1, 1, 1);
-       
+
         $dialog->get_content_area->pack_start($table,1,1,0);
         $dialog->get_content_area->show_all;
-                                                    
+
         if ($dialog->run eq 'ok')
         {
             unshift @{$self->{people}->{data}}, [$name->get_text, $email->get_text];
         }
-        
+
         $dialog->destroy;
     }
-    
+
     sub new
     {
         my ($proto, $parent) = @_;
@@ -354,9 +357,8 @@ use GCUtils;
                                       );
 
         bless ($self, $class);
- 
-        #$self->set_modal(1);
-		$self->set_position('center');
+
+        $self->set_position('center');
         $self->set_default_size(400,400);
 
         $self->{reverse} = 0;
@@ -367,7 +369,7 @@ use GCUtils;
 
         my $borrowersFrame = new GCGroup($self->{parent}->{lang}->{BorrowersList});
         my $hbox = new Gtk3::HBox(0,0);
-        
+
         $self->{people} = new Gtk3::SimpleList($parent->{lang}->{BorrowersName} => "text",
                                                 $parent->{lang}->{BorrowersEmail} => "text");
         $self->{people}->set_column_editable(1, 1);
@@ -388,7 +390,7 @@ use GCUtils;
         $scrollPanelList->set_shadow_type('etched-in');
         $scrollPanelList->set_border_width(0);
         $scrollPanelList->add($self->{people});
-        
+
         my $vboxButtons = new Gtk3::VBox(0,0);
         my $addButton = Gtk3::Button->new_from_stock('gtk-add');
         $addButton->signal_connect('clicked' => sub {
@@ -398,18 +400,16 @@ use GCUtils;
         $removeButton->signal_connect('clicked' => sub {
                 $self->removeCurrent;
             });
-            
-        my $importButton = Gtk3::Button->new_from_stock('gtk-convert'); #GTK3 : deprecated stock
+
+        my $importButton = Gtk3::Button->new_from_stock('gtk-convert');
         $importButton->signal_connect('clicked' => sub {
                 $self->importBorrowers;
             });
-            
-        #my $editButton = new Gtk3::Button($parent->{lang}->{BorrowersEdit});
+
         $vboxButtons->pack_start($addButton,0,0,$GCUtils::halfMargin);
         $vboxButtons->pack_start($removeButton,0,0,$GCUtils::halfMargin);
         $vboxButtons->pack_start($importButton,0,0,$GCUtils::halfMargin);
-        #$vboxButtons->pack_start($editButton,0,0,0);
-       
+
         $hbox->pack_start($scrollPanelList,1,1,0);
         $hbox->pack_start($vboxButtons,0,0,$GCUtils::margin);
         $hbox->set_border_width(0);
@@ -428,12 +428,10 @@ use GCUtils;
         $self->{subject} = new Gtk3::Entry;
         $hboxSubject->pack_start($labelSubject,0,0,0);
         $hboxSubject->pack_start($self->{subject},0,0,$GCUtils::halfMargin);
-        
 
-#        $templateBox->pack_start($labelTemplate,0,0,$GCUtils::halfMargin);
         $templateBox->pack_start($hboxSubject,0,0,0);
         $templateBox->pack_start($self->{mailTemplate},1,1,$GCUtils::halfMargin);
-        
+
         my $label1 = new Gtk3::Label($self->{parent}->{lang}->{BorrowersNotice1});
         $label1->set_alignment(0,0);
         my $label2 = new Gtk3::Label($self->{parent}->{lang}->{BorrowersNotice2});
@@ -443,16 +441,16 @@ use GCUtils;
         $templateBox->pack_start($label1,0,0,0);
         $templateBox->pack_start($label2,0,0,0);
         $templateBox->pack_start($label3,0,0,0);
-        
+
         $self->get_content_area->pack_start($templateFrame, 1, 1, 0);
-        
+
         return $self;
     }
-    
 }
 
 {
     package GCBorrowedDialog;
+
     use base "Gtk3::Dialog";
 
     sub setList
@@ -462,7 +460,7 @@ use GCUtils;
         $self->setModel($model);
         my $items = $data->getItemsListFiltered;
         $self->{data} = $data;
- 
+
         $self->{itemsList} = [];
         $self->{listModel}->clear;
         my ($listId, $dataId) = (-1, -1);
@@ -488,12 +486,12 @@ use GCUtils;
                                     3 => $listId,
                                     4 => $dataId);
         }
-        
+
         $self->{listView}->columns_autosize;
         return if $listId == -1;
         $self->{listView}->get_selection->select_iter($self->{listModel}->get_iter_first);
     }
-    
+
     sub show
     {
         my $self = shift;
@@ -511,7 +509,7 @@ use GCUtils;
         $self->{borrowerField} = $model->{commonFields}->{borrower}->{name};
         $self->{lendDateField} = $model->{commonFields}->{borrower}->{date};
         $self->{historyField} = $model->{commonFields}->{borrower}->{history};
- 
+
         $self->{titleColumn}->set_title($model->getDisplayedItems);
     }
 
@@ -559,7 +557,7 @@ use GCUtils;
                             );
 
         bless ($self, $class);
-        
+
         $self->{parent} = $parent;
 
         $self->set_modal(1);
@@ -570,7 +568,7 @@ use GCUtils;
         $self->{options} = $parent->{options};
 
         my $hbox = new Gtk3::HBox(0,0);
-        
+
         $self->{listModel} = new Gtk3::ListStore('Glib::String', 'Glib::String', 'Glib::String',
                                                  'Glib::Int', 'Glib::Int');
         $self->{listView} = Gtk3::TreeView->new_with_model($self->{listModel});
@@ -579,13 +577,13 @@ use GCUtils;
 
         my @columns;
         push @columns, Gtk3::TreeViewColumn->new_with_attributes('',
-                                                                 Gtk3::CellRendererText->new, 
+                                                                 Gtk3::CellRendererText->new,
                                                                  'text' => 0);
         push @columns, Gtk3::TreeViewColumn->new_with_attributes($parent->{lang}->{PanelBorrower},
-                                                                 Gtk3::CellRendererText->new, 
+                                                                 Gtk3::CellRendererText->new,
                                                                  'text' => 1);
         push @columns, Gtk3::TreeViewColumn->new_with_attributes($parent->{lang}->{BorrowedDate},
-                                                                 Gtk3::CellRendererText->new, 
+                                                                 Gtk3::CellRendererText->new,
                                                                  'text' => 2);
         $self->{titleColumn} = $columns[0];
         for my $i (0..2)
@@ -597,14 +595,14 @@ use GCUtils;
         }
         $self->{listModel}->set_sort_func(2, sub {
             my ($model, $a, $b) = @_;
-            my ($day, $month, $year) = split m/\//, 
+            my ($day, $month, $year) = split m/\//,
                 $self->{itemsList}->[$model->get($a, 3)]->{$self->{lendDateField}};
             my $dateA = join "_", $year, $month, $day;
-            ($day, $month, $year) = split m/\//, 
+            ($day, $month, $year) = split m/\//,
                 $self->{itemsList}->[$model->get($b, 3)]->{$self->{lendDateField}};
             my $dateB = join "_", $year, $month, $day;
             return $dateA cmp $dateB;
-            
+
         });
 
         $self->{listView}->get_selection->signal_connect ('changed' => sub {
@@ -655,7 +653,7 @@ use GCUtils;
 
         $self->get_content_area->pack_start($scrollPanelList,1,1,0);
         $self->get_content_area->pack_start($historyExpander,0,0, $GCUtils::halfMargin);
- 
+
         return $self;
     }
 }

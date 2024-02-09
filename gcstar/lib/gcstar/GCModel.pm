@@ -2697,7 +2697,6 @@ use Gtk3;
         bless ($self, $class);
 
         $self->{parent} = $parent;
-        #GTK unused $self->{tooltips} = Gtk3::Tooltip->new();
 
         $self->{currentField} = -1;
         $self->{currentFilter} = -1;

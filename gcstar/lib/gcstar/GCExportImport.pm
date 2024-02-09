@@ -23,17 +23,20 @@ package GCExportImport;
 ###################################################
 
 use strict;
+use utf8;
+
+use Gtk3;
 
 {
     package GCExportImportBase;
-    
+
     sub setLangName
     {
         my ($self, $langName) = @_;
-        
+
         $self->{langName} = $langName;
     }
-    
+
     sub getLang
     {
         my ($self) = @_;
@@ -51,16 +54,16 @@ use strict;
     sub getName
     {
         my $self = shift;
-        
+
         return $self->getLang->{Name};
     }
-    
+
     sub setModel
     {
         my ($self, $model) = @_;
         $self->{model} = $model;
     }
-    
+
     sub checkModule
     {
         my ($self, $module, $version) = @_;
@@ -73,7 +76,7 @@ use strict;
             if (${$module.'::VERSION'} < $version);
         return 1;
     }
-    
+
     sub checkOptionalModule
     {
         my ($self, $module, $version) = @_;
@@ -84,19 +87,19 @@ use strict;
         $self->{errors} = $errors;
         return $code;
     }
-    
+
     sub hideFileSelection
     {
         return 0;
     }
-    
+
     sub new
     {
         my ($proto) = @_;
         my $class = ref($proto) || $proto;
-        
+
         (my $moduleName = $class) =~ s/(GC..port)er/$1/;
-        
+
         my $self = {moduleName => $moduleName,
                     errors => ''};
         bless($self, $class);
@@ -108,6 +111,7 @@ use GCDialogs;
 
 {
     package GCExportImportDialog;
+
     use base 'GCModalDialog';
 
     sub show
@@ -115,7 +119,7 @@ use GCDialogs;
         my $self = shift;
         $self->SUPER::show();
         $self->show_all;
-        
+
         $self->{optionsFrame}->hide if ! $self->{nbOptions};
         if (($self->{type} eq 'export') && (! $self->{module}->wantsSort))
         {
@@ -130,7 +134,7 @@ use GCDialogs;
             $self->{file}->hide;
             $self->{labelFile}->hide;
         }
-        
+
         $self->resize(1000,500);
         my $ok = 0;
         while (!$ok)
@@ -155,7 +159,7 @@ use GCDialogs;
                 my $file = $self->{file}->getValue;
                 if ($file || ! $self->{module}->wantsFileSelection)
                 {
-                    my %options = $self->getOptions;     
+                    my %options = $self->getOptions;
                     $self->addOptions(\%options);
                     $options{model} = $self->{parent}->{model};
                     $options{file} = $file;
@@ -192,7 +196,7 @@ use GCDialogs;
                     $dialog->set_position('center-on-parent');
                     $dialog->run();
                     $dialog->destroy;
-                
+
                     next;
                 }
             }
@@ -242,9 +246,7 @@ use GCDialogs;
             $_->destroy;
         }
         my @optionsList = @{$module->getOptions};
-        #GTK3 $self->{optionsTable}->resize($#optionsList + 1, 3)
-        #GTK3     if $#optionsList >= 0;
-        
+
         $self->{module} = $module;
         my %options;
         my $option;
@@ -282,7 +284,7 @@ use GCDialogs;
                     push @widgetSignals, [$widget, 'toggled'];
                 }
             }
-            elsif ( ($type eq 'short text') || 
+            elsif ( ($type eq 'short text') ||
                       ($type eq 'long text') ||
                       ($type eq 'number') ||
                       ($type eq 'options') ||
@@ -305,7 +307,7 @@ use GCDialogs;
                 elsif ($type eq 'number')
                 {
                     $widget = new GCNumeric($value, $option->{min}, $option->{max}, $option->{step});
-                    
+
                 }
                 elsif ($type eq 'file')
                 {
@@ -370,33 +372,6 @@ use GCDialogs;
                 }
                 $self->{optionsTable}->attach($widget, 1, $row, 1, 1);
             }
-#            elsif ($type eq 'colorSelection')
-#            {
-#                $widget = new Gtk3::HBox(0,0);
-#                $widget->pack_start(new Gtk3::Label($label), 0,0,0);
-#                my $entry = new Gtk3::Entry;
-#                $entry->set_text($value);
-#                $widget->pack_start($entry, 1,1,5);
-#
-#                my $button = Gtk3::Button->new_from_stock('gtk-select-color');
-#                $button->signal_connect('clicked' => sub {
-#                    my $dialog = new Gtk3::ColorSelectionDialog($label);
-#                    my $previous = Gtk3::Gdk::RGBA->parse($entry->get_text);
-#                    $dialog->get_color_selection->set_current_color($previous) if $previous;
-#                    my $response = $dialog->run;
-#                    if ($response eq 'ok')
-#                    {
-#                        my $color = $dialog->get_color_selection->get_current_color;
-#                        my $red = $color->red / 257;
-#                        my $blue = $color->blue / 257;
-#                        my $green = $color->green / 257;
-#                        my $colorString = sprintf ("#%X%X%X", $red, $blue, $green);
-#                        $entry->set_text($colorString);
-#                    }
-#                    $dialog->destroy;
-#                });
-#                $widget->pack_start($button, 0,0,0);
-#            }
             $widget->set_sensitive(0) if $option->{insensitive};
             $widget->setValue($value);
             $widget->set_tooltip_text($module->getLang->{$option->{tooltip}})
@@ -404,11 +379,10 @@ use GCDialogs;
             $options{$option->{name}} = $widget;
             $row++;
         }
-        
+
         $options{withPictures} = new GCCheckBox($self->{parent}->{lang}->{ExportWithPictures});
         if ($module->wantsImagesSelection)
         {
-            #GTK3 $self->{optionsTable}->resize($row, 3);
             my $value = ((exists $module->{options}) ? $module->{options}->{withPictures} : 1);
             $options{withPictures}->set_active($value);
             $self->{optionsTable}->attach($options{withPictures}, 0, $row, 2, 1);
@@ -419,10 +393,9 @@ use GCDialogs;
         {
             $options{withPictures}->set_active(0);
         }
-        
+
         if ($module->wantsFieldsSelection)
         {
-            #GTK3 $self->{optionsTable}->resize($row, 3);
             $self->{fieldsSelection} = new Gtk3::Button($self->{fieldsButtonLabel});
             $self->{fieldsSelection}->set_tooltip_text($self->{fieldsTip});
             $self->{optionsTable}->attach($self->{fieldsSelection}, 0, $row, 1, 1);
@@ -441,34 +414,33 @@ use GCDialogs;
         {
             $pair->[0]->signal_emit($pair->[1])
         }
-        
     }
-    
+
     sub getOptions
     {
         my $self = shift;
         my %result;
-        
+
         foreach (keys %{$self->{options}})
         {
             my $value;
             my $widget = $self->{options}->{$_};
             $result{$_} = $widget->getValue;
         }
-        
+
         return %result;
     }
-    
+
     sub new
     {
         my ($proto, $parent, $title, $type) = @_;
         my $class = ref($proto) || $proto;
-        
+
         my $okLabel;
         $okLabel = $parent->{lang}->{'Menu'.ucfirst($type)};
         #$okLabel = ($type eq 'import') ? 'gtk-convert' : 'gtk-revert-to-saved';
         $okLabel =~ s/_//g;
-        
+
         my $self  = $class->SUPER::new($parent,
                                        $title,
                                        $okLabel
@@ -479,7 +451,7 @@ use GCDialogs;
         $self->{lang} = $parent->{lang};
         $self->{fields} = [];
         $self->{type} = $type;
-        
+
         $self->{optionsFrame} = new GCGroup($parent->{lang}->{OptionsTitle});
         $self->{optionsTable} = new Gtk3::Grid();
         $self->{optionsTable}->set_border_width($GCUtils::halfMargin);
@@ -487,21 +459,15 @@ use GCDialogs;
         $self->{optionsTable}->set_row_spacing($GCUtils::halfMargin);
         $self->{optionsFrame}->addWidget($self->{optionsTable});
 
-        #$self->{fileVbox} = new Gtk3::VBox(0,0);
-
-        #my $sep = new Gtk3::HSeparator;
-        #my $hbox = new Gtk3::HBox(0,0);
-        
         $self->{dataFrame} = new GCGroup($parent->{lang}->{ImportExportData});
         $self->{dataTable} = new Gtk3::Grid();
         $self->{dataTable}->set_border_width($GCUtils::halfMargin);
         $self->{dataTable}->set_column_spacing($GCUtils::margin);
         $self->{dataTable}->set_row_spacing($GCUtils::halfMargin);
         $self->{dataFrame}->addWidget($self->{dataTable});
-        
+
         $self->{labelFile} = new GCLabel($parent->{lang}->{ImportExportFile});
-        #$hbox->pack_start($labelFile,0,0,5);
-        
+
         $self->{fileType} = ($type eq 'import') ? 'open' : 'save';
         $self->{withFilter} = ($self->{type} =~ m/(im|ex)port/) ? 1 : 0;
         $self->{file} = new GCFile($self,
@@ -509,21 +475,14 @@ use GCDialogs;
                                    $self->{fileType},
                                    $self->{withFilter});
 
-        #$hbox->pack_start($self->{file},1,1,5);
-
-        #$self->{fileVbox}->pack_start($sep, 0, 0, 2);
-        #$self->{fileVbox}->pack_start($hbox, 0, 0, 10);
-
         $self->get_content_area->set_homogeneous(0);
         $self->get_content_area->pack_start($self->{optionsFrame},1,1,0);
         $self->get_content_area->pack_start($self->{dataFrame},0,0,0);
-        #$self->get_content_area->pack_start($self->{fileVbox}, 0, 0, 0);
         $self->set_default_size(400, 300);
 
         bless ($self, $class);
         return $self;
     }
-    
 }
 
 1;

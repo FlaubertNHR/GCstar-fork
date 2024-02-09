@@ -33,11 +33,11 @@ package GCPlugins::GCfilms::GCAllmovie;
 ###################################################
 
 use strict;
+use utf8;
 
 use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
-
     package GCPlugins::GCfilms::GCPluginAllmovie;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
@@ -241,7 +241,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $origtext =~ s/\)*\s*$//g;
                 
                 $self->{itemsList}[ $self->{itemIdx} ]->{date} = $origtext
-                #$self->{insideYear} = 0;
             }
             elsif ($self->{insideDirector} eq 2)
             {
@@ -292,16 +291,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideActors} eq 1)
             {
-                #$self->{curInfo}->{actors} .= $origtext . ', '
-                #  if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
-                #$self->{actorsCounter}++;
-                #$self->{insideActors} = 0;
                 $self->{actor} = $origtext if (! $self->{actor});
             }
             elsif ($self->{insideActors} eq 2)
             {
                 $self->{role} = $origtext;
-                # GTK3 problem with actors with multiple roles (additional column inn Gtk3::SimpleList)
                 # checking that the actor was not already seen
                 my $actorNew = 1;
                 $actorNew = 0 if ($self->{typeCrewCast} eq "crew_role" && $self->{role} ne "Actor");
@@ -360,7 +354,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
                 $self->{curInfo}->{original} .= $self->{tempOriginal} . ', ';
                 $self->{insideOtherTitles} = 0;
-
             }
             elsif ($self->{insideSeries})
             {
@@ -444,7 +437,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $wordFiltered =~ s/^(the|a)?[+\s]+[^ a-zA-Z0-9]*\s*//i;
         # return ('http://allmovie.com/search/all', ['q' => $wordFiltered,'submit' => 'SEARCH']);
         return ('http://allmovie.com/search/all/' . $wordFiltered);
-
     }
 
     sub getItemUrl
@@ -468,7 +460,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         return 'EN';
     }
-
 }
 
 1;
