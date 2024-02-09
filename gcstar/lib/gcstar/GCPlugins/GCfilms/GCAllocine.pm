@@ -260,7 +260,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{director} .= ', ' if ($self->{curInfo}->{director});
                 $self->{curInfo}->{director} .= $origtext;
             }
-            elsif ($self->{insideGenre} eq 2 && $origtext ne ',' && $origtext ne '/')
+            elsif ($self->{insideGenre} eq 2 && $origtext ne ',' && $origtext ne '|')
             {
                 return if ($origtext =~ m/^,*$/);
                 $self->{curInfo}->{genre} .= ',' if ($self->{curInfo}->{genre});
@@ -281,13 +281,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideTime} = 0;
                 $self->{insideGenre} = 2;
             }
-            elsif ($self->{insideTime} eq 2 && $origtext ne '/')
+            elsif ($self->{insideTime} eq 2 && $origtext ne '|')
             {
                 if ($origtext =~ /(\d+)h\s*(\d+)m.*/)
                 {
                     $self->{curInfo}->{time} = ($1*60) + $2;
                 }
-                elsif ($origtext =~ /(\d+)min/)
+                elsif ($origtext =~ /(\d+) *min/)
                 {
                     $self->{curInfo}->{time} = $1;
                 }
