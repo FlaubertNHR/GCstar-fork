@@ -71,7 +71,7 @@ use GCPlugins::GCfilms::GCAllocine;
 
         # two pass to choose a serie then a season
         # initial implementation : one pass (code shared with film plugin)
-        return 1;
+        return 2;
     }
 
     sub getReturnedFields
