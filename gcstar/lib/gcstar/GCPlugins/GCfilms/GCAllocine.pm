@@ -95,7 +95,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{nextUrl} =~ s/ficheserie-/ficheserie_gen_cserie=/ if $self->{isSerie};
                 }
             }
-            elsif ($tagname eq 'img' && $attr->{class} =~ m/thumbnail-img/ && !$self->{curInfo}->{image})
+            elsif ($tagname eq 'img' && $attr->{class} && $attr->{class} =~ m/thumbnail-img/ && !$self->{curInfo}->{image})
             {
                 my $src = $attr->{src};
                 $src = $attr->{'data-src'} if ($src =~ m/base64/);
@@ -109,7 +109,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideTitle} = 1;
             }
-            elsif (($tagname eq 'div') && ($attr->{class} =~ m/md-table-row/) && ($self->{insideActor} eq 2))
+            elsif (($tagname eq 'div') && $attr->{class} && ($attr->{class} =~ m/md-table-row/) && ($self->{insideActor} eq 2))
             {
                 $self->{insideActor} = 3;
                 # item where the role is followed by actor name : role part
@@ -122,25 +122,25 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insidePressRating} = 2;
             }
-            elsif (($tagname eq 'div') && ($attr->{class} eq 'breaker'))
+            elsif (($tagname eq 'div') && $attr->{class} && ($attr->{class} eq 'breaker'))
             {
                 $self->{insidePressRating} = 0;
             }
-            elsif (($tagname eq 'section') && ($attr->{id} =~ /synopsis/))
+            elsif (($tagname eq 'section') && $attr->{id} && ($attr->{id} =~ /synopsis/))
             {
                 $self->{insideSynopsis} = 1;
                 $self->{insideSerie} = 0;
             }
-            elsif (($tagname eq 'div') && ($attr->{class} =~ /synopsis/))
+            elsif (($tagname eq 'div') && $attr->{class} && $attr->{class} =~ /synopsis/)
             {
                 $self->{insideSynopsis} = 1;
                 $self->{insideSerie} = 0;
             }
-            elsif ($self->{insideSynopsis} eq 1 && $tagname eq 'div' && $attr->{class} =~ m/txt/)
+            elsif ($self->{insideSynopsis} eq 1 && $tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/txt/)
             {
                 $self->{insideSynopsis} = 2;
             }
-            elsif (($tagname eq 'span') && ($attr->{class} && $attr->{class} =~ /date/))
+            elsif (($tagname eq 'span') && $attr->{class} && $attr->{class} =~ /date/)
             {
                 $self->{insideDate} = 2;
             }
@@ -163,25 +163,29 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 # serie
                 $self->{insideActor} = 1;
             }
-            elsif ($tagname eq 'div' && $attr->{class} =~ m/meta-body-info/)
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/meta-body-info/)
             {
                 $self->{insideDate} = 2;
             }
-            elsif ($tagname eq 'div' && $attr->{class} =~ m/meta-body-nationality/)
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/meta-body-nationality/)
             {
                 $self->{insideCountry} = 1;
             }
-            elsif ($tagname eq 'div' && $attr->{class} =~ m/meta-body-item/)
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/meta-body-item/)
             {
                 $self->{insideField} = 1;
             }
-            elsif ($self->{insideActor} eq 2 && $tagname eq 'span' && $attr->{class} =~ m/item light/)
+            elsif ($self->{insideActor} eq 2 && $tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/item light/)
             {
                 $self->{insideActor} = 3;
             }
-            elsif ($tagname eq 'section' || ($tagname eq 'div' && $attr->{class} =~ m/section /))
+            elsif ($tagname eq 'section' || ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/section /))
             {
                 $self->{insideActor} = 0;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/episode-card/)
+            {
+                $self->{insideEpisode} = 1;
             }
         }
     }
@@ -204,6 +208,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         elsif ($tagname eq 'section')
         {
+            $self->{insideEpisode} = 0;
             if ($self->{actor})
             {
                 push @{$self->{curInfo}->{actors}}, [$self->{actor}];
@@ -223,10 +228,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         elsif ($tagname eq 'table')
         {
             $self->{insideResults} = 0;
-        }
-        elsif ($tagname eq 'section')
-        {
-            $self->{insideActor} = 0;
         }
         elsif ($tagname eq 'body')
         {
@@ -431,6 +432,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 # l'espace après un point est parfois oublié par Allociné
                 $self->{curInfo}->{synopsis} =~ s/\.([^\s\.])/. $1/g;
             }
+            elsif ($self->{insideEpisode} eq 1)
+            {
+                $self->{curInfo}->{synopsis} .= "\n\n".$origtext;
+            }
             elsif ($origtext =~ m/Titre original/)
             {
                 $self->{insideOriginal} = 1;
@@ -492,6 +497,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{insideCountry} = 0;
         $self->{insideField}   = 0;
         $self->{insideOriginal}= 0;
+        $self->{insideSynopsis}= 0;
+        $self->{insideEpisode} = 0;
+        $self->{insidePressRating} = 0;
+        $self->{insideDirector} = 0;
+        $self->{insideGenre} = 0;
+        $self->{insideTime} = 0;
+        $self->{insideDate} = 0;
+
         $self->{curName}       = undef;
         $self->{curUrl}        = undef;
         $self->{actorsCounter} = 0;
