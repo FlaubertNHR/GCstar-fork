@@ -84,6 +84,13 @@ use GCPlugins::GCgames::GCgamesCommon;
         my ($self, $word) = @_;
 
         $self->_loadPlatforms();
+        if ($word =~ m/platform%3A(\d+)\+(.*)/)
+        {
+            my $platform = $1;
+            my $game = $2;
+            $game =~ s/\s/%20/g;
+            return "https://vgcollect.com/search/advanced/".$platform."/".$game."/no-filter/ALL/ALL/ALL/ALL/ALL/no-filter/no-filter/no-filter";
+        }
         return 'https://vgcollect.com/search/%22'. $word .'%22';
     }
 
