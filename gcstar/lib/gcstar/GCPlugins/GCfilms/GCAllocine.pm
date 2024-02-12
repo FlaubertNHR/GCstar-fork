@@ -503,6 +503,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{insideDirector} = 0;
         $self->{insideGenre} = 0;
         $self->{insideTime} = 0;
+        
         $self->{insideDate} = 0;
 
         $self->{curName}       = undef;
@@ -516,7 +517,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
-        return "http://www.allocine.fr/rechercher/?q=$word";
         return "http://www.allocine.fr/rechercher/movie/?q=$word";
     }
 
