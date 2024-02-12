@@ -12,9 +12,12 @@
        - The Gtk style adds arrows to Gtk3 scrollbars
        - Limited support for negative dates
        - Importation of GCstar files (.gcs) in the new collection dialog
+       - Launch quick search when changing the field to search
 
    * New plugins
-       - New videogames plugin for VGCollect thanks to Giacomo Monatgner
+       - New videogames plugin for VGCollect (thanks to Giacomo Montagner)
+       - Extend Allocine.fr plugin to TV series (with episode summaries)
+       - Extend Amazon plugins to comics
 
    * Plugins evolutions
        - Website evolutions : CSFD, FilmUp, Mobygames, IMDb
@@ -32,6 +35,7 @@
        - Plugin searches from the popup item panel
        - Images list setting on empty collection (GCstar hanging)
        - Problem when copying images when saving to a new collection
+       - Small fixes for detailed lists
 
 --------------------------------------------------------------------------------
 1.8.0
