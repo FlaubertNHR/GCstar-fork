@@ -40,7 +40,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-         
+
         $self->{inside}->{$tagname}++;
         if ($self->{parsingList})
         {
@@ -216,7 +216,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub end
     {
         my ($self, $tagname) = @_;
-         
+
         $self->{inside}->{$tagname}--;
         if ($self->{parsingList})
         {
@@ -252,7 +252,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             if ($self->{isName} eq 1)
             {
-                if (length($origtext) > 1) 
+                if (length($origtext) > 1)
                 {
                     $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
                     $self->{isName} = 0;
@@ -260,7 +260,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif ($self->{isDate} eq 1)
             {
-                if (length($origtext) > 1) 
+                if (length($origtext) > 1)
                 {
                     my $date = GCUtils::strToTime((lc $origtext),"%B %e %Y",$self->getLang());
                     $date = GCUtils::strToTime($date,"%b %e %Y",$self->getLang());
@@ -311,7 +311,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{section} = 'Unlockables' if $origtext =~ /^Titles/i;
                 $self->{section} = 'Secrets' if $origtext =~ /^Secrets/i;
                 $self->{section} = 'Secrets' if $origtext =~ /^Easter Eggs/i;
-                
+
                 $self->{section} = 'Secrets' if $self->{section} eq '';
                 $self->{section} = '' if $origtext =~ /Walkthrough/i;
                 $self->{section} = '' if $origtext =~ /FAQ/i;
@@ -321,7 +321,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $Text::Wrap::columns = 80;
                 $origtext = Text::Wrap::wrap('', '', $origtext);
-                
+
                 if ($self->{isCheat})
                 {
                     if ($self->{section} eq 'Codes')
@@ -353,7 +353,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{isDesc} = 0;
                 }
             }
-            
+
             if ($self->{section} eq 'Secrets')
             {
                 return if !$origtext;
@@ -416,7 +416,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $date = GCUtils::strToTime($date,"%Y",$self->getLang())
                         if (! ($date =~ m|/|));
                 $self->{curInfo}->{released} = $date;
-                $self->{isReleased} = 0;         
+                $self->{isReleased} = 0;
             }
             elsif ($origtext =~ m/First Released/i && $self->{isGame} eq 1)
             {
@@ -466,7 +466,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
             }
         }
-    } 
+    }
 
     sub getTipsUrl
     {
@@ -540,7 +540,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         return $html;
     }
-    
+
     sub RecupSolution
     {
         my ($self, $url) = @_;
@@ -572,10 +572,10 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-         
-        return 'https://www.gamespot.com/search/?indices[0]=game&page=1&q='.$word;
+
+        return 'https://www.gamespot.com/search/?i=site&q='.$word;
     }
-    
+
     sub getItemUrl
     {
         my ($self, $url) = @_;
@@ -603,12 +603,12 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         return 'GameSpot';
     }
-    
+
     sub getAuthor
     {
         return 'Tian - TPF';
     }
-    
+
     sub getLang
     {
         return 'EN';
@@ -617,7 +617,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getCharset
     {
         my $self = shift;
-    
+
         return "ISO-8859-1";
     }
     sub isPreferred
