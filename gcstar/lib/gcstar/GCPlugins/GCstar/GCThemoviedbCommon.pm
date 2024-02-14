@@ -217,23 +217,11 @@ use GCPlugins::GCPluginsBase;
         return $url;
     }
 
-    sub initData
-    {
-        my $self = shift;
-
-        $self->{data}->{actors} = [];
-        $self->{data}->{name} = '';
-        $self->{data}->{time} = '';
-        $self->{data}->{genre} = '';
-        $self->{data}->{country} = '';
-        $self->{data}->{image} = '';
-    }
-
     sub preProcess
     {
         my ($self, $html) = @_;
 
-        $self->initData() if ($self->{parsingList} && $self->{pass} eq 1);
+        $self->{data} = undef if ($self->{parsingList} && $self->{pass} eq 1);
 
         return $html;
     }
