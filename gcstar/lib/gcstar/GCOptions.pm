@@ -28,6 +28,7 @@ use Gtk3;
 use GCGraphicComponents::GCWidgets;
 
 our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
+our $options = undef;
 
 {
     package GCOptionLoader;
@@ -52,6 +53,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         bless ($self, $class);
         $self->load($file, $main) if $file;
+        $options = $self;
         return $self;
     }
 

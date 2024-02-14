@@ -3,7 +3,7 @@ package GCUtils;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
-#  Copyright 2016-2018 Kerenoc
+#  Copyright 2016-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -221,19 +221,32 @@ sub Stock_lookup
     return $result;
 }
 
-my $contentRatingsTVUS = {
-            "TV-Y" => 2,
-            "TV-Y7" => 7,
-            "TV-G" => 7,
-            "TV-PG" => 10,
-            "TV-14" => 14,
-            "TV-MA" => 17,
-        };
+my $contentRatingsTV = {
+    'AU' => { 'PG' => 0, 'P' => 0, 'C' => 5, 'MA 15+' => 15, 'X 18+' => 18, },
+    'CA' => { 'C' => 0, 'C8' => 8, 'PG' => 8, },
+    'CZ' => { '*' => 18, },
+    'FR' => { 'NR' => 0, },
+    'GR' => { 'K' => 0, },
+    'HU' => { 'GY' => 0, },
+    'ID' => { 'P' => 0, 'A' => 7, 'R' => 13, 'D' => 18, },
+    'IN' => { 'U' => 0, 'UA' => 12, 'A' => 18, },
+    'IT' => { 'T' => 0, 'BA' => 2, },
+    'MX' => { 'A' => 0, 'B' => 12, 'C' => 18, 'D' => 18, },
+    'NL' => { 'AL' => 0,},
+    'PT' => { 'T' => 0, '10AP' => 10, '12AP' => 12, },
+    'RO' => { 'AP' => 0, },
+    'US' => { 'TV-Y' => 0, 'TV-Y7' => 7, 'TV-G' => 7, 'TV-PG' => 10, 'TV-14' => 14, 'TV-MA' => 17, },
+};
 
-sub ageContentRatingUSTV
+sub ageContentRatingTV
 {
-    my $rating = shift;
-    return $contentRatingsTVUS->{$rating};
+    my ($rating, $country) = @_;
+
+    return $rating if ($rating =~ /^\d+$/);
+    return $contentRatingsTV->{$country}->{$rating} if $contentRatingsTV->{$country};
+    return $1 if ($rating =~ /(\d+)/);
+    print "\nDBG !!!!!!!!! GCUtils::ageContentRatingTV rating ".$rating." not supported for country ".$country;
+    return undef;
 }
 
 {
