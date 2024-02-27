@@ -69,6 +69,23 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{title} = $json->{title};
                 my ($year, $month, $day) = split m|-|, $json->{release_date};
                 $self->{curInfo}->{date} = "$day/$month/$year";
+                my $fullLang = $GCOptions::options->getFullLang();
+                (my $lang = $fullLang) =~ s/\..*//;
+                (my $country = $lang) =~ s/.*_//;
+                $lang =~ s/_.*//;
+                my $ratingUS;
+                my $rating;
+                foreach my $item ( @{$json->{release_dates}->{results}} )
+                {
+                    $rating = GCUtils::ageContentRating($item->{release_dates}[0]->{certification},$item->{iso_3166_1}, $self->{searchType})
+                        if (! defined $rating);
+                    $ratingUS = GCUtils::ageContentRating($item->{release_dates}[0]->{certification},'US', $self->{searchType})
+                        if ($item->{iso_3166_1} eq 'US');
+                    $self->{curInfo}->{age} = GCUtils::ageContentRating($item->{release_dates}[0]->{certification},$country, $self->{searchType})
+                        if ($item->{iso_3166_1} eq $country);
+                }
+                $self->{curInfo}->{age} = $ratingUS if (! $self->{curInfo}->{age});
+                $self->{curInfo}->{age} = $rating if (! $self->{curInfo}->{age});
                 $self->{curInfo}->{genre} = [];
                 $self->{curInfo}->{time} = $json->{runtime};
                 $self->{curInfo}->{ratingpress} = $json->{vote_average};

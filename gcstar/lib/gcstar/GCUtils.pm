@@ -221,9 +221,28 @@ sub Stock_lookup
     return $result;
 }
 
+my $contentRatingsMovies = {
+    # if a code contains the minimum age, it can be omitted from the list
+    'AU' => { 'PG' => 0, 'G' => 0, 'M' => 15, },
+    'CA' => { 'PG' => 0, 'G' => 0, 'A' => 18, 'R' => 18, },
+    'CZ' => { '*' => 18, },
+    'FR' => { 'TP' => 0, },
+    'GR' => { 'Unrestricted' => 0, },
+    'HU' => { 'KN' => 0, 'X' => 18, },
+    'ID' => { 'SU' => 0, },
+    'IN' => { 'U' => 0, 'UA' => 12, 'A' => 18, },
+    'IT' => { 'T' => 0, },
+    'MX' => { 'A' => 0, 'AA' => 0, 'B' => 12, 'C' => 18, 'D' => 18, },
+    'NL' => { 'AL' => 0,},
+    'PT' => { 'A' => 0, '10AP' => 10, '12AP' => 12, },
+    'RO' => { 'AG' => 0, },
+    'US' => { 'PG' => 0, 'G' => 0, 'R' => 17, },
+};
+
 my $contentRatingsTV = {
-    'AU' => { 'PG' => 0, 'P' => 0, 'C' => 5, 'MA 15+' => 15, 'X 18+' => 18, },
-    'CA' => { 'C' => 0, 'C8' => 8, 'PG' => 8, },
+    # if a code contains the minimum age, it can be omitted from the list
+    'AU' => { 'PG' => 0, 'P' => 0, 'C' => 5 },
+    'CA' => { 'C' => 0, 'PG' => 8, },
     'CZ' => { '*' => 18, },
     'FR' => { 'NR' => 0, },
     'GR' => { 'K' => 0, },
@@ -235,18 +254,19 @@ my $contentRatingsTV = {
     'NL' => { 'AL' => 0,},
     'PT' => { 'T' => 0, '10AP' => 10, '12AP' => 12, },
     'RO' => { 'AP' => 0, },
-    'US' => { 'TV-Y' => 0, 'TV-Y7' => 7, 'TV-G' => 7, 'TV-PG' => 10, 'TV-14' => 14, 'TV-MA' => 17, },
+    'US' => { 'TV-Y' => 0, 'PG' => 0, 'TV-Y7' => 7, 'TV-G' => 7, 'TV-PG' => 10, 'TV-14' => 14, 'R' => 16, 'TV-MA' => 17, },
 };
 
-sub ageContentRatingTV
+sub ageContentRating
 {
-    my ($rating, $country) = @_;
+    my ($rating, $country, $type) = @_;
 
+    my $contentRatings = ($type eq 'films') ? $contentRatingsMovies : $contentRatingsTV;
     return $rating if ($rating =~ /^\d+$/);
-    return $contentRatingsTV->{$country}->{$rating} if $contentRatingsTV->{$country};
     return $1 if ($rating =~ /(\d+)/);
-    print "\nDBG !!!!!!!!! GCUtils::ageContentRatingTV rating ".$rating." not supported for country ".$country;
-    return undef;
+    return $contentRatings->{$country}->{$rating} if $contentRatings->{$country};
+    print "\nDBG !!!!!!!!! GCUtils::ageContentRating rating ".$rating." not supported for country ".$country;
+    return $rating;
 }
 
 {

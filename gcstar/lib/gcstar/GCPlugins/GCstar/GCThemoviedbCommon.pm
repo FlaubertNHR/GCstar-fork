@@ -80,14 +80,19 @@ use GCPlugins::GCPluginsBase;
                 (my $lang = $fullLang) =~ s/\..*//;
                 (my $country = $lang) =~ s/.*_//;
                 $lang =~ s/_.*//;
-                my $ratingUS;
+                my ($ratingUS, $rating);
                 # find the country rating, othewise default to US rating if available
                 foreach my $item ( @{$json->{results}} )
                 {
-                    $ratingUS = GCUtils::ageContentRatingTV($item->{rating},'US') if ($item->{iso_3166_1} eq 'US');
-                    $self->{data}->{age} = GCUtils::ageContentRatingTV($item->{rating},$country) if ($item->{iso_3166_1} eq $country);
+                    $rating = GCUtils::ageContentRating($item->{release_dates}[0]->{certification},$item->{iso_3166_1}, $self->{searchType})
+                        if (! defined $rating);
+                    $ratingUS = GCUtils::ageContentRating($item->{rating},'US', $self->{searchType})
+                        if ($item->{iso_3166_1} eq 'US');
+                    $self->{data}->{age} = GCUtils::ageContentRating($item->{rating},$country, $self->{searchType})
+                        if ($item->{iso_3166_1} eq $country);
                 }
                 $self->{data}->{age} = $ratingUS if (! $self->{data}->{age});
+                $self->{data}->{age} = $rating if (! $self->{data}->{age});
             }
             else
             {
