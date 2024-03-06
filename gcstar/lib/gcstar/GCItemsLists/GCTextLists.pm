@@ -797,6 +797,8 @@ use Gtk3;
         $self->{imgHeight} *= $self->{factor};
 
         $self->clearCache;
+        # cache for collection to iter association (speed improvement for changeMaster)
+        $self->{colCache} = {};
 
         $self->set_policy ('automatic', 'automatic');
         $self->set_shadow_type('none');
@@ -1303,7 +1305,8 @@ use Gtk3;
         my $hasChildren2 = $childModel->iter_has_child($iter2);
         my $colId;
         my $converter;
-        if ($hasChildren1 == $hasChildren2)
+
+        if ($hasChildren1 && $hasChildren1 == $hasChildren2)
         {
             ($colId, $converter) = ($childModel->iter_parent($iter1))
                                  ? ($colId2, $converter2)
@@ -1338,7 +1341,7 @@ use Gtk3;
         }
 
         my ($rows, $model) = $self->{list}->get_selection->get_selected_rows;
-        return 0 if (scalar(@{$rows}) > 1);              # Deactivate DnD for multiple selection
+        return 0 if (! $rows || scalar(@{$rows}) > 1);   # Deactivate DnD for multiple selection
         my $origIter = $self->getCurrentIter;
         return 0 if (! $origIter);                       # Move without selection, possible with Ctrl
         return 0 if ($model->iter_has_child($origIter)); # We can't move a master
@@ -1434,6 +1437,7 @@ use Gtk3;
 
     sub removeParentIfNeeded
     {
+        # TODO : remove unused function
         my ($self, $iter) = @_;
         #Destroy the previous auto-generated item if there was only one child
         my $parentIter = $self->{model}->iter_parent($self->convertIterToChildIter($iter));
@@ -1751,15 +1755,22 @@ use Gtk3;
     {
         my ($self, $collection) = @_;
 
+        return undef if ! $collection;
         my $realCollection = $self->{parent}->transformTitle($collection);
+        return $self->{colCache}->{$realCollection} if defined $self->{colCache}->{$realCollection};
         my $master = $self->{model}->get_iter_first;
 
         while ($master)
         {
-            return $master if ($self->{model}->iter_has_child($master))
-                           && ($self->getIterCollection($master) eq $realCollection);
+            if ($self->{model}->iter_has_child($master)
+                           && $self->getIterCollection($master) eq $realCollection)
+            {
+                $self->{colCache}->{$realCollection} = $master;
+                return $master;
+            }
             $master = 0 if (! $self->{model}->iter_next($master));
         }
+        #$self->{colCache}->{$realCollection} = undef;
         return undef;
     }
 
@@ -1777,6 +1788,7 @@ use Gtk3;
         {
             my $removedCurrent = ($self->{selectedIterString} eq $self->{currentIterString});
             $self->removeFromModel($iter);
+            delete $self->{colCache}->{$self->{parent}->transformTitle($collec)} if $collec;
             $self->{currentRemoved} = $removedCurrent;
         }
     }
