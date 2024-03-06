@@ -177,8 +177,6 @@ use Gtk3;
         my ($self) = @_;
         my ($indexes, $iterators) = $self->getCurrentItems;
 
-        $self->{deactivateSortCache} = 1;
-
         my ($nextIter, $newIdx) = $self->getNextIter($iterators->[-1], $indexes);
         my $nextPath;
         if ($nextIter) {
@@ -244,8 +242,6 @@ use Gtk3;
             $self->removeFromModel($self->{model}->get_iter($_->get_path));
         }
         $self->{deactivateUpdate} = 0;
-
-        $self->{deactivateSortCache} = 0;
 
         my $currentIter = $self->getCurrentIter;
         if (defined $currentIter)
@@ -544,22 +540,10 @@ use Gtk3;
     {
         my ($childModel, $iter1, $iter2, $self) = @_;
 
-        if ($self->{deactivateSortCache})
-        {
-            my $val1 = uc($childModel->get_value($iter1, 0));
-            my $val2 = uc($childModel->get_value($iter2, 0));
-            # Use a natural string sort method
-            return (GCUtils::gccmp($val1, $val2));
-        }
-        else
-        {
-            my $idx1 = $childModel->get_value($iter1, 1);
-            my $idx2 = $childModel->get_value($iter2, 1);
-            my $val1 = uc($childModel->get_value($iter1, 0));
-            my $val2 = uc($childModel->get_value($iter2, 0));
-            # Use a natural string sort method
-            return (GCUtils::gccmp($val1, $val2));
-        }
+        my $val1 = uc($childModel->get_value($iter1, 0));
+        my $val2 = uc($childModel->get_value($iter2, 0));
+        # Use a natural string sort method
+        return (GCUtils::gccmp($val1, $val2));
     }
 
     sub setFilter
@@ -1432,18 +1416,6 @@ use Gtk3;
                 }
             }
 
-        }
-    }
-
-    sub removeParentIfNeeded
-    {
-        # TODO : remove unused function
-        my ($self, $iter) = @_;
-        #Destroy the previous auto-generated item if there was only one child
-        my $parentIter = $self->{model}->iter_parent($self->convertIterToChildIter($iter));
-        if ($parentIter && ($self->{model}->iter_n_children($parentIter) <= 1))
-        {
-             $self->{model}->remove($parentIter);
         }
     }
 
