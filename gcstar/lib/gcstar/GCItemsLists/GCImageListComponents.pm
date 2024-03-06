@@ -639,7 +639,7 @@ use utf8;
         my $self = shift;
         my $trashDir = $self->{imagesDir}.'.trash';
         mkpath localName($trashDir);
-        foreach (glob $self->{oldCacheDir}.'/*')
+        foreach (glob $self->{oldCacheDir}.'/*\.cache*')
         {
             if (/\.cache\.[0-4](\.|$)/)
             {
