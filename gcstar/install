@@ -42,16 +42,18 @@ sub usage
     print "    --verbose         Display more information during installation\n";
     print "    --remove          Remove GCstar from system\n";
     print "    --help            Show this message\n";
+    print "    --fhs             Use the Linux File Hierarchy Standard\,";
 }
 
 use Getopt::Long;
-my ($withHelp, $withText, $withPrefix, $withoutMenu, $withoutClean, $verbose, $remove);
+my ($withHelp, $withText, $withPrefix, $withoutMenu, $withoutClean, $verbose, $remove, $fhs);
 (usage, exit 1) if !GetOptions("help" => \$withHelp,
                                "text" => \$withText,
                                "prefix=s" => \$withPrefix,
                                "nomenu" => \$withoutMenu,
                                "noclean" => \$withoutClean,
                                "verbose" => \$verbose,
+			       "fhs" => \$fhs,
                                "remove" => \$remove);
 
 (usage, exit 1) if ($ARGV[0]);
@@ -211,8 +213,10 @@ sub doInstall
     chmod 0755, $baseDir.'bin/'.$binName;
 
     #Copying lib
-    verbosePrint $lang{InstallCopyDirectory}, $baseDir.'lib/gcstar';
-    recursiveCopy('lib/gcstar', $baseDir.'lib/gcstar');
+    my $libDir = $baseDir.'lib/gcstar';
+    $libDir = $baseDir.'share/gcstar/lib' if $fhs;
+    verbosePrint $lang{InstallCopyDirectory}, $libDir;
+    recursiveCopy('lib/gcstar', $libDir);
 
     #Copying share
     verbosePrint $lang{InstallCopyDirectory}, $baseDir.'share/gcstar';
