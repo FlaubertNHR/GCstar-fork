@@ -1,37 +1,37 @@
-# Initial spec file created by autospec ver. 0.8 with rpm 3 compatibility
-
 Summary: GCstar, Collection manager
-Name: gcstar
+Name:    gcstar
 Version: 1.8.0
 Release: 1
-Group: Applications/Databases
+Group:   Applications/Databases
 License: GPLv2
-Source: GCstar-v%{version}.tar.gz
+Source:  GCstar-v%{version}.tar.gz
 
-AutoReqProv:	no
-Requires:	perl
-Requires:	perl(DateTime::Format::Strptime)
-Requires:	perl(Gtk3)
-Requires:       perl(Gtk3::SimpleList)
-Requires:       perl(JSON)
-Requires:       perl(LWP::Protocol::https)
-Requires:       perl(XML::Simple)
-Recommends:     perl(Archive::Tar)
-Recommends:     perl(Archive::Zip)
-Recommends:     perl(Compress::Zlib)
-Recommends:     perl(Date::Calc)
-Recommends:     perl(Digest::MD5)
-Recommends:     perl(GD)
-Recommends:     perl(GD::Graph)
-Recommends:     perl(GD::Text)
-Recommends:     perl(Image::ExifTool)
-Recommends:     perl(MIME::Base64)
-Recommends:     perl(Locale::Codes)
-Recommends:     perl(MP3::Info)
-Recommends:     perl(MP3::Tag)
-Recommends:     perl(Net::FreeDB)
-Recommends:     perl(Ogg::Vorbis::Header::PurePerl)
-Recommends:     perl(Time::Piece)
+AutoReqProv: no
+Requires:    perl
+Requires:    perl-threads, perl-threads-shared
+Requires:    perl-FindBin, perl-Unicode-Normalize
+Requires:    perl(DateTime::Format::Strptime)
+Requires:    perl(Gtk3)
+Requires:    perl(Gtk3::SimpleList)
+Requires:    perl(JSON)
+Requires:    perl(LWP::Protocol::https)
+Requires:    perl(XML::Simple)
+Requires:    perl(Archive::Tar)
+Requires:    perl(Archive::Zip)
+Requires:    perl(Compress::Zlib)
+Requires:    perl(Date::Calc)
+Requires:    perl(Digest::MD5)
+Requires:    perl(Time::Piece)
+Requires:    perl(Locale::Codes)
+Requires:    perl(MIME::Base64)
+Recommends:  perl(GD)
+Recommends:  perl(GD::Graph)
+Recommends:  perl(GD::Text)
+Recommends:  perl(Image::ExifTool)
+Recommends:  perl(MP3::Info)
+Recommends:  perl(MP3::Tag)
+Recommends:  perl(Net::FreeDB)
+Recommends:  perl(Ogg::Vorbis::Header::PurePerl)
 
 BuildRoot: %{_tmppath}/%{name}-root
 BuildArch: noarch
@@ -50,15 +50,13 @@ De nouveaux types de collections peuvent être ajoutés par les utilisateurs.
 %prep
 %setup -q -n %{name}
 
-%install
-./install --prefix=${RPM_BUILD_ROOT}/usr/ --verbose --text --noclean
+%build
 
-%clean
-[ "$RPM_BUILD_ROOT" != "/" ] && rm -rf "$RPM_BUILD_ROOT"
+%install
+./install --prefix=${RPM_BUILD_ROOT}/usr/ --verbose --text --noclean --fhs
 
 %files
 %defattr(-,root,root)
-/usr/lib/gcstar/
 /usr/share/gcstar/
 /usr/share/applications/gcstar.desktop
 /usr/share/icons/hicolor/*/apps/gcstar.png
@@ -83,6 +81,8 @@ De nouveaux types de collections peuvent être ajoutés par les utilisateurs.
 %attr(0755,root,root) /usr/bin/gcstar
 
 %changelog
+* Sun Mar 10 2024 Kerenoc
+  - follow FHS rules
 * Sat Jun 10 2023 Kerenoc
   - RPM package for 1.8.0
 * Mon Apr 03 2023 Kerenoc
