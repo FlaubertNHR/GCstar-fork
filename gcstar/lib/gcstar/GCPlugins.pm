@@ -143,6 +143,7 @@ sub loadAllPlugins
                     my $plugin = $pluginsMap{$info->{model}}->{$info->{name}};
                     $plugin->setProxy($info->{proxy});
                     $plugin->setCookieJar($info->{cookieJar});
+                    $plugin->setCacheWeb($info->{cacheWeb});
                     $plugin->{type} = $info->{type};
                     $plugin->{urlField} = $info->{urlField};
                     $plugin->{bigPics} = $info->{bigPics};

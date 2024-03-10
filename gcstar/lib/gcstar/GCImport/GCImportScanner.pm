@@ -515,12 +515,11 @@ use GCImport::GCImportBase;
                 # prepare the plugin
                 $plugin->setProxy($self->{options}->{parent}->{options}->proxy);
                 $plugin->setCookieJar($self->{options}->{parent}->{options}->cookieJar);
-                # $_ contains the title to search
+                $plugin->setCacheWeb($self->{options}->{parent}->{options}->cacheWeb);
                 $plugin->{title} = $search;
                 $plugin->{pass} = $pass;
                 $plugin->{type} = 'load';
                 $plugin->{urlField} = $self->{model}->{commonFields}->{url};
-                $plugin->setCacheWeb($self->{options}->{parent}->{options}->cacheWeb);
                 $plugin->{searchField} = $searchField;
                 $plugin->{nextUrl} = "" if ($pass == 1);
 

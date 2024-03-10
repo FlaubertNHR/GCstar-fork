@@ -459,6 +459,7 @@ use Gtk3;
                                 model => $self->{model}->getName,
                                 proxy => $self->{options}->proxy,
                                 cookieJar => $self->{options}->cookieJar,
+                                cacheWeb => $self->{options}->cacheWeb,
                                 query => $query,
                                 field => $searchField,
                                 type  => 'load',
@@ -714,7 +715,7 @@ use Gtk3;
                 # Prepare the plugin with required information
                 $plugin->setProxy($self->{options}->proxy);
                 $plugin->setCookieJar($self->{options}->cookieJar);
-
+                $plugin->setCacheWeb($self->{options}->cacheWeb);
                 # Title to search
                 $plugin->{title} = $query;
                 $plugin->{pass} = $pass;
@@ -739,6 +740,7 @@ use Gtk3;
                                 model => $self->{model}->getName,
                                 proxy => $self->{options}->proxy,
                                 cookieJar => $self->{options}->cookieJar,
+                                cacheWeb => $self->{options}->cacheWeb,
                                 query => $query,
                                 field => $searchField,
                                 type  => 'load',
