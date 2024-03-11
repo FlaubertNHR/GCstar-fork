@@ -75,7 +75,7 @@
             </exec>
     </target>
 
-    <target name="rpm" depends="version">
+    <target name="rpm" depends="version, targz">
             <mkdir dir="${build.rpm}" />
             <copy todir="${build.rpm}/SPECS" file="${src}/packages/rpm/gcstar.spec"/>
             <delete dir="/var/tmp/gcstar-root/" />
@@ -91,8 +91,6 @@
 
     <target name="fedora" depends="version, targz">
             <copy todir="${build.rpm}/SPECS" file="${src}/packages/fedora/gcstar.spec"/>
-		    <copy todir="${build.rpm}/SOURCES" file="${src}/packages/fedora/patch-install"/>
-		    <copy todir="${build.rpm}/SOURCES" file="${src}/packages/fedora/patch-gcstar"/>
             <delete dir="/var/tmp/gcstar-${version}-*-root-${user.name}/" />
             <copy file="${build.dest}.tar.gz" todir="${rpmsources}"/>
             <rpm specfile="gcstar.spec" topdir="${build.rpm}" cleanbuilddir="false"/>
