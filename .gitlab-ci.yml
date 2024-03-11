@@ -1,6 +1,4 @@
 image: alpine:latest
-#image: avastsoftware/alpine-perl-extended
-#image: inikolaev/jdk-ant
 
 stages:
     - prepare
@@ -22,48 +20,6 @@ digests:
         name: "digests"
         paths:
         - list_file_digests.txt
-
-old_linux_packages:
-    stage: build
-    when: manual
-    script:
-        - echo "Start building packages"
-        - echo "https://dl-cdn.alpinelinux.org/alpine/edge/testing" >> /etc/apk/repositories
-        - cat /etc/apk/repositories
-        - apk -U update
-        - apk add --no-cache curl openjdk8 apache-ant rpm make pkgconfig g++
-        - apk add --no-cache perl perl-dev perl-lwp-protocol-https perl-xml-simple
-        - apk add --no-cache cairo cairo-dev cairo-gobject pango pango-dev 
-        - apk add --no-cache gobject-introspection-dev gtk+3.0 gtk+3.0-dev
-        - apk add --no-cache libgd perl-gd perl-gdgraph perl-gdtextutil
-        - apk add --no-cache perl-cairo-gobject perl-glib-object-introspection
-        - apk add --no-cache perl-gtk3 perl-archive-zip perl-json
-        - apk add --no-cache perl-date-calc perl-datetime-format-strptime
-        - cpan install MP3::Info MP3::Tag
-        - cpan install Gtk3::SimpleList
-        - mkdir dist
-        - mkdir RPM
-        - mkdir bin
-        - cd bin
-        - curl -L https://github.com/megastep/makeself/releases/download/release-2.4.0/makeself-2.4.0.run --output makeself-2.4.0.run
-        - sh ./makeself-2.4.0.run
-        - mv makeself-2.4.0/*.sh .
-        - cd ..
-        - cd tools
-        - ant
-        - ls -l ../RPM/BUILD/gcstar
-        - mv ../dist/* ..
-        - echo "End building packages"
-    artifacts:
-        name: "packages"
-        paths:
-        - gcstar.tar.gz
-        - gcstar-*.rpm
-        - gcstar-*.run
-        - GCstar-*.tar.gz
-        - gcstar*.deb
-    after_script:
-        - ls -l dist
     
 linux_packages:
     stage: build
@@ -120,7 +76,7 @@ debian_package_test:
     when: manual
     script:
         - ls -l gcstar*.deb
-        - apt-get --fix-broken install ./gcstar*.deb
+        - apt install ./gcstar*.deb
         - which gcstar
 
 .windows_job:
