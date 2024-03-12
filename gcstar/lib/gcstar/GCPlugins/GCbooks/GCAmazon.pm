@@ -357,7 +357,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
         $origtext =~ s/^\s+//;
         $origtext =~ s/\s+$//g;
         $origtext =~ s/\n//g;
-        return if ($origtext eq ''  || $self->{isCode});
+        return if ($self->{isEnd} || $origtext eq '' || $self->{isCode});
 
         if ($self->{parsingList})
         {
@@ -366,7 +366,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isSponsored} = 1 ;
                 $self->{isTitle} = 0;
             }
-
             elsif ($self->{isTitle} eq 1 && $origtext ne 'Choix')
             {
             	if ($self->{searchType} eq 'games' && $self->{itemIdx} ne -1 
@@ -388,7 +387,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isPublication} = 0;
                 $self->{isAuthor} = 2;
-
             }
             elsif ($self->{isPublication} && $origtext ne 'by')
             {
@@ -418,6 +416,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{itemsList}[$self->{itemIdx}]->{platform} = $origtext; #$self->transformPlatform($origtext);
                 $self->{isPlatform} = 0; # platform found
+            }
+            elsif ($origtext =~ /^$self->{translations}->{end}/)
+            {
+                $self->{isEnd} = 1;
             }
         }
         else
@@ -716,6 +718,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
         $self->{isCode} = 0;
         $self->{isField} = 0;
         $self->{isPlatform} = 0;
+        $self->{isEnd} = 0;
 
         if ($self->{parsingList})
         {
@@ -810,7 +813,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             artist        => "Illustrator",
             platform      => "Platform",
             skip          => "(Read more|Learn more)",
-            end           => "(Frequently bought|Sponsored products|Customers who|Customer question|Customer reviews|What other items|Feedback)",
+            end           => "(Frequently bought|Sponsored products|Customers who|Customer question|Customer reviews|What other items|Feedback|Related searches)",
         };
     }
 }

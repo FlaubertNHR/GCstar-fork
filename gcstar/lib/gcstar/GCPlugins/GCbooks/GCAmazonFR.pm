@@ -72,7 +72,7 @@ use GCPlugins::GCbooks::GCAmazon;
             artist        => "Illustration",
             platform      => "Plate-forme",
             skip          => "En lire plus",
-            end           => "(Votre avis|Questions et r|Produits li|Commentaires clients)"
+            end           => "(Votre avis|Questions et r|Produits li|Commentaires clients|Utilisez moins de mots|Plus de résultats)"
         };
     }
 }
