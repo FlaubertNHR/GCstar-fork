@@ -80,19 +80,16 @@ use GCPlugins::GCPluginsBase;
                 (my $lang = $fullLang) =~ s/\..*//;
                 (my $country = $lang) =~ s/.*_//;
                 $lang =~ s/_.*//;
-                my ($ratingUS, $rating);
                 # find the country rating, othewise default to US rating if available
-                foreach my $item ( @{$json->{results}} )
-                {
-                    $rating = GCUtils::ageContentRating($item->{release_dates}[0]->{certification},$item->{iso_3166_1}, $self->{searchType})
-                        if (! defined $rating);
-                    $ratingUS = GCUtils::ageContentRating($item->{rating},'US', $self->{searchType})
-                        if ($item->{iso_3166_1} eq 'US');
-                    $self->{data}->{age} = GCUtils::ageContentRating($item->{rating},$country, $self->{searchType})
-                        if ($item->{iso_3166_1} eq $country);
-                }
-                $self->{data}->{age} = $ratingUS if (! $self->{data}->{age});
-                $self->{data}->{age} = $rating if (! $self->{data}->{age});
+                my ($result) = grep { $_->{iso_3166_1} eq $country } @{$json->{results}};
+                my ($resultUS) = grep { $_->{iso_3166_1} eq 'US' } @{$json->{results}};
+                my $resultDefault =  @{$json->{results}}[0];
+                $self->{data}->{age} = GCUtils::ageContentRating($result->{rating},$country, $self->{searchType})
+                    if ($result && $country);
+                $self->{data}->{age} = GCUtils::ageContentRating($resultUS->{rating},'US', $self->{searchType})
+                    if ($resultUS && ! $self->{data}->{age} && $country ne 'US');
+                $self->{data}->{age} = GCUtils::ageContentRating($resultDefault->{rating},$resultDefault->{iso_31661_1}, $self->{searchType})
+                    if ($resultDefault && ! $self->{data}->{age});
             }
             else
             {

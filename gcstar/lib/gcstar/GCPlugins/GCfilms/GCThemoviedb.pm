@@ -4,7 +4,7 @@ package GCPlugins::GCfilms::GCthemoviedb;
 #
 #  Copyright 2005-2010 Christian Jodar
 #  Copyright 2010-2016 Zombiepig
-#  Copyright 2020-2021 Kerenoc
+#  Copyright 2020-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -36,6 +36,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     use base 'GCPlugins::GCfilms::GCfilmsPluginsBase';
 
     use JSON qw( decode_json );
+    use GCUtils;
 
     my $apiRoot = "https://api.themoviedb.org/3";
     my $apiKey = "?api_key=5d745f48f51cc8fd8118412d52db5a9a";
@@ -73,19 +74,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 (my $lang = $fullLang) =~ s/\..*//;
                 (my $country = $lang) =~ s/.*_//;
                 $lang =~ s/_.*//;
-                my $ratingUS;
-                my $rating;
-                foreach my $item ( @{$json->{release_dates}->{results}} )
-                {
-                    $rating = GCUtils::ageContentRating($item->{release_dates}[0]->{certification},$item->{iso_3166_1}, $self->{searchType})
-                        if (! defined $rating);
-                    $ratingUS = GCUtils::ageContentRating($item->{release_dates}[0]->{certification},'US', $self->{searchType})
-                        if ($item->{iso_3166_1} eq 'US');
-                    $self->{curInfo}->{age} = GCUtils::ageContentRating($item->{release_dates}[0]->{certification},$country, $self->{searchType})
-                        if ($item->{iso_3166_1} eq $country);
-                }
-                $self->{curInfo}->{age} = $ratingUS if (! $self->{curInfo}->{age});
-                $self->{curInfo}->{age} = $rating if (! $self->{curInfo}->{age});
+                my ($result) = grep { $_->{iso_3166_1} eq $country } @{$json->{release_dates}->{results}};
+                my ($resultUS) = grep { $_->{iso_3166_1} eq 'US' } @{$json->{release_dates}->{results}};
+                my $resultDefault =  @{$json->{release_dates}->{results}}[0];
+                $self->{curInfo}->{age} = GCUtils::ageContentRating($result->{release_dates}[0]->{certification},$country, $self->{searchType})
+                    if ($result && $country);
+                $self->{curInfo}->{age} = GCUtils::ageContentRating($resultUS->{release_dates}[0]->{certification},'US', $self->{searchType})
+                    if ($resultUS && ! $self->{curInfo}->{age} && $country ne 'US');
+                $self->{curInfo}->{age} = GCUtils::ageContentRating($resultDefault->{release_dates}[0]->{certification},$resultDefault->{iso_31661_1}, $self->{searchType})
+                    if ($resultDefault && ! $self->{curInfo}->{age});
                 $self->{curInfo}->{genre} = [];
                 $self->{curInfo}->{time} = $json->{runtime};
                 $self->{curInfo}->{ratingpress} = $json->{vote_average};
