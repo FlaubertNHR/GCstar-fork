@@ -20,7 +20,7 @@
        - Extend Amazon plugins to comics
 
    * Plugins evolutions
-       - Website evolutions : CSFD, FilmUp, Mobygames, IMDb
+       - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API)
        - JeuxVideo.com now requires the use of a cookies.txt file
        - Multi-discs support on MusicBrainz
        - Keyword search on format for MusicBrainz (format:12"Vinyl Eliminator for example)

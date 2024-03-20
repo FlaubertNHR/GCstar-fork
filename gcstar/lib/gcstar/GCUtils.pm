@@ -898,6 +898,7 @@ sub downloadFile
         my $debugFile;
         $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url)
             if ($debugPhase > 0);
+        $debugFile =~ s/NLOP_IZ_NZ.*/NLOP_IZ_NZ/; # short filename for long BibliotekaNarodowa queries
         my $response;
         my $result;
         print "\nLoading page ".$url." ";

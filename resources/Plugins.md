@@ -27,7 +27,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | AdLibris (FI)        | FI   | TPF                   | nok    | to fix | 
 | AdLibris (SV)        | SV   | TPF                   | nok    | to fix | 
 | BDGuest              | FR   | jpa31                 | nok    | to fix (Bedetheque comics) |
-| BibliotekaNarodowa   | PL   | MW                    | nok    | require Javascript, to fix (ISBN search) |
+| BibliotekaNarodowa   | PL   | MW                    | ok     | migration to json API |
 | Bol                  | IT   | TPF-UnclePetros       | nok    | to fix (moved to Mondadori) |
 | Buscape              | PT   | TPF                   | nok    | to fix | 
 | Casadelibro          | ES   | PPF                   | nok    | to fix | 
