@@ -224,14 +224,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 elsif ( ($self->{isVolume}) && ( $tagname eq "span" ) && ( $attr->{class} eq "serie" ) ) {
                     $self->{isSerie} = 1;
                 }
-                elsif ( ( $self->{isSynopsis} ) && ( $tagname eq "br" ) && ( $self->{startSynopsis} ) ) {
-
-                    # This is a stop! for br ;-) and complementary of the p in the end section
-                    # should be ( ( $tagname eq "p" ) || ( $tagname eq "br" ) )
-                    $self->{isSynopsis} = 0;
-                    $self->{startSynopsis} = 0;
-                    $self->{parsingEnded} = 1;
-                }
             }
         }
         else
@@ -493,11 +485,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             elsif ( $tagname eq "label" ) {
                 $self->{openlabel} = 0;
                 $self->{isLabel} = 0;
-            }
-            elsif ( ( $self->{isSynopsis} ) && ( ( $tagname eq "p" ) || ( $tagname eq "br" ) ) && ( $self->{startSynopsis} ) ) {
-                $self->{isSynopsis} = 0;
-                $self->{startSynopsis} = 0;
-                $self->{parsingEnded}   = 1;
             }
         }
     }
