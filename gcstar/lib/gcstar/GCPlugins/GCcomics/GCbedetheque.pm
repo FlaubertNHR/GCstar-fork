@@ -426,8 +426,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $self->{isCost}  = 1 ;
                 $self->{isLabel} = 0 ;
             }
-            elsif ( $self->{isCost} eq 1 ) {
-                $self->{curInfo}->{cost} = $origtext;
+            elsif ( $self->{isCost} eq 1 && $origtext =~ m/(\d+)/ ) {
+                $self->{curInfo}->{cost} = $1;
                 $self->{isCost}   = DONE ;
             }
             elsif ( ( $self->{isLabel} ) && ( $origtext =~ m/Format/ ) && ( $self->{isFormat} ne DONE ) ) {
