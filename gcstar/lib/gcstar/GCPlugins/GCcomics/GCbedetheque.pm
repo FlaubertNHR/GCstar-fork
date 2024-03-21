@@ -3,7 +3,7 @@ package GCPlugins::GCcomics::GCbedetheque;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
-#  Copyright 2016-2018 Kerenoc
+#  Copyright 2016-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -29,10 +29,11 @@ use utf8;
 use GCPlugins::GCcomics::GCcomicsCommon;
 
 {
-
     package GCPlugins::GCcomics::GCPluginbedetheque;
 
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
+
+    use constant DONE => 2;
 
     sub getSearchUrl
     {
@@ -141,14 +142,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $html = $1;
                 $self->{alternative} = 1;
             }
-        $self->{isResultsTable}   = 0;
-        $self->{isCover}          = 0;
-        $self->{itemIdx}          = -1;
-        $self->{isVolume}         = 0;
+            $self->{isResultsTable}   = 0;
+            $self->{itemIdx}          = -1;
         }
         else
         {
-            #$html =~ m/(<div class="single-title-wrap serie-wrap">.+)/;
             $html =~ m/(<div class="bandeau-principal">.+)/;
             $html = $1;
             $self->{isResultsTable} = 0;
@@ -157,24 +155,13 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             $self->{isTabs} = 0;
             $self->{isLabel} = 0;
             $self->{itemIdx}++;
-            #
-            $self->{doneColourist}    = 0 ;
-            $self->{doneCost}         = 0 ;
-            $self->{doneFormat}       = 0 ;
-            $self->{doneIllustrator}  = 0 ;
-            $self->{doneISBN}         = 0 ;
-            $self->{doneNumberboards} = 0 ;
-            $self->{donePublishdate}  = 0 ;
-            $self->{donePublishdate}  = 0 ;
-            $self->{donePublisher}    = 0 ;
-            $self->{doneSerie}        = 0 ;
-            $self->{doneSynopsis}     = 0 ;
-            $self->{doneTitle}        = 0 ;
-            $self->{doneVolume}       = 0 ;
-            $self->{doneWriter}       = 0 ;
-            $self->{doneCollection}   = 0 ;
         }
-
+        foreach my $item( ( 'Colourist', 'Illustrator', 'ISBN', 'Numberboards', 'Publisher',
+                            'Collection', 'Serie', 'Synopsis', 'Title', 'Writer', 'Number',
+                            'Volume', 'Cover', 'Cost', 'Label', 'Format', 'Publishdate' ) )
+        {
+            $self->{"is$item"} = 0;
+        }
         return $html;
     }
 
@@ -200,13 +187,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                         $self->{itemsList}[ $self->{itemIdx} ]->{series}  = $1;
                         $self->{itemsList}[ $self->{itemIdx} ]->{volume}  = $2;
                     }
-                    
-                    $self->{itemsList}[$self->{itemIdx}]->{title} .= $attr->{title} if $attr->{title} ne 'tooltip';
 
-                    #$self->{itemsList}[ $self->{itemIdx} ]->{url} =
-                    #  "http://www.bedetheque.com/" . $attr->{href};
+                    $self->{itemsList}[$self->{itemIdx}]->{title} .= $attr->{title} if $attr->{title} ne 'tooltip';
                 }
-                elsif (( $tagname eq "ul" ) && ( $attr->{class} eq "search-list" || $attr->{class} eq "nav-liste") ) {
+                elsif (( $tagname eq "ul" ) && $attr->{class} && ( $attr->{class} eq "search-list" || $attr->{class} eq "nav-liste") ) {
                     $self->{inTable} = 1;
                 }
                 elsif ( ($self->{isVolume}) && ( $tagname eq "a" ) && ( $attr->{title} eq "tooltip" ) ) {
@@ -242,8 +226,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 }
                 elsif ( ( $self->{isSynopsis} ) && ( $tagname eq "br" ) && ( $self->{startSynopsis} ) ) {
 
-      # This is a stop! for br ;-) and complementary of the p in the end section
-      # should be ( ( $tagname eq "p" ) || ( $tagname eq "br" ) )
+                    # This is a stop! for br ;-) and complementary of the p in the end section
+                    # should be ( ( $tagname eq "p" ) || ( $tagname eq "br" ) )
                     $self->{isSynopsis} = 0;
                     $self->{startSynopsis} = 0;
                     $self->{parsingEnded} = 1;
@@ -257,65 +241,58 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $self->{isCover} = 1;
             }
             elsif ( $tagname eq "img" && $attr->{src} =~ /_versos/ )
-            { 
+            {
                 $self->{curInfo}->{backpic} = $attr->{src};
             }
             elsif ( $tagname eq "label" ) {
                 $self->{isLabel} = 1;
             }
-            elsif ( ( $tagname eq "ul" ) && ( $attr->{class} eq "tabs-album" ) && ( ! $self->{doneSerie} ) ) {
+            elsif ( ( $tagname eq "ul" ) && $attr->{class} && ( $attr->{class} eq "tabs-album" ) && $self->{isSerie} ) {
                 $self->{isTabs} = 1;
             }
-            elsif ( ( $tagname eq "a" ) && ( $attr->{itemprop} eq "url" )               && ( ! $self->{doneTitle} ) ) {
+            elsif ( ( $tagname eq "a" ) && $attr->{itemprop} && ( $attr->{itemprop} eq "url" ) && ( $self->{isTitle} ne DONE) ) {
                 # $self->{isTitle} = 1;
                 $self->{curInfo}->{title} = $attr->{title} ;
-                $self->{isTitle}   = 0 ;
-                $self->{doneTitle} = 1 ;
+                $self->{isTitle}   = DONE ;
             }
-            elsif ( ( $tagname eq "a" ) && ($attr->{href} =~ m|www.bedetheque.com/serie-|) && ( ! $self->{doneSerie} ) ) {
-            #elsif ( ( $tagname eq "a" ) && ( ! $self->{doneSerie} ) ) {
+            elsif ( ( $tagname eq "a" ) && $attr->{href} && ($attr->{href} =~ m|www.bedetheque.com/serie-|) && $self->{isSerie} ne DONE ) {
                 $self->{perhapsseries} = $attr->{title} ;
             }
-            elsif ( ( $tagname eq "div" ) && ( $attr->{class} eq "bandeau-menu" )       && ( ! $self->{doneSerie} ) && ( $self->{isTabs} ) ) {
+            elsif ( ( $tagname eq "div" ) && $attr->{class} && ( $attr->{class} eq "bandeau-menu" ) && $self->{isSerie} ne 2 && $self->{isTabs} ) {
                 $self->{isSerie} = 1;
             }
-            elsif ( ( $tagname eq "span" ) && ( $attr->{itemprop} eq "author" )         && ( ! $self->{doneWriter} ) ) {
+            elsif ( ( $tagname eq "span" ) && $attr->{itemprop} && ( $attr->{itemprop} eq "author" ) && $self->{isWriter} ne DONE ) {
                 $self->{isWriter} = 1;
             }
-            elsif ( ( $tagname eq "span" ) && ( $attr->{itemprop} eq "illustrator" )    && ( ! $self->{doneIllustrator} ) ) {
+            elsif ( ( $tagname eq "span" ) && $attr->{itemprop} && ( $attr->{itemprop} eq "illustrator" ) && ( $self->{isIllustrator} ne DONE ) ) {
                 $self->{isIllustrator} = 1;
             }
-            elsif ( ( $tagname eq "span" ) && ( $attr->{itemprop} eq "illustrator" )    && ( ! $self->{doneColourist} ) && ( $self->{doneIllustrator} ) ) {
+            elsif ( ( $tagname eq "span" ) && $attr->{itemprop} && ( $attr->{itemprop} eq "illustrator" ) && ( $self->{isColourist} ne DONE ) && ( $self->{isIllustrator} eq DONE) ) {
                 $self->{isColourist} = 1;
             }
-            elsif ( ( $tagname eq "span" ) && ( $attr->{itemprop} eq "publisher" )      && ( ! $self->{donePublisher} ) ) {
+            elsif ( ( $tagname eq "span" ) && $attr->{itemprop} && ( $attr->{itemprop} eq "publisher" ) && ( $self->{isPublisher} ne DONE ) ) {
                 $self->{isPublisher} = 1;
             }
-            elsif ( ( $tagname eq "span" ) && ( $attr->{class} eq "collection" )      && ( ! $self->{doneCollection} ) ) {
+            elsif ( ( $tagname eq "span" ) && $attr->{class} && ( $attr->{class} eq "collection" ) && ( $self->{isCollection} ne DONE ) ) {
                 $self->{isCollection} = 1;
             }
-            elsif ( ( $tagname eq "span" ) && ( $attr->{itemprop} eq "isbn" )           && ( ! $self->{doneISBN} ) ) {
+            elsif ( ( $tagname eq "span" ) && $attr->{itemprop} && ( $attr->{itemprop} eq "isbn" ) && ( $self->{isISBN} ne DONE) ) {
                 $self->{isISBN} = 1;
             }
-            elsif ( ( $tagname eq "span" ) && ( $attr->{itemprop} eq "numberOfPages" )  && ( ! $self->{doneNumberboards} ) ) {
+            elsif ( ( $tagname eq "span" ) && $attr->{itemprop} && ( $attr->{itemprop} eq "numberOfPages" ) && ( $self->{isNumberboards} ne DONE) ) {
                 $self->{isNumberboards} = 1;
             }
-            elsif ( ( $tagname eq "span" ) && ( $attr->{itemprop} eq "description" )    && ( ! $self->{doneSynopsis} ) ) {
+            elsif ( ( $tagname eq "span" ) && $attr->{itemprop} && ( $attr->{itemprop} eq "description" ) && ( $self->{isSynopsis} ne DONE ) ) {
                 $self->{isSynopsis} = 1;
             }
-            elsif ( ( $tagname eq "meta" ) && ( $attr->{itemprop} eq "alternativeheadline" ) && ( ! $self->{doneVolume} ) ) {
+            elsif ( ( $tagname eq "meta" ) && $attr->{itemprop} && ( $attr->{itemprop} eq "alternativeheadline" ) && ( $self->{isVolume} ne DONE ) ) {
                 $self->{curInfo}->{volume} = $attr->{content};
                 $self->{curInfo}->{volume} =~ s/Tome(\s)*//gsi;
-                $self->{doneVolume} = 1 ;
+                $self->{isVolume} = DONE ;
             }
-            elsif ( ( $tagname eq "ul" ) && ( $attr->{class} eq "liste-albums" ) ) {
-                $self->{doneColourist} = 1; # To avoid getting mess with illustrator
+            elsif ( ( $tagname eq "ul" ) && $attr->{class} && ( $attr->{class} eq "liste-albums" ) ) {
+                $self->{isColourist} = DONE; # To avoid getting mess with illustrator
             }
-#             elsif ( ( $tagname eq "a" ) && ( $attr->{class} eq "titre eo" ) ) {
-#                 if ( $attr->{title} =~ m/.+\s-(\d+)-\s.+/ ) {
-#                     $self->{curInfo}->{volume} = $1;
-#                 }
-#             }
         }
     }
 
@@ -323,7 +300,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     {
         my ( $self, $origtext ) = @_;
 
-		$origtext =~ s/ *$//;
+        $origtext =~ s/ *$//;
         return if ( $origtext eq '' );
         return if ( $self->{parsingEnded} );
 
@@ -411,81 +388,69 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $self->{curInfo}->{name} .= sprintf("#%03d",$self->{curInfo}->{volume})." " if ($self->{curInfo}->{volume});
                 $self->{curInfo}->{name} .= $self->{curInfo}->{title};
 
-                $self->{isSerie}   = 0 ;
-                $self->{doneSerie} = 1 ;
+                $self->{isSerie}   = DONE ;
                 $self->{isTabs}    = 0 ;
             }
-            elsif ( $self->{isWriter} ) {
+            elsif ( $self->{isWriter} eq 1 ) {
                 $self->{curInfo}->{writer} = $origtext;
-                $self->{isWriter}   = 0 ;
-                $self->{doneWriter} = 1 ;
+                $self->{isWriter}   = DONE ;
             }
-            elsif ( $self->{isIllustrator} ) {
+            elsif ( $self->{isIllustrator} eq 1 ) {
                 $self->{curInfo}->{illustrator} = $origtext;
-                $self->{isIllustrator}   = 0 ;
-                $self->{doneIllustrator} = 1 ;
+                $self->{isIllustrator}   = DONE ;
             }
-            elsif ( $self->{isColourist} ) {
+            elsif ( $self->{isColourist} eq 1 ) {
                 $self->{curInfo}->{colourist} = $origtext;
-                $self->{isColourist}   = 0 ;
-                $self->{doneColourist} = 1 ;
+                $self->{isColourist}   = DONE ;
             }
-            elsif ( $self->{isPublisher} ) {
+            elsif ( $self->{isPublisher} eq 1 ) {
                 $self->{curInfo}->{publisher} = $origtext;
-                $self->{isPublisher}   = 0 ;
-                $self->{donePublisher} = 1 ;
+                $self->{isPublisher}   = DONE ;
             }
-            elsif ( $self->{isCollection} ) {
+            elsif ( $self->{isCollection} eq 1 ) {
                 $origtext =~ s/^\(?(.*)\)$/$1/;
                 $self->{curInfo}->{collection} = $origtext;
-                $self->{isCollection}   = 0 ;
-                $self->{doneCollection} = 1 ;
+                $self->{isCollection}   = DONE ;
             }
-            elsif ( $self->{isISBN} ) {
+            elsif ( $self->{isISBN} eq 1 ) {
                 $self->{curInfo}->{isbn} = $origtext;
-                $self->{isISBN}   = 0 ;
-                $self->{doneISBN} = 1 ;
+                $self->{isISBN}   = DONE ;
             }
-            elsif ( $self->{isNumberboards} ) {
+            elsif ( $self->{isNumberboards} eq 1 ) {
                 $self->{curInfo}->{numberboards} = $origtext;
-                $self->{isNumberboards}   = 0 ;
-                $self->{doneNumberboards} = 1 ;
+                $self->{isNumberboards}   = DONE ;
             }
-            elsif ( ( $self->{isLabel} ) && ( $origtext =~ m/Dépot légal/ ) && ( ! $self->{donePublishdate} ) ) {
+            elsif ( ( $self->{isLabel} ) && ( $origtext =~ m/Dépot légal/ ) && ( $self->{isPublishdate} ne DONE ) ) {
                 $self->{isPublishdate} = 1 ;
                 $self->{isLabel} = 0 ;
             }
-            elsif ( $self->{isPublishdate} ) {
-            	my @publishDate = split m|/|, $origtext;
-            	$origtext = '01/'.$origtext if (scalar(@publishDate) eq 2);
+            elsif ( $self->{isPublishdate} eq 1 ) {
+                my @publishDate = split m|/|, $origtext;
+                $origtext = '01/'.$origtext if (scalar(@publishDate) eq 2);
                 $self->{curInfo}->{publishdate} = $origtext;
-                $self->{isPublishdate}   = 0 ;
-                $self->{donePublishdate} = 1 ;
+                $self->{isPublishdate}   = DONE ;
             }
-            elsif ( ( $self->{isLabel} ) && ( $origtext =~ m/Estimation/ ) && ( ! $self->{doneCost} ) ) {
+            elsif ( ( $self->{isLabel} ) && ( $origtext =~ m/Estimation/ ) && ( $self->{isCost} ne DONE ) ) {
                 $self->{isCost}  = 1 ;
                 $self->{isLabel} = 0 ;
             }
-            elsif ( $self->{isCost} ) {
+            elsif ( $self->{isCost} eq 1 ) {
                 $self->{curInfo}->{cost} = $origtext;
-                $self->{isCost}   = 0 ;
-                $self->{doneCost} = 1 ;
+                $self->{isCost}   = DONE ;
             }
-            elsif ( ( $self->{isLabel} ) && ( $origtext =~ m/Format/ ) && ( ! $self->{doneFormat} ) ) {
+            elsif ( ( $self->{isLabel} ) && ( $origtext =~ m/Format/ ) && ( $self->{isFormat} ne DONE ) ) {
                 $self->{isFormat} = 1 ;
                 $self->{isLabel} = 0 ;
             }
-            elsif ( $self->{isFormat} ) {
+            elsif ( $self->{isFormat} eq 1) {
                 $self->{curInfo}->{format} = $origtext;
-                $self->{isFormat}   = 0 ;
-                $self->{doneFormat} = 1 ;
+                $self->{isFormat}   = DONE ;
             }
             elsif ( $self->{isSynopsis} ) {
                 $self->{curInfo}->{synopsis} = $origtext;
                 $self->{curInfo}->{synopsis} =~ s/^(\s)*//;
                 $self->{curInfo}->{synopsis} =~ s/(\s)*$//;
-                $self->{isSynopsis}   = 0 ;
-                $self->{doneSynopsis} = 1 ;
+                $self->{isSynopsis}   = DONE ;
             }
         }
     }
@@ -528,18 +493,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             elsif ( $tagname eq "label" ) {
                 $self->{openlabel} = 0;
                 $self->{isLabel} = 0;
-            }
-            elsif ( $tagname eq "span" ) {
-                $self->{isColourist}    = 0;
-                $self->{isIllustrator}  = 0;
-                $self->{isISBN}         = 0;
-                $self->{isNumberboards} = 0;
-                $self->{isPublisher}    = 0;
-                $self->{isCollection}   = 0;
-                $self->{isSerie}        = 0;
-                $self->{isSynopsis}     = 0;
-                $self->{isTitle}        = 0;
-                $self->{isWriter}       = 0;
             }
             elsif ( ( $self->{isSynopsis} ) && ( ( $tagname eq "p" ) || ( $tagname eq "br" ) ) && ( $self->{startSynopsis} ) ) {
                 $self->{isSynopsis} = 0;
