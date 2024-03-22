@@ -45,7 +45,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         {
             return "https://www.bedetheque.com/search/tout?RechTexte=$word&RechWhere=7";
          }
-        elsif ($self->{searchField} eq 'series')
+        elsif ($self->{searchField} eq $self->{seriesField} )
         {
             $word =~ s/ *\(.*\)//;
             return "http://www.bedetheque.com/search/albums?RechSerie=$word";
@@ -108,8 +108,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
         $self->{ua}->default_header('Referer' => 'http://www.bedetheque.com');
 
+        $self->initFieldNames();
+
         $self->{hasField} = {
-            series => 1,
+            $self->{seriesField} => 1,
             title  => 1,
             volume => 1,
           };
@@ -156,6 +158,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             $self->{isLabel} = 0;
             $self->{itemIdx}++;
         }
+
         foreach my $item( ( 'Colourist', 'Illustrator', 'ISBN', 'Numberboards', 'Publisher',
                             'Collection', 'Serie', 'Synopsis', 'Title', 'Writer', 'Number',
                             'Volume', 'Cover', 'Cost', 'Label', 'Format', 'Publishdate' ) )
@@ -182,12 +185,12 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
                     my $searchUrl =  substr($attr->{href},0,index($attr->{href},".")).substr($attr->{href},index($attr->{href},"."));
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $searchUrl;
-                    if ($searchUrl =~ /\/BD-(.*)-Tome-(\d+)-(.*)-\d+.html/ )
+                    if ($searchUrl =~ /\/BD-(.*)-Tome-(\d+)(.*)-\d+.html/ )
                     {
-                        $self->{itemsList}[ $self->{itemIdx} ]->{series}  = $1;
-                        $self->{itemsList}[ $self->{itemIdx} ]->{volume}  = $2;
+                        $self->{itemsList}[ $self->{itemIdx} ]->{$self->{seriesField}}= $1;
+                        $self->{itemsList}[ $self->{itemIdx} ]->{volume}= $2;
+                        $self->{itemsList}[ $self->{itemIdx} ]->{title} = $3;
                     }
-
                     $self->{itemsList}[$self->{itemIdx}]->{title} .= $attr->{title} if $attr->{title} ne 'tooltip';
                 }
                 elsif (( $tagname eq "ul" ) && $attr->{class} && ( $attr->{class} eq "search-list" || $attr->{class} eq "nav-liste") ) {
@@ -301,7 +304,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             if ( !defined ($self->{alternative}) || (!$self->{alternative}) ) {
                 if ( $self->{isSerie} == 1)
                 {
-                    $self->{itemsList}[ $self->{itemIdx} ]->{series}  = $origtext;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{$self->{seriesField}}  = $origtext;
                     $self->{isSerie} = 0;
                 }
                 elsif ( $self->{isTitle} == 1)
@@ -315,23 +318,24 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     $self->{itemsList}[ $self->{itemIdx} ]->{volume} =~ s/#//;
                     $self->{isNumber} = 0;
                 }
-                else
+                elsif ($self->{isCollection} == 1)
                 {
-                    if ($self->{isCollection} == 1)
-                    {
-
-                        #sometimes the field is "-vol-title", sometimes "--vol-title"
-                        $origtext =~ s/-+/-/;
-                        if ( $origtext =~ m/(.+)\s-(\d+)-\s(.+)/ ) {
-                            $self->{itemsList}[ $self->{itemIdx} ]->{series} = $1;
-                            $self->{itemsList}[ $self->{itemIdx} ]->{volume} = $2;
-                        } elsif ( $origtext =~ /-/ ){
-                            my @fields = split( /-/, $origtext );
-                            $self->{itemsList}[ $self->{itemIdx} ]->{series} = $fields[0];
-                            $self->{itemsList}[ $self->{itemIdx} ]->{volume} = $fields[1];
-                        }
-                        $self->{isCollection} = 0;
+                    #sometimes the field is "-vol-title", sometimes "--vol-title"
+                    $origtext =~ s/-+/-/;
+                    if ( $origtext =~ m/(.+)\s-(\d+)-\s(.+)/ ) {
+                        $self->{itemsList}[ $self->{itemIdx} ]->{$self->{seriesField}} = $1;
+                        $self->{itemsList}[ $self->{itemIdx} ]->{volume} = $2;
                     }
+                    elsif ( $origtext =~ m/(.*)-(\d+)-(.+)/ ) {
+                        $self->{itemsList}[ $self->{itemIdx} ]->{title} = $3;
+                        $self->{itemsList}[ $self->{itemIdx} ]->{volume} = $2;
+                    }
+                    elsif ( $origtext =~ /-/ ){
+                        my @fields = split( /-/, $origtext );
+                        $self->{itemsList}[ $self->{itemIdx} ]->{$self->{seriesField}} = $fields[0];
+                        $self->{itemsList}[ $self->{itemIdx} ]->{volume} = $fields[1];
+                    }
+                    $self->{isCollection} = 0;
                 }
             } else {
                 if ( ( $self->{inTable} ) && ( $self->{isTitle} ) ) {
@@ -374,9 +378,9 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             }
             elsif ( $origtext =~ /La\sS.rie/gsi )
             {
-                $self->{curInfo}->{series} = $self->{perhapsseries};
-                $self->{curInfo}->{series} =~s/^\s+//;
-                $self->{curInfo}->{name} = $self->{curInfo}->{series}." ";
+                $self->{curInfo}->{$self->{seriesField}} = $self->{perhapsseries};
+                $self->{curInfo}->{$self->{seriesField}} =~s/^\s+//;
+                $self->{curInfo}->{name} = $self->{curInfo}->{$self->{seriesField}}." ";
                 $self->{curInfo}->{name} .= sprintf("#%03d",$self->{curInfo}->{volume})." " if ($self->{curInfo}->{volume});
                 $self->{curInfo}->{name} .= $self->{curInfo}->{title};
 

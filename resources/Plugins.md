@@ -19,6 +19,8 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Amazon DE            | DE   | Varkolak-Kerenoc      | ok     | |
 | Amazon FR            | FR   | Varkolak-Kerenoc      | ok     | |
 | Bdphile              | FR   | Jonas-Kerenoc-MNormand | ok     | |
+| Bedetheque           | FR   | Mckmonster-Jpa31-Kerenoc | to improve | writer search not working |
+| BibliotekaNarodowa   | PL   | MW                    | ok     | migration to json API |
 | Bokkilden            | NO   | Tian                  | ok     | |
 | Chapitre             | FR   | TPF-Kerenoc           | ok     | |
 | Google Books (MW)    | EN   | MW                    | ok     | to fix (covers) | 
@@ -26,8 +28,6 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | NooSFere             | FR   | Varkolak              | ok     | |
 | AdLibris (FI)        | FI   | TPF                   | nok    | to fix | 
 | AdLibris (SV)        | SV   | TPF                   | nok    | to fix | 
-| BDGuest              | FR   | jpa31                 | nok    | to fix (Bedetheque comics) |
-| BibliotekaNarodowa   | PL   | MW                    | ok     | migration to json API |
 | Bol                  | IT   | TPF-UnclePetros       | nok    | to fix (moved to Mondadori) |
 | Buscape              | PT   | TPF                   | nok    | to fix | 
 | Casadelibro          | ES   | PPF                   | nok    | to fix | 
@@ -40,6 +40,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | NUKat                | PL   | WG                    | nok    | to fix |
 | Saraiva              | PT   | Nurev                 | nok    | to fix |
 | ~~Alapage~~            | FR   | TPF                 | ko     | closed site : removed |
+| ~~BDGuest~~            | FR   | jpa31                 | ko    | replaced by Bedetheque|
 | ~~InternetBokHandeln~~ | SV   | TPF                 | ko     | closed site : removed |
 | ~~LiberOnWer~~         | IT   | TPF                 | ko     | closed site : removed |
 | ~~Mareno~~             | PL   | WG                  | ko     | closed site : removed |
