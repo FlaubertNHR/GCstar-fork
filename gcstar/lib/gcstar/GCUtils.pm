@@ -961,7 +961,7 @@ sub downloadFile
         else
         {
             local $/;
-            print "\nPage in cache ".$debugFile." ";
+            print "\nPage in cache ".pathToUnix($debugFile)." ";
             open DEBUG_FILE, "<:raw", "$debugFile";
             $result = <DEBUG_FILE>;
             close DEBUG_FILE;
