@@ -76,6 +76,7 @@ use GCPlugins::GCPluginsBase;
         $self->{authorField}      = 'authors';
         $self->{descriptionField} = 'description';
         $self->{nbpagesField}     = 'pages';
+        $self->{collectionField}  = 'edition';
     }
 }
 

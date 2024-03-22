@@ -309,7 +309,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 }
                 elsif ( $self->{isTitle} == 1)
                 {
-                    $self->{itemsList}[ $self->{itemIdx} ]->{title} .= $origtext;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext;
                     # $self->{isTitle} = 0;
                 }
                 elsif ( $self->{isNumber} == 1)
@@ -388,11 +388,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $self->{isTabs}    = 0 ;
             }
             elsif ( $self->{isWriter} eq 1 ) {
-                $self->{curInfo}->{writer} = $origtext;
+                $self->{curInfo}->{$self->{authorField}} = $origtext;
                 $self->{isWriter}   = DONE ;
             }
             elsif ( $self->{isIllustrator} eq 1 ) {
-                $self->{curInfo}->{illustrator} = $origtext;
+                $self->{curInfo}->{$self->{illustratorField}} = $origtext;
                 $self->{isIllustrator}   = DONE ;
             }
             elsif ( $self->{isColourist} eq 1 ) {
@@ -405,7 +405,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             }
             elsif ( $self->{isCollection} eq 1 ) {
                 $origtext =~ s/^\(?(.*)\)$/$1/;
-                $self->{curInfo}->{collection} = $origtext;
+                $self->{curInfo}->{$self->{collectionField}} = $origtext;
                 $self->{isCollection}   = DONE ;
             }
             elsif ( $self->{isISBN} eq 1 ) {
@@ -413,7 +413,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $self->{isISBN}   = DONE ;
             }
             elsif ( $self->{isNumberboards} eq 1 ) {
-                $self->{curInfo}->{numberboards} = $origtext;
+                $self->{curInfo}->{$self->{nbpagesField}} = $origtext;
                 $self->{isNumberboards}   = DONE ;
             }
             elsif ( ( $self->{isLabel} ) && ( $origtext =~ m/Dépot légal/ ) && ( $self->{isPublishdate} ne DONE ) ) {
@@ -423,7 +423,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             elsif ( $self->{isPublishdate} eq 1 ) {
                 my @publishDate = split m|/|, $origtext;
                 $origtext = '01/'.$origtext if (scalar(@publishDate) eq 2);
-                $self->{curInfo}->{publishdate} = $origtext;
+                $self->{curInfo}->{$self->{publicationField}} = $origtext;
                 $self->{isPublishdate}   = DONE ;
             }
             elsif ( ( $self->{isLabel} ) && ( $origtext =~ m/Estimation/ ) && ( $self->{isCost} ne DONE ) ) {

@@ -66,6 +66,7 @@ use GCPlugins::GCPluginsBase;
         $self->{authorField}      = 'writer';
         $self->{descriptionField} = 'synopsis';
         $self->{nbpagesField}     = 'numberboards';
+        $self->{collectionField}  = 'collection';
     }
 }
 
