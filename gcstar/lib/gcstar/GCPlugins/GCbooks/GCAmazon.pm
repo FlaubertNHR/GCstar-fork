@@ -430,8 +430,11 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isTitle} = 0 ;
                 $self->{curInfo}->{$self->{titleField}} = $origtext;
                 my $volume = $self->{curInfo}->{$self->{titleField}};
-                $volume =~ s/.*(T|[Vv]olume|[Vv]ol|[Tt]ome|n°)[ \.]?(\d+).*/$2/;
-                $volume =~ s/\#(\d+).*/$2/;
+                $volume =~ s/(.*) -? ?(T|[Vv]olume|[Vv]ol|[Tt]ome|n°)[ \.]?(\d+).*/$1 $3/;
+                $volume =~ s/(.*) \#(\d+).*/$1 $2/;
+                $volume =~ s/(.*) (\d+): .*$/$1 $2/;
+                $volume =~ s/(.*) (\d+)$/$2/;
+                $self->{curInfo}->{$self->{seriesField}} = $1 if $2;
                 $self->{curInfo}->{volume} = $volume if ($volume =~ /^\d+$/);
                 $self->{isEdition} = 1;
             }
