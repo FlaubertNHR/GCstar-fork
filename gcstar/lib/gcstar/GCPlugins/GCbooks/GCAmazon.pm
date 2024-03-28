@@ -45,17 +45,27 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
         if ($self->{parsingList})
         {
-            if ($tagname eq 'div' && $attr->{class} && $attr->{class}  eq 's-item-container')
+            if ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /AdHolder/)
+            {
+                $self->{isSponsored} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /s-item-container/)
             {
                 $self->{isSponsored} = 0;
             }
-            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class}  =~ /s-result-list/)
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class}  =~ /s-result-item/ &&
+                 $attr->{"data-asin"}) 
             {
                 $self->{isSponsored} = 0;
+                $self->{isUrl} = 1;
             }
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class}  =~ /sg-col-inner/)
             {
                 $self->{isSponsored} = 0;
+            }
+            elsif (0 && $tagname eq 'div' && $attr->{class} && $attr->{class}  =~ /color-secondary/)
+            {
+                $self->{isTitle} = 0;
             }
             elsif ($self->{isSponsored} eq 1)
             {
@@ -66,9 +76,15 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isUrl} = 1 ;
                 $self->{isAuthor} = 0 ;
             }
+            elsif (($tagname eq 'div') && $attr->{"data-cel-widget"} && ($attr->{"data-cel-widget"} =~ /result_[0-9]+/ ))
+            {
+                $self->{isUrl} = 1 ;
+                $self->{isAuthor} = 0 ;
+            }
             elsif ($tagname eq 'div' && $attr->{'data-asin'})
             {
                 $self->{isUrl} = 1 ;
+                $self->{isSponsored} = 0 ;
                 $self->{isAuthor} = 0 ;
             }
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /price-instructions/)
@@ -79,7 +95,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isPlatform} = 2;
             }
-
             elsif ($tagname eq 'span' && $attr->{id} && $attr->{id} =~ /amazons-choice/)
             {
                 $self->{isTitle} = 0;
@@ -87,8 +102,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
             # Capture URL of item
             elsif ($self->{isUrl} && $tagname eq 'a' && $attr->{href} =~ /keywords=/)
             {
-                return if ($self->{isSponsored});
-                $self->{isSponsored} = 0;
                 my $rootURL = '';
                 $rootURL = 'http://'.$self->baseWWWamazonUrl if ($attr->{href} =~ m/^\//);
                 $self->{url} = $rootURL.$attr->{href};
@@ -366,7 +379,11 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isSponsored} = 1 ;
                 $self->{isTitle} = 0;
             }
-            elsif ($self->{isTitle} eq 1 && $origtext ne 'Choix')
+            elsif ($self->{isUrl})
+            {
+            	$self->{brandName} = $origtext;
+            }
+            elsif ($self->{isTitle} eq 1 && $origtext ne 'Choix' && $origtext ne 'Results')
             {
             	if ($self->{searchType} eq 'games' && $self->{itemIdx} ne -1 
             	    && (! $self->{itemsList}[$self->{itemIdx}]->{platform} 
@@ -379,9 +396,14 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{url};
                 $self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} = $origtext;
                 $self->{itemsList}[$self->{itemIdx}]->{authors} = '';
-                $self->{isTitle} = 0 ;
+                $self->{isTitle} = 2 ;
                 $self->{isPublication} = 1;
                 $self->{isAuthor} = 0;
+            }
+            elsif ($self->{isTitle} eq 2)
+            {
+            	$self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} .= " ".$origtext;
+            	$self->{isTitle} = 0;
             }
             elsif (($self->{isPublication} || $self->{isAuthor}) && $origtext eq $self->{translations}->{by})
             {
