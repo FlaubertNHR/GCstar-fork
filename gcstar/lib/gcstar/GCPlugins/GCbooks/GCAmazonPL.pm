@@ -51,7 +51,7 @@ use GCPlugins::GCbooks::GCAmazon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return 'http://' . $self->baseWWWamazonUrl . "/s?k=$word&i=stripbooks&__mk_pl_PL=%C3%85M%C3%85%C5%BD%C3%95%C3%91&crid=2FFM0J26RVRST&sprefix=$word%2Cstripbooks%2C100&ref=nb_sb_noss_1";
+        return 'http://' . $self->baseWWWamazonUrl . "/s?k=$word&i=stripbooks&__mk_pl_PL=%C3%85M%C3%85%C5%BD%C3%95%C3%91&sprefix=$word%2Cstripbooks%2C100&ref=nb_sb_noss_1";
     }
 
     sub initTranslations

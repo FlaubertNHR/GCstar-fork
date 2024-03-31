@@ -60,7 +60,7 @@ use GCPlugins::GCbooks::GCAmazon;
             dimensions    => "Dimensions du produit",
             series        => "Collection",
             pages         => "pages",
-            by            => "de",
+            by            => "(de|par)",
             product       => "(Informations sur le produit|Description du produit|Description du fabricant|Détails sur le produit)",
             brand         => "Marque",
             details       => "Descriptif technique",
@@ -72,7 +72,7 @@ use GCPlugins::GCbooks::GCAmazon;
             artist        => "Illustration",
             platform      => "Plate-forme",
             skip          => "En lire plus",
-            end           => "(Votre avis|Questions et r|Produits li|Commentaires clients|Utilisez moins de mots|Plus de résultats)"
+            end           => "(Votre avis|Questions et r|Produits li|Commentaires clients|Utilisez moins de mots)"
         };
     }
 }

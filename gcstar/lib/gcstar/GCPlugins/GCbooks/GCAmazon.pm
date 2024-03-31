@@ -54,16 +54,20 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isSponsored} = 0;
             }
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class}  =~ /s-result-item/ &&
-                 $attr->{"data-asin"}) 
+                 $attr->{"data-asin"})
             {
                 $self->{isSponsored} = 0;
                 $self->{isUrl} = 1;
             }
-            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class}  =~ /sg-col-inner/)
+            elsif ($tagname eq 'h2' && $self->{isUrl} eq 1)
+            {
+                $self->{isUrl} = 2;
+            }
+            elsif (0 && $tagname eq 'div' && $attr->{class} && $attr->{class}  =~ /sg-col-inner/)
             {
                 $self->{isSponsored} = 0;
             }
-            elsif (0 && $tagname eq 'div' && $attr->{class} && $attr->{class}  =~ /color-secondary/)
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class}  =~ /color-secondary/)
             {
                 $self->{isTitle} = 0;
             }
@@ -100,7 +104,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isTitle} = 0;
             }
             # Capture URL of item
-            elsif ($self->{isUrl} && $tagname eq 'a' && $attr->{href} =~ /keywords=/)
+            elsif ($self->{isUrl} eq 2 && $tagname eq 'a' && $attr->{href} =~ /keywords=/)
             {
                 my $rootURL = '';
                 $rootURL = 'http://'.$self->baseWWWamazonUrl if ($attr->{href} =~ m/^\//);
@@ -379,38 +383,44 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isSponsored} = 1 ;
                 $self->{isTitle} = 0;
             }
-            elsif ($self->{isUrl})
+            elsif ($self->{isUrl} eq 2)
             {
-            	$self->{brandName} = $origtext;
+                $self->{brandName} = $origtext;
             }
             elsif ($self->{isTitle} eq 1 && $origtext ne 'Choix' && $origtext ne 'Results')
             {
-            	if ($self->{searchType} eq 'games' && $self->{itemIdx} ne -1 
-            	    && (! $self->{itemsList}[$self->{itemIdx}]->{platform} 
-            	        || $self->{itemsList}[$self->{itemIdx}]->{platform} eq 'Prime Video'))
-            	{ 
-            		$self->{itemsList}[$self->{itemIdx}] = undef;
-            		$self->{itemIdx}--;
-            	}	
+                if ($self->{searchType} eq 'games' && $self->{itemIdx} ne -1
+                    && (! $self->{itemsList}[$self->{itemIdx}]->{platform}
+                        || $self->{itemsList}[$self->{itemIdx}]->{platform} eq 'Prime Video'))
+                {
+                    $self->{itemsList}[$self->{itemIdx}] = undef;
+                    $self->{itemIdx}--;
+                }
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{url};
+                if ($self->{brandName})
+                {
+                    $origtext = $self->{brandName}." ".$origtext;
+                    $self->{brandName} = "";
+                }
                 $self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} = $origtext;
                 $self->{itemsList}[$self->{itemIdx}]->{authors} = '';
                 $self->{isTitle} = 2 ;
-                $self->{isPublication} = 1;
+                $self->{isEdition} = 1;
                 $self->{isAuthor} = 0;
             }
             elsif ($self->{isTitle} eq 2)
             {
-            	$self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} .= " ".$origtext;
-            	$self->{isTitle} = 0;
+                $self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} .= " ".$origtext;
+                $self->{isTitle} = 0;
             }
-            elsif (($self->{isPublication} || $self->{isAuthor}) && $origtext eq $self->{translations}->{by})
+            elsif (($self->{isEdition} || $self->{isAuthor} eq 1) &&
+                    ($origtext eq '|' || $origtext =~ /$self->{translations}->{by}$/i))
             {
-                $self->{isPublication} = 0;
                 $self->{isAuthor} = 2;
+                $self->{isEdition} = 0;
             }
-            elsif ($self->{isPublication} && $origtext ne 'by')
+            elsif ($self->{isPublication} && $origtext !~ /$self->{translations}->{by}/i)
             {
                 $self->{itemsList}[$self->{itemIdx}]->{$self->{publicationField}} = $self->decodeDate($origtext);
                 $self->{isAuthor} = 1;
@@ -420,6 +430,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             # Capture of authors
             elsif ($self->{isAuthor} == 2)
             {
+                return if ($origtext =~ /$self->{translations}->{by}$/i);
                 if ($origtext eq '|')
                 {
                     $self->{isPublication} = 1;
@@ -460,7 +471,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{curInfo}->{volume} = $volume if ($volume =~ /^\d+$/);
                 $self->{isEdition} = 1;
             }
-            elsif ($self->{isEdition} && $origtext ne $self->{translations}->{by})
+            elsif ($self->{isEdition} && $origtext =~ /$self->{translations}->{by}/i)
             {
                 $self->{isEdition} = 0;
                 $self->{isPublication} = 1;
@@ -655,7 +666,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
 
             # Capture of brand
-            elsif ($self->{curInfo}->{$self->{titleField}} && ! $self->{curInfo}->{brand} && $origtext eq $self->{translations}->{by})
+            elsif ($self->{curInfo}->{$self->{titleField}} && ! $self->{curInfo}->{brand} && $origtext =~ /$self->{translations}->{by}/i)
             {
                 $self->{isBrand} = 1;
                 $self->{isEdition} = 0;

@@ -899,6 +899,9 @@ sub downloadFile
         $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url)
             if ($debugPhase > 0);
         $debugFile =~ s/NLOP_IZ_NZ.*/NLOP_IZ_NZ/; # short filename for long BibliotekaNarodowa queries
+        $debugFile =~ s/dib=.*keywords=/keywords=/
+            if ($debugFile =~ /amazon/); # short filename for long Amazon queries
+        print "\nDBG debugFile ".$debugFile;
         my $response;
         my $result;
         print "\nLoading page ".$url." ";

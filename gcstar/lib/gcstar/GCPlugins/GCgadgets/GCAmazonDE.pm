@@ -48,6 +48,12 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
 
         return ['title', 'ean'];
     }
+
+    sub getSearchUrl
+    {
+        my ($self, $word) = @_;
+        return 'http://' . $self->baseWWWamazonUrl . "/s?k=$word&__mk_de_DE=ÅMÅŽÕÑ&sprefix=$word&ref=nb_sb_noss_1";
+    }
 }
 
 1;
