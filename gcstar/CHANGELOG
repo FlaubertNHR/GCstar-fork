@@ -18,6 +18,7 @@
        - New videogames plugin for VGCollect (thanks to Giacomo Montagner)
        - Extend Allocine.fr plugin to TV series (with episode summaries)
        - Extend Amazon plugins to comics
+       - Extend Amazon plugins BR and QC to games and gadgets
 
    * Plugins evolutions
        - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API)

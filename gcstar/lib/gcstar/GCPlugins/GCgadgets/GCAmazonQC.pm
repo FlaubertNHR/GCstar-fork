@@ -39,7 +39,7 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
         my $self = shift;
 
         GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'fr';
+        $self->{suffix} = 'ca';
 
         return ['title', 'ean'];
     }

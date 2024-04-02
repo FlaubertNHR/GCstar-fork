@@ -17,7 +17,8 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Amazon BR            | PT   | Varkolak-Kerenoc-Knight Rider | ok     | |
 | Amazon CA-UK-US      | EN   | Varkolak-Kerenoc      | ok     | |
 | Amazon DE            | DE   | Varkolak-Kerenoc      | ok     | |
-| Amazon FR            | FR   | Varkolak-Kerenoc      | ok     | |
+| Amazon PL            | PL   | Varkolak-Kerenoc      | ok     | |
+| Amazon FR-QC         | FR   | Varkolak-Kerenoc      | ok     | |
 | Bdphile              | FR   | Jonas-Kerenoc-MNormand | ok     | |
 | Bedetheque           | FR   | Mckmonster-Jpa31-Kerenoc | to improve | writer search not working |
 | BibliotekaNarodowa   | PL   | MW                    | ok     | migration to json API |
@@ -67,6 +68,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Amazon BR          | PT   | Varkolak-Kerenoc-Knight Rider | ok    | |
 | Amazon CA-UK-US    | EN   | Varkolak-Kerenoc         | ok         | |
 | Amazon DE          | DE   | Varkolak-Kerenoc         | ok         | |
+| Amazon PL          | PL   | Varkolak-Kerenoc      | ok     | |
 | Amazon FR-QC       | FR   | Varkolak-Kerenoc         | ok         | |
 | Bdphile            | FR   | Jonas-Kerenoc-MNormand   | ok         | migration from books plugin done    |
 | Bedetheque         | FR   | Mckmonster-Jpa31-Kerenoc | to improve | writer search not working           |
@@ -126,9 +128,11 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 
 | Plugin               | Lang | Authors          | Status | Comment |
 | ------               | ---  | ------           | -----  | ------- |
+| Amazon BR            | BR   | Varkolak-Kerenoc      | ok     | |
 | Amazon CA-UK-US      | EN   | Varkolak-Kerenoc | ok     | |
 | Amazon DE            | DE   | Varkolak-Kerenoc | ok     | |
-| Amazon FR            | FR   | Varkolak-Kerenoc | ok     | |
+| Amazon PL            | PL   | Varkolak-Kerenoc      | ok     | |
+| Amazon FR-QC         | FR   | Varkolak-Kerenoc | ok     | |
 | UPC item DB          | EN   | Kerenoc          | ok     | trial API, limit on calls per day |
  
 ## Music
@@ -169,12 +173,15 @@ Current status of plugins. A *nok* status means that the plugins is not working 
     
 | Plugin        | Lang | Authors        | Status | Comment |
 | ------        | ---- | -------        | ------ | ------- |
-| Amazon (CA)   | EN   | TPF            | ok     |         |
-| Amazon (DE    | DE   | TPF            | ok     |         |
-| Amazon (FR)   | FR   | TPF            | ok     |         |
-| Amazon (JA)   | JA   | TPF            | ok     |         |
-| Amazon (UK)   | EN   | TPF            | ok     |         |
-| Amazon (US)   | EN   | TPF            | ok     |         |
+| Amazon (BR)   | PT   | TPF-Kerenoc    | ok     |         |
+| Amazon (CA)   | EN   | TPF-Kerenoc    | ok     |         |
+| Amazon (DE    | DE   | TPF-Kerenoc    | ok     |         |
+| Amazon (FR)   | FR   | TPF-Kerenoc    | ok     |         |
+| Amazon (JA)   | JA   | TPF-Kerenoc    | ok     |         |
+| Amazon (PL)   | PL   | TPF-Kerenoc    | ok     |         |
+| Amazon (QC)   | FR   | TPF-Kerenoc    | ok     |         |
+| Amazon (UK)   | EN   | TPF-Kerenoc    | ok     |         |
+| Amazon (US)   | EN   | TPF-Kerenoc    | ok     |         |
 | GameSpot      | EN   | Tian - Kerenoc | ok     |         |
 | JeuxVideoCom  | FR   | Tian - TPF     | ok     | require cookies.txt |
 | MobyGames     | EN   | TPF            | ok     |         |

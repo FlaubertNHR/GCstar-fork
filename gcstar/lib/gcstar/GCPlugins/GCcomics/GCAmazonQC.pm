@@ -44,9 +44,14 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         my $self = shift;
 
         GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'fr';
+        $self->{suffix} = 'ca';
 
         return ['series', 'title', 'writer', 'isbn'];
+    }
+
+    sub baseWWWamazonUrl
+    {
+        return "www.amazon.ca";
     }
 
     sub getSearchUrl
