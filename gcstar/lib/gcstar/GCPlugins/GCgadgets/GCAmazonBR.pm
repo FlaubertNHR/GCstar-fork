@@ -52,7 +52,11 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return 'http://' . $self->baseWWWamazonUrl . "/s?k=$word&__mk_pt_PT=ÅMÅŽÕÑ&sprefix=$word&ref=nb_sb_noss_1";
+
+        # load home page first to set cookies
+        my $html = $self->loadPage('https://' . $self->baseWWWamazonUrl."/");
+
+        return 'https://' . $self->baseWWWamazonUrl . "/s?k=$word&__mk_pt_PT=ÅMÅŽÕÑ&sprefix=$word&ref=nb_sb_noss_1";
     }
 
 }
