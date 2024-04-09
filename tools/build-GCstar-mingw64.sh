@@ -122,7 +122,7 @@ install_msys2_packages() {
   echo "-----------------------------------------"
   for p in pkgconf binutils gcc make perl
   do
-	pacman -S --needed --noconfirm --noprogressbar mingw-w64-x86_64-$p
+	pacman -Sy --needed --noconfirm --noprogressbar mingw-w64-x86_64-$p
   done
 
   echo "-----------------------------------------"
@@ -130,7 +130,7 @@ install_msys2_packages() {
   echo "-----------------------------------------"
   for p in gobject-introspection cairo gtk3 webp-pixbuf-loader
   do
-	pacman -S --needed --noconfirm --noprogressbar mingw-w64-x86_64-$p
+	pacman -Sy --needed --noconfirm --noprogressbar mingw-w64-x86_64-$p
   done
 }
 
@@ -201,7 +201,7 @@ install_custom_libgd() {
 
 	mv tmp.txt PKGBUILD
 
-	pacman  -S --needed --noconfirm --noprogressbar patch
+	pacman  -Sy --needed --noconfirm --noprogressbar patch
 	MINGW_ARCH=mingw64 makepkg-mingw --noconfirm --needed --noprogressbar -sLf
 	pacman -U --needed --noconfirm --noprogressbar *.pkg.tar.zst
 }
@@ -275,7 +275,7 @@ libwebpdemux-2.dll
 libwebpmux-3.dll
 libwinpthread-1.dll
 libzstd.dll
-perl532.dll
+perl5*.dll
 zlib1.dll
 EOFEOFEOF
 
@@ -422,7 +422,7 @@ install_create_installer() {
 	#
 	# generate GCstar installer program using NSIS
 	#
-	pacman -S --needed --noconfirm --noprogressbar mingw-w64-x86_64-nsis git
+	pacman -Sy --needed --noconfirm --noprogressbar mingw-w64-x86_64-nsis git
 	cd ../dist/win32
 	# append short commit sha to version number if not already done
 	shortsha=$(git rev-parse --short HEAD)
