@@ -30,9 +30,9 @@ use GCImport::GCImportBase;
 
     use base qw(GCImport::GCImportBaseClass);
     use File::Spec;
-    
+
     use GCUtils 'localName';
- 
+
     sub new
     {
         my $proto = shift;
@@ -49,7 +49,8 @@ use GCImport::GCImportBase;
                               3 => 'GCfilms',
                               4 => 'GCmusics',
                               8 => 'GCcoins',
-                              11 => 'GCgames'
+                              11 => 'GCgames',
+                              13 => 'GCboardgames',
                           };
 
         return $self;
@@ -59,21 +60,21 @@ use GCImport::GCImportBase;
     {
         return "Tellico (.tc)";
     }
-    
+
     sub getOptions
     {
         my $self = shift;
         my @options;
         return \@options;
     }
-    
+
     sub getFilePatterns
     {
         my $self = shift;
-    
+
         return (['Tellico Format (*.tc, *.xml)', ['.tc', '.xml']], ['Tellico XML (.xml)', '*.xml']);
     }
-    
+
     #Return supported models name
     sub getModels
     {
@@ -85,40 +86,40 @@ use GCImport::GCImportBase;
     sub getModelName
     {
         my $self = shift;
-        
+
         return $self->{extractedModel};
     }
-    
+
     sub wantsFieldsSelection
     {
         return 0;
     }
-    
+
     sub getEndInfo
     {
         my $self = shift;
-    
+
         return $self->{parsingError};
     }
-    
+
     sub getItemsArray
     {
         my ($self, $file) = @_;
 
         my @result = ();
-    	
-    	my $xml;
-    	
-    	# File type is based on suffix
-    	# T is for Tellico (zipped file)
-    	# X is for XML
-    	$self->{type} = ($file =~ m/tc$/) ? 'T' : 'X';
-    	#Then we test to be sure
-    	eval
-    	{
+
+        my $xml;
+
+        # File type is based on suffix
+        # T is for Tellico (zipped file)
+        # X is for XML
+        $self->{type} = ($file =~ m/tc$/) ? 'T' : 'X';
+        #Then we test to be sure
+        eval
+        {
             $self->{zip} = Archive::Zip->new($file);
-    	};
-    	#First we uncompress file
+        };
+        #First we uncompress file
         if (($self->{type} eq 'T') && ($self->{zip}))
         {
             $xml = $self->{zip}->contents('tellico.xml');
@@ -138,8 +139,8 @@ use GCImport::GCImportBase;
                                  SuppressEmpty => '',
                                  ForceArray => 1);
         my $collection = $tellico->{collection}->[0];
-	
-    	$self->{extractedModel} = $self->{models}->{$collection->{type}};
+
+        $self->{extractedModel} = $self->{models}->{$collection->{type}};
         #We check we know this model
         if (! $self->{extractedModel})
         {
@@ -163,11 +164,11 @@ use GCImport::GCImportBase;
         {
             %tmpMap = %{$collection->{entry}};
         }
-	    #Loop on entries
-	    my $i = 0;
+        #Loop on entries
+        my $i = 0;
 
-	    my $methodName = 'get'.$self->{extractedModel}.'Item';
-	    
+        my $methodName = 'get'.$self->{extractedModel}.'Item';
+
         while (my ($id, $entry) = each (%tmpMap))
         {
             $result[$i] = $self->$methodName($entry, $collection);
@@ -180,10 +181,10 @@ use GCImport::GCImportBase;
     sub getGCfilmsItem
     {
         my ($self, $entry, $collection) = @_;
-        
+
         my %result;
-    
-        $result{title} = $entry->{title}->[0];
+
+        $result{name} = $entry->{title}->[0];
         $result{format} = $entry->{medium}->[0];
         $result{date} = $entry->{year}->[0];
         my $certification = $entry->{certification}->[0];
@@ -223,7 +224,7 @@ use GCImport::GCImportBase;
             }
         }
         $result{country} =~ s/, $//;
-    
+
         $result{video} = $entry->{format}->[0];
         if ($entry->{casts}->[0])
         {
@@ -235,7 +236,7 @@ use GCImport::GCImportBase;
             }
         }
         $result{actors} =~ s/, $//;
-    
+
         if ($entry->{directors}->[0])
         {
             for my $director(@{$entry->{directors}->[0]->{director}})
@@ -244,7 +245,7 @@ use GCImport::GCImportBase;
             }
         }
         $result{director} =~ s/, $//;
-        
+
         $result{audio} = [];
         if ($entry->{languages}->[0])
         {
@@ -260,29 +261,29 @@ use GCImport::GCImportBase;
             {
                 push @{$result{subt}}, [$subtitle];
             }
-        }    
+        }
         $result{time} = $entry->{'running-time'}->[0];
         $result{synopsis} = $entry->{plot}->[0];
         $result{synopsis} =~ s{(<|&lt;)br/>}{\n}g;
-    
+
         $result{rating} = $self->convertRating($entry->{rating}->[0]);
         #$result{borrower} = 'none' if (! $entry->{loaned});
         $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
         $result{comment} = $entry->{comments}->[0];
-    
+
         #Picture management
         $result{image} = $self->getPicture($collection, $entry->{cover}->[0], $result{title});
         $result{backpic} = $self->getPicture($collection, $entry->{backpic}->[0], $result{title});
-        
+
         return \%result;
     }
-	
+
     sub getGCgamesItem
     {
         my ($self, $entry, $collection) = @_;
-        
+
         my %result;
-    
+
         $result{name} = $entry->{title}->[0];
         $result{platform} = $entry->{platform}->[0];
         $result{released} = $entry->{year}->[0];
@@ -318,13 +319,13 @@ use GCImport::GCImportBase;
         $result{backpic} = $self->getPicture($collection, $entry->{backpic}->[0], $result{title});
         return \%result;
     }
-	
+
     sub getGCbooksItem
     {
         my ($self, $entry, $collection) = @_;
-        
+
         my %result;
-    
+
         $result{title} = $entry->{title}->[0];
         $result{isbn} = $entry->{isbn}->[0];
         $result{authors} = [];
@@ -371,11 +372,11 @@ use GCImport::GCImportBase;
     sub getGCmusicsItem
     {
         my ($self, $entry, $collection) = @_;
-        
+
         my %result;
-    
-        $result{title} = $entry->{title}->[0]; 
-        $result{format} = $entry->{medium}->[0]; 
+
+        $result{title} = $entry->{title}->[0];
+        $result{format} = $entry->{medium}->[0];
         if ($entry->{artists}->[0])
         {
             for my $artist(@{$entry->{artists}->[0]->{artist}})
@@ -412,7 +413,7 @@ use GCImport::GCImportBase;
                 $trackNum++;
             }
         }
-        $result{comment} = $entry->{comments}->[0];        
+        $result{comment} = $entry->{comments}->[0];
         $result{rating} = $self->convertRating($entry->{rating}->[0]);
         $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
         $result{cover} = $self->getPicture($collection, $entry->{cover}->[0], $result{title});
@@ -423,12 +424,12 @@ use GCImport::GCImportBase;
     sub getGCcoinsItem
     {
         my ($self, $entry, $collection) = @_;
-        
+
         my $i = 0;
         my %result;
-    
+
         #$result{name} = $entry->{title}->[0];
-        
+
         $result{currency} = $entry->{type}->[0];
         $result{value} = $entry->{denomination}->[0];
         $result{year} = $entry->{years}->[0]->{year}->[0];
@@ -449,11 +450,64 @@ use GCImport::GCImportBase;
         return \%result;
     }
 
+    sub getGCboardgamesItem
+    {
+        my ($self, $entry, $collection) = @_;
+
+        my %result;
+
+        $result{name} = $entry->{title}->[0];
+        $result{designedby} = "";
+        if ($entry->{designers}->[0])
+        {
+            for my $author(@{$entry->{designers}->[0]->{designer}})
+            {
+                $result{designedby} .= $author.", ";
+            }
+        }
+        $result{designedby} =~ s/, $//;
+        $result{publishedby} = $entry->{publishers}->[0]->{publisher}->[0];
+        $result{publishedby} = "";
+        if ($entry->{publishers}->[0])
+        {
+            for my $publisher(@{$entry->{publishers}->[0]->{publisher}})
+            {
+                $result{publishedby} .= $publisher.", ";
+            }
+        }
+        $result{publishedby} =~ s/, $//;
+        $result{playingtime} = $entry->{'playing-time'}->[0];
+        $result{released} = $entry->{year}->[0];
+        $result{players} = $entry->{'num-players'}->[0]->{'num-player'}[-1];
+        $result{description} = $entry->{description}->[0];
+        $result{suggestedage} = $entry->{'minimum-age'}->[0]."+";
+        $result{category} = [];
+        if ($entry->{genres}->[0])
+        {
+            for my $genre(@{$entry->{genres}->[0]->{genre}})
+            {
+                push @{$result{category}}, [$genre];
+            }
+        }
+        $result{mechanics} = [];
+        if ($entry->{mechanisms}->[0])
+        {
+            for my $mechanic(@{$entry->{mechanisms}->[0]->{mechanism}})
+            {
+                push @{$result{mechanics}}, [$mechanic];
+            }
+        }
+        $result{rating} = $self->convertRating($entry->{rating}->[0]);
+        $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
+        $result{boxpic} = $self->getPicture($collection, $entry->{cover}->[0], $result{title});
+        return \%result;
+    }
+
     sub getPicture
     {
         my ($self, $collection, $imageId, $title) = @_;
-	   
-	    my $result = undef;
+
+        my $result = undef;
         if ($imageId && (ref($imageId) ne 'HASH'))
         {
             (my $suffix = $imageId) =~ s/.*?(\.[^.]*)$/$1/;
@@ -493,8 +547,7 @@ use GCImport::GCImportBase;
         return 3 if $rating =~ /^2/;
         return 0 if $rating =~ /^1/;
         return 5; #if ($rating =~ /^3/) || ($rating == undef);
-	}
-	
+    }
 }
 
 
