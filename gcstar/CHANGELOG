@@ -13,6 +13,7 @@
        - Limited support for negative dates
        - Importation of GCstar files (.gcs) in the new collection dialog
        - Launch quick search when changing the field to search
+       - Export/import to/from Tellico for board games
 
    * New plugins
        - New videogames plugin for VGCollect (thanks to Giacomo Montagner)

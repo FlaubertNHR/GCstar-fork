@@ -49,7 +49,8 @@ use GCExport::GCExportBase;
                               GCfilms  => ['Videos', '3', '<field flags="2" title="Rating" category="Personal" allowed="5;4;3;2;1" format="4" type="3" name="rating" />'],
                               GCmusics => ['Music', '4', ''],
                               GCcoins  => ['Coin', '8', ''],
-                              GCgames  => ['Games', '11', '']
+                              GCgames  => ['Games', '11', ''],
+                              GCboardgames => ['Board Games', 13, ''],
                           };
         
         return $self;
@@ -479,6 +480,46 @@ use GCExport::GCExportBase;
    <reverse>'.$backInfos->{id}.'</reverse>
   </entry>
 ';
+        return $result;
+    }
+
+    sub getGCboardgamesItem
+    {
+        my ($self, $item, $number) = @_;
+        my $result;
+        
+        use integer;
+        my $rating = $item->{rating} / 2;
+        no integer;
+
+        my $imageInfos = $self->encodeImage($item->{boxpic});
+        $self->{imagesInfos}->{$imageInfos->{id}} = $imageInfos;
+
+        my $year = GCPreProcess::extractYear($item->{publication});
+
+   $item->{suggestedage} =~ s/\+$//;
+        $result = '  <entry>
+   <title>'.$self->transformData($item->{name}).'</title>
+   <description>'.$self->transformData($item->{description}).'</description>
+   <playing-time>'.$self->transformData($item->{playingtime}).'</playing-time>
+   <pur_date>'.$self->transformData($item->{acquisition}).'</pur_date>
+   <year>'.$self->transformData($item->{released}).'</year>
+   <minimum-age>'.$self->transformData($item->{suggestedage}).'</minimum-age>
+   <publishers>'.$self->transformList($item->{publishedby},'publisher').'</publishers>
+   <num-players>'.$self->transformList($item->{players}, 'num-player').'</num-players>
+   <designers>'.$self->transformList($item->{designedby}, 'designer').'</designers>
+   <genres>'.$self->transformList($item->{category}, 'genre').'</genres>
+   <mechanisms>'.$self->transformList($item->{mechanics}, 'mechanism').'</mechanisms>
+';
+        if (($item->{borrower}) && ($item->{borrower} ne 'none'))
+        {
+            $result .= '   <loaned>true</loaned>
+';
+        }
+        $result .= "   <cover>".$imageInfos->{id}."</cover>\n";
+        $result .= '  </entry>
+';
+
         return $result;
     }
 
