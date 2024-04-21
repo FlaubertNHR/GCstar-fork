@@ -1766,7 +1766,7 @@ my $timeOutBetweenEnhancements = 50;
             my @tmpList = @{$self->{orderedLists}};
 
             # We sort the list, using gccmpe to handle sorting of numeric values and dates
-            if ($self->{currentOrder} && $self->{currentOrder} == 0)
+            if (! defined $self->{currentOrder} || $self->{currentOrder} == 0)
             {
                 @tmpList = reverse sort {GCUtils::gccmpe($a, $b)} @{$self->{orderedLists}};
             }
