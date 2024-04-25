@@ -520,6 +520,7 @@ use Gtk3;
     sub setSortOrder
     {
         my ($self, $order, $splash, $willFilter) = @_;
+
         $self->{orderSet} = 1;
         my $progressNeeded = ($splash && !$willFilter);
         my $step;
@@ -1459,6 +1460,7 @@ use Gtk3;
     sub setSortOrder
     {
         my ($self, $order, $splash, $willFilter) = @_;
+
         $self->{orderSet} = 1;
         my $progressNeeded = ($splash && !$willFilter);
         my $realOrder;
@@ -1471,6 +1473,7 @@ use Gtk3;
         {
             ($realOrder, $field) = (1, $self->{titleField});
         }
+
         my $step;
         if ($progressNeeded)
         {
@@ -1657,6 +1660,8 @@ use Gtk3;
         {
             if ($type eq 'date')
             {
+                #my $dateFormat = $self->{parent}->{options}->dateFormat;
+                #$value = GCUtils::DateTimeFormatStrToTime($value, $dateFormat);
                 $value = GCPreProcess::numericDate($value);
             }
             else

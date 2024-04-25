@@ -3166,6 +3166,8 @@ use Gtk3;
         }
         $self->{itemsView}->{initializing} = 1;
 
+        $GCPreProcess::dateFormat = $self->{options}->dateFormat; # for sorting items list by date
+        
         $self->{listOptionsPanel}->setView($view);
 
         $self->setExpandCollapseInContext($self->{itemsView}->couldExpandAll);

@@ -200,7 +200,6 @@ my $timeOutBetweenEnhancements = 50;
                 }
             }
         }
-        $self->{container}->savePreferences($self->{preferences});
         $self->refresh if ! $self->{initializing};
         $self->{initializing} = 0;
     }
@@ -1763,17 +1762,19 @@ my $timeOutBetweenEnhancements = 50;
                 $first = 0;
             }
             # Now the internal lists are ordered, we need to order them
-            my @tmpList = @{$self->{orderedLists}};
+            my @tmpList;
 
-            # We sort the list, using gccmpe to handle sorting of numeric values and dates
-            if (! defined $self->{currentOrder} || $self->{currentOrder} == 0)
+            # We sort the list, using gccmp to handle sorting of numeric values and dates
+            if ($self->{parent}->{model}->{fieldsInfo}->{$self->{collectionField}}->{type} eq 'date')
             {
-                @tmpList = reverse sort {GCUtils::gccmpe($a, $b)} @{$self->{orderedLists}};
+                @tmpList = sort {GCUtils::gccmp(GCPreProcess::numericDate($a), GCPreProcess::numericDate($b))} @{$self->{orderedLists}};
             }
             else
             {
-                @tmpList = sort {GCUtils::gccmpe($a, $b)} @{$self->{orderedLists}};
+                @tmpList = sort {GCUtils::gccmp($a, $b)} @{$self->{orderedLists}};
             }
+            @tmpList = reverse @tmpList
+                if (! defined $self->{currentOrder} || $self->{currentOrder} == 0);
 
             # Clear the current view
             my @children = $self->{mainList}->get_children;
@@ -1799,6 +1800,7 @@ my $timeOutBetweenEnhancements = 50;
             # We get it computed by the first internal list
             $self->{currentOrder} = $self->{currentList}->{currentOrder};
         }
+        $self->savePreferences($self->{preferences});
     }
 
     sub setFilter

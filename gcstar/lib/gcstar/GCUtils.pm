@@ -545,6 +545,8 @@ sub ageContentRating
         return "".$prefix.$year."/".$month."/".$day.$suffix;
     }
 
+    our $dateFormat;  # strftime format string choosen by the user, required to normalize dates
+
     sub numericDate
     {
         my ($date, $reverse) = @_;
@@ -556,12 +558,15 @@ sub ageContentRating
             my ($date1, $date2) = split (/;/, $date);
             return "".numericDate($date1).";".numericDate($date2);
         }
+        $date = GCUtils::DateTimeFormatStrToTime($date, $dateFormat)
+            if $date;
         $date = -99999 if ! $date;
         my ($year, $month, $day, $sign, $prefix, $suffix) = splitDate($date,$reverse);
         $month = 1 if (! $month);
         $day = 1 if (! $day);
         $year = $year -1 if ($sign eq 1);
         my $nDate = $sign*$year*12*31 + ($month - 1)*31 + $day;
+
         return $nDate;
     }
 
@@ -901,7 +906,7 @@ sub downloadFile
         $debugFile =~ s/NLOP_IZ_NZ.*/NLOP_IZ_NZ/; # short filename for long BibliotekaNarodowa queries
         $debugFile =~ s/dib=.*keywords=/keywords=/
             if ($debugFile =~ /amazon/); # short filename for long Amazon queries
-        print "\nDBG debugFile ".$debugFile;
+
         my $response;
         my $result;
         print "\nLoading page ".$url." ";
@@ -979,7 +984,8 @@ sub downloadFile
         return $result || ($response && $response->content);
 }
 
-use POSIX qw/strftime/;
+use POSIX qw/strftime setlocale/;
+use Encode::Locale;
 sub timeToStr
 {
     my ($date, $format) = @_;
@@ -987,7 +993,11 @@ sub timeToStr
     return "" if (! $date);
     my ($year, $month, $day, $sign, $prefix, $suffix) = GCPreProcess::splitDate($date);
     return $date if (! $month || ! $day);
+    setlocale(POSIX::LC_ALL,'fr_FR.utf8');
     $date = strftime($format, 0, 0, 0, $day,$month-1,$year-1900);
+    #$date = Encode::decode('iso-8859-1', $date);
+    $date = Encode::encode('UTF-8',$date);
+    #$date = Encode::decode('UTF-8',$date);
     return "".$prefix.$date.$suffix;
 }
 
@@ -1064,25 +1074,25 @@ sub gccmp
     return $string1 cmp $string2
         if ($nb1 == 0) || ($nb2 == 0);
 
-    my @test = split(/\|/,$test1);
+    my @test1 = split(/\|/,$test1);
     my @test2 = split(/\|/,$test2);
 
     # Compare each element in the strings
     my $result = 0;
-    for (my $pass = 0; $pass < scalar @test; $pass++)
+    for (my $pass = 0; $pass < scalar @test1; $pass++)
     {
         # Elements are the same, so keep searching
-        next if ($test[$pass] eq $test2[$pass]);
+        next if ($test1[$pass] eq $test2[$pass]);
         # If both elements are numbers, do a numerical compare
-        if (($test[$pass] =~ /-?\d+/)  && ($test2[$pass] =~ /-?\d+/))
+        if (($test1[$pass] =~ /-?\d+/)  && ($test2[$pass] =~ /-?\d+/))
         {
             # Number test
-            $result = $test[$pass] <=> $test2[$pass];
+            $result = $test1[$pass] <=> $test2[$pass];
         }
         else
         {
             # Test elements as strings
-            $result = lc($test[$pass]) cmp lc($test2[$pass]);
+            $result = lc($test1[$pass]) cmp lc($test2[$pass]);
         }
         last;
     }
