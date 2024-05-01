@@ -187,7 +187,7 @@ my $timeOutBetweenEnhancements = 50;
                 sub compare
                 {
                     return (
-                            GCUtils::gccmpe($a->{sortValue}, $b->{sortValue})
+                            GCUtils::gccmp($a->{sortValue}, $b->{sortValue})
                            );
                 }
                 if ($self->{currentOrder} == 1)
@@ -431,7 +431,7 @@ my $timeOutBetweenEnhancements = 50;
             foreach my $followingItem(@{$self->{itemsArray}})
             {
                 my $testSortValue = uc($followingItem->{sortValue});
-                my $cmp = GCUtils::gccmpe($testSortValue, $refSortValue);
+                my $cmp = GCUtils::gccmp($testSortValue, $refSortValue);
                 $itemsIdx++ if ! ($cmp > 0);
 
                 next if !$followingItem->{displayed};
@@ -444,7 +444,7 @@ my $timeOutBetweenEnhancements = 50;
             foreach my $followingItem(@{$self->{itemsArray}})
             {
                 my $testSortValue = uc($followingItem->{sortValue});
-                my $cmp = GCUtils::gccmpe($refSortValue, $testSortValue);
+                my $cmp = GCUtils::gccmp($refSortValue, $testSortValue);
                 $itemsIdx++ if ! ($cmp > 0);
                 next if !$followingItem->{displayed};
                 last if ($cmp > 0);
@@ -1575,11 +1575,11 @@ my $timeOutBetweenEnhancements = 50;
         # We sort it
         if ($self->{currentOrder} == 0)
         {
-            @tmpList = reverse sort {GCUtils::gccmpe($a, $b)} @tmpList;
+            @tmpList = reverse sort {GCUtils::gccmp($a, $b)} @tmpList;
         }
         else
         {
-            @tmpList = sort {GCUtils::gccmpe($a, $b)} @tmpList;
+            @tmpList = sort {GCUtils::gccmp($a, $b)} @tmpList;
         }
 
         # And now we find back its position
