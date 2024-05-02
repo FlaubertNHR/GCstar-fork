@@ -178,13 +178,14 @@ my $timeOutBetweenEnhancements = 50;
             }
             else
             {
-                sub compare
+                if ($self->{parent}->{model}->{fieldsInfo}->{$self->{sortField}}->{type} eq 'date')
                 {
-                    return (
-                            GCUtils::gccmp($a->{sortValue}, $b->{sortValue})
-                           );
+                    @{$self->{itemsArray}} = sort {GCUtils::gccmp(GCPreProcess::numericDate($a->{sortValue}), GCPreProcess::numericDate($b->{sortValue}))} @{$self->{itemsArray}};
                 }
-                @{$self->{itemsArray}} = sort compare @{$self->{itemsArray}};
+                else
+                {
+                    @{$self->{itemsArray}} = sort {GCUtils::gccmp($a->{sortValue}, $b->{sortValue})} @{$self->{itemsArray}};
+                }
                 @{$self->{itemsArray}} = reverse @{$self->{itemsArray}}
                     if ($self->{currentOrder} == 0);
             }
@@ -218,7 +219,7 @@ my $timeOutBetweenEnhancements = 50;
         my $newIdx = $self->getFirstVisibleIdx($current);
         #$self->{parent}->{items}->{currentItem} = $newIdx;
         my $conversionNeeded = 0;
-        $conversionNeeded = 1 if ! exists $self->{boxes}->[$current];
+        $conversionNeeded = 1 if (! defined $current) || (! exists $self->{boxes}->[$current]);
 
         if ($refresh)
         {
