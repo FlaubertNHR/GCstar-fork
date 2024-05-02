@@ -1291,7 +1291,8 @@ use Gtk3;
         my $colId;
         my $converter;
 
-        if ($hasChildren1 && $hasChildren1 == $hasChildren2)
+        #if ($hasChildren1 && $hasChildren1 == $hasChildren2)
+        if (defined $hasChildren1 && $hasChildren1 == $hasChildren2)
         {
             ($colId, $converter) = ($childModel->iter_parent($iter1))
                                  ? ($colId2, $converter2)
