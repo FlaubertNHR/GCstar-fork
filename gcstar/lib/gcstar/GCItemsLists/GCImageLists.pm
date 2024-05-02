@@ -163,12 +163,6 @@ my $timeOutBetweenEnhancements = 50;
         $self->SUPER::DESTROY;
     }
 
-    sub isUsingDate
-    {
-        my ($self) = @_;
-        return 0;
-    }
-
     sub setSortOrder
     {
         my ($self, $order) = @_;
@@ -190,14 +184,9 @@ my $timeOutBetweenEnhancements = 50;
                             GCUtils::gccmp($a->{sortValue}, $b->{sortValue})
                            );
                 }
-                if ($self->{currentOrder} == 1)
-                {
-                    @{$self->{itemsArray}} = sort compare @{$self->{itemsArray}};
-                }
-                else
-                {
-                    @{$self->{itemsArray}} = reverse sort compare @{$self->{itemsArray}};
-                }
+                @{$self->{itemsArray}} = sort compare @{$self->{itemsArray}};
+                @{$self->{itemsArray}} = reverse @{$self->{itemsArray}}
+                    if ($self->{currentOrder} == 0);
             }
         }
         $self->refresh if ! $self->{initializing};
@@ -345,11 +334,6 @@ my $timeOutBetweenEnhancements = 50;
     {
         my $self = shift;
 
-        # TODO : This will be different with many lists
-        #my $parent = $self->get_parent;
-        #$self->get_parent->remove($self)
-        #    if $parent;
-
         my @children = $self->get_children;
         foreach (@children)
         {
@@ -363,10 +347,6 @@ my $timeOutBetweenEnhancements = 50;
         }
         $self->{rowContainers} = [];
         $self->{enhanceInformation} = [];
-
-        # TODO : This will be different with many lists
-        #$self->{scroll}->add_with_viewport($self)
-        #    if $parent;
 
         $self->{initializing} = 1;
     }
@@ -1573,14 +1553,9 @@ my $timeOutBetweenEnhancements = 50;
         #TODO : check the missing push
         #push @tmpList, $group;
         # We sort it
-        if ($self->{currentOrder} == 0)
-        {
-            @tmpList = reverse sort {GCUtils::gccmp($a, $b)} @tmpList;
-        }
-        else
-        {
-            @tmpList = sort {GCUtils::gccmp($a, $b)} @tmpList;
-        }
+        @tmpList = sort {GCUtils::gccmp($a, $b)} @tmpList;
+        @tmpList = reverse @tmpList
+                if ($self->{currentOrder} == 0);
 
         # And now we find back its position
         $self->{orderedLists} = \@tmpList;
@@ -1708,7 +1683,7 @@ my $timeOutBetweenEnhancements = 50;
     sub showCurrent
     {
         my $self = shift;
-        # TODO:
+
         $self->{currentList}->showCurrent
             if $self->{currentList};
     }
@@ -1767,10 +1742,12 @@ my $timeOutBetweenEnhancements = 50;
             # We sort the list, using gccmp to handle sorting of numeric values and dates
             if ($self->{parent}->{model}->{fieldsInfo}->{$self->{collectionField}}->{type} eq 'date')
             {
+                $self->{isUsingDate} = 1;
                 @tmpList = sort {GCUtils::gccmp(GCPreProcess::numericDate($a), GCPreProcess::numericDate($b))} @{$self->{orderedLists}};
             }
             else
             {
+                $self->{isUsingDate} = 0;
                 @tmpList = sort {GCUtils::gccmp($a, $b)} @{$self->{orderedLists}};
             }
             @tmpList = reverse @tmpList
@@ -1801,6 +1778,13 @@ my $timeOutBetweenEnhancements = 50;
             $self->{currentOrder} = $self->{currentList}->{currentOrder};
         }
         $self->savePreferences($self->{preferences});
+    }
+
+    sub isUsingDate
+    {
+        my ($self) = @_;
+
+        return $self->{isUsingDate};
     }
 
     sub setFilter
@@ -1995,7 +1979,7 @@ my $timeOutBetweenEnhancements = 50;
     sub getCurrentItems
     {
         my $self = shift;
-        # TODO : This doesn't work if there are items selected in many lists
+
         return $self->{currentList}->getCurrentItems;
     }
 
