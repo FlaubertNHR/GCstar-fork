@@ -3,6 +3,7 @@ package GCPlugins::GCboardgames::GCtrictrac;
 ###################################################
 #
 #  Copyright 2005-2016 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -30,6 +31,28 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     package GCPlugins::GCboardgames::GCPlugintrictrac;
 
     use base qw(GCPlugins::GCboardgames::GCboardgamesPluginsBase);
+    use JSON qw( decode_json );
+
+    sub parse
+    {
+        my ($self, $html) = @_;
+
+        if ($self->{parsingList})
+        {
+            my $json = decode_json($html);
+
+            for my $item (@{$json->{gameEdition}})
+            {
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = "https://trictrac.net/jeu-de-societe/".$item->{slug};
+                $self->{itemsList}[$self->{itemIdx}]->{name} = $item->{title};
+            }
+        }
+        else
+        {
+            HTML::Parser::parse($self,$html);
+        }
+    }
 
     sub start
     {
@@ -42,41 +65,55 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             return;
         }
 
-        if ($self->{parsingList})
-        {
-            # Parse the search results here
-
-            # Check if we are currently parsing an item page, not a search results page (ie - exact match has taken us straight to the page)
-            # Do this by checking if there is a heading on the page
-            if (($tagname eq "font") && ($attr->{style} =~ /FONT-SIZE: 20px/))
-            {
-                # Stop parsing results, switch to item parsing
-                $self->{parsingEnded} = 1;
-                $self->{itemIdx} = 0;
-                $self->{itemsList}[0]->{url} = $self->{loadedUrl};
-            }
-            elsif (($tagname eq "div") && ($attr->{class} eq "item"))
-            {
-                $self->{isBoardgame} = 1;
-            }
-            elsif (($tagname eq "a") && ($attr->{class} eq "header") && ($self->{isBoardgame} eq 1))
-            {
-                # Add to search results
-                $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} =  $attr->{href}."/details";
-                $self->{itemsList}[$self->{itemIdx}]->{name} = $attr->{title};
-            }
-        }
-        else
-        {
             # Parse the items page here. Basically we do this by seaching for tags which match certain criteria, then preparing to grab
             # the text inside these tags
 
-            if (($tagname eq "img") && ($attr->{id} eq "img-game"))
+            if ($tagname eq "meta" && $attr->{itemprop})
             {
-                $self->{curInfo}->{name} = $attr->{alt};
-                $self->{curInfo}->{boxpic} = $attr->{'data-src'};
-                $self->{curInfo}->{boxpic} =~ s/https/http/g;
+                if ($attr->{itemprop} eq 'suggestedMinAge')
+                {
+                    $self->{curInfo}->{suggestedage} = $attr->{content};
+                }
+                elsif ($attr->{itemprop} eq 'minValue')
+                {
+                    $self->{curInfo}->{players} = $attr->{content};
+                }
+                elsif ($attr->{itemprop} eq 'minValue')
+                {
+                    $self->{curInfo}->{players} = $attr->{content};
+                }
+                elsif ($attr->{itemprop} eq 'ratingValue')
+                {
+                    $self->{curInfo}->{ratingpress} = $attr->{content};
+                }
+            }
+            elsif ($tagname eq "th")
+            {
+                $self->{isInfo} = 1;
+            }
+            elsif (($tagname eq "img") && ($attr->{itemprop} eq "image"))
+            {
+                $self->{curInfo}->{boxpic} = "https://trictrac.net".$attr->{src};
+            }
+            elsif ($tagname eq 'h1')
+            {
+                $self->{isTitle} = 1;
+            }
+            elsif ($tagname eq "div" && $attr->{title} && $attr->{title} eq 'Auteurs')
+            {
+                $self->{insideDesigner} = 1;
+            }
+            elsif ($tagname eq "div" && $attr->{title} && $attr->{title} eq 'Artistes')
+            {
+                $self->{insideIllustrator} = 1;
+            }
+            elsif ($tagname eq "div" && $attr->{title} && $attr->{title} eq 'Editeurs')
+            {
+                $self->{insidePublishers} = 1;
+            }
+            elsif ($tagname eq "summary")
+            {
+                $self->{insideDescription} = 2;
             }
             elsif (($tagname eq "i") && ($attr->{class} =~ m/ion-clipboard/))
             {
@@ -164,14 +201,18 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                 $self->{curInfo}->{$pictureName} = $attr->{src};
                 $self->{indexPicture}++;
             }
-        }
     }
 
     sub end
     {
         my ($self, $tagname) = @_;
         $self->{inside}->{$tagname}--;
-        if ($tagname eq "tr")
+        if ($tagname eq 'span')
+        {
+            $self->{insideDesigner} = 2 if $self->{insideDesigner};
+            $self->{insideIllustrator} = 2 if $self->{insideIllustrator};
+            $self->{insidePublishers} = 2 if $self->{insidePublishers};        }
+        elsif ($tagname eq "tr")
         {
             # Use regex to strip final , off end of line
             $self->{curInfo}->{designedby} =~ s/(, )$//;
@@ -212,10 +253,37 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             $origtext =~ s/\s+$//;
 
             return if ($origtext eq '');
+
+            if ($self->{isTitle} eq 1)
+            {
+                $self->{curInfo}->{name} = $origtext;
+                $self->{isTitle} = 0;
+            }
             # fetching information from page
-            if ($self->{insideReleased} eq 1)
+            elsif ($self->{insideDesigner} eq 2)
+            {
+                $self->{curInfo}->{designedby} = $origtext;
+                $self->{insideDesigner} = 0;
+            }
+            elsif ($self->{insideIllustrator} eq 2)
+            {
+                $self->{curInfo}->{illustratedby} = $origtext;
+                $self->{insideIllustrator} = 0;
+            }
+            elsif ($self->{insidePublishers} eq 2)
+            {
+                $self->{curInfo}->{publishedby} = $origtext;
+                $self->{insidePublishers} = 0;
+            }
+            elsif ($self->{insideReleased} eq 1)
             {
                 $self->{curInfo}->{released} = $origtext;
+            }
+            elsif ($self->{insidePlayingTime})
+            {
+                $origtext =~ s/ *min.*//;
+                $self->{curInfo}->{playingtime} = $origtext if $origtext ne "null";
+                $self->{insidePlayingTime} = 0
             }
             elsif (($self->{isInfo} eq 1 ) && !($origtext eq "et") && !($origtext eq ","))
             {
@@ -234,6 +302,10 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                elsif ($origtext =~ m/e de publication/)
                {
                   $self->{insideReleased} = 1;
+               }
+               elsif ($origtext =~ m/e de partie/)
+               {
+                      $self->{insidePlayingTime} = 1;
                }
             }
             elsif ($self->{isInfo2} eq 1)
@@ -328,34 +400,6 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     {
         my ($self, $html) = @_;
 
-        $self->{parsingEnded} = 0;
-        $self->{isBoardgame} = 0;
-        $self->{isDate} = 0;
-        $self->{isInfo} = 0;
-        $self->{isInfo2} = 0;
-        $self->{isCategory} = 0;
-        $self->{isRating} = 0;
-        $self->{insideDesigner} = 0;
-        $self->{insideIllustrator} = 0;
-        $self->{insidePublishers} = 0;
-        $self->{insideDescription} = 0;
-        $self->{insidePictures} = 0;
-        $self->{curName} = undef;
-        $self->{curUrl} = undef;
-        $self->{indexPicture} = 1;
-
-        $html =~ s/"&#34;/'"/g;
-        $html =~ s/&#34;"/"'/g;
-        $html =~ s|</a></b><br>|</a><br>|;
-
-        $html =~ s|\x{92}|'|gi;
-        $html =~ s|&#146;|'|gi;
-        $html =~ s|&#149;|*|gi;
-        $html =~ s|&#133;|...|gi;
-        $html =~ s|\x{85}|...|gi;
-        $html =~ s|\x{8C}|OE|gi;
-        $html =~ s|\x{9C}|oe|gi;
-
         return $html;
     }
 
@@ -364,6 +408,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         my ($self, $word) = @_;
 
         # Url returned below is the for the search page, where $word is replaced by the search
+        return "https://trictrac.net/api/search?queryString=".$word."&categories=game,gameEdition";
         return "https://www.trictrac.net/recherche?search=$word";
         return "https://www.trictrac.net/recherche?type=boardgames&page=1&limit=32&display=default&search=$word";
     }
@@ -398,7 +443,10 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         return 'FR';
     }
 
-
+    sub getDefaultPictureSuffix
+    {
+        return '.webp';
+    }
 }
 
 1;
