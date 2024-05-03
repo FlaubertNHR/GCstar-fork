@@ -69,7 +69,6 @@ use Gtk3;
     use GCItemsLists::GCTextLists;
     use GCItemsLists::GCImageLists;
 
-    #use GCGenres;  # TODO: check GCGenres usage (changeInfo, genresConversion)
     # Pragmas
     use filetest 'access';
 
@@ -1194,27 +1193,10 @@ use Gtk3;
         }
     }
 
-#    sub changeInfo
-#    {
-#        my ($self, $info) = @_;
-#
-#        my @genres = split /,/, $info->{type};
-#        my $newGenres = '';
-#
-#        foreach (@genres)
-#        {
-#            $newGenres .= $self->getDialog('GenresGroups')->{convertor}->convert($_).',';
-#        }
-#        $newGenres =~ s/.$//;
-#
-#       $info->{type} = $newGenres;
-#    }
-
     sub addItem
     {
         my ($self, $info, $newItem, $keepId, $defaultValues) = @_;
 
-        #$self->changeInfo($info);
         my $ignore = $self->{ignoreString};
 
         if ($newItem)
@@ -2561,14 +2543,6 @@ use Gtk3;
         # TODO only refresh filters when needed (see previous line)
         $self->refreshFilters;
     }
-
-#    sub genresConversion
-#    {
-#        my ($self, $self2) = @_;
-#        $self = $self2 if $self2;
-#
-#        $self->getDialog('GenresGroups')->show;
-#    }
 
     sub queryReplace
     {

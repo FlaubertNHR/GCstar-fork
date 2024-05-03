@@ -258,8 +258,8 @@ BEGIN {
         my $aaImage = GD::Image->new($options{width},  $options{height}, 1);
         $aaImage->copyResampled($gd, 0, 0, 0, 0, $options{width}, $options{height}, $scaledWidth, $scaledHeight);
 
-        #GTK : replace GC by Cairo
-        #TODO : avoid creating a temporary file
+        # GTK : replace GD by Cairo
+        # TODO : avoid creating a temporary file
         my $fileName = File::Spec->tmpdir()."/GCstar_statistics_image.png";
         open (TEST,">$fileName") || die;
         binmode TEST;
