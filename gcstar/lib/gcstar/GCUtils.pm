@@ -436,7 +436,6 @@ sub ageContentRating
         my ($date, $reverse) = @_;
 
         my ($year, $month, $day, $sign, $prefix, $suffix) = splitDate($date,$reverse);
-        #($year, $day) = ($day, $year) if ($reverse);
         return "" if ($year eq "" && $month eq "" && $day eq "");
         $month = 1 if ! $month;
         $day = 1 if ! $day;
@@ -568,12 +567,6 @@ sub ageContentRating
         my $nDate = $sign*$year*12*31 + ($month - 1)*31 + $day;
 
         return $nDate;
-    }
-
-    sub restoreDate
-    {
-        (my $date = shift) =~ s|([0-9]+)/([0-9]+)/([0-9]+)|$3/$2/$1|;
-        return $date;
     }
 
     sub extractYear

@@ -405,7 +405,7 @@ use Gtk3;
                     $title =~ s/\.\.\.//g;
                     my $dialog = new GCDateSelectionDialog($self->{parent});
 
-                    $dialog->date(GCPreProcess::restoreDate($self->{dateValues}->{$field}))
+                    $dialog->date(GCPreProcess::reverseDate($self->{dateValues}->{$field}))
                         if $self->{dateValues} != undef;
                     if ($dialog->show)
                     {

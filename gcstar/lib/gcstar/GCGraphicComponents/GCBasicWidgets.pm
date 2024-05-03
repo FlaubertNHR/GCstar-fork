@@ -1023,7 +1023,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->pack_start($self->{button}, 0, 0, 0);
 
         $self->{format} = $format;
-        #$self->{format} = '%d %B %Y';
         return $self;
     }
 
@@ -1081,7 +1080,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $text) = @_;
         $text = '' if (! $text);
-        $text = GCPreProcess::restoreDate($text) if $self->{reverseDate};
+        $text = GCPreProcess::reverseDate($text) if $self->{reverseDate};
         if ($text eq 'current')
         {
             $text = $self->getCurrentDate;
