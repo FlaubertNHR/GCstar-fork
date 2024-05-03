@@ -900,9 +900,9 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         }
         elsif ($type eq 'date')
         {
-            $self->{from} = new GCDate($parent->{window}, $lang, 0,
+            $self->{from} = new GCDate($parent->{window}, $lang,
                                           $parent->{options}->dateFormat);
-            $self->{to} = new GCDate($parent->{window}, $lang, 0,
+            $self->{to} = new GCDate($parent->{window}, $lang,
                                         $parent->{options}->dateFormat);
         }
         else
@@ -1003,7 +1003,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
     sub new
     {
-        my ($proto, $parent, $lang, $reverseDate, $format) = @_;
+        my ($proto, $parent, $lang, $format) = @_;
         $format ||= '%d/%m/%Y';
         my $class = ref($proto) || $proto;
 
@@ -1012,7 +1012,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         $self->{parent} = $parent;
         $self->getMainParent;
-        $self->{reverseDate} = $reverseDate;
         $self->{entry} = Gtk3::Entry->new; #_with_max_length(10);
         $self->{entry}->set_width_chars(12);
         $self->{button} = new Gtk3::Button($lang->{PanelDateSelect});
@@ -1072,7 +1071,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my $self = shift;
         my $value = $self->getRawValue;
-        return GCPreProcess::reverseDate($value) if $self->{reverseDate};
         return $value;
     }
 
@@ -1080,7 +1078,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $text) = @_;
         $text = '' if (! $text);
-        $text = GCPreProcess::reverseDate($text) if $self->{reverseDate};
         if ($text eq 'current')
         {
             $text = $self->getCurrentDate;
@@ -1747,7 +1744,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             {
                 if($types && $types->[$i] eq 'date')
                 {
-                    $self->{entries}->[$i] = GCDate->new($parent, $parent->{lang}, 0,$parent->{options}->dateFormat);
+                    $self->{entries}->[$i] = GCDate->new($parent, $parent->{lang}, $parent->{options}->dateFormat);
                     $self->{entries}->[$i]->{entry}->signal_connect('activate' => sub {
                         $self->addValues;
                         $self->{entries}->[0]->grab_focus;

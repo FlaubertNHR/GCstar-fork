@@ -126,7 +126,7 @@ sub createWidget
         }
         else
         {
-            $widget = new GCDate($parent->{window}, $parent->{lang}, 0,
+            $widget = new GCDate($parent->{window}, $parent->{lang},
                                  $parent->{options}->dateFormat);
         }
     }

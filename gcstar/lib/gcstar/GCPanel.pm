@@ -1485,7 +1485,7 @@ use strict;
         }
         elsif ($info->{type} eq 'date')
         {
-            $widget = new GCDate($self, $self->{lang}, 0,
+            $widget = new GCDate($self, $self->{lang},
                                  $self->{parent}->{options}->dateFormat);
             push @{$self->{dateFields}}, $widget;
         }
