@@ -22,7 +22,8 @@
        - Extend Amazon plugins BR and QC to games and gadgets
 
    * Plugins evolutions
-       - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API)
+       - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API), 
+         TricTrac (JSON API)
        - JeuxVideo.com now requires the use of a cookies.txt file
        - Multi-discs support on MusicBrainz
        - Keyword search on format for MusicBrainz (format:12"Vinyl Eliminator for example)
