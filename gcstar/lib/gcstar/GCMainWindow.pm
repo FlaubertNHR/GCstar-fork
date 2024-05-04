@@ -3,6 +3,7 @@ package GCMainWindow;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -87,12 +88,14 @@ use Gtk3;
     sub showMe
     {
         my $self = shift;
+
         $self->present;
     }
 
     sub beforeDestroy
     {
         my $self = shift;
+
         $self->leave;
         return 1;
     }
@@ -143,6 +146,7 @@ use Gtk3;
     sub deleteCurrentItem
     {
         my $self = shift;
+
         my $response = 'yes';
         my $confirm = 0;
 
@@ -192,13 +196,10 @@ use Gtk3;
 
     sub newItem
     {
-
         my ($self, $self2, $noDisplay) = @_;
+
         $self = $self2 if $self2;
 
-        #$self->{options}->lockPanel(0);
-        # Uncomment to memorize
-        #$self->{panel}->changeState($self->{panel}, 0);
         $self->{menubar}->setCollectionLock(0);
 
         my $info = $self->{model}->getDefaultValues;
@@ -217,8 +218,8 @@ use Gtk3;
 
     sub duplicateItem
     {
-
         my ($self, $self2) = @_;
+
         $self = $self2 if $self2;
 
         my @added;
@@ -689,6 +690,7 @@ use Gtk3;
     sub searchOneItemInfoWithPlugin
     {
         my ($self, $query, $whenMultiple, $plugin, $searchField, $queries) = @_;
+
         # Search for information on websites thanks to plugins
         # Return $info
 
@@ -1069,6 +1071,7 @@ use Gtk3;
     sub checkDefaultImage
     {
         my $self = shift;
+
         my $previous = $self->{defaultImage};
         my $specific = $self->{items}->getInformation->{defaultImage};
         if ($specific && (-f localName($specific)))
@@ -1170,6 +1173,7 @@ use Gtk3;
     sub isManagedPicture
     {
         my ($self, $pic) = @_;
+
         my $file = GCUtils::getDisplayedImage($pic, '', $self->{options}->file);
         my $imagePrefix = $self->{imagePrefix};
         my $imageDir = $self->getImagesDir;
@@ -1187,6 +1191,7 @@ use Gtk3;
     sub checkPictureToBeRemoved
     {
         my ($self, $pic) = @_;
+
         if (my $file = $self->isManagedPicture($pic))
         {
             $self->{items}->markToBeRemoved($file);
@@ -1352,12 +1357,12 @@ use Gtk3;
         {
             return $result[0]->[0];
         }
-        #return $self->transformPicturePath($picture);
     }
 
     sub transformPicturePath
     {
         my ($self, $path, $file) = @_;
+
         return '' if !$path;
         $file ||= $self->{options}->file;
         $path = GCUtils::getDisplayedImage($path, $path, $file);
@@ -1387,7 +1392,6 @@ use Gtk3;
     {
         my $self = shift;
 
-        #my $dialog = $self->getDialog('BookmarksEdit');
         my $dialog = new GCBookmarksEditDialog($self);
 
         $dialog->setBookmarksFolders($self->{bookmarksLoader}->{bookmarks});
@@ -1432,8 +1436,6 @@ use Gtk3;
     {
         my ($self, $filename) = @_;
 
-        #$filename = decode('utf-8',$filename);
-        #$filename = localName($filename);
         return if !$self->checkAndSave;
         if (! -r localName($filename))
         {
@@ -1530,6 +1532,7 @@ use Gtk3;
     sub openList
     {
         my $self = shift;
+
         my $fileDialog = new GCFileChooserDialog($self->{lang}->{OpenList}, $self, 'open', 1);
         $fileDialog->set_pattern_filter([$self->{lang}->{FileGCstarFiles}, '*.gcs']);
 
@@ -1550,6 +1553,7 @@ use Gtk3;
     sub newList
     {
         my ($self, $modelName, $modelAlreadySet, $saveAlreadyDone) = @_;
+
         return if !$saveAlreadyDone && !$self->checkAndSave;
 
         if (!$modelAlreadySet)
@@ -1600,6 +1604,7 @@ use Gtk3;
     sub saveAs
     {
         my $self = shift;
+
         my $fileDialog = new GCFileChooserDialog($self->{lang}->{SaveList}, $self, 'save', 1, 1);
         $fileDialog->set_pattern_filter([$self->{lang}->{FileGCstarFiles}, '*.gcs']);
         $fileDialog->set_filename($self->{options}->file);
@@ -1654,6 +1659,7 @@ use Gtk3;
     sub checkAndSave
     {
         my $self = shift;
+
         # Return value 1 means everything is OK.
         # 0 means the user clicked cancel for save confirmation and then
         # the process should be stopped.
@@ -1706,9 +1712,9 @@ use Gtk3;
     sub saveList
     {
         my ($self, $self2) = @_;
+
         $self = $self2 if $self2;
         my $response = 'yes';
-        #$self->{itemsView}->{filter}->refilter;
         if ($self->{options}->file)
         {
             my ($success, $error) = $self->{items}->save($self);
@@ -1760,6 +1766,7 @@ use Gtk3;
     sub removeSearch
     {
         my ($self, $noRefresh) = @_;
+
         $self->setFilter('', '', $noRefresh);
         # Clear search mode
         $self->{filterSearch}->setMode;
@@ -1789,6 +1796,7 @@ use Gtk3;
     sub advancedSearch
     {
         my $self = shift;
+
         my $dialog = $self->getDialog('AdvancedSearch');
         $dialog->initSearch($self->{filterSearch}->getCurrentSearch);
         $dialog->show;
@@ -1803,6 +1811,7 @@ use Gtk3;
     sub addUserFilter
     {
         my ($self, $filter) = @_;
+
         $self->{model}->addUserFilter($filter);
         $self->{menubar}->createUserFilters($self->{model});
         $self->{toolbar}->createUserFilters($self->{model});
@@ -1811,6 +1820,7 @@ use Gtk3;
     sub saveCurrentSearch
     {
         my $self = shift;
+
         my $dialog = $self->getDialog('AdvancedSearch');
         $dialog->initSearch($self->{filterSearch}->getCurrentSearch);
         $dialog->saveSearch;
@@ -1820,6 +1830,7 @@ use Gtk3;
     sub editSavedSearches
     {
         my $self = shift;
+
         my $dialog = $self->getDialog('UserFilters');
         $self->{model}->saveUserFilters;
         $dialog->setModel($self->{model});
@@ -1836,6 +1847,7 @@ use Gtk3;
     sub showBorrowed
     {
         my $self = shift;
+
         $self->{items}->updateSelectedItemInfoFromPanel;
         $self->getDialog('Borrowed')->setList($self->{items}, $self->{model});
         $self->getDialog('Borrowed')->show;
@@ -1844,6 +1856,7 @@ use Gtk3;
     sub export
     {
         my ($self, $exporter) = @_;
+
         $self->getDialog('Export')->setModule($exporter);
         $self->getDialog('Export')->show;
     }
@@ -1851,6 +1864,7 @@ use Gtk3;
     sub import
     {
         my ($self, $importer) = @_;
+
         $self->getDialog('Import')->setModule($importer);
         $self->getDialog('Import')->show;
     }
@@ -1880,7 +1894,6 @@ use Gtk3;
                 $options{file} = $file;
                 $options{lang} = $self->{lang};
                 $importer->process(\%options);
-                #$self->restoreCursor;
                 return 1;
             }
         }
@@ -1921,6 +1934,7 @@ use Gtk3;
     sub checkImagesDirectory
     {
         my ($self, $withDialog) = @_;
+
         my $error = 0;
         my $imagesDir = $self->getImagesDir;
         if ( ! -e localName($imagesDir))
@@ -1987,6 +2001,7 @@ use Gtk3;
     sub refreshTitle
     {
         my $self = shift;
+
         my $name = '';
         if ($self->{options}->file)
         {
@@ -2025,7 +2040,6 @@ use Gtk3;
                 $self->{items}->setNewImagesDirectory($newImages, $prevImages, 0);
             }
             $self->checkSpellChecking;
-            #$self->moveImages($prevImages, $self->{items}->getInformation->{images});
             $self->markAsUpdated;
         }
     }
@@ -2033,6 +2047,7 @@ use Gtk3;
     sub markAsUpdated
     {
         my $self = shift;
+
         $self->{saveIsNeeded} = 1;
         $self->set_title('*'.$self->{windowTitle});
         $self->{menubar}->setSaveActive(1);
@@ -2042,6 +2057,7 @@ use Gtk3;
     sub removeUpdatedMark
     {
         my $self = shift;
+
         $self->{saveIsNeeded} = 0;
         $self->set_title($self->{windowTitle});
         $self->{menubar}->setSaveActive(0);
@@ -2061,12 +2077,14 @@ use Gtk3;
     sub refreshFilters
     {
         my $self = shift;
+
         $self->{menubar}->refreshFilters;
     }
 
     sub setWaitCursor
     {
         my ($self, $message) = @_;
+
         $self->setStatus($message);
         $self->get_window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
         GCUtils::updateUI;
@@ -2074,6 +2092,7 @@ use Gtk3;
     sub restoreCursor
     {
         my $self = shift;
+
         $self->restoreStatus;
         $self->get_window->set_cursor(Gtk3::Gdk::Cursor->new('left_ptr'));
         GCUtils::updateUI;
@@ -2082,6 +2101,7 @@ use Gtk3;
     sub setFilter
     {
         my ($self, $filter, $parameter, $noRefresh) = @_;
+
         $self->{filterSearch}->setFilter($filter, $parameter,
                                          $self->{model}->getFilterType($filter),
                                          $self->{model});
@@ -2091,6 +2111,7 @@ use Gtk3;
     sub setQuickSearch
     {
         my ($self, $field, $value) = @_;
+
         my $isNumeric = ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'number');
         $self->{filterSearch}->clear;
         $self->{filterSearch}->setFilter($field, $value,
@@ -2102,6 +2123,7 @@ use Gtk3;
     sub setSearch
     {
         my ($self, $info) = @_;
+
         $self->{filterSearch}->clear;
         $self->{filterSearch}->setFilter($_,
                                          $info->{$_},
@@ -2128,17 +2150,12 @@ use Gtk3;
                                              1);
         }
         $self->filter(1);
-        #$self->{filterSearch}->removeTemporaryFilters;
-
-        # What's the point of this line? It clears the filter mode so all filters return to "and" types
-        # resulting in filtered exports giving unexpected results.
-        # Removed 28/10/2009 by zombiepig, but I'm not sure if there'll be unexpected side effects
-        # $self->{filterSearch}->setMode;
     }
 
     sub checkPanelVisibility
     {
         my $self = shift;
+
         if ($self->{itemsView}->getNbItems)
         {
             $self->{panel}->show;
@@ -2152,6 +2169,7 @@ use Gtk3;
     sub filter
     {
         my ($self, $refresh, $splash) = @_;
+
         $self->{filterSearch}->setModel($self->{model});
         my $current = $self->{itemsView}->setFilter($self->{filterSearch},
                                                     $self->{items}->getItemsListFiltered,
@@ -2168,6 +2186,7 @@ use Gtk3;
     sub reloadDone
     {
         my ($self, $noFilter, $splash) = @_;
+
         my $reloadOnDone = $self->{initializing};
         my $needFilter = ! ($reloadOnDone || $noFilter);
         if ($self->{itemsView})
@@ -2233,6 +2252,7 @@ use Gtk3;
     sub options
     {
         my ($self, $self2,$tabToShow) = @_;
+
         $self = $self2 if $self2;
         my $transform = $self->{options}->transform;
         my $articles = $self->{options}->articles;
@@ -2300,12 +2320,12 @@ use Gtk3;
 
         $self->checkPlugin;
         $self->checkView;
-        #$self->checkToolbarOptions
     }
 
     sub displayOptions
     {
         my ($self, $self2) = @_;
+
         $self = $self2 if $self2;
 
         my $dialog = $self->getDialog('DisplayOptions');
@@ -2317,12 +2337,12 @@ use Gtk3;
             $self->markAsUpdated
                 if $self->{model}->isInline;
         }
-
     }
 
     sub toolbarOptions
     {
         my ($self, $self2) = @_;
+
         $self = $self2 if $self2;
 
         my $dialog = $self->getDialog('ToolbarOptions');
@@ -2341,6 +2361,7 @@ use Gtk3;
     sub getUserModelsDirError
     {
         my $self = shift;
+
         return $self->{lang}->{ErrorModelUserDir}
               .$self->{modelsFactory}->{persoDirectory};
     }
@@ -2348,6 +2369,7 @@ use Gtk3;
     sub setCurrentModel
     {
         my ($self, $model) = @_;
+
         $model = 'GCfilms' if ! $model;
         $self->savePreferences;
         $self->{model}->save if $self->{model} && (ref($self->{model}) ne 'HASH');
@@ -2370,6 +2392,7 @@ use Gtk3;
     sub preloadModel
     {
         my ($self, $model) = @_;
+
         # Preload the model into the factory cache
         $self->{modelsFactory}->getModel($model);
     }
@@ -2377,6 +2400,7 @@ use Gtk3;
     sub setCurrentModelFromInline
     {
         my ($self, $container) = @_;
+
         my $model = GCModelLoader->newFromInline($self, $container);
         $self->setCurrentModel($model);
     }
@@ -2384,6 +2408,7 @@ use Gtk3;
     sub addFieldsToDefaultModel
     {
         my ($self, $inlineModel) = @_;
+
         my $model = GCModelLoader->newFromInline($self, {inlineModel => $inlineModel, defaultModifier => 1});
         $self->{model}->addFields($model);
         $self->notifyModelChange;
@@ -2392,7 +2417,8 @@ use Gtk3;
     sub setGrouping
     {
         my ($self, $field) = @_;
-        # Automatically switch to detailed list if the current one is text list
+
+        # Automatically switch to detailed list if the current one is text list
         $self->{options}->view(2)
             if $self->{options}->view == 0;
         $self->{model}->{preferences}->groupBy($field);
@@ -2402,6 +2428,7 @@ use Gtk3;
     sub setLock
     {
         my ($self, $value) = @_;
+
         $self->{items}->setLock($value);
         $self->{panel}->changeState($self->{panel}, $value);
         $self->markAsUpdated;
@@ -2478,6 +2505,7 @@ use Gtk3;
     sub editModel
     {
         my $self = shift;
+
         my $dialog = $self->getDialog('ModelsSettings');
         my $isPersonal = $self->{model}->isPersonal;
         $dialog->setPersonalMode($isPersonal);
@@ -2526,7 +2554,6 @@ use Gtk3;
             {
                 $self->{model}->updateAddedFields($dialog->{fields}, $dialog->getGroups);
             }
-            #$self->notifyModelChange;
             $self->{items}->initModel($self->{model}, 1);
             $self->reloadList;
         }
@@ -2535,6 +2562,7 @@ use Gtk3;
     sub borrowers
     {
         my ($self, $self2) = @_;
+
         $self = $self2 if $self2;
 
         $self->getDialog('Borrowers')->show;
@@ -2547,6 +2575,7 @@ use Gtk3;
     sub queryReplace
     {
         my ($self, $self2) = @_;
+
         $self = $self2 if $self2;
 
         if ($self->getDialog('QueryReplace')->show)
@@ -2569,30 +2598,31 @@ use Gtk3;
     sub stats
     {
         my $self = shift;
+
         my $dialog = $self->getDialog('Stats');
         (my $title = $self->{windowTitle}) =~ s/ - GCstar$//;
         $dialog->setData($self->{model}, $self->{items}->getItemsListFiltered($self->{filterSearch}->getCurrentSearch), $title);
         $dialog->show;
-        #my $dialog = new GCStatsDialog($self);
-        #$dialog->setData($self->{model}, $self->{items}->getItemsListFiltered);
-        #$dialog->show;
     }
 
     sub showDependencies
     {
         my $self = shift;
+
         $self->getDialog('Dependencies')->show;
     }
 
     sub showAllPlugins
     {
         my $self = shift;
+
         $self->getDialog('AllPlugins')->show;
     }
 
     sub help
     {
         my ($self, $self2) = @_;
+
         $self = $self2 if $self2;
         my $lang = ($self->{options}->lang eq 'FR') ? 'fr' : 'en';
         $self->launch('https://gcstar.gitlab.io/gcstar_docs/'.$lang, 'url');
@@ -2601,6 +2631,7 @@ use Gtk3;
     sub reportBug
     {
         my ($self, $self2, $subject, $message) = @_;
+
         $self = $self2 if $self2;
 
         my %topicIds = (
@@ -2622,6 +2653,7 @@ use Gtk3;
     sub playItem
     {
         my $self = shift;
+
         my $field = $self->{model}->{commonFields}->{play};
         my $format = $self->{model}->{fieldsInfo}->{$field}->{format};
         $self->launch($self->{panel}->$field, $format);
@@ -2770,8 +2802,6 @@ use Gtk3;
         my ($self, $file, $panel) = @_;
 
         my $infoExtractor = $self->{model}->getExtracter($self, $file, $panel, $self->{model});
-        #$self->getDialog('Extract')->setInfo($infoExtractor->getInfo, $panel);
-        #$self->getDialog('Extract')->show;
         my $dialog = new GCExtractDialog($self, $self->{model}, $infoExtractor);
         $dialog->setInfo($infoExtractor, $panel);
         $dialog->show;
@@ -2780,12 +2810,14 @@ use Gtk3;
     sub setStatus
     {
         my ($self, $status) = @_;
+
         $self->{status}->push(1, $status) if ($self->{status});
     }
 
     sub restoreStatus
     {
         my $self = shift;
+
         $self->{status}->pop(1);
     }
 
@@ -2802,6 +2834,7 @@ use Gtk3;
     sub updateSelectedItemInfoFromGivenPanelAndSelect
     {
         my ($self, $panel, $idx) = @_;
+
         $self->{items}->updateSelectedItemInfoFromGivenPanel($panel);
         $self->{items}->displayInPanel($self->{panel}, $idx);
         #Init combo boxes
@@ -2906,6 +2939,7 @@ use Gtk3;
     sub randomItem
     {
         my ($self) = @_;
+
         my @tmpArray = undef;
         $self->{items}->updateSelectedItemInfoFromPanel;
 
@@ -2925,7 +2959,6 @@ use Gtk3;
 
         foreach (@{$self->{items}->getItemsListFiltered})
         {
-            #if (!$_->{seen})
             if ($filterSearch->test($_))
             {
                 $_->{realId} = $realId;
@@ -2962,7 +2995,7 @@ use Gtk3;
         }
         else
         {
-           $message = $self->{lang}->{RandomError};
+            $message = $self->{lang}->{RandomError};
         }
 
         if ($message)
@@ -2987,6 +3020,7 @@ use Gtk3;
     sub setSensitive
     {
         my ($self, $sensitive) = @_;
+
         $self->{menubar}->set_sensitive($sensitive);
         $self->{toolbar}->set_sensitive($sensitive);
         $self->{pane}->set_sensitive($sensitive);
@@ -2995,6 +3029,7 @@ use Gtk3;
     sub initProgress
     {
         my ($self, $label) = @_;
+
         if ($label)
         {
             $self->setStatus($label);
@@ -3008,6 +3043,7 @@ use Gtk3;
     sub endProgress
     {
         my $self = shift;
+
         $self->setProgress(1.0);
         if ($self->{restoreNeeded})
         {
@@ -3025,6 +3061,7 @@ use Gtk3;
     sub setProgress
     {
         my ($self, $current) = @_;
+
         $self->{progress}->set_fraction($current);
         GCUtils::updateUI;
     }
@@ -3032,6 +3069,7 @@ use Gtk3;
     sub setItemsTotal
     {
         my ($self, $total) = @_;
+
         $self->{step} = GCUtils::round($total / 7);
         $self->{step} = 1 if $self->{step} < 1;
         $self->{total} = $total;
@@ -3040,26 +3078,25 @@ use Gtk3;
     sub setProgressForItemsLoad
     {
         my ($self, $current) = @_;
+
         return if ! $self->{openingFile};
         return if ($current % $self->{step});
         if ($self->{total})
         {
             my $value = ($current / $self->{total}) / 2;
             $value = 0.5 if $value > 0.5;
-            #$self->{progress}->set_fraction($value);
             $self->setProgress($value);
         }
         else
         {
-            #$self->{progress}->set_fraction(0.3);
             $self->setProgress(0.3);
         }
-        GCUtils::updateUI;
     }
 
     sub setProgressForItemsDisplay
     {
         my ($self, $current) = @_;
+
         return if ($current % $self->{step});
         if ($self->{total})
         {
@@ -3067,14 +3104,11 @@ use Gtk3;
             $value = ($value / 2) + 0.5 if $self->{openingFile};
             $value = 0.75 if $value > 0.75;
             $self->setProgress($value);
-            #$self->{progress}->set_fraction($value);
         }
         else
         {
             $self->setProgress(0.5);
-            #$self->{progress}->set_fraction(0.5);
         }
-        GCUtils::updateUI;
     }
 
     sub setProgressForItemsSort
@@ -3087,14 +3121,11 @@ use Gtk3;
             $value = (($value - 0.5) / 2) + 0.75 if $self->{openingFile};
             $value = 1.0 if $value > 1;
             $self->setProgress($value);
-            $self->{progress}->set_fraction($value);
         }
         else
         {
             $self->setProgress(0.7);
-            $self->{progress}->set_fraction(0.7);
         }
-        GCUtils::updateUI;
     }
 
     sub blockListUpdates
@@ -3107,6 +3138,7 @@ use Gtk3;
     sub reloadList
     {
         my $self = shift;
+
         $self->{items}->reloadList($self, 1);
         $self->endProgress;
     }
@@ -3141,7 +3173,7 @@ use Gtk3;
         $self->{itemsView}->{initializing} = 1;
 
         $GCPreProcess::dateFormat = $self->{options}->dateFormat; # for sorting items list by date
-        
+
         $self->{listOptionsPanel}->setView($view);
 
         $self->setExpandCollapseInContext($self->{itemsView}->couldExpandAll);
@@ -3183,6 +3215,7 @@ use Gtk3;
     sub checkToolbarOptions
     {
         my $self = shift;
+
         $self->{toolbar}->{blocked} = 1;
         # Text list doesn't support grouping
         if ($self->{options}->view == 0)
@@ -3317,7 +3350,6 @@ use Gtk3;
         });
 
         $self->{context}->show_all;
-
     }
 
     sub setExpandCollapseInContext
@@ -3346,6 +3378,7 @@ use Gtk3;
     sub showCurrent
     {
         my $self = shift;
+
         $self->{itemsView}->showCurrent;
         return 0;
     }
@@ -3353,6 +3386,7 @@ use Gtk3;
     sub viewAllItems
     {
         my ($self, $self2) = @_;
+
         $self = $self2 if $self2;
 
         $self->{menubar}->selectAll;
@@ -3523,8 +3557,6 @@ use Gtk3;
         GCUtils::Stock_add($baseStock);
 
         $baseStock->{stock_id} = 'gtk-help';
-        #$baseStock->{keyval} = 'F1';
-        #$baseStock->{modifier} = [];
         $baseStock->{label} = $self->{lang}->{MenuHelpContent};
         GCUtils::Stock_add($baseStock);
 
@@ -3567,7 +3599,6 @@ use Gtk3;
         my $settings = Gtk3::Settings::get_default();
         $settings->set_long_property("gtk-menu-images", 1, "GCstar:init");
 
-        # GTK3 : use CSS instead of Rc files
         if ($self->{style}->{rcFile} && -r GCUtils::localName($self->{style}->{rcFile}))
         {
             my $cssProvider = Gtk3::CssProvider->new();
@@ -3724,7 +3755,6 @@ use Gtk3;
                 else
                 {
                     my $fileName = $self->{options}->file;
-                    #$self->newList;
                     foreach (@files)
                     {
                         if (!$self->importWithDetect($_))
@@ -3743,7 +3773,6 @@ use Gtk3;
                             last;
                         }
                     }
-                    #$self->{items}->setStatus;
                     $self->setNbItems;
                 }
             }
@@ -3803,6 +3832,7 @@ use Gtk3;
     sub setPanel
     {
         my $self = shift;
+
         my $panelInfo;
         if (! $self->{model}->{preferences}->exists('layout') || (! $self->{model}->{preferences}->layout))
         {
@@ -3832,7 +3862,7 @@ use Gtk3;
         # $modelUpdated means the model is the same, but some fields were added/removed
         my ($self, $modelChanged, $modelUpdated) = @_;
 
-        #Save previous histories
+        # Save previous histories
         my %savedHistories;
         if ($self->{panel})
         {
@@ -3866,7 +3896,7 @@ use Gtk3;
 
         if (%savedHistories)
         {
-            #Restore histories
+            # Restore histories
             foreach(@{$self->{model}->{fieldsHistory}})
             {
                 $self->{panel}->{$_}->setValues($savedHistories{$_});
@@ -3881,7 +3911,7 @@ use Gtk3;
     {
         my $self = shift;
 
-        #Remove previous if exists
+        # Remove previous if exists
         if ($self->{toolbar} && $self->{mainHbox} && $self->{mainVbox})
         {
             $self->{mainHbox}->remove($self->{toolbar})
@@ -3953,18 +3983,21 @@ use Gtk3;
     sub checkCookieJar
     {
         my $self= shift;
+
         $self->{plugin}->setCookieJar($self->{options}->cookieJar) if ($self->{plugin});
     }
 
     sub checkCacheWeb
     {
         my $self= shift;
+
         $self->{plugin}->setCacheWeb($self->{options}->cacheWeb) if ($self->{plugin});
     }
 
     sub checkPlugin
     {
         my $self = shift;
+
         $self->{plugin} = undef;
         $self->{plugin} = $self->{model}->getPlugin($self->{model}->{preferences}->plugin);
 
@@ -3977,13 +4010,13 @@ use Gtk3;
     {
         my $self = shift;
 
-        #my @borrowers = split m/\|/, $self->{options}->borrowers;
         $self->{panel}->setBorrowers;
     }
 
     sub checkView
     {
         my $self = shift;
+
         if ($self->{options}->tearoffMenus)
         {
             $self->{context}->{menuDisplayType}->set_active($self->{options}->view + 1);
@@ -4013,7 +4046,6 @@ use Gtk3;
         $tmpExpr =~ s/\|$//;
 
         $self->{articles} = \@array;
-        #$self->{articlesRegexp} = $tmpExpr;
         $self->{articlesRegexp} = qr/^($tmpExpr)(\s+|')(.*)/i;
         $self->reloadList if ! $self->{initializing};
     }
@@ -4031,6 +4063,7 @@ use Gtk3;
     sub checkSpellChecking
     {
         my $self = shift;
+
         my $lang;
         if ($self->{items})
         {
@@ -4045,6 +4078,7 @@ use Gtk3;
     {
         my $self = shift;
         my $splash = shift;
+
         $self->{items}->setOptions($self->{options});
 
         return if (! -r localName($self->{options}->file));
@@ -4061,7 +4095,7 @@ use Gtk3;
             $self->checkPanelContent;
             $self->checkBorrowers;
             # TODO : test if spelling can be used
-            # $self->checkSpellChecking;
+            #$self->checkSpellChecking;
         }
         else
         {
@@ -4203,7 +4237,6 @@ use Gtk3;
         $window->hide;
 
         return $code;
-
     }
 }
 
