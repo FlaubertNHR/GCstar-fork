@@ -259,12 +259,6 @@ BEGIN {
         $aaImage->copyResampled($gd, 0, 0, 0, 0, $options{width}, $options{height}, $scaledWidth, $scaledHeight);
 
         # GTK : replace GD by Cairo
-        # TODO : avoid creating a temporary file
-        my $fileName = File::Spec->tmpdir()."/GCstar_statistics_image.png";
-        open (TEST,">$fileName") || die;
-        binmode TEST;
-        print TEST $aaImage->png;
-        close TEST;
         return $aaImage->png;
     }
 }
@@ -455,7 +449,6 @@ BEGIN {
             @valuesList = map {$self->{parent}->transformValue($_->{$sortField}, $sortField, 1)} @{$self->{data}};
         }
         $self->{generator}->setData(\@valuesList, $sortByNumber, $type, $useNumber);
-        #$self->{generator}->setData($self->{data}, $sortField);
         my $png = $self->{generator}->generate(type         => $graphType,
                                                showValues   => $showValues,
                                                accumulate   => $accumulate,
@@ -476,12 +469,23 @@ BEGIN {
                 });
             return;
         }
-        #GTK my $loader = Gtk3::Gdk::PixbufLoader->new_with_type('png');
-        #GTK $loader->write($png);
-        #GTK $loader->close;
-        #GTK $self->{pixbuf} = $loader->get_pixbuf;
-        my $fileName = File::Spec->tmpdir()."/GCstar_statistics_image.png";
-        $self->{pixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($fileName);
+        eval {
+            my $loader = Gtk3::Gdk::PixbufLoader->new_with_type('png');
+            $loader->write($png);
+            $loader->close;
+            $self->{pixbuf} = $loader->get_pixbuf;
+        };
+        if ($@)
+        {
+            # For some versions of GTK, create a temporary file for the image
+            my $fileName = File::Spec->tmpdir()."/GCstar_statistics_image.png";
+            print "\nDBG Creating temporary file for image $fileName";
+            open (TEST,">$fileName") || die;
+            binmode TEST;
+            print TEST $png;
+            close TEST;
+            $self->{pixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($fileName);
+        };
         $self->{image}->set_from_pixbuf($self->{pixbuf});
         ($self->get_action_area->get_children)[1]->set_sensitive(1);
     }
