@@ -118,6 +118,7 @@ name="GCcoins">
             init=""
             label="Front"
             type="image"
+            miniature="true"
             imported="true" />
         <field value="back"
             default="view"
@@ -125,6 +126,13 @@ name="GCcoins">
             init=""
             label="Back"
             type="image"
+            miniature="true"
+            imported="true" />
+        <field value="miniature"
+            group="Main"
+            init=""
+            label="Miniature"
+            type="short text"
             imported="true" />
         <field value="country"
             group="Main"
@@ -493,12 +501,12 @@ name="GCcoins">
                         <item for="picture" height="150" type="value" width="180" />
                         <item for="back" height="150" type="value" width="180" />
                         <item cols="2" rows="2" type="table" >
-                        <item row="0" col="0" for="country" type="label" />
-                        <item row="0" col="1" for="country" type="value" />
-                        <item row="1" col="0" for="type" type="label" />
-                        <item row="1" col="1" for="type" type="value" />
+                            <item row="0" col="0" for="country" type="label" />
+                            <item row="0" col="1" for="country" type="value" />
+                            <item row="1" col="0" for="type" type="label" />
+                            <item row="1" col="1" for="type" type="value" />
+                        </item>
                     </item>
-                </item>
                     <item type="line">
                         <item cols="4" rows="10" type="table" >
                             <item row="1" col="0" for="value" type="label" />
