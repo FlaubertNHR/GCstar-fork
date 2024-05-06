@@ -7,7 +7,7 @@
 
 if [ -x ${GCSTAR+x} ]
 then
-    echo "Environment variables to set : GCSTAR GCSTAR_LOG TEMP"
+    echo "Environment variables to set : GCSTAR GCSTAR_LOG TEMP PERL_BIN"
     exit
 fi
 
@@ -48,16 +48,16 @@ merge_files()
     echo "=============================================================================="
     echo '=====     Merging ' $1 $2
     echo ''
-  
+
     # collection type
     C=$2
     # root for test files
     R=Test_$1
     # import type
     I=$3
-    
+
     shift; shift ; shift
-    
+
     if [ "$1" = "-f" ]
     then
         shift
@@ -73,13 +73,13 @@ merge_files()
     perl "$GCSTAR" -x --collection $C -o ${R}_all.gcs -i $I $FILES
     perl "$GCSTAR" -x -e CSV \
          -o ${R}_all_csv.csv ${R}_all.gcs
-    
-    echo "______________________________________________________________________________" 
+
+    echo "______________________________________________________________________________"
     echo "Merged file"
-    
+
     count_file ${R}_all.gcs
     count_file ${R}_all_csv.csv
- 
+
     if test -f ${R}_all.gcs
     then
         echo $(grep -E 'title=|name=' ${R}_all.gcs | wc) ${R}_all.gcs
@@ -87,35 +87,35 @@ merge_files()
     else
         echo "#### ERROR #### " ${R}_all.gcs
     fi
-	echo ""
-	echo ""
-	echo ""
+    echo ""
+    echo ""
+    echo ""
 }
 
 test_site() {
     echo "=============================================================================="
     echo '=====     ' $3 $5
     echo ''
-  
+
     # collection type
     C=$2
     # root for test files
     T=Test_$1
-  
+
     rm -r ${T}_$3_* 2>&1 > /dev/null
 
-	sleep 1
+    sleep 1
     # test download from web site
     perl "$GCSTAR" -x --collection $C -w "$4" -o ${T}_$3.gcs --download "$5"
     cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
 
     count_file ${T}_$3.gcs
-    
+
     # test saving a gcs file
     perl "$GCSTAR" -x --collection $C \
          -o ${T}_$3_new.gcs ${T}_$3.gcs
     count_file  ${T}_$3_new.gcs
-  
+
     # test export
     perl "$GCSTAR" -x --collection $C -e HTML \
          --exportprefs "template=>Shelf,title=>$1" \
@@ -126,31 +126,31 @@ test_site() {
          -o ${T}_$3_csv.csv ${T}_$3.gcs
     perl "$GCSTAR" -x -e Tellico \
          -o ${T}_$3.tc ${T}_$3.gcs
-  
+
     # test download and export
     perl "$GCSTAR" -x --collection $C -w "$4" -e HTML \
          --exportprefs "template=>Shelf,title=>My Collection,collection=>tmp.gcs" \
          -o ${T}_$3_new.html --download "$5"
-  
+
     # test import from Tellico
     perl "$GCSTAR" -x --collection $C -i Tellico \
          -o ${T}_$3_Tellico.gcs ${T}_$3.tc
     count_file ${T}_$3_Tellico.gcs
-  
-    echo "______________________________________________________________________________" 
+
+    echo "______________________________________________________________________________"
     echo "GCS files"
     count_file ${T}_$3.gcs
     count_file ${T}_$3_new.gcs
     count_file ${T}_$3_Tellico.gcs
     echo "______________________________________________________________________________"
-    echo "HTML files" 
+    echo "HTML files"
     count_file ${T}_$3.html
     count_file ${T}_$3_new.html
     echo "______________________________________________________________________________"
-    echo "CSV file" 
+    echo "CSV file"
     count_file ${T}_$3_csv.csv
     echo "________________________________________"
-    echo "Tellico file" 
+    echo "Tellico file"
     count_file ${T}_$3.tc
     echo ""
     echo ""
@@ -199,7 +199,7 @@ test_Books() {
 
     # plugin for sites that closed
     # Alapage InternetBokHandeln LiberOnWeb Mareno
-    
+
     merge_files Books GCBooks GCstar \
                 AmazonCA AmazonDE AmazonFR AmazonUK AmazonUS Bdphile FnacFR GBooks \
                 NooSFere BibliotekaNarodowa Bokkilden Chapitre.com Le-Livre
@@ -213,18 +213,18 @@ test_Films() {
     test_site Films GCfilms AmazonFR          "Amazon (FR)"             "Avatar"
     test_site Films GCfilms AmazonUK          "Amazon (UK)"             "Avatar"
     test_site Films GCfilms AmazonUS          "Amazon (US)"             "Avatar"
-    test_site Films GCfilms Animator          "Animator"                "Ava"    
-    test_site Films GCfilms AnimatorEN        "AnimatorEN"              "PEK" 
+    test_site Films GCfilms Animator          "Animator"                "Ava"
+    test_site Films GCfilms AnimatorEN        "AnimatorEN"              "PEK"
     test_site Films GCfilms Animeka           "Animeka.com"             "Avatar"
     test_site Films GCfilms CSFD              "CSFD.cz"                 "Avatar"
     test_site Films GCfilms Douban            "豆瓣 - Douban"              "Avatar"
     test_site Films GCfilms DVDEmpire         "DVDEmpire (EN)"          "Avatar"
-    test_site Films GCfilms DVDPost           "DVDPost.be"              "Avatar"   
+    test_site Films GCfilms DVDPost           "DVDPost.be"              "Avatar"
     test_site Films GCfilms FilmAffinityEN    "Film affinity (EN)"      "Avatar"
     test_site Films GCfilms FilmAffinityES    "Film affinity (ES)"      "Avatar"
     test_site Films GCfilms FilmUP            "FilmUP"                  "Avatar"
     test_site Films GCfilms FilmWeb           "FilmWeb"                 "Avatar"
-    test_site Films GCfilms InternetBookshop  "IBS - Internet Bookshop" "Avatar" 
+    test_site Films GCfilms InternetBookshop  "IBS - Internet Bookshop" "Avatar"
     test_site Films GCfilms IMDb              "IMDb"                    "Avatar"
     test_site Films GCfilms MovieCovers       "MovieCovers.com"         "Avatar"
     test_site Films GCfilms MovieMeter        "MovieMeter.nl"           "Avatar"
@@ -260,9 +260,11 @@ test_Films() {
 
 test_Comics() {
     collection_header "COMICS                                     "
-    test_site Comics GCcomics Bdphile        "Bdphile"         "Aquablue"
-    test_site Comics GCcomics Bedetheque     "Bedetheque"      "Aquablue"
-    test_site Comics GCcomics MangaSanctuary "Manga-Sanctuary" "Mushishi"
+    test_site Comics GCcomics Bdphile        "Bdphile"          "Aquablue"
+    test_site Comics GCcomics Bedetheque     "Bedetheque"       "Aquablue"
+    test_site Comics GCcomics Sanctuary      "Sanctuary"        "Mushishi"
+    test_site Comics GCcomics AmazonFR       "Amazon (FR)"      "Mushishi"
+    
 
     merge_files Comics GCcomics GCstar \
                 BDphile Bedetheque MangaSanctuary
@@ -276,13 +278,17 @@ test_BuildingToys() {
     test_site BuildingToys GCbuildingtoys Brickset "Brickset" "Skywalker"
 }
 
-test_Musics() {
+test_Music() {
     collection_header "MUSICS                                                          "
 
-    test_site Music GCmusics MusicBrainz "MusicBrainz" "Eliminator"
+    test_site Music GCmusics Discogs "Discogs" "Eliminator"
+    test_site Music GCmusics MusicBrainz "MusicBrainz" "Outlandos"
+    #test_site Music GCmusics MusicBrainz "MusicBrainz" "Eliminator" # Tellico file too big
 
     #test_site Music GCmusics DoubanMusic "Doubanmusic" "Eliminator" # requires a patch to GCDoubanmusic.pm
-    #test_site Music GCmusics Discogs "Discogs" "Eliminator" # not working
+
+    merge_files Music GCmusics GCstar \
+                Discogs MusicBrainz
 }
 
 test_VideoGames() {
@@ -297,7 +303,7 @@ test_VideoGames() {
     test_site VideoGames GCgames Gamespot     "GameSpot"      "Ultima"
     test_site VideoGames GCgames JeuxVideoCom "jeuxvideo.com" "Uncharted"
     test_site VideoGames GCgames MobyGames    "MobyGames"     "Uncharted"
-    
+
     # plugins that don't work but may be fixed (website available)
     # test_site VideoGames GCgames JeuxVideoFR  "jeuxvideo.fr"  "Uncharted"
     # test_site VideoGames GCgames NextGame     "NextGame"      "Uncharted"
@@ -317,7 +323,7 @@ test_BoardGames() {
     test_site BoardGames GCboardgames BoardGameGeek "Board Game Geek" "Carcassonne"
     test_site BoardGames GCboardgames TricTrac      "Tric Trac"       "Carcassonne"
 
-    # test_site BoardGames GCboardgames ReservoirJeux "Reservoir Jeux"  "Carcassonne"   
+    # test_site BoardGames GCboardgames ReservoirJeux "Reservoir Jeux"  "Carcassonne"
 
     merge_files BoardGames GCboardgames GCstar \
                 BoardGameGeek TricTrac
@@ -331,7 +337,7 @@ test_Gadgets() {
     test_site Gadgets GCgadgets AmazonCA_Disk       "Amazon (CA)" "0763649091173" # _Disk
     test_site Gadgets GCgadgets AmazonCA_Camera_bis "Amazon (CA)" "0074101037722" # _Camera_bis
 
-    merge_files Gadgets_AmazonCA GCgadgets GCstar Clock Earphones Disk Camera_bis 
+    merge_files Gadgets_AmazonCA GCgadgets GCstar Clock Earphones Disk Camera_bis
 
     test_site Gadgets GCgadgets AmazonDE_Clock      "Amazon (DE)" "4905524962031" # Clock
     test_site Gadgets GCgadgets AmazonDE_Earphones  "Amazon (DE)" "4905524727685" # Earphones
@@ -377,53 +383,59 @@ test_Gadgets() {
 test_Coins_Search() {
     FileName=Test_Coin_${1// /_}.gcs
     echo $FileName
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o $FileName --download "$1"
+    perl "$GCSTAR" -x --collection GCcoins -w "$2" -o $FileName --download "$1"
     cat $FileName >> Tests_Coins.gcs
     wc $FileName
 }
 
 test_Coins() {
+    test_site Coins GCcoins Numista_FR "Numista (FR)" "300 Euros"
+}
+
+test_Coin() {
     # manual tests
     collection_header "COINS"
-    
+
     rm Tests_Coins.gcs
-    test_Coins_Search "300 Euros"
-    test_Coins_Search "277 Euros"
-    test_Coins_Search "Hercule"
-    test_Coins_Search "10 Escudos"
-    test_Coins_Search "Mont Saint Michel"
-    test_Coins_Search "Mickey"
-    test_Coins_Search "Napoleon"
-    test_Coins_Search "jeton touristique monnaie de paris"
-    test_Coins_Search "doudou"
-    test_Coins_Search "Obama"
-    test_Coins_Search "10 Euros"
-    test_Coins_Search "25 Euros"
-    test_Coins_Search "Taiwan"
-    test_Coins_Search "grande muraille de chine"
-    test_Coins_Search "tricentenaire connecticut"
-    test_Coins_Search "napoleon III tete nue"
-    test_Coins_Search "comte de toulouse"
-    test_Coins_Search "afghani Amanullah"
-    test_Coins_Search "thai national bank"
-    test_Coins_Search "Muhammad al Amin"
-    test_Coins_Search "vatican"
-    test_Coins_Search "salva"
-    test_Coins_Search "grosso"
-    test_Coins_Search "lirot"
-    test_Coins_Search "holstein"
-    test_Coins_Search "prince regent"
-    test_Coins_Search "albert II effigie"
-    test_Coins_Search "louisiane"
-    test_Coins_Search "krugerrand"
-    test_Coins_Search "Margrethe"
+    test_Coins_Search "krugerrand"                          "Numista (FR)"
+    test_Coins_Search "Margrethe"                           "Numista (EN)"
+    test_Coins_Search "10 Escudos"                          "Numista (EN)"
+    test_Coins_Search "Mickey"                              "Exonumia (FR)"
+    test_Coins_Search "Napoleon"                            "Exonumia (EN)"
 
     merge_files Coins GCcoins GCstar -f Test_Coin_*.gcs
+
+    return
+    test_Coins_Search "300 Euros"                           "Numista (FR)"
+    test_Coins_Search "277 Euros"                           "Numista (FR)"
+    test_Coins_Search "Hercule"                             "Numista (FR)"
+    test_Coins_Search "Mont Saint Michel"                   "Exonumia (FR)"
+    test_Coins_Search "jeton touristique monnaie de paris"  "Exonumia (FR)"
+    test_Coins_Search "doudou"                              "Exonumia (FR)"
+    test_Coins_Search "Obama"                               "Exonumia (FR)"
+    test_Coins_Search "10 Euros"                            "Numista (FR)"
+    test_Coins_Search "25 Euros"                            "Numista (FR)"
+    test_Coins_Search "Taiwan"                              "Numista (FR)"
+    test_Coins_Search "grande muraille de chine"            "Exonumia (FR)"
+    test_Coins_Search "tricentenaire connecticut"           "Exonumia (FR)"
+    test_Coins_Search "napoleon III tete nue"               "Numista (FR)"
+    test_Coins_Search "comte de toulouse"                   "Numista (FR)"
+    test_Coins_Search "afghani Amanullah"                   "Numista (FR)"
+    test_Coins_Search "thai national bank"                  "Numista (FR)"
+    test_Coins_Search "Muhammad al Amin"                    "Numista (FR)"
+    test_Coins_Search "vatican"                             "Numista (FR)"
+    test_Coins_Search "salva"                               "Numista (FR)"
+    test_Coins_Search "grosso"                              "Numista (FR)"
+    test_Coins_Search "lirot"                               "Numista (FR)"
+    test_Coins_Search "holstein"                            "Numista (FR)"
+    test_Coins_Search "prince regent"                       "Numista (FR)"
+    test_Coins_Search "albert II effigie"                   "Numista (FR)"
+    test_Coins_Search "louisiane"                           "Numista (FR)"
 }
 
 test_export () {
     extension="${2,,}"
-    perl "$GCSTAR" -x -c $1 -e $2 -o Test_$3.$extension Test_$3.gcs    
+    perl "$GCSTAR" -x -c $1 -e $2 -o Test_$3.$extension Test_$3.gcs
 }
 
 test_Exports () {
@@ -443,7 +455,7 @@ test_Exports () {
         test_site $1 $2 $3 "$4" "$5"
         exit
  fi
- 
+
  # test for a collection type
  if  [ $# -eq 1 ]
  then
@@ -453,7 +465,7 @@ test_Exports () {
 
 # test everything
 
-test_Coins
+test_Coin
 test_BoardGames
 test_BuildingToys
 test_Books
