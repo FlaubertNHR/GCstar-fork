@@ -372,6 +372,23 @@ name="GCpostcards">
                         <item col="1" colspan="3" expand="true" for="remarks" row="7" type="value" />
                     </item>
                 </item>
+                <item expand="true" title="Metadata" type="tab" value="bla">
+                    <item cols="4" expand="true" rows="7" type="table">
+                        <item col="0" for="place" row="0" type="label" />
+                        <item col="0" colspan="1" expand="default" for="place" row="1" type="value" />
+                        <item col="1" for="region" row="0" type="label" />
+                        <item col="1" colspan="1" expand="default" for="region" row="1" type="value" />
+                        <item col="0" for="word01" row="2" type="label" />
+                        <item col="0" colspan="1" expand="default" for="word01" row="3" type="value" />
+                        <item col="1" for="word02" row="2" type="label" />
+                        <item col="1" colspan="1" expand="default" for="word02" row="3" type="value" />
+                        <item col="2" for="word03" row="2" type="label" />
+                        <item col="2" colspan="1" expand="default" for="word03" row="3" type="value" />
+                        <item col="3" for="word04" row="2" type="label" />
+                        <item col="3" colspan="1" expand="default" for="word04" row="3" type="value" />
+                        <item col="1" colspan="2" expand="false" name="frontlink" row="7" height="380" width="380" type="imglink" value="%front%"/>
+                    </item>
+                </item>
                 <item expand="true" title="Storage" type="tab" value="storage">
                     <item cols="3" expand="true" rows="6" type="table">
                         <item row="0" for="building"  col="0" type="label" />
