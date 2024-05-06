@@ -119,11 +119,19 @@ name="GCpostcards">
         <field value="front" label="Front"
             type="image"
             group="General"
+            miniature="true"
             init="" />
         <field value="back" label="Back"
             type="image"
             group="General"
+            miniature="true"
             init="" />
+        <field value="miniature"
+            group="General"
+            init=""
+            label="Miniature"
+            type="short text"
+            imported="true" />
         <field value="type" label="Type"
             type="options"
             group="General"

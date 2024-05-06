@@ -264,7 +264,6 @@ test_Comics() {
     test_site Comics GCcomics Bedetheque     "Bedetheque"       "Aquablue"
     test_site Comics GCcomics Sanctuary      "Sanctuary"        "Mushishi"
     test_site Comics GCcomics AmazonFR       "Amazon (FR)"      "Mushishi"
-    
 
     merge_files Comics GCcomics GCstar \
                 BDphile Bedetheque MangaSanctuary
