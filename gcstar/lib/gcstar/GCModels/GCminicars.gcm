@@ -71,7 +71,8 @@ name="GCminicars">
 		<field value="gcsautoid" displayed="" group="" imported="false" init="" label="" type="number" />
 		<field value="rating1" group="Main" label="Rating1" max="10" init="0" type="number" displayas="graphical"/>
 
-		<field value="picture" default="view" group="Main" init="" label="Picture" type="image" />
+		<field value="picture" default="view" group="Main" init="" label="Picture" type="image" miniature="true" />
+        <field value="miniature" group="Main" init="" label="Miniature" type="short text" imported="true" />
 		<field value="logo1" default="view" group="Main" init="" label="Logo1" type="image" />
 		<field value="logo2" default="view" group="Main" init="" label="Logo2" type="image" />
 		<field value="scale" flat="true" group="Main" history="true" init="" label="Scale" type="history text" />
@@ -151,7 +152,7 @@ name="GCminicars">
 		<field value="catalogpage" group="Catalogs" init="" label="Catalogpage" type="short text" />
 		<field value="catalogedition" group="Catalogs" init="" label="Catalogedition" type="short text" />
 		<field value="catalogprice" group="Catalogs" init="" label="Catalogprice" type="number" />
-		<field value="picture2" default="view" group="Catalogs" init="" label="Picture2" type="image" />
+		<field value="picture2" default="view" group="Catalogs" init="" label="Picture2" type="image" miniature="true" />
 		<field value="catalog1" default="view" group="Catalogs" init="" label="Catalog1" type="image" />
 		<field value="catalog2" default="view" group="Catalogs" init="" label="Catalog2" type="image" />
 		<field value="comments3" group="Catalogs" init="" label="Comments3" type="long text" />
@@ -160,17 +161,17 @@ name="GCminicars">
 
 <!-- Definition des Champs "Pictures" -->
 
-		<field value="top" default="view" group="Pictures" init="" label="Top" type="image" />
-		<field value="back" default="view" group="Pictures" init="" label="Back" type="image" />
-		<field value="edge1" default="view" group="Pictures" init="" label="Edge1" type="image" />
-		<field value="edge2" default="view" group="Pictures" init="" label="Edge2" type="image" />
-		<field value="edge3" default="view" group="Pictures" init="" label="Edge3" type="image" />
-		<field value="edge4" default="view" group="Pictures" init="" label="Edge4" type="image" />
-		<field value="edge5" default="view" group="Pictures" init="" label="Edge5" type="image" />
-		<field value="edge6" default="view" group="Pictures" init="" label="Edge6" type="image" />
-		<field value="edge7" default="view" group="Pictures" init="" label="Edge7" type="image" />
-		<field value="edge8" default="view" group="Pictures" init="" label="Edge8" type="image" />
-		<field value="edge9" default="view" group="Pictures" init="" label="Edge9" type="image" />
+		<field value="top"   default="view" group="Pictures" init="" label="Top"   type="image" miniature="true" />
+		<field value="back"  default="view" group="Pictures" init="" label="Back"  type="image" miniature="true" />
+		<field value="edge1" default="view" group="Pictures" init="" label="Edge1" type="image" miniature="true" />
+		<field value="edge2" default="view" group="Pictures" init="" label="Edge2" type="image" miniature="true" />
+		<field value="edge3" default="view" group="Pictures" init="" label="Edge3" type="image" miniature="true" />
+		<field value="edge4" default="view" group="Pictures" init="" label="Edge4" type="image" miniature="true" />
+		<field value="edge5" default="view" group="Pictures" init="" label="Edge5" type="image" miniature="true" />
+		<field value="edge6" default="view" group="Pictures" init="" label="Edge6" type="image" miniature="true" />
+		<field value="edge7" default="view" group="Pictures" init="" label="Edge7" type="image" miniature="true" />
+		<field value="edge8" default="view" group="Pictures" init="" label="Edge8" type="image" miniature="true" />
+		<field value="edge9" default="view" group="Pictures" init="" label="Edge9" type="image" miniature="true" />
 		<field value="otherscomments" group="Pictures" init="" label="OthersComments" type="long text" />
 		<field value="othersdetails" group="Pictures" init="" label="OthersDetails" type="long text" />
 
