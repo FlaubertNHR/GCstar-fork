@@ -439,7 +439,10 @@ my $timeOutBetweenEnhancements = 50;
     sub createItemInfo
     {
         my ($self, $idx, $info) = @_;
-        my $displayedImage = GCUtils::getDisplayedImage($info->{$self->{coverField}},
+
+        my $coverField = $self->{coverField};
+        $coverField = $info->{miniature} if $info->{miniature};
+        my $displayedImage = GCUtils::getDisplayedImage($info->{$coverField},
                                                         '',
                                                         $self->{parent}->{options}->file,
                                                         $self->{collectionDir});

@@ -359,6 +359,18 @@ BEGIN {
         }
     }
 
+    sub setMiniature
+    {
+        my ($self, $miniatureField) = @_;
+
+        print "\nDBG setMiniature $miniatureField ".$self->getValue;
+        $self->{mainParent}->{items}->{itemArray}[$self->{mainParent}->{items}->{currentItem}]->{miniature} = $self->{name};
+
+        $self->{mainParent}->{items}->updateSelectedItemInfoFromPanel(0,
+            ["miniature", $self->{mainParent}->{model}->{commonFields}->{cover}]);
+        $self->{hasChanged} = 1;
+    }
+
     sub setActualValue
     {
         my ($self, $value, $keepWatcher, $flipped) = @_;
@@ -526,7 +538,7 @@ BEGIN {
 
     sub new
     {
-        my ($proto, $parent, $img, $isCover, $default) = @_;
+        my ($proto, $parent, $img, $isCover, $default, $miniatureField) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new;
         bless ($self, $class);
@@ -546,6 +558,8 @@ BEGIN {
 
         # True if this is the cover used in image mode
         $self->{isCover} = $isCover;
+
+        $self->{miniatureField} = $miniatureField;
 
         $self->{parent} = $parent;
         $self->getMainParent;
@@ -651,6 +665,15 @@ BEGIN {
             });
             $self->{imgContext}->append($self->{itemFlip});
         }
+
+        if (defined $self->{miniatureField})
+        {
+            $self->{miniature} = Gtk3::MenuItem->new("Miniature");
+            $self->{miniature}->signal_connect("activate" , sub {
+                $self->setMiniature($self->{miniatureField});
+            });
+            $self->{imgContext}->append($self->{miniature});
+        };
 
         $self->{itemClear} = Gtk3::ImageMenuItem->new_from_stock('gtk-clear',undef);
         # This item will be deactivated if the component is locked
@@ -934,7 +957,7 @@ BEGIN {
                                   300,
                                   300);
         my $isCover = 0;
-        my $widget = new GCImageButton($self->{parent}, $img, $isCover, $self->{default});
+        my $widget = new GCImageButton($self->{parent}, $img, $isCover, $self->{default}, $self->{miniatureField});
         $widget->setHeight($self->{pictureHeight});
         $widget->activateStateTracking;
         $widget->setWatcher($self);

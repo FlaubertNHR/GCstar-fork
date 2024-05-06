@@ -316,6 +316,11 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $self = shift;
         $self->{linked}->setLinkedActivated(1);
     }
+
+    sub queue_resize
+    {
+        my $self = shift;
+    }
 }
 
 {

@@ -1455,7 +1455,8 @@ use strict;
             my $isCover = 0;
             $isCover = 1 if $info->{value} eq $self->{model}->{commonFields}->{cover};
             #$img->setImmediate if $isCover;
-            $widget = new GCImageButton($self, $img, $isCover, $info->{default});
+            my $miniatureField = $info->{value} if ($info->{miniature} && $info->{miniature} eq "true"); # image can be used for image list
+            $widget = new GCImageButton($self, $img, $isCover, $info->{default}, $miniatureField);
         }
         elsif ($info->{type} eq 'button')
         {

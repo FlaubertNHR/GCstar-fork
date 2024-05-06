@@ -253,6 +253,7 @@
                                     <xs:attribute name="linkedto" type="xs:string" />
                                     <xs:attribute name="displayas" type="xs:string" />
                                     <xs:attribute name="relatedto" type="xs:string" />
+                                    <xs:attribute name="miniature" type="xs:boolean" />
                                 </xs:complexType>
                             </xs:element>
                         </xs:sequence>
