@@ -49,7 +49,22 @@ use GCPlugins::GCcoins::GCcoinsCommon;
 
         my $rootUrl = "https://".(lc $self->getLang()).".numista.com/catalogue/index.php";
 
-        if ($self->{searchField} eq 'name')
+        if ($self->{searchField} eq 'country')
+        {
+            # recherche sur le pays (&r=pays:nom traduit en &r=pays%3Anom)
+            $url = $rootUrl."?ca=3&no=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&mode=simplifie&p=1&e=&d=&i=&v=&m=&a=&t=&dg=&w=&g=&f=";
+            $url .= "&ct=" . $self->getSearchType() . "&q=100&r=pays:".$word;
+        }
+        elsif ($self->{searchField} eq 'number1')
+        {
+            # recherche par KM (&km=numero)
+            # todo : ne marche pas si séparateur espace
+            # KM# 757 ne fonctionne pas, il faut envoyer KM#757
+            $word =~ s/ //;
+            $url = $rootUrl."?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y";
+            $url .= "&ct=" . $self->getSearchType() . "&q=100&r=".$word;
+        }
+        else
         {
             # recherche simplifiée sur le nom de la monnaie
             # TODO : en cas d'espace en trop, exemple "20 francs 1848   "
@@ -65,21 +80,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             $url = $rootUrl."?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y";
             $url .= "&ct=" . $self->getSearchType() . "&q=100&r=$word";
         }
-        elsif ($self->{searchField} eq 'country')
-        {
-            # recherche sur le pays (&r=pays:nom traduit en &r=pays%3Anom)
-            $url = $rootUrl."?ca=3&no=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&mode=simplifie&p=1&e=&d=&i=&v=&m=&a=&t=&dg=&w=&g=&f=";
-            $url .= "&ct=" . $self->getSearchType() . "&q=100&r=pays:".$word;
-        }
-        elsif ($self->{searchField} eq 'number1')
-        {
-            # recherche par KM (&km=numero)
-            # todo : ne marche pas si séparateur espace
-            # KM# 757 ne fonctionne pas, il faut envoyer KM#757
-            $word =~ s/ //;
-            $url = $rootUrl."?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y";
-            $url .= "&ct=" . $self->getSearchType() . "&q=100&r=".$word;
-        }
+
         return $url;
     }
 
@@ -237,7 +238,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
 
             ### les infos techniques
-            elsif (($tagname eq "section") && ($attr->{id} eq "fiche_caracteristiques"))
+            elsif (($tagname eq "section") && $attr->{id} && ($attr->{id} eq "fiche_caracteristiques"))
             {
                 $self->{insideTech} = $self->clearAndSet();
             }
@@ -258,7 +259,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             ### les photos
             # attention les photos sont maintenant avant les caractéristiques
-            elsif (($tagname eq "div") && ($attr->{id} eq "fiche_photo"))
+            elsif (($tagname eq "div") && $attr->{id} && ($attr->{id} eq "fiche_photo"))
             {
                 $self->{insidePicture} = $self->clearAndSet();
             }
@@ -308,7 +309,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
 
             ### la description
-            elsif (($tagname eq "section") && ($attr->{id} eq "fiche_descriptions"))
+            elsif (($tagname eq "section") && $attr->{id} && ($attr->{id} eq "fiche_descriptions"))
             {
                 $self->{insideDesc} = $self->clearAndSet() ;
             }
@@ -339,15 +340,15 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 }
             }
             ### la collection
-            elsif (($tagname eq "table") && ($attr->{class} eq "collection"))
+            elsif (($tagname eq "table") && $attr->{class} && ($attr->{class} eq "collection"))
             {
                 $self->{insideCollec} = $self->clearAndSet() ;
             }
-            elsif (($tagname eq "td") && ($attr->{class} eq "date"))
+            elsif (($tagname eq "td") && $attr->{class} && ($attr->{class} eq "date"))
             {
                 $self->{insideCollec} = 2 ;
             }
-            elsif (($tagname eq "td") && ($attr->{class} eq "tirage") && ($self->{isAnnee} eq 1))
+            elsif (($tagname eq "td") && $attr->{class} && ($attr->{class} eq "tirage") && ($self->{isAnnee} eq 1))
             {
                 $self->{insideCollec} = 3 ;
             }
