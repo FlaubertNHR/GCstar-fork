@@ -486,7 +486,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 }
                 else
                 {
-                    $self->{itemsList}[ $self->{itemIdx} ]->{number1} if ! defined $self->{itemsList}[ $self->{itemIdx} ]->{number1};
+                    $self->{itemsList}[ $self->{itemIdx} ]->{number1} = $origtext if ! defined $self->{itemsList}[ $self->{itemIdx} ]->{number1};
                 }
                 # on vire la virgule de fin
                 $self->{itemsList}[ $self->{itemIdx} ]->{number1} =~ s/,//gi;
