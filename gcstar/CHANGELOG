@@ -2,43 +2,49 @@
 
 1.8.1
 
-   * New features for users
-       - Improve consistency of drag'n drop of files : dropping a single GCS file will
-         import it. To open it, use Shift Key while dropping (not possible on Windows Gtk3)
-       - Restore drag-and-drop in detailed item list to change the groups of selected items. 
-         Use the control key to add to an additionnal group. Drop below the list to clear the
-         group (for multiple value fields like tags or authors or actors)
-       - The updater now supports changes of models (.gcm files) in addition to plugins and scripts (.pm files)
-       - The Gtk style adds arrows to Gtk3 scrollbars
-       - Limited support for negative dates
-       - Importation of GCstar files (.gcs) in the new collection dialog
-       - Launch quick search when changing the field to search
-       - Export/import to/from Tellico for board games
+    * New features for users
+        - Improve consistency of drag'n drop of files : dropping a single GCS file will
+          import it. To open it, use Shift Key while dropping (not possible on Windows Gtk3)
+        - Restore drag-and-drop in detailed item list to change the groups of selected items. 
+          Use the control key to add to an additionnal group. Drop below the list to clear the
+          group (for multiple value fields like tags or authors or actors)
+        - The updater now supports changes of models (.gcm files) in addition to plugins and scripts (.pm files)
+        - The Gtk style adds arrows to Gtk3 scrollbars
+        - Limited support for negative dates
+        - Importation of GCstar files (.gcs) in the new collection dialog
+        - Launch quick search when changing the field to search
+        - Export/import to/from Tellico for board games
+        - The miniature picture for image list can be choosen for each item (coins, minicars, smartcards, software, stamps)
 
-   * New plugins
-       - New videogames plugin for VGCollect (thanks to Giacomo Montagner)
-       - Extend Allocine.fr plugin to TV series (with episode summaries)
-       - Extend Amazon plugins to comics
-       - Extend Amazon plugins BR and QC to games and gadgets
+    * New plugins
+        - New videogames plugin for VGCollect (thanks to Giacomo Montagner)
+        - Extend Allocine.fr plugin to TV series (with episode summaries)
+        - Extend Amazon plugins to comics
+        - Extend Amazon plugins BR and QC to games and gadgets
 
-   * Plugins evolutions
-       - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API), 
-         TricTrac (JSON API)
-       - JeuxVideo.com now requires the use of a cookies.txt file
-       - Multi-discs support on MusicBrainz
-       - Keyword search on format for MusicBrainz (format:12"Vinyl Eliminator for example)
-       - Keyword search on format for Discogs (format:vinyl OUtlandos for example)
+    * Plugins evolutions
+        - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API), 
+          TricTrac (JSON API)
+        - JeuxVideo.com now requires the use of a cookies.txt file
+        - Multi-discs support on MusicBrainz
+        - Keyword search on format for MusicBrainz (format:12"Vinyl Eliminator for example)
+        - Keyword search on format for Discogs (format:vinyl OUtlandos for example)
 
-   * Plugins unavailable
-       - Website DVDPost (Films) closed (Belgium)
+    * Plugins unavailable
+        - Website DVDPost (Films) closed (Belgium)
 
-   * Bug fixes
-       - Problems opening or importing user extended collections
-       - Restore drag and drop of files and URLs (broken during Gtk3 migration)
-       - Plugin searches from the popup item panel
-       - Images list setting on empty collection (GCstar hanging)
-       - Problem when copying images when saving to a new collection
-       - Small fixes for detailed lists
+    * New features for developers
+        - in models, a "miniature" attribute can be set to true for image tags to allow choosing the picture for
+          image list. An hidden short text tag "miniature" has to be added to allow to save the user's choice. See 
+          the Coins model as an example.
+
+    * Bug fixes
+        - Problems opening or importing user extended collections
+        - Restore drag and drop of files and URLs (broken during Gtk3 migration)
+        - Plugin searches from the popup item panel
+        - Images list setting on empty collection (GCstar hanging)
+        - Problem when copying images when saving to a new collection
+        - Small fixes for detailed lists
 
 --------------------------------------------------------------------------------
 1.8.0
