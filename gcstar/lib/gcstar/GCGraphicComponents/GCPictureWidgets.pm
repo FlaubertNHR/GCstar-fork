@@ -363,9 +363,9 @@ BEGIN {
     {
         my ($self, $miniatureField) = @_;
 
-        print "\nDBG setMiniature $miniatureField ".$self->getValue;
-        $self->{mainParent}->{items}->{itemArray}[$self->{mainParent}->{items}->{currentItem}]->{miniature} = $self->{name};
-
+        my $name = $self->{name};
+        $name = $self->{linkedComponent}->{name} if $self->{flipped};
+        $self->{mainParent}->{items}->{itemArray}[$self->{mainParent}->{items}->{currentItem}]->{miniature} = $name;
         $self->{mainParent}->{items}->updateSelectedItemInfoFromPanel(0,
             ["miniature", $self->{mainParent}->{model}->{commonFields}->{cover}]);
         $self->{hasChanged} = 1;
