@@ -6,27 +6,27 @@ name="GCstamps">
 	<lang>GCstamps</lang>
 	
 	<options>
-    <defaults>
-    	<image>no_stamp.png</image>
-    	<groupby>year</groupby>
-    </defaults>
-    <fields>
-      <cover>picture1</cover>
-      <id>gcsautoid</id>
-      <play></play>
-      <title>name</title>
-      <results>
-           <field>name</field>
-      </results>
-    </fields>
-    <overlay>
-			<image>canevas-timbre.png</image>
-			<paddingLeft>56</paddingLeft>
-			<paddingRight>77</paddingRight>
-			<paddingTop>55</paddingTop>
-			<paddingBottom>76</paddingBottom>
-    </overlay>
-    <values id="types">
+	<defaults>
+		<image>no_stamp.png</image>
+		<groupby>year</groupby>
+	</defaults>
+	<fields>
+	  <cover>picture1</cover>
+	  <id>gcsautoid</id>
+	  <play></play>
+	  <title>name</title>
+	  <results>
+		   <field>name</field>
+	  </results>
+	</fields>
+	<overlay>
+		<image>canevas-timbre.png</image>
+		<paddingLeft>56</paddingLeft>
+		<paddingRight>77</paddingRight>
+		<paddingTop>55</paddingTop>
+		<paddingBottom>76</paddingBottom>
+	</overlay>
+	<values id="types">
 		<value displayed="">0</value>
 		<value displayed="AirMail">1</value>
 		<value displayed="MilitaryStamp">2</value>
@@ -153,568 +153,568 @@ name="GCstamps">
 
 
   <fields lending="false" tags="false">
-    <field displayed="Name"
-    		group="General"
-    		init="NewItem"
-    		label="Name"
-    		type="short text"
-    		value="name" />
-    <field displayed="Country"
-    		group="General"
-    		init=""
-    		label="Country"
-    		type="history text"
-    		value="country" />
-    <field displayas="text"
-    		displayed="Year"
-    		group="General"
-    		init="2000"
-    		label="Year"
-    		max="3000"
-    		min="0"
-    		step="1"
-    		type="number"
-    		value="year" />
-    <field displayed="Catalog"
-    		group="General"
-    		init=""
-    		label="Catalog"
-    		type="options"
-    		value="catalog"
-    		values=", Anfils, Austria Netto Katalog, Brusden-White, Catalogue of USSR postage stamps, CEI, Cérès, Compréhensive Colour Catalogue of Australian Stamps, Dallay, Domfil, Facit catalog, Fischer catalog, ISC catalog, Isfalia, Lipsia, Ma, Michel catalog, Minkus, Norgeskatalogen, Philex, Pofis catalogue, Pulko, Sakura, Sassone, Scott catalogue, Stanley Gibbons, Unificato, Yang, Yvert et Tellier, Zumstein" />
-    <field displayed="Number"
-    		group="General"
-    		init=""
-    		label="Number"
-    		type="short text"
-    		value="number" />
-    <field displayed="Topic"
-    		group="General"
-    		init=""
-    		label="Topic"
-    		type="short text"
-    		value="topic" />
-    <field displayed="Serie"
-    		group="General"
-    		init=""
-    		label="Serie"
-    		type="short text"
-    		value="serie" />
-    <field displayed="Designer"
-    		group="General" init=""
-    		label="Designer"
-    		type="short text"
-    		value="designer" />
-    <field displayed="Engraver"
-    		group="General"
-    		init=""
-    		label="Engraver"
-    		type="short text"
-    		value="engraver" />
-    <field displayed="Type"
-    		group="General" init=""
-    		label="Type"
-    		type="options"
-    		value="type"
-    		values="types" />
-    <field displayed="Format"
-    		group="General"
-    		init=""
-    		label="Format"
-    		type="options"
-    		value="format"
-    		values="formats" />
+	<field displayed="Name"
+			group="General"
+			init="NewItem"
+			label="Name"
+			type="short text"
+			value="name" />
+	<field displayed="Country"
+			group="General"
+			init=""
+			label="Country"
+			type="history text"
+			value="country" />
+	<field displayas="text"
+			displayed="Year"
+			group="General"
+			init="2000"
+			label="Year"
+			max="3000"
+			min="0"
+			step="1"
+			type="number"
+			value="year" />
+	<field displayed="Catalog"
+			group="General"
+			init=""
+			label="Catalog"
+			type="options"
+			value="catalog"
+			values=", Anfils, Austria Netto Katalog, Brusden-White, Catalogue of USSR postage stamps, CEI, Cérès, Compréhensive Colour Catalogue of Australian Stamps, Dallay, Domfil, Facit catalog, Fischer catalog, ISC catalog, Isfalia, Lipsia, Ma, Michel catalog, Minkus, Norgeskatalogen, Philex, Pofis catalogue, Pulko, Sakura, Sassone, Scott catalogue, Stanley Gibbons, Unificato, Yang, Yvert et Tellier, Zumstein" />
+	<field displayed="Number"
+			group="General"
+			init=""
+			label="Number"
+			type="short text"
+			value="number" />
+	<field displayed="Topic"
+			group="General"
+			init=""
+			label="Topic"
+			type="short text"
+			value="topic" />
+	<field displayed="Serie"
+			group="General"
+			init=""
+			label="Serie"
+			type="short text"
+			value="serie" />
+	<field displayed="Designer"
+			group="General" init=""
+			label="Designer"
+			type="short text"
+			value="designer" />
+	<field displayed="Engraver"
+			group="General"
+			init=""
+			label="Engraver"
+			type="short text"
+			value="engraver" />
+	<field displayed="Type"
+			group="General" init=""
+			label="Type"
+			type="options"
+			value="type"
+			values="types" />
+	<field displayed="Format"
+			group="General"
+			init=""
+			label="Format"
+			type="options"
+			value="format"
+			values="formats" />
 
-    <field displayed="Description"
-    		group="General"
-    		init=""
-    		label="Description"
-    		type="long text"
-    		value="description" />
-    <field displayed="Color"
-    		group="Detail"
-    		init=""
-    		label="Color"
-    		type="short text"
-    		value="color" />
-    <field displayed="Gum"
-    		group="Detail"
-    		init=""
-    		label="Gum"
-    		type="options"
-    		value="gum"
-    		values="gums" />
-    <field displayed="Paper"
-    		group="Detail"
-    		init=""
-    		label="Paper"
-    		type="options"
-    		value="paper"
-    		values="papers" />
-    <field displayed="Perforation"
-    		group="Detail"
-    		init=""
-    		label="Perforation"
-    		type="options"
-    		value="perforation"
-    		values="perforations" />
-    <field displayed="PerforationSize"
-    		group="Detail"
-    		init=""
-    		label="PerforationSize"
-    		type="history text"
-    		value="perforationsize" />
-    <field displayed="CancellationType"
-    		group="Detail"
-    		init=""
-    		label="CancellationType"
-    		type="options"
-    		value="cancellationtype"
-    		values="cancellations" />
-    <field displayed="Issue"
-    		group="Detail"
-    		init=""
-    		label="Issue"
-    		type="short text"
-    		value="issue" />
+	<field displayed="Description"
+			group="General"
+			init=""
+			label="Description"
+			type="long text"
+			value="description" />
+	<field displayed="Color"
+			group="Detail"
+			init=""
+			label="Color"
+			type="short text"
+			value="color" />
+	<field displayed="Gum"
+			group="Detail"
+			init=""
+			label="Gum"
+			type="options"
+			value="gum"
+			values="gums" />
+	<field displayed="Paper"
+			group="Detail"
+			init=""
+			label="Paper"
+			type="options"
+			value="paper"
+			values="papers" />
+	<field displayed="Perforation"
+			group="Detail"
+			init=""
+			label="Perforation"
+			type="options"
+			value="perforation"
+			values="perforations" />
+	<field displayed="PerforationSize"
+			group="Detail"
+			init=""
+			label="PerforationSize"
+			type="history text"
+			value="perforationsize" />
+	<field displayed="CancellationType"
+			group="Detail"
+			init=""
+			label="CancellationType"
+			type="options"
+			value="cancellationtype"
+			values="cancellations" />
+	<field displayed="Issue"
+			group="Detail"
+			init=""
+			label="Issue"
+			type="short text"
+			value="issue" />
 
-    <field displayed="IssueDate"
-    		group="Detail"
-    		init=""
-    		label="IssueDate"
-    		type="date"
-    		value="issuedate" />
+	<field displayed="IssueDate"
+			group="Detail"
+			init=""
+			label="IssueDate"
+			type="date"
+			value="issuedate" />
 
-    <field displayed="PrintingVariety"
-    		group="Detail"
-    		init=""
-    		label="PrintingVariety"
-    		type="options"
-    		value="printingvariety"
-    		values="printingvariety" />
-    <field displayed="EndOfIssue"
-    		group="Detail"
-    		init=""
-    		label="EndOfIssue"
-    		type="date"
-    		value="endofissue" />
-    <field displayed="Comments"
-    		group="Detail"
-    		init=""
-    		label="Comments"
-    		type="long text"
-    		value="comments" />
-    <field displayed="Grade"
-    		group="Condition"
-    		init=""
-    		label="Grade"
-    		type="options"
-    		value="grade"
-    		values="grades" />
-    <field displayed="Status"
-    		group="Value"
-    		init=""
-    		label="Status"
-    		type="options"
-    		value="status"
-    		values="status" />
-    <field displayed="Adjusted"
-    		group="Condition"
-    		init="0"
-    		label="Adjusted"
-    		type="yesno"
-    		notnull="true"
-    		value="adjusted" />
-    <field displayed="Cancellation"
-    		group="Condition"
-    		init="0"
-    		label="Cancellation"
-    		type="yesno"
-    		notnull="true"
-    		value="cancellation" />
-    <field displayed="CancellationCondition"
-    		group="Condition"
-    		init=""
-    		label="CancellationCondition"
-    		type="options"
-    		value="cancellationcondition"
-    		values="cancellation_condition" />
-    <field displayed="GumCondition"
-    		group="Condition"
-    		init=""
-    		label="GumCondition"
-    		type="options"
-    		value="gumcondition"
-    		values="gum_condition" />
-    <field displayed="PerforationCondition"
-    		group="Condition"
-    		init=""
-    		label="PerforationCondition"
-    		type="options"
-    		value="perforationcondition"
-    		values="perforation_condition" />
-    <field displayed="ConditionNotes"
-    		group="Condition"
-    		init=""
-    		label="ConditionNotes"
-    		type="long text"
-    		value="conditionnotes" />
-    <field displayed="Error"
-    		group="Condition"
-    		init="0"
-    		label="Error"
-    		type="yesno"
-    		notnull="true"
-    		value="error" />
-    <field displayed="Error notes"
-    		group="Condition"
-    		init=""
-    		label="ErrorNotes"
-    		type="long text"
-    		value="errornotes" />
-    <field displayed="FaceValue"
-    		group="Value"
-    		init="0 euros"
-    		label="FaceValue"
-    		type="short text"
-    		value="facevalue" />
-    <field displayed="MintValue"
-    		group="Value"
-    		init="0 euros"
-    		label="MintValue"
-    		type="short text"
-    		value="mintvalue" />
-    <field displayed="UsedValue"
-    		group="Value"
-    		init="0 euros"
-    		label="UsedValue"
-    		type="short text"
-    		value="usedvalue" />
-    <field displayed="PurchasedDate"
-    		group="Value"
-    		init=""
-    		label="PurchasedDate"
-    		type="date"
-    		value="purchaseddate" />
-    <field displayas="text"
-    		displayed="Quantity"
-    		group="Value"
-    		init=""
-    		label="Quantity"
-    		max="1000000000"
-    		min="0"
-    		step="1"
-    		type="number"
-    		value="quantity" />
-    <field displayed="History"
-    		group="Notes"
-    		init=""
-    		label="History"
-    		type="long text"
-    		value="history" />
-    <field displayed="Comments"
-    		group="Notes"
-    		init=""
-    		label="Comments"
-    		type="long text"
-    		value="notes" />
-    <field default="view"
-    		displayed="Picture1"
-    		group="Views"
-    		init=""
-    		label="Picture1"
-    		type="image"
-    		miniature="true"
-    		value="picture1" />
-    <field default="view"
-    		displayed="Picture2"
-    		group="Views"
-    		init=""
-    		label="Picture2"
-    		type="image"
-    		miniature="true"
-    		value="picture2" />
-    <field default="view"
-    		displayed="Picture3"
-    		group="Views"
-    		init=""
-    		label="Picture3"
-    		type="image"
-    		miniature="true"		
-    		value="picture3" />
-    <field value="miniature"
-            group="Views"
-            init=""
-            label="Miniature"
-            type="short text"
-            imported="true" />
-    <field default="view"
-    		displayed=""
-    		group=""
-    		init=""
-    		label=""
-    		type="image"
-    		value="image" />
-    <field displayed=""
-    		group=""
-    		imported="false"
-    		init=""
-    		label=""
-    		type="number"
-    		value="gcsautoid" />
+	<field displayed="PrintingVariety"
+			group="Detail"
+			init=""
+			label="PrintingVariety"
+			type="options"
+			value="printingvariety"
+			values="printingvariety" />
+	<field displayed="EndOfIssue"
+			group="Detail"
+			init=""
+			label="EndOfIssue"
+			type="date"
+			value="endofissue" />
+	<field displayed="Comments"
+			group="Detail"
+			init=""
+			label="Comments"
+			type="long text"
+			value="comments" />
+	<field displayed="Grade"
+			group="Condition"
+			init=""
+			label="Grade"
+			type="options"
+			value="grade"
+			values="grades" />
+	<field displayed="Status"
+			group="Value"
+			init=""
+			label="Status"
+			type="options"
+			value="status"
+			values="status" />
+	<field displayed="Adjusted"
+			group="Condition"
+			init="0"
+			label="Adjusted"
+			type="yesno"
+			notnull="true"
+			value="adjusted" />
+	<field displayed="Cancellation"
+			group="Condition"
+			init="0"
+			label="Cancellation"
+			type="yesno"
+			notnull="true"
+			value="cancellation" />
+	<field displayed="CancellationCondition"
+			group="Condition"
+			init=""
+			label="CancellationCondition"
+			type="options"
+			value="cancellationcondition"
+			values="cancellation_condition" />
+	<field displayed="GumCondition"
+			group="Condition"
+			init=""
+			label="GumCondition"
+			type="options"
+			value="gumcondition"
+			values="gum_condition" />
+	<field displayed="PerforationCondition"
+			group="Condition"
+			init=""
+			label="PerforationCondition"
+			type="options"
+			value="perforationcondition"
+			values="perforation_condition" />
+	<field displayed="ConditionNotes"
+			group="Condition"
+			init=""
+			label="ConditionNotes"
+			type="long text"
+			value="conditionnotes" />
+	<field displayed="Error"
+			group="Condition"
+			init="0"
+			label="Error"
+			type="yesno"
+			notnull="true"
+			value="error" />
+	<field displayed="Error notes"
+			group="Condition"
+			init=""
+			label="ErrorNotes"
+			type="long text"
+			value="errornotes" />
+	<field displayed="FaceValue"
+			group="Value"
+			init="0 euros"
+			label="FaceValue"
+			type="short text"
+			value="facevalue" />
+	<field displayed="MintValue"
+			group="Value"
+			init="0 euros"
+			label="MintValue"
+			type="short text"
+			value="mintvalue" />
+	<field displayed="UsedValue"
+			group="Value"
+			init="0 euros"
+			label="UsedValue"
+			type="short text"
+			value="usedvalue" />
+	<field displayed="PurchasedDate"
+			group="Value"
+			init=""
+			label="PurchasedDate"
+			type="date"
+			value="purchaseddate" />
+	<field displayas="text"
+			displayed="Quantity"
+			group="Value"
+			init=""
+			label="Quantity"
+			max="1000000000"
+			min="0"
+			step="1"
+			type="number"
+			value="quantity" />
+	<field displayed="History"
+			group="Notes"
+			init=""
+			label="History"
+			type="long text"
+			value="history" />
+	<field displayed="Comments"
+			group="Notes"
+			init=""
+			label="Comments"
+			type="long text"
+			value="notes" />
+	<field default="view"
+			displayed="Picture1"
+			group="Views"
+			init=""
+			label="Picture1"
+			type="image"
+			miniature="true"
+			value="picture1" />
+	<field default="view"
+			displayed="Picture2"
+			group="Views"
+			init=""
+			label="Picture2"
+			type="image"
+			miniature="true"
+			value="picture2" />
+	<field default="view"
+			displayed="Picture3"
+			group="Views"
+			init=""
+			label="Picture3"
+			type="image"
+			miniature="true"		
+			value="picture3" />
+	<field value="miniature"
+			group="Views"
+			init=""
+			label="Miniature"
+			type="short text"
+			imported="true" />
+	<field default="view"
+			displayed=""
+			group=""
+			init=""
+			label=""
+			type="image"
+			value="image" />
+	<field displayed=""
+			group=""
+			imported="false"
+			init=""
+			label=""
+			type="number"
+			value="gcsautoid" />
   </fields>
   <filters>
-    <group label="General">
-      <filter comparison="contain" field="name" numeric="false" quick="false" />
-      <filter comparison="contain" field="country" numeric="false" quick="false" />
-      <filter comparison="eq" field="year" labelselect="=" numeric="true" quick="false" />
-      <filter comparison="contain" field="topic" numeric="false" quick="false" />
-      <filter comparison="contain" field="designer" numeric="false" quick="false" />
-      <filter comparison="contain" field="engraver" numeric="false" quick="false" />
-      <filter comparison="contain" field="type" numeric="false" quick="false" />
-      <filter comparison="contain" field="format" numeric="false" quick="false" />
-      <filter comparison="contain" field="printingvariety" numeric="false" quick="false" />
-    </group>
-    <group label="Condition">
-      <filter comparison="contain" field="cancellation" numeric="false" quick="false" />
-    </group>
+	<group label="General">
+	  <filter comparison="contain" field="name" numeric="false" quick="false" />
+	  <filter comparison="contain" field="country" numeric="false" quick="false" />
+	  <filter comparison="eq" field="year" labelselect="=" numeric="true" quick="false" />
+	  <filter comparison="contain" field="topic" numeric="false" quick="false" />
+	  <filter comparison="contain" field="designer" numeric="false" quick="false" />
+	  <filter comparison="contain" field="engraver" numeric="false" quick="false" />
+	  <filter comparison="contain" field="type" numeric="false" quick="false" />
+	  <filter comparison="contain" field="format" numeric="false" quick="false" />
+	  <filter comparison="contain" field="printingvariety" numeric="false" quick="false" />
+	</group>
+	<group label="Condition">
+	  <filter comparison="contain" field="cancellation" numeric="false" quick="false" />
+	</group>
   </filters>
   <groups>
-    <group id="General" label="General" />
-    <group id="Detail" label="Detail" />
-    <group id="Condition" label="Condition" />
-    <group id="Value" label="Value" />
-    <group id="Notes" label="Notes" />
-    <group id="Views" label="Views" />
+	<group id="General" label="General" />
+	<group id="Detail" label="Detail" />
+	<group id="Condition" label="Condition" />
+	<group id="Value" label="Value" />
+	<group id="Notes" label="Notes" />
+	<group id="Views" label="Views" />
   </groups>
 
   <panels>
-    <panel editable="true" label="PanelForm" name="form">
-      <item type="line">
-        <item expand="true" for="name" type="value" />
-      </item>
-      <item expand="true" type="notebook">
-        <item expand="true" title="General" type="tab" value="bla">
-          <item type="line">
-            <item for="picture1" height="150" type="value" width="150" />
-            <item cols="2" rows="4" type="frame">
-              <item col="0" for="country" row="0" type="label" />
-              <item col="1" colspan="1" expand="true" for="country" row="0" type="value" />
-              <item col="0" for="year" row="1" type="label" />
-              <item col="1" colspan="1" expand="true" for="year" row="1" type="value" />
-              <item col="0" for="catalog" row="2" type="label" />
-              <item col="1" colspan="1" expand="true" for="catalog" row="2" type="value" />
-              <item col="0" for="number" row="3" type="label" />
-              <item col="1" colspan="1" expand="true" for="number" row="3" type="value" />
-            </item>
-          </item>
-          <item cols="2" rows="6" type="table">
-            <item col="0" for="topic" row="0" type="label" />
-            <item col="1" colspan="1" expand="default" for="topic" row="0" type="value" />
-            <item col="2" for="serie" row="0" type="label" />
-            <item col="3" colspan="1" expand="default" for="serie" row="0" type="value" />
-            <item col="0" for="designer" row="1" type="label" />
-            <item col="1" colspan="1" expand="default" for="designer" row="1" type="value" />
-            <item col="0" for="engraver" row="2" type="label" />
-            <item col="1" colspan="1" expand="default" for="engraver" row="2" type="value" />
-            <item col="0" for="type" row="3" type="label" />
-            <item col="1" colspan="1" expand="default" for="type" row="3" type="value" />
-            <item col="0" for="format" row="4" type="label" />
-            <item col="1" colspan="1" expand="default" for="format" row="4" type="value" />
-            <item col="0" for="description" row="5" type="label" />
-            <item col="1" colspan="3" expand="true" for="description" row="5" type="value" />
-          </item>
-        </item>
-        <item expand="true" title="Detail" type="tab" value="bla">
-          <item cols="4" expand="true" rows="7" type="table">
-            <item col="0" for="color" row="0" type="label" />
-            <item col="1" colspan="1" expand="default" for="color" row="0" type="value" />
-            <item col="2" for="printingvariety" row="0" type="label" />
-            <item col="3" colspan="1" expand="default" for="printingvariety" row="0" type="value" />
-            <item col="0" for="gum" row="1" type="label" />
-            <item col="1" colspan="1" expand="default" for="gum" row="1" type="value" />
-            <item col="2" for="issuedate" row="1" type="label" />
-            <item col="3" colspan="1" expand="default" for="issuedate" row="1" type="value" />
-            <item col="0" for="paper" row="2" type="label" />
-            <item col="1" colspan="1" expand="default" for="paper" row="2" type="value" />
-            <item col="2" for="endofissue" row="2" type="label" />
-            <item col="3" colspan="1" expand="default" for="endofissue" row="2" type="value" />
-            <item col="0" for="perforation" row="3" type="label" />
-            <item col="1" colspan="1" expand="default" for="perforation" row="3" type="value" />
-            <item col="2" for="issue" row="3" type="label" />
-            <item col="3" colspan="1" expand="default" for="issue" row="3" type="value" />
-            <item col="0" for="perforationsize" row="4" type="label" />
-            <item col="1" colspan="1" expand="default" for="perforationsize" row="4" type="value" />
-            <item col="0" for="cancellationtype" row="5" type="label" />
-            <item col="1" colspan="1" expand="default" for="cancellationtype" row="5" type="value" />
-            <item col="0" for="comments" row="6" type="label" />
-            <item col="1" colspan="3" expand="true" for="comments" row="6" type="value" />
-          </item>
-        </item>
-        <item expand="true" title="Condition" type="tab" value="bla">
-          <item cols="4" expand="true" rows="9" type="table">
-            <item col="0" for="grade" row="0" type="label" />
-            <item col="1" colspan="1" expand="default" for="grade" row="0" type="value" />
-            <item col="0" colspan="2" expand="default" for="adjusted" row="1" type="value" />
-            <item col="0" colspan="2" expand="default" for="cancellation" row="2" type="value" />
-            <item col="0" for="cancellationcondition" row="3" type="label" />
-            <item col="1" colspan="1" expand="default" for="cancellationcondition" row="3" type="value" />
-            <item col="0" for="gumcondition" row="4" type="label" />
-            <item col="1" colspan="1" expand="default" for="gumcondition" row="4" type="value" />
-            <item col="0" for="perforationcondition" row="5" type="label" />
-            <item col="1" colspan="1" expand="default" for="perforationcondition" row="5" type="value" />
-            <item col="0" for="conditionnotes" row="6" type="label" />
-            <item col="1" colspan="3" expand="true" for="conditionnotes" row="6" type="value" />
-            <item col="0" colspan="2" expand="default" for="error" row="7" type="value" />
-            <item col="0" for="errornotes" row="8" type="label" />
-            <item col="1" colspan="3" expand="true" for="errornotes" row="8" type="value" />
-          </item>
-        </item>
-        <item expand="true" title="Value" type="tab" value="bla">
-          <item cols="4" expand="true" rows="6" type="table">
-            <item col="0" for="status" row="0" type="label" />
-            <item col="1" colspan="1" expand="default" for="status" row="0" type="value" />
-            <item col="0" for="facevalue" row="1" type="label" />
-            <item col="1" colspan="1" expand="default" for="facevalue" row="1" type="value" />
-            <item col="0" for="mintvalue" row="2" type="label" />
-            <item col="1" colspan="1" expand="default" for="mintvalue" row="2" type="value" />
-            <item col="0" for="usedvalue" row="3" type="label" />
-            <item col="1" colspan="1" expand="default" for="usedvalue" row="3" type="value" />
-            <item col="0" for="purchaseddate" row="4" type="label" />
-            <item col="1" colspan="1" expand="default" for="purchaseddate" row="4" type="value" />
-            <item col="0" for="quantity" row="5" type="label" />
-            <item col="1" colspan="1" expand="default" for="quantity" row="5" type="value" />
-          </item>
-        </item>
-        <item expand="true" title="Notes" type="tab" value="bla">
-          <item cols="4" expand="true" rows="2" type="table">
-            <item col="0" for="history" row="0" type="label" />
-            <item col="1" colspan="3" expand="true" for="history" row="0" type="value" />
-            <item col="0" for="notes" row="1" type="label" />
-            <item col="1" colspan="3" expand="true" for="notes" row="1" type="value" />
-          </item>
-        </item>
-        <item expand="true" title="Views" type="tab" value="bla">
-          <item cols="4" expand="true" rows="2" type="table">
-            <item col="0" for="picture2" row="0" type="label" />
-            <item col="1" colspan="3" expand="true" for="picture2" row="0" type="value" />
-            <item col="0" for="picture3" row="1" type="label" />
-            <item col="1" colspan="3" expand="true" for="picture3" row="1" type="value" />
-          </item>
-        </item>
-      </item>
-      <item type="line">
-        <item expand="true" for="deleteButton" type="special" />
-      </item>
-    </panel>
-    <panel editable="false" label="PanelReadOnly" name="readonly">
-      <item type="line">
-        <item col="0" colspan="3" expand="true" for="name" row="0" style="header" type="value" />
-      </item>
-      <item type="line">
-        <item style="page" type="box" width="150">
-          <item for="picture1" type="value" width="140" />
-        </item>
-        <item expand="true" type="box">
-          <item cols="2" rows="4" expand="true" type="table">
-            <item col="0" for="country" row="0" type="label" />
-            <item col="1" colspan="1" expand="true" flat="false" for="country" row="0" type="value" />
-            <item col="0" for="year" row="1" type="label" />
-            <item col="1" colspan="1" expand="true" flat="false" for="year" row="1" type="value" />
-            <item col="0" for="catalog" row="2" type="label" />
-            <item col="1" colspan="1" expand="true" flat="false" for="catalog" row="2" type="value" />
-            <item col="0" for="number" row="3" type="label" />
-            <item col="1" colspan="1" expand="true" flat="false" for="number" row="3" type="value" />
-          </item>
-        </item>
-      </item>
-      <item cols="2" expand="true" rows="6" type="table">
-        <item col="0" for="topic" row="0" type="label" />
-        <item col="1" colspan="1" expand="true" flat="false" for="topic" row="0" type="value" />
-        <item col="0" for="designer" row="1" type="label" />
-        <item col="1" colspan="1" expand="true" flat="false" for="designer" row="1" type="value" />
-        <item col="0" for="engraver" row="2" type="label" />
-        <item col="1" colspan="1" expand="true" flat="false" for="engraver" row="2" type="value" />
-        <item col="0" for="type" row="3" type="label" />
-        <item col="1" colspan="1" expand="true" flat="false" for="type" row="3" type="value" />
-        <item col="0" for="format" row="4" type="label" />
-        <item col="1" colspan="1" expand="true" flat="false" for="format" row="4" type="value" />
-        <item col="0" for="description" row="5" type="label" />
-        <item col="1" colspan="1" expand="true" flat="false" for="description" row="5" type="value" />
-      </item>
-      <item title="Detail" type="expander">
-        <item cols="2" expand="true" rows="7" type="table">
-          <item col="0" for="color" row="0" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="color" row="0" type="value" />
-          <item col="0" for="gum" row="1" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="gum" row="1" type="value" />
-          <item col="0" for="paper" row="2" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="paper" row="2" type="value" />
-          <item col="0" for="perforation" row="3" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="perforation" row="3" type="value" />
-          <item col="0" for="perforationsize" row="4" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="perforationsize" row="4" type="value" />
-          <item col="0" for="cancellationtype" row="5" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="cancellationtype" row="5" type="value" />
-          <item col="0" for="comments" row="6" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="comments" row="6" type="value" />
-        </item>
-      </item>
-      <item title="Condition" type="expander">
-        <item cols="2" expand="true" rows="9" type="table">
-          <item col="0" for="grade" row="0" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="grade" row="0" type="value" />
-          <item col="0" for="adjusted" row="1" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="adjusted" row="1" type="value" />
-          <item col="0" for="cancellation" row="2" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="cancellation" row="2" type="value" />
-          <item col="0" for="cancellationcondition" row="3" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="cancellationcondition" row="3" type="value" />
-          <item col="0" for="gumcondition" row="4" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="gumcondition" row="4" type="value" />
-          <item col="0" for="perforationcondition" row="5" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="perforationcondition" row="5" type="value" />
-          <item col="0" for="conditionnotes" row="6" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="conditionnotes" row="6" type="value" />
-          <item col="0" for="error" row="7" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="error" row="7" type="value" />
-          <item col="0" for="errornotes" row="8" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="errornotes" row="8" type="value" />
-        </item>
-      </item>
-      <item title="Value" type="expander">
-        <item cols="2" expand="true" rows="6" type="table">
-          <item col="0" for="status" row="0" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="status" row="0" type="value" />
-          <item col="0" for="facevalue" row="1" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="facevalue" row="1" type="value" />
-          <item col="0" for="mintvalue" row="2" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="mintvalue" row="2" type="value" />
-          <item col="0" for="usedvalue" row="3" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="usedvalue" row="3" type="value" />
-          <item col="0" for="purchaseddate" row="4" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="purchaseddate" row="4" type="value" />
-          <item col="0" for="quantity" row="5" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="quantity" row="5" type="value" />
-        </item>
-      </item>
-      <item title="Notes" type="expander">
-        <item cols="2" expand="true" rows="2" type="table">
-          <item col="0" for="history" row="0" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="history" row="0" type="value" />
-          <item col="0" for="notes" row="1" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="notes" row="1" type="value" />
-        </item>
-      </item>
-      <item title="Views" type="expander">
-        <item cols="2" expand="true" rows="2" type="table">
-          <item col="0" for="picture2" row="0" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="picture2" row="0" type="value" />
-          <item col="0" for="picture3" row="1" type="label" />
-          <item col="1" colspan="1" expand="true" flat="false" for="picture3" row="1" type="value" />
-        </item>
-      </item>
-    </panel>
+	<panel editable="true" label="PanelForm" name="form">
+	  <item type="line">
+		<item expand="true" for="name" type="value" />
+	  </item>
+	  <item expand="true" type="notebook">
+		<item expand="true" title="General" type="tab" value="bla">
+		  <item type="line">
+			<item for="picture1" height="150" type="value" width="150" />
+			<item cols="2" rows="4" type="frame">
+			  <item col="0" for="country" row="0" type="label" />
+			  <item col="1" colspan="1" expand="true" for="country" row="0" type="value" />
+			  <item col="0" for="year" row="1" type="label" />
+			  <item col="1" colspan="1" expand="true" for="year" row="1" type="value" />
+			  <item col="0" for="catalog" row="2" type="label" />
+			  <item col="1" colspan="1" expand="true" for="catalog" row="2" type="value" />
+			  <item col="0" for="number" row="3" type="label" />
+			  <item col="1" colspan="1" expand="true" for="number" row="3" type="value" />
+			</item>
+		  </item>
+		  <item cols="2" rows="6" type="table">
+			<item col="0" for="topic" row="0" type="label" />
+			<item col="1" colspan="1" expand="default" for="topic" row="0" type="value" />
+			<item col="2" for="serie" row="0" type="label" />
+			<item col="3" colspan="1" expand="default" for="serie" row="0" type="value" />
+			<item col="0" for="designer" row="1" type="label" />
+			<item col="1" colspan="1" expand="default" for="designer" row="1" type="value" />
+			<item col="0" for="engraver" row="2" type="label" />
+			<item col="1" colspan="1" expand="default" for="engraver" row="2" type="value" />
+			<item col="0" for="type" row="3" type="label" />
+			<item col="1" colspan="1" expand="default" for="type" row="3" type="value" />
+			<item col="0" for="format" row="4" type="label" />
+			<item col="1" colspan="1" expand="default" for="format" row="4" type="value" />
+			<item col="0" for="description" row="5" type="label" />
+			<item col="1" colspan="3" expand="true" for="description" row="5" type="value" />
+		  </item>
+		</item>
+		<item expand="true" title="Detail" type="tab" value="bla">
+		  <item cols="4" expand="true" rows="7" type="table">
+			<item col="0" for="color" row="0" type="label" />
+			<item col="1" colspan="1" expand="default" for="color" row="0" type="value" />
+			<item col="2" for="printingvariety" row="0" type="label" />
+			<item col="3" colspan="1" expand="default" for="printingvariety" row="0" type="value" />
+			<item col="0" for="gum" row="1" type="label" />
+			<item col="1" colspan="1" expand="default" for="gum" row="1" type="value" />
+			<item col="2" for="issuedate" row="1" type="label" />
+			<item col="3" colspan="1" expand="default" for="issuedate" row="1" type="value" />
+			<item col="0" for="paper" row="2" type="label" />
+			<item col="1" colspan="1" expand="default" for="paper" row="2" type="value" />
+			<item col="2" for="endofissue" row="2" type="label" />
+			<item col="3" colspan="1" expand="default" for="endofissue" row="2" type="value" />
+			<item col="0" for="perforation" row="3" type="label" />
+			<item col="1" colspan="1" expand="default" for="perforation" row="3" type="value" />
+			<item col="2" for="issue" row="3" type="label" />
+			<item col="3" colspan="1" expand="default" for="issue" row="3" type="value" />
+			<item col="0" for="perforationsize" row="4" type="label" />
+			<item col="1" colspan="1" expand="default" for="perforationsize" row="4" type="value" />
+			<item col="0" for="cancellationtype" row="5" type="label" />
+			<item col="1" colspan="1" expand="default" for="cancellationtype" row="5" type="value" />
+			<item col="0" for="comments" row="6" type="label" />
+			<item col="1" colspan="3" expand="true" for="comments" row="6" type="value" />
+		  </item>
+		</item>
+		<item expand="true" title="Condition" type="tab" value="bla">
+		  <item cols="4" expand="true" rows="9" type="table">
+			<item col="0" for="grade" row="0" type="label" />
+			<item col="1" colspan="1" expand="default" for="grade" row="0" type="value" />
+			<item col="0" colspan="2" expand="default" for="adjusted" row="1" type="value" />
+			<item col="0" colspan="2" expand="default" for="cancellation" row="2" type="value" />
+			<item col="0" for="cancellationcondition" row="3" type="label" />
+			<item col="1" colspan="1" expand="default" for="cancellationcondition" row="3" type="value" />
+			<item col="0" for="gumcondition" row="4" type="label" />
+			<item col="1" colspan="1" expand="default" for="gumcondition" row="4" type="value" />
+			<item col="0" for="perforationcondition" row="5" type="label" />
+			<item col="1" colspan="1" expand="default" for="perforationcondition" row="5" type="value" />
+			<item col="0" for="conditionnotes" row="6" type="label" />
+			<item col="1" colspan="3" expand="true" for="conditionnotes" row="6" type="value" />
+			<item col="0" colspan="2" expand="default" for="error" row="7" type="value" />
+			<item col="0" for="errornotes" row="8" type="label" />
+			<item col="1" colspan="3" expand="true" for="errornotes" row="8" type="value" />
+		  </item>
+		</item>
+		<item expand="true" title="Value" type="tab" value="bla">
+		  <item cols="4" expand="true" rows="6" type="table">
+			<item col="0" for="status" row="0" type="label" />
+			<item col="1" colspan="1" expand="default" for="status" row="0" type="value" />
+			<item col="0" for="facevalue" row="1" type="label" />
+			<item col="1" colspan="1" expand="default" for="facevalue" row="1" type="value" />
+			<item col="0" for="mintvalue" row="2" type="label" />
+			<item col="1" colspan="1" expand="default" for="mintvalue" row="2" type="value" />
+			<item col="0" for="usedvalue" row="3" type="label" />
+			<item col="1" colspan="1" expand="default" for="usedvalue" row="3" type="value" />
+			<item col="0" for="purchaseddate" row="4" type="label" />
+			<item col="1" colspan="1" expand="default" for="purchaseddate" row="4" type="value" />
+			<item col="0" for="quantity" row="5" type="label" />
+			<item col="1" colspan="1" expand="default" for="quantity" row="5" type="value" />
+		  </item>
+		</item>
+		<item expand="true" title="Notes" type="tab" value="bla">
+		  <item cols="4" expand="true" rows="2" type="table">
+			<item col="0" for="history" row="0" type="label" />
+			<item col="1" colspan="3" expand="true" for="history" row="0" type="value" />
+			<item col="0" for="notes" row="1" type="label" />
+			<item col="1" colspan="3" expand="true" for="notes" row="1" type="value" />
+		  </item>
+		</item>
+		<item expand="true" title="Views" type="tab" value="bla">
+		  <item cols="4" expand="true" rows="2" type="table">
+			<item col="0" for="picture2" row="0" type="label" />
+			<item col="1" colspan="3" expand="true" for="picture2" row="0" type="value" />
+			<item col="0" for="picture3" row="1" type="label" />
+			<item col="1" colspan="3" expand="true" for="picture3" row="1" type="value" />
+		  </item>
+		</item>
+	  </item>
+	  <item type="line">
+		<item expand="true" for="deleteButton" type="special" />
+	  </item>
+	</panel>
+	<panel editable="false" label="PanelReadOnly" name="readonly">
+	  <item type="line">
+		<item col="0" colspan="3" expand="true" for="name" row="0" style="header" type="value" />
+	  </item>
+	  <item type="line">
+		<item style="page" type="box" width="150">
+		  <item for="picture1" type="value" width="140" />
+		</item>
+		<item expand="true" type="box">
+		  <item cols="2" rows="4" expand="true" type="table">
+			<item col="0" for="country" row="0" type="label" />
+			<item col="1" colspan="1" expand="true" flat="false" for="country" row="0" type="value" />
+			<item col="0" for="year" row="1" type="label" />
+			<item col="1" colspan="1" expand="true" flat="false" for="year" row="1" type="value" />
+			<item col="0" for="catalog" row="2" type="label" />
+			<item col="1" colspan="1" expand="true" flat="false" for="catalog" row="2" type="value" />
+			<item col="0" for="number" row="3" type="label" />
+			<item col="1" colspan="1" expand="true" flat="false" for="number" row="3" type="value" />
+		  </item>
+		</item>
+	  </item>
+	  <item cols="2" expand="true" rows="6" type="table">
+		<item col="0" for="topic" row="0" type="label" />
+		<item col="1" colspan="1" expand="true" flat="false" for="topic" row="0" type="value" />
+		<item col="0" for="designer" row="1" type="label" />
+		<item col="1" colspan="1" expand="true" flat="false" for="designer" row="1" type="value" />
+		<item col="0" for="engraver" row="2" type="label" />
+		<item col="1" colspan="1" expand="true" flat="false" for="engraver" row="2" type="value" />
+		<item col="0" for="type" row="3" type="label" />
+		<item col="1" colspan="1" expand="true" flat="false" for="type" row="3" type="value" />
+		<item col="0" for="format" row="4" type="label" />
+		<item col="1" colspan="1" expand="true" flat="false" for="format" row="4" type="value" />
+		<item col="0" for="description" row="5" type="label" />
+		<item col="1" colspan="1" expand="true" flat="false" for="description" row="5" type="value" />
+	  </item>
+	  <item title="Detail" type="expander">
+		<item cols="2" expand="true" rows="7" type="table">
+		  <item col="0" for="color" row="0" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="color" row="0" type="value" />
+		  <item col="0" for="gum" row="1" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="gum" row="1" type="value" />
+		  <item col="0" for="paper" row="2" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="paper" row="2" type="value" />
+		  <item col="0" for="perforation" row="3" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="perforation" row="3" type="value" />
+		  <item col="0" for="perforationsize" row="4" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="perforationsize" row="4" type="value" />
+		  <item col="0" for="cancellationtype" row="5" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="cancellationtype" row="5" type="value" />
+		  <item col="0" for="comments" row="6" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="comments" row="6" type="value" />
+		</item>
+	  </item>
+	  <item title="Condition" type="expander">
+		<item cols="2" expand="true" rows="9" type="table">
+		  <item col="0" for="grade" row="0" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="grade" row="0" type="value" />
+		  <item col="0" for="adjusted" row="1" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="adjusted" row="1" type="value" />
+		  <item col="0" for="cancellation" row="2" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="cancellation" row="2" type="value" />
+		  <item col="0" for="cancellationcondition" row="3" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="cancellationcondition" row="3" type="value" />
+		  <item col="0" for="gumcondition" row="4" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="gumcondition" row="4" type="value" />
+		  <item col="0" for="perforationcondition" row="5" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="perforationcondition" row="5" type="value" />
+		  <item col="0" for="conditionnotes" row="6" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="conditionnotes" row="6" type="value" />
+		  <item col="0" for="error" row="7" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="error" row="7" type="value" />
+		  <item col="0" for="errornotes" row="8" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="errornotes" row="8" type="value" />
+		</item>
+	  </item>
+	  <item title="Value" type="expander">
+		<item cols="2" expand="true" rows="6" type="table">
+		  <item col="0" for="status" row="0" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="status" row="0" type="value" />
+		  <item col="0" for="facevalue" row="1" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="facevalue" row="1" type="value" />
+		  <item col="0" for="mintvalue" row="2" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="mintvalue" row="2" type="value" />
+		  <item col="0" for="usedvalue" row="3" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="usedvalue" row="3" type="value" />
+		  <item col="0" for="purchaseddate" row="4" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="purchaseddate" row="4" type="value" />
+		  <item col="0" for="quantity" row="5" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="quantity" row="5" type="value" />
+		</item>
+	  </item>
+	  <item title="Notes" type="expander">
+		<item cols="2" expand="true" rows="2" type="table">
+		  <item col="0" for="history" row="0" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="history" row="0" type="value" />
+		  <item col="0" for="notes" row="1" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="notes" row="1" type="value" />
+		</item>
+	  </item>
+	  <item title="Views" type="expander">
+		<item cols="2" expand="true" rows="2" type="table">
+		  <item col="0" for="picture2" row="0" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="picture2" row="0" type="value" />
+		  <item col="0" for="picture3" row="1" type="label" />
+		  <item col="1" colspan="1" expand="true" flat="false" for="picture3" row="1" type="value" />
+		</item>
+	  </item>
+	</panel>
   </panels>
   <random></random>
 </collection>
