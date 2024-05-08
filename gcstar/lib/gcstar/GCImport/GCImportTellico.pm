@@ -48,6 +48,7 @@ use GCImport::GCImportBase;
                               2 => 'GCbooks',
                               3 => 'GCfilms',
                               4 => 'GCmusics',
+                              6 => 'GCcomics',
                               8 => 'GCcoins',
                               11 => 'GCgames',
                               13 => 'GCboardgames',
@@ -144,7 +145,7 @@ use GCImport::GCImportBase;
         #We check we know this model
         if (! $self->{extractedModel})
         {
-            $self->{parsingError} = $self->getLang->{NotSupported};
+            $self->{parsingError} = $self->getLang->{NotSupported}."(".$collection->{type}.")";
             return \@result;
         }
 
@@ -369,6 +370,86 @@ use GCImport::GCImportBase;
         return \%result;
     }
 
+    sub getGCcomicsItem
+    {
+        my ($self, $entry, $collection) = @_;
+
+        my %result;
+
+        $result{series} = $entry->{title}->[0];
+        $result{isbn} = $entry->{isbn}->[0];
+        if ($entry->{writers}->[0])
+        {
+            for my $author(@{$entry->{writers}->[0]->{writer}})
+            {
+                $result{writer} .= $author.", " ;
+            }
+            $result{writer} =~ s/, $//;
+        }
+        if ($entry->{artists}->[0])
+        {
+            for my $illustrator(@{$entry->{artists}->[0]->{artist}})
+            {
+                $result{illustrator} .= $illustrator.", " ;
+            }
+            $result{illustrator} =~ s/, $//;
+        }
+        if ($entry->{countrys}->[0])
+        {
+            for my $country(@{$entry->{countrys}->[0]->{country}})
+            {
+                $result{country} .= $country.", ";
+            }
+            $result{country} =~ s/, $//;
+        }
+        $result{collection} = $entry->{edition}->[0];
+        $result{publisher} = $entry->{publisher}->[0];
+        $result{publishdate} = $entry->{pub_year}->[0];
+        if ($entry->{languages}->[0])
+        {
+            for my $language(@{$entry->{languages}->[0]->{language}})
+            {
+                $result{language} .= $language.', ';
+            }
+            $result{language} =~ s/, $//;
+        }
+        $result{series} = $entry->{series}->[0];
+        $result{volume} = $entry->{series_num}->[0];
+        $result{volume} = $entry->{issues}->[0]->{issue}->[0]
+            if ! $result{volume};
+        $result{edition} = $entry->{edition}->[0];
+        $result{format} = $entry->{binding}->[0];
+        $result{synopsis} = $entry->{plot}->[0]." " if $entry->{plot}->[0];
+        $result{synopsis} .= $entry->{comments}->[0];
+        $result{numberboards} = $entry->{pages}->[0];
+        $result{read} = 1 if ($entry->{read}->[0] eq 'true');
+        $result{acquisition} = $entry->{pur_date}->[0];
+        if ($entry->{genres}->[0])
+        {
+            for my $genre(@{$entry->{genres}->[0]->{genre}})
+            {
+                $result{type} .= $genre.", ";
+            }
+            $result{type} =~ s/, $//;
+        }
+        if ($entry->{keywords}->[0])
+        {
+            for my $keyword(@{$entry->{keywords}->[0]->{keyword}})
+            {
+                $result{tags} .= $keyword.", ";
+            }
+            $result{tags} =~ s/, $//;
+        }
+        $result{rating} = $self->convertRating($entry->{rating}->[0]);
+        $result{signing} = 1 if $self->convertRating($entry->{signed}->[0]) eq 'true';
+        $result{added} =  $entry->{pub_year}->[0];
+        $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
+        $result{image} = $self->getPicture($collection, $entry->{cover}->[0], $result{title});
+        $result{backpic} = $self->getPicture($collection, $entry->{backpic}->[0], $result{title});
+
+        return \%result;
+    }
+
     sub getGCmusicsItem
     {
         my ($self, $entry, $collection) = @_;
@@ -549,8 +630,4 @@ use GCImport::GCImportBase;
         return 5; #if ($rating =~ /^3/) || ($rating == undef);
     }
 }
-
-
-
-
 1;
