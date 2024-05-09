@@ -13,7 +13,7 @@
         - Limited support for negative dates
         - Importation of GCstar files (.gcs) in the new collection dialog
         - Launch quick search when changing the field to search
-        - Export/import to/from Tellico for board games
+        - Export/import to/from Tellico for board games and comics
         - The miniature picture for image list can be choosen for each item (coins, minicars, smartcards, software, stamps)
 
     * New plugins
