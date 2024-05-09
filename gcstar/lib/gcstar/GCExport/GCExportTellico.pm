@@ -48,18 +48,19 @@ use GCExport::GCExportBase;
                               GCbooks  => ['Books', '2', ''],
                               GCfilms  => ['Videos', '3', '<field flags="2" title="Rating" category="Personal" allowed="5;4;3;2;1" format="4" type="3" name="rating" />'],
                               GCmusics => ['Music', '4', ''],
+                              GCcomics => ['Comics', '6', ''],
                               GCcoins  => ['Coin', '8', ''],
                               GCgames  => ['Games', '11', ''],
                               GCboardgames => ['Board Games', 13, ''],
                           };
-        
+
         return $self;
     }
 
     sub getName
     {
         my $self = shift;
-        
+
         return "Tellico";
     }
 
@@ -67,38 +68,38 @@ use GCExport::GCExportBase;
     {
        return (['Tellico (*.tc)', ['.tc','.xml']]);
     }
-    
+
     sub getModels
     {
         my $self = shift;
-        
+
         my @models = keys %{$self->{models}};
         return \@models;
     }
-    
+
     sub needsUTF8
     {
         my $self = shift;
-    
+
         return 1;
     }
 
     sub getOptions
     {
         my $self = shift;
-        
+
         return [];
     }
-      
+
     sub wantsFieldsSelection
     {
         return 0;
     }
-    
+
     sub preProcess
     {
         my $self =  shift;
-        
+
         $self->{imagesInfos} = {};
         return 1;
     }
@@ -124,18 +125,18 @@ use GCExport::GCExportBase;
 
         return $result;
     }
-    
+
     sub transformData
     {
         my ($self, $data) = @_;
-        
+
         $data =~ s/&/&amp;/g;
         $data =~ s/</&lt;/g;
         $data =~ s/>/&gt;/g;
-        
+
         return $data;
     }
-    
+
     sub transformList
     {
         my ($self, $list, $tag, $columns) = @_;
@@ -167,7 +168,7 @@ use GCExport::GCExportBase;
         }
         return $result;
     }
-    
+
     sub encodeImage
     {
         my ($self, $file) = @_;
@@ -190,27 +191,27 @@ use GCExport::GCExportBase;
     sub getItem
     {
         my ($self, $item, $number) = @_;
-        
+
         my $methodName = 'get'.$self->{model}->getName.'Item';
-        
+
         return $self->$methodName($item);
     }
-    
+
     sub getGCfilmsItem
     {
         my ($self, $movie, $number) = @_;
         my $result;
-        
+
        #(my $synopsis = $movie->{synopsis}) =~ s/<br>/\n/gm;
        #(my $comments = $movie->{comment}) =~ s/<br>/\n/gm;
-  
+
         use integer;
         my $rating = $movie->{rating} / 2;
         no integer;
-        
+
         my $age = $movie->{age};
         my $certification;
-        
+
         if ($age == 1)
         {
             $certification = 'U (USA)';
@@ -273,7 +274,7 @@ use GCExport::GCExportBase;
             $result .= '   <loaned>true</loaned>
 ';
         }
-        
+
         $result .= "   <cover>".$imageInfos->{id}."</cover>\n";
         $result .= "   <backpic>".$backInfos->{id}."</backpic>\n";
 
@@ -282,12 +283,12 @@ use GCExport::GCExportBase;
 
         return $result;
     }
-    
+
     sub getGCgamesItem
     {
         my ($self, $item, $number) = @_;
         my $result;
-        
+
         use integer;
         my $rating = $item->{rating} / 2;
         no integer;
@@ -324,10 +325,10 @@ use GCExport::GCExportBase;
             $result .= '   <completed>true</completed>
 ';
         }
-        
+
         $result .= "   <cover>".$imageInfos->{id}."</cover>\n";
         $result .= "   <backpic>".$backInfos->{id}."</backpic>\n";
-        
+
         $result .= '  </entry>
 ';
 
@@ -338,7 +339,7 @@ use GCExport::GCExportBase;
     {
         my ($self, $item, $number) = @_;
         my $result;
-        
+
         use integer;
         my $rating = $item->{rating} / 2;
         no integer;
@@ -385,10 +386,80 @@ use GCExport::GCExportBase;
             $result .= '   <read>true</read>
 ';
         }
-        
+
         $result .= "   <cover>".$imageInfos->{id}."</cover>\n";
         $result .= "   <backpic>".$backInfos->{id}."</backpic>\n";
-        
+
+        $result .= '  </entry>
+';
+
+        return $result;
+    }
+
+    sub getGCcomicsItem
+    {
+        my ($self, $item, $number) = @_;
+        my $result;
+
+        use integer;
+        my $rating = $item->{rating} / 2;
+        no integer;
+
+        my $imageInfos = $self->encodeImage($item->{image});
+        $self->{imagesInfos}->{$imageInfos->{id}} = $imageInfos;
+        my $backInfos = $self->encodeImage($item->{backpic});
+        $self->{imagesInfos}->{$backInfos->{id}} = $backInfos;
+
+        my $year = GCPreProcess::extractYear($item->{publishdate});
+
+        $result = '  <entry>
+   <title>'.$self->transformData($item->{name}).'</title>
+   <isbn>'.$self->transformData($item->{isbn}).'</isbn>
+   <series>'.$self->transformData($item->{series}).'</series>
+   <series_num>'.$self->transformData($item->{volume}).'</series_num>
+   <edition>'.$self->transformData($item->{collection}).'</edition>
+   <comments>'.$self->transformData($item->{synopsis}).'</comments>
+   <signed>'.$self->transformData($item->{signing}).'</signed>
+   <pages>'.$self->transformData($item->{numberboards}).'</pages>
+   <pur_date>'.$self->transformData($item->{added}).'</pur_date>
+   <pub_year>'.$year.'</pub_year>
+   <publisher>'.$self->transformData($item->{publisher}).'</publisher>
+   <writers>
+';
+        $result .= $self->transformList($item->{writer}, 'writer');
+        $result .= '   </writers>
+   <artists>
+';
+        $result .= $self->transformList($item->{illustrator}, 'artist');
+        $result .= '   </artists>
+   <countrys>
+';
+        $result .= $self->transformList($item->{country}, 'country');
+        $result .= '   </countrys>
+   <languages>
+';
+        $result .= $self->transformList($item->{language}, 'language');
+        $result .= '   </languages>
+   <genres>
+';
+        $result .= $self->transformList($item->{type}, 'genre');
+        $result .= '   </genres>
+   <rating>'.$rating.'</rating>
+';
+        if (($item->{borrower}) && ($item->{borrower} ne 'none'))
+        {
+            $result .= '   <loaned>true</loaned>
+';
+        }
+        if ($item->{read})
+        {
+            $result .= '   <read>true</read>
+';
+        }
+
+        $result .= "   <cover>".$imageInfos->{id}."</cover>\n";
+        $result .= "   <backpic>".$backInfos->{id}."</backpic>\n";
+
         $result .= '  </entry>
 ';
 
@@ -399,7 +470,7 @@ use GCExport::GCExportBase;
     {
         my ($self, $item, $number) = @_;
         my $result;
-        
+
         use integer;
         my $rating = $item->{rating} / 2;
         no integer;
@@ -448,7 +519,7 @@ use GCExport::GCExportBase;
         }
         $result .= "   <cover>".$imageInfos->{id}."</cover>\n";
         $result .= "   <backpic>".$backInfos->{id}."</backpic>\n";
-      
+
         $result .= '  </entry>
 ';
 
@@ -459,7 +530,7 @@ use GCExport::GCExportBase;
     {
         my ($self, $item, $number) = @_;
         my $result;
-        
+
         my $frontInfos = $self->encodeImage($item->{front});
         $self->{imagesInfos}->{$frontInfos->{id}} = $frontInfos;
         my $backInfos = $self->encodeImage($item->{back});
@@ -487,7 +558,7 @@ use GCExport::GCExportBase;
     {
         my ($self, $item, $number) = @_;
         my $result;
-        
+
         use integer;
         my $rating = $item->{rating} / 2;
         no integer;
@@ -527,7 +598,7 @@ use GCExport::GCExportBase;
     {
         my $self = shift;
         my $result;
-        
+
         $result = '  <images>
 ';
         foreach (values %{$self->{imagesInfos}})
@@ -540,7 +611,7 @@ use GCExport::GCExportBase;
  </collection>
 </tellico>
 ';
-        
+
         return $result;
     }
 
@@ -563,10 +634,10 @@ use GCExport::GCExportBase;
     {
         my $self = shift;
         my $message;
-        
+
         # Your code here
         # Don't do put anything in message if you don't want information to be displayed.
-        
+
         return $message;
     }
 }
