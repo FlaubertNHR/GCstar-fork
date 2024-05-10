@@ -23,6 +23,7 @@ package GCPlugins::GCfilms::GCIbs;
 ###################################################
 
 use strict;
+use utf8;
 
 use GCPlugins::GCfilms::GCfilmsCommon;
 
@@ -37,7 +38,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingList})
         {
-            if ($tagname eq 'li' && $attr->{class} =~ m/search-list-item/)
+            if ($tagname eq 'div' && $attr->{class} =~ m/cc-product-list-item/)
             {
                 $self->{inside}->{movie} = 1;
             }
@@ -56,13 +57,20 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-            if ($tagname eq "a")
+            if ($tagname eq 'div' && $attr->{class} eq 'cc-content-images')
             {
-                if ($attr->{href} =~ m|img.ibs.it/images|)
+                $self->{insideImages} = 1;
+            }
+            elsif ($self->{insideImages} && $tagname eq "img")
+            {
+                if ($attr->{class} eq 'cc-img' && $attr->{src} =~ m|ibs.it/images|)
                 {
-                    $self->{curInfo}->{image} = $attr->{href};
+                    $self->{curInfo}->{image} = $attr->{src} if ! $self->{curInfo}->{image};
                 }
-                elsif ($attr->{href} =~ m/^\/film\/attori\//)
+            }
+            elsif ($tagname eq "a")
+            {
+                if ($attr->{href} =~ m/^\/film\/attori\//)
                 {
                     $self->{inside}->{actors}   = 1;
                     $self->{inside}->{roles}    = 0;
@@ -77,14 +85,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                         || $self->{curInfo}->{time});
                 }
             }
-            elsif ($tagname eq 'td')
+            elsif ($tagname eq 'h1')
             {
-                if ($attr->{class} eq 'lbarrasup')
+                if ($attr->{class} eq 'cc-title')
                 {
                     $self->{inside}->{movie} = 1;
                 }
             }
-            elsif ($tagname eq "div" && $attr->{id} eq "title")
+            elsif ($tagname eq "div" && $attr->{id} && $attr->{id} eq "title")
             {
                 $self->{inside}->{movie}  = 1;
             }
@@ -95,19 +103,34 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{inside}->{genre} = 1;
                 }
             }
-            elsif ($tagname eq 'div')
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ m/pdp-descrizione/)
             {
-                $self->{inside}->{movie} = 0;
-            }
-            elsif ($tagname eq 'div' && $attr->{class} =~ m/allcontent/)
-            {
-            	# longuest description for movie
+                # longuest description for movie
                 $self->{inside}->{synopsis} = 1;
                 $self->{curInfo}->{synopsis} = '';
             }
-            elsif ($tagname eq 'br')
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/cc-item/)
             {
-            	$self->{inside}->{synopsis} = 0;
+                $self->{inside}->{director} = 0;
+            }
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ m/pdp/)
+            {
+                $self->{inside}->{synopsis} = 0;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /cc-breadc/)
+            {
+                $self->{inside}->{genre} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /cc-rating-icons/)
+            {
+                $self->{inside}->{rating} = 1 if ! $self->{curInfo}->{ratingpress};
+            }
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /cc-rating /
+                    && $self->{inside}->{rating})
+            {
+                ($self->{curInfo}->{ratingpress} = $attr->{class}) =~ s/.*rating--//;
+                $self->{curInfo}->{ratingpress} *= 2;
+                $self->{inside}->{rating} = 0;
             }
         }
     }
@@ -118,8 +141,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         if ($tagname eq 'div')
         {
             $self->{inside}->{genre}    = 0;
-            $self->{inside}->{synopsis} = 0;
-            $self->{inside}->{director} = 0;
         }
         elsif ($tagname eq 'li')
         {
@@ -168,7 +189,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             foreach my $item (keys %{$self->{patterns}})
             {
-                if ($origtext =~ m/^$self->{patterns}->{$item}/ && ! $self->{curInfo}->{$item})
+                if ($origtext =~ m/^$self->{patterns}->{$item}:/ && ! $self->{curInfo}->{$item})
                 {
                     $origtext =~ s/^$self->{patterns}->{$item}:*\s*//;
                     $self->{inside}->{$item} = 1;
@@ -227,7 +248,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 return if $self->{curInfo}->{genre} =~ m/^$origtext/;
                 return if $self->{curInfo}->{genre} =~ m/,\s*$origtext\s*,/;
                 return if $self->{curInfo}->{genre} =~ m/,\s*$origtext\s*$/;
-                $self->{curInfo}->{genre} .= $origtext . ',';
+                $self->{curInfo}->{genre} .= $origtext . ','
+                    if $origtext ne 'Home' && $origtext ne 'Film';
                 $self->{curInfo}->{genre} =~ s|\s*/\s*|,|g;
             }
             elsif ($self->{inside}->{actors} )
@@ -311,6 +333,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
+            $self->{insideImages} = 0;
             $html =~ s|.*<div class="container main-ctn">|<div>|s;
             $self->{curInfo}->{actors} = [];
         }
@@ -321,6 +344,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
+        return "https://www.ibs.it/search/?ts=xs&product_type=MOVIE&gn_Title=$word&Products_per_page=25&Default=asc";
         return "https://www.ibs.it/search/?ts=as&query=$word&filterProduct_type=MOVIE&query_seo=$word&qs=true";
     }
 
@@ -345,6 +369,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getLang
     {
         return 'IT';
+    }
+
+    sub getCharset
+    {
+        return "utf-8";
     }
 
 }
