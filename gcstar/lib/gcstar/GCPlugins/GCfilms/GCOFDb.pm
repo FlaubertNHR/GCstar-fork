@@ -3,6 +3,7 @@ package GCPlugins::GCfilms::GCOFDb;
 ###################################################
 #
 #  Copyright 2005-2010 Tian
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -28,7 +29,6 @@ use utf8;
 use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
-
     package GCPlugins::GCfilms::GCPluginOFDb;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
@@ -37,88 +37,80 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
 
-        $self->{inside}->{$tagname}++;
-
-        if ($self->{parsingList})
+        if ($self->{parsingPlot})
+        {
+            if ($tagname eq 'h4')
+            {
+                $self->{insideSynopsis} = 1;
+            }
+        }
+        elsif ($self->{parsingList})
         {
             if ($tagname eq "a")
             {
-                if (   ($attr->{href} =~ m/view\.php\?page=film&fid=[0-9]*/)
-                    || ($attr->{href} =~ m|^film/[0-9]*|))
+                if ($attr->{href} =~ m|/film/[0-9]*,|)
                 {
                     $self->{isTitle}    = 1;
                     $self->{isInfo}     = 0;
-                    $self->{isOriginal} = 0;
                     $self->{itemIdx}++;
                     $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{href};
                 }
             }
-            elsif ($tagname eq "font")
+            elsif ($tagname eq "span" && $attr->{class} =~ /tooltipster/ && $self->{isTitle})
             {
-                if ($self->{isInfo})
-                {
-                    $self->{isOriginal} = 1;
-                }
+                $self->{isTitle} = 2;
             }
         }
         else
         {
-            if ($tagname eq "font")
+            if ($tagname eq 'h1' && $attr->{itemprop} eq 'name')
             {
-                if ($attr->{face} eq "Arial,Helvetica,sans-serif")
-                {
-                    if ($attr->{size} eq "3")
-                    {
-                        $self->{insideName} = 1;
-                    }
-                    elsif ($attr->{size} eq "2")
-                    {
-                        $self->{insideInfosNames} = 1 if $attr->{class} eq "Normal";
-                        $self->{insideInfos}      = 1 if $attr->{class} eq "Daten";
-                    }
-                }
+                $self->{insideName} = 1;
+            }
+            elsif ($tagname eq 'span' && $attr->{itemprop} eq 'genre')
+            {
+                $self->{insideGenre} = 1;
+            }
+            elsif ($tagname eq 'span' && $attr->{itemprop} eq 'director')
+            {
+                $self->{insideDirector} = 1;
+            }
+            elsif ($tagname eq 'li' && $attr->{itemprop} eq 'actor')
+            {
+                $self->{insideActors} = 1;
+            }
+            elsif ($tagname eq "dt" && $attr->{class} =~ /bluegrey/)
+            {
+                $self->{insideInfosNames} = 1;
             }
             elsif ($tagname eq "img")
             {
-            	if ($attr->{itemprop} eq "image")
-            	{
-            		$self->{curInfo}->{image} = "https://ssl.ofdb.de/".$attr->{src}
-            			if !$self->{curInfo}->{image};	
-            	}
+                if ($attr->{itemprop} eq "image")
+                {
+                    $self->{curInfo}->{image} = "https://ssl.ofdb.de/".$attr->{src}
+                        if !$self->{curInfo}->{image};
+                }
                 elsif ($attr->{src} =~ m|img\.ofdb\.de/film/[0-9]+/[0-9]*.jpg|)
                 {
                     $self->{curInfo}->{image} = $attr->{src}
                       if !$self->{curInfo}->{image};
                 }
-                elsif ($attr->{src} eq "images/design3/notenspalte.png")
-                {
-                    $self->{curInfo}->{ratingpress} = int( $attr->{alt} + 0.5 )
-                        if ! $self->{curInfo}->{ratingpress};
-                }
+            }
+            elsif ($tagname eq "div" && $attr->{class} eq "progress-bar")
+            {
+                    ($self->{curInfo}->{ratingpress} = $attr->{'aria-valuenow'}) =~ s/\..*//;
             }
             elsif ($tagname eq "a")
             {
-            	if ($attr->{href} =~ m{^plot/})
-          	  	{
-            		my $page = $self->loadPage("https://ssl.ofdb.de/".$attr->{href}, 0, 1);
-                	$page =~ m|<font face="Arial,Helvetica,sans-serif" size="2" class="Blocksatz">.*?</a><br>[^<]*</b>(?:</b>)?<br><br>(.*?)</font>|ms;
-                	$self->{curInfo}->{synopsis} = $1;
-                	$self->{curInfo}->{synopsis} =~ s/<br \/>/\n/gi;
-                	$self->{insideSynopsis} = 0;
-            	}
-            	elsif ($attr->{href} =~ m/view\.php\?page=blaettern&Kat=Land&Text=(.*)/)
+                if ($attr->{href} =~ m/\/erscheinungsjahr\/([0-9]{4})/)
                 {
-                    $self->{insideCountry} = 1;
+                    $self->{curInfo}->{date} = $1;
                 }
-                elsif ($attr->{href} =~ m/view\.php\?page=blaettern&Kat=Jahr&Text=([0-9]{4})/) 
+                elsif ($attr->{href} =~ m|plot|)
                 {
-                	$self->{curInfo}->{date} = $1;
+                    $self->{curInfo}->{nextUrl} = $attr->{href};
                 }
             }
-            elsif (($tagname eq "div") && ($attr->{class} eq "synopsis"))
-            {
-                $self->{insideSynopsis} = 1;
-            } 
         }
     }
 
@@ -126,40 +118,41 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $tagname) = @_;
 
-        if ($tagname eq "tr")
+        if ($tagname eq "dd")
         {
-            $self->{insideDirector} = 0;
-            $self->{insideActors}   = 0;
-            $self->{insideGenre}    = 0;
-            $self->{insideInfos}    = 0;
+            $self->{insideCountry} = 0;
         }
-
-        $self->{inside}->{$tagname}--;
+        elsif ($self->{parsingPlot} && $self->{insideSynopsis} && $tagname eq 'div')
+        {
+            $self->{insideSynopsis} = 0;
+        }
     }
 
     sub text
     {
         my ($self, $origtext) = @_;
 
-        return if length($origtext) < 2;
+        $origtext =~ s/[\n\r\t]*//g;
+        $origtext =~ s/^\s*//;
+        $origtext =~ s/\s*$//;
 
-        if ($self->{parsingList})
+        return if ! $origtext;
+
+        if ($self->{parsingPlot} && $self->{insideSynopsis})
         {
-            if ($self->{isTitle})
+            $origtext =~ s/\.\.\.$//;
+            $origtext =~ s/^\.\.\. //;
+            $self->{curInfo}->{synopsis} .= $origtext . " ";
+        }
+        elsif ($self->{parsingList})
+        {
+            if ($self->{isTitle} eq 2)
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{"title"} = $origtext;
                 $self->{isTitle}    = 0;
                 $self->{isInfo}     = 1;
-                return;
             }
-            elsif ($self->{isOriginal})
-            {
-                $origtext =~ s{^\s*/\s*}{};
-                $self->{itemsList}[ $self->{itemIdx} ]->{original} = $origtext;
-                $self->{isOriginal} = 0;
-                return;
-            }
-            elsif (($self->{isInfo}) && ($origtext =~ m/\((\d{4})\)/))
+            elsif (($self->{isInfo}) && ($origtext =~ m/(\d{4})/))
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{date} = $1;
                 $self->{isInfo} = 0;
@@ -170,56 +163,44 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ($self->{insideName})
             {
                 $self->{curInfo}->{title} = $origtext if !$self->{curInfo}->{title};
+                $self->{curInfo}->{title} =~ s/\([0-9]*\)//;
                 $self->{insideName} = 0;
             }
             elsif ($self->{insideInfosNames})
             {
                 $self->{insideOrig}     = 1 if $origtext =~ m/Originaltitel:/;
-                $self->{insideDirector} = 1 if $origtext =~ m/Regie:/;
-                $self->{insideActors}   = 1 if $origtext =~ m/Darsteller:/;
-                $self->{insideGenre}    = 1 if $origtext =~ m/Genre\(s\):/;
+                $self->{insideCountry}  = 1 if $origtext =~ m/Herstellungsland:/;
                 $self->{insideInfosNames} = 0;
             }
             elsif ($self->{insideCountry})
             {
                 $self->{curInfo}->{country} .= ', ' if $self->{curInfo}->{country};
                 $self->{curInfo}->{country} .= $origtext;
-                $self->{insideCountry} = 0;
             }
-            elsif ($self->{insideInfos} && $self->{inside}->{font})
+            elsif ($self->{insideOrig})
             {
-                if ($self->{insideOrig})
-                {
-                    $self->{curInfo}->{original} = $origtext;
-                    $self->{insideOrig}          = 0;
-                    $self->{insideInfos}         = 0;
-                }
-                elsif ($self->{insideDirector})
-                {
-                    $self->{curInfo}->{director} .=
-                      $self->{curInfo}->{director}
-                      ? ', ' . $origtext
-                      : $origtext;
-                }
-                elsif ($self->{insideActors})
-                {
-                    push @{$self->{curInfo}->{actors}}, [$origtext]
-                      if $self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS;
-                    $self->{actorsCounter}++;
-                }
-                elsif ($self->{insideGenre})
-                {
-                    push @{$self->{curInfo}->{genre}}, [$origtext];
-                }
+                $self->{curInfo}->{original} = $origtext;
+                $self->{insideOrig}          = 0;
             }
-            elsif ($self->{insideSynopsis})
+            elsif ($self->{insideDirector})
             {
-                $origtext =~ m/(http.*?)(\s|$)/;
-                my $page = $self->loadPage($1, 0, 1);
-                $page =~ m|<font face="Arial,Helvetica,sans-serif" size="2" class="Blocksatz">.*?</a><br>[^<]*</b>(?:</b>)?<br><br>(.*?)</font>|ms;
-                $self->{curInfo}->{synopsis} = $1;
-                $self->{curInfo}->{synopsis} =~ s/<br \/>/\n/gi;
-                $self->{insideSynopsis} = 0;
+                $self->{curInfo}->{director} .=
+                    $self->{curInfo}->{director}
+                    ? ', ' . $origtext
+                    : $origtext;
+                $self->{insideDirector} = 0;
+            }
+            elsif ($self->{insideActors})
+            {
+                push @{$self->{curInfo}->{actors}}, [$origtext]
+                    if $self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS;
+                $self->{actorsCounter}++;
+                $self->{insideActors} = 0;
+            }
+            elsif ($self->{insideGenre})
+            {
+                push @{$self->{curInfo}->{genre}}, [$origtext];
+                $self->{insideGenre} = 0;
             }
         }
     }
@@ -236,13 +217,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             date     => 1,
             director => 0,
             actors   => 0,
-            original => 1,
         };
-
-        $self->{isInfo}  = 0;
-        $self->{isYear}  = 0;
-        $self->{curName} = undef;
-        $self->{curUrl}  = undef;
 
         return $self;
     }
@@ -251,15 +226,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $html) = @_;
 
-        if ($self->{parsingList})
-        {
-            $html =~ s|onmouseover="[^"]*"||gms;
-        }
-        $html =~ s{<a href="view\.php\?page=liste&Name=[^"]*">([^<]*)</a>}
-                  {$1}g;
-        $html =~ s{<a href="view\.php\?page=genre&Genre=[^"]*">([^<]*)</a>}
-                  {$1}g;
-        $html =~ s{%DF}{ss};
+        $self->{parsingPlot} = 0;
+        $self->{parsingPlot} = 1 if $self->{loadedUrl} =~ m|/plot/$|;
+        $self->{insideSynopsis} = 0;
 
         return $html;
     }
@@ -270,22 +239,22 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         # if $word looks like an EAN, do a EAN search, otherwise title search
         my $kat = ($word =~ /^[\dX]{8}[\dX]*$/) ? "EAN" : "Titel";
-
-        return "http://www.ofdb.de/view.php?page=suchergebnis&Kat=$kat&SText=$word";
+        return "https://www.ofdb.de/suchergebnis/?$word";
+        return "https://www.ofdb.de/view.php?page=suchergebnis&Kat=$kat&SText=$word";
     }
 
     sub getItemUrl
     {
         my ($self, $url) = @_;
         utf8::decode($url);
-        return 'http://www.ofdb.de/' . $url;
+        return $url;
     }
 
     sub getCharset
     {
         my $self = shift;
 
-        return "ISO-8859-1";
+        return "UTF-8";
     }
 
     sub getSearchCharset
@@ -302,7 +271,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getAuthor
     {
-        return 'MeV';
+        return 'MeV - Kerenoc';
     }
 
     sub getLang
