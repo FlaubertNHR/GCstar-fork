@@ -87,10 +87,10 @@ use GCPlugins::GCPluginsBase;
         my $url = 'https://brickset.com/api/v3.asmx/getAdditionalImages?apiKey=3-rYND-tcJG-7jsvi&setID='.$self->{curInfo}->{setID};
         $self->{parsingTips} = 1;
         my $content = $self->loadPage($url, 0, 1);
-        $self->{result} = decode_json($content);
-        for my $item (@{$self->{result}->{additionalImages}})
+        my $result = decode_json($content);
+        for my $item (@{$result->{additionalImages}})
         {
-            push @{$self->{curInfo}->{images}}, $item->{thumbnailURL};
+            push @{$self->{curInfo}->{images}}, [$item->{thumbnailURL}];
             if (! exists $self->{curInfo}->{mainpic})
             {
                 $self->{curInfo}->{mainpic} = $item->{imageURL};
