@@ -277,6 +277,14 @@ use strict;
             {
                 $info->{$_} = $self->downloadPicture($info->{$_});
             }
+            foreach my $pic(@{$self->{model}->{fieldsMultiImage}})
+            {
+                next if ! $info->{$pic};
+                foreach my $img(@{$info->{$pic}})
+                {
+                    $img->[0] = $self->downloadPicture($img->[0]);
+                }
+            }
             foreach my $field (@{$self->{model}->{fieldsNames}})
         	{
             	if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'formatted')
