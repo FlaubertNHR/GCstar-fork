@@ -3,7 +3,7 @@ package GCPlugins::GCbuildingtoys::GCBrickset;
 ###################################################
 #
 #  Copyright 2005-2016 Tian
-#  Copyright 2022 Kerenoc
+#  Copyright 2022-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -84,13 +84,14 @@ use GCPlugins::GCPluginsBase;
     sub getAdditionalImages
     {
         my $self = shift;
-        my $url = 'https://brickset.com/api/v3.asmx/getAdditionalImages?apiKey=3-rYND-tcJG-7jsvi&setID='.$self->{curInfo}->{setID};
+        my $url = $self->{rootUrl}."getAdditionalImages?apiKey=".$self->{apiKey} 
+            . "&setID=".$self->{curInfo}->{setID};
         $self->{parsingTips} = 1;
         my $content = $self->loadPage($url, 0, 1);
         my $result = decode_json($content);
         for my $item (@{$result->{additionalImages}})
         {
-            push @{$self->{curInfo}->{images}}, [$item->{thumbnailURL}];
+            push @{$self->{curInfo}->{images}}, $item->{thumbnailURL};
             if (! exists $self->{curInfo}->{mainpic})
             {
                 $self->{curInfo}->{mainpic} = $item->{imageURL};
@@ -120,6 +121,8 @@ use GCPlugins::GCPluginsBase;
             theme => 1,
             released => 1
         };
+        $self->{apiKey} = "3-rYND-tcJG-7jsvi";
+        $self->{rootUrl} = "https://brickset.com/api/v3.asmx/";
 
         return $self;
     }
@@ -150,7 +153,8 @@ use GCPlugins::GCPluginsBase;
     {
         my ($self, $word) = @_;
         $word =~ s/\+/ /g;
-        return "https://brickset.com/api/v3.asmx/getSets?apiKey=3-rYND-tcJG-7jsvi&userHash=&params={\"query\":\"$word\"}";
+        return $self->{rootUrl}."getSets?apiKey=".$self->{apiKey} 
+            . "&userHash=&params={\"query\":\"$word\"}";
     }
 
     sub getItemUrl
