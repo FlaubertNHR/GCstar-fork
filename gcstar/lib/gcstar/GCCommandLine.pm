@@ -282,9 +282,8 @@ use strict;
                 next if ! $info->{$pic};
                 foreach my $img(@{$info->{$pic}})
                 {
-                    $img->[0] = $self->downloadPicture($img->[0]);
-                }
-            }
+                    $img = [$self->downloadPicture($img)];
+                }            }
             foreach my $field (@{$self->{model}->{fieldsNames}})
         	{
             	if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'formatted')
