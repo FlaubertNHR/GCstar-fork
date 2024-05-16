@@ -26,10 +26,10 @@ use strict;
 
 {
     package GCPseudoFrame;
-    
+
     use File::Basename;
     use File::Temp qw(tempdir);
-    
+
     sub new
     {
         my ($proto, $parent, $options, $lang, $keepPictures) = @_;
@@ -52,18 +52,18 @@ use strict;
         return $self->{parent}->setModel($model);
     }
 
-	sub formatLabel
-	{
+    sub formatLabel
+    {
         my ($self, $format, $info) = @_;
-		return GCItemPanel::formatLabel(@_);		
-	}
-	
+        return GCItemPanel::formatLabel(@_);
+    }
+
     sub transformTitle
     {
         my ($self, $title) = @_;
         return $title;
     }
-    
+
     sub getImagesDir
     {
         my ($self, $suffix, $itemTitle, $imagesDir) = @_;
@@ -81,7 +81,7 @@ use strict;
         my ($self, $path, $file) = @_;
         return GCFrame::transformPicturePath(@_);
     }
-    
+
     sub preloadModel
     {
         my ($self, $model) = @_;
@@ -180,7 +180,7 @@ use strict;
                 $self->{exportOptions}->{$_->{name}} = $_->{default};
             }
         }
-        
+
         $self->{toBeRemoved} = [];
 
         $self->{data} = new GCItems($self->{parent});
@@ -188,11 +188,11 @@ use strict;
 
         return $self;
     }
-    
+
     sub DESTROY
     {
         my $self = shift;
-        
+
         unlink localName($_) foreach (@{$self->{toBeRemoved}});
     }
 
@@ -238,7 +238,7 @@ use strict;
         }
         return 1;
     }
-    
+
     sub setFields
     {
         my ($self, $fieldsFile) = @_;
@@ -253,7 +253,7 @@ use strict;
             push @{$self->{fields}}, $_;
         }
     }
-    
+
     sub load
     {
         my ($self, $title) = @_;
@@ -263,7 +263,7 @@ use strict;
         $self->{plugin}->{type} = 'load';
         $self->{plugin}->{urlField} = $self->{model}->{commonFields}->{url};
         $self->{plugin}->{pass} = 1;
-        
+
         $self->{plugin}->load;
         my $itemNumber = $self->{plugin}->getItemsNumber();
         $self->{plugin}->{type} = 'info';
@@ -285,17 +285,17 @@ use strict;
                     $img = [$self->downloadPicture($img)];
                 }            }
             foreach my $field (@{$self->{model}->{fieldsNames}})
-        	{
-            	if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'formatted')
-            	{
-            		$info->{$field} = $self->{parent}->formatLabel($self->{model}->{fieldsInfo}->{$field}->{init},$info);            		
-            	}
+            {
+                if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'formatted')
+                {
+                    $info->{$field} = $self->{parent}->formatLabel($self->{model}->{fieldsInfo}->{$field}->{init},$info);
+                }
             }
             push @data, $info;
         }
         $self->{data}->setItemsList(\@data);
     }
-    
+
     sub save
     {
         my $self = shift;
@@ -303,7 +303,7 @@ use strict;
         my $previousRelativePaths = $self->{data}->{options}->useRelativePaths;
         my $prevImages = $self->{parent}->getImagesDir;
 
-        
+
         my $newFile = GCUtils::pathToUnix(File::Spec->rel2abs($self->{file}));
         $self->{data}->{options}->file($newFile);
         $self->{parent}->{file} = $newFile;
@@ -331,7 +331,7 @@ use strict;
         close IN;
         unlink localName($self->{file}) if $self->{useStdOut};
     }
-    
+
     sub open
     {
         my ($self, $file) = @_;
@@ -352,7 +352,7 @@ use strict;
         $self->{data}->{model} = $self->{model}
             if $self->{data};
     }
-    
+
     sub export
     {
         my ($self, $prefs) = @_;
@@ -377,7 +377,7 @@ use strict;
         my ($result, $type) = $self->{exporter}->process($self->{exportOptions});
 
         return if ($result ne '' && $type ne 'info');
-        
+
         CORE::open IN, $self->{exportOptions}->{file};
         if ($self->{useStdOut})
         {
@@ -390,7 +390,7 @@ use strict;
     sub downloadPicture
     {
         my ($self, $pictureUrl) = @_;
-    
+
         return '' if ! $pictureUrl;
         my ($name,$path,$suffix) = fileparse($pictureUrl, "\.gif", "\.jpg", "\.jpeg", "\.png","\.webp");
         (undef, my $picture) = tmpnam;
@@ -401,11 +401,11 @@ use strict;
         # push @{$self->{toBeRemoved}}, $picture;
         return $picture;
     }
-    
+
     sub parsePrefs
     {
         my ($self, $prefs, $cont) = @_;
-        
+
         foreach (split /,/, $prefs)
         {
             my @option = split /=>/, $_;
