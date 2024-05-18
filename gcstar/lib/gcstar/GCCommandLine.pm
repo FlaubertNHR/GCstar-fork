@@ -357,6 +357,9 @@ use strict;
     {
         my ($self, $prefs) = @_;
 
+        # test if thecollection type is supported by the exporter
+        return if ! grep /$self->{model}->{collection}->{name}/, $self->{exporter}->getModels();
+
         if (!scalar $self->{fields})
         {
             $self->{fields} = $self->{model}->{fieldsNames};
@@ -369,6 +372,7 @@ use strict;
         $self->{exportOptions}->{collection} = $self->{original};
         $self->{exportOptions}->{fieldsInfo} = $self->{model}->{fieldsInfo};
         $self->{exportOptions}->{items} = $self->{data}->getItemsListFiltered;
+        return if ! $self->{exportOptions}->{items};
         $self->{exportOptions}->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/logos/no.png';
         $self->parsePrefs($prefs, $self->{exportOptions});
         $self->{data}->{model} = $self->{model}
