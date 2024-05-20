@@ -185,7 +185,7 @@ use GCImport::GCImportBase;
 
         my %result;
 
-        $result{name} = $entry->{title}->[0];
+        $result{title} = $entry->{title}->[0];
         $result{format} = $entry->{medium}->[0];
         $result{date} = $entry->{year}->[0];
         my $certification = $entry->{certification}->[0];
