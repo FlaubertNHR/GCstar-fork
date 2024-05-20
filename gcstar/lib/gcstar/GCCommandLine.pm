@@ -357,8 +357,14 @@ use strict;
     {
         my ($self, $prefs) = @_;
 
-        # test if thecollection type is supported by the exporter
-        return if ! grep /$self->{model}->{collection}->{name}/, $self->{exporter}->getModels();
+        # test if the collection type is supported by the exporter
+        # an empty list means all types are supported
+        my @models = @{$self->{exporter}->getModels()};
+        if (scalar @models && ! grep(/$self->{model}->{collection}->{name}/, @models))
+        {
+            print "\nCommandLine Export : model not supported";
+            return;
+        }
 
         if (!scalar $self->{fields})
         {
