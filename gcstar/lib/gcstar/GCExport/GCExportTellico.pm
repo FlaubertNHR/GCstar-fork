@@ -531,7 +531,7 @@ use GCExport::GCExportBase;
         my ($self, $item, $number) = @_;
         my $result;
 
-        my $frontInfos = $self->encodeImage($item->{front});
+        my $frontInfos = $self->encodeImage($item->{picture});
         $self->{imagesInfos}->{$frontInfos->{id}} = $frontInfos;
         my $backInfos = $self->encodeImage($item->{back});
         $self->{imagesInfos}->{$backInfos->{id}} = $backInfos;
