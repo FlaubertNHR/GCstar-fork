@@ -156,21 +156,21 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{inside}->{$tagname}++;
         if ($self->{parsingList})
         {
-            if (($tagname eq "div") && ($attr->{class} eq "resultat_recherche") && ($attr->{class} ne "resultat_recherche_ad"))
+            if (($tagname eq "div") && $attr->{class} && ($attr->{class} eq "resultat_recherche") && ($attr->{class} ne "resultat_recherche_ad"))
             {
                 $self->{isCoin} = 1;
                 $self->{itemIdx}++;
                 $self->{isInfo} = 0;
             }
-            elsif (($tagname eq "div") && ($attr->{class} eq "photo_avers") && ($self->{isCoin} eq 1))
+            elsif (($tagname eq "div") && $attr->{class} && ($attr->{class} eq "photo_avers") && ($self->{isCoin} eq 1))
             {
                 $self->{isCoin} = 2;
             }
-            elsif (($tagname eq "div") && ($attr->{class} eq "photo_revers") && ($self->{isCoin} eq 2))
+            elsif (($tagname eq "div") && $attr->{class} && ($attr->{class} eq "photo_revers") && ($self->{isCoin} eq 2))
             {
                 $self->{isCoin} = 3;
             }
-            elsif (($tagname eq "div") && ($attr->{class} eq "description_piece") && ($self->{isCoin} eq 3))
+            elsif (($tagname eq "div") && $attr->{class} && ($attr->{class} eq "description_piece") && ($self->{isCoin} eq 3))
             {
                 $self->{isCoin} = 4;
             }
@@ -252,7 +252,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{curInfo}->{comments} .= "\n".$self->{translations}->{references}." :";
                 $self->{isRef} = 3 ;
             }
-            elsif (($tagname eq "div") && $attr->{class} =~ m/tooltip/)
+            elsif (($tagname eq "div") && $attr->{class} && $attr->{class} =~ m/tooltip/)
             {
                 # don't process the descriptions of references in tooltips
                 $self->{isRef} = 5 if $self->{isRef} > 0;
@@ -418,10 +418,10 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # nom
                 $self->{itemsList}[ $self->{itemIdx} ]->{name} .= $origtext;
 
-                # valeur (marche pas)
+                # valeur
                 if ($origtext =~ /^([0-9]{1,10})/)
                 {
-                    $self->{curInfo}->{value} .= $1;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{value} .= $1;
                 }
                 # série
                 $self->{itemsList}[ $self->{itemIdx} ]->{series} .= $origtext;
@@ -890,12 +890,12 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     {
                         # TODO : rattrapage, année peut être vide si pb date sans S
                         # attention au ND (non daté)
-                        if ($self->{curInfo}->{year} eq "")
+                        if (!$self->{curInfo}->{year})
                         {
                             $self->{curInfo}->{year} = $1;
                         }
                         # TODO : rattrapage, année de fabrication peut être vide si pb date sans S
-                        if ($self->{curInfo}->{years_of_coinage} eq "")
+                        if (!$self->{curInfo}->{years_of_coinage})
                         {
                             $self->{curInfo}->{years_of_coinage} = $1;
                         }
@@ -935,9 +935,9 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         if ($self->{isMintmaster} eq 1)
         {
             $self->{curInfo}->{mintmaster} .= ", "
-            if $self->{curInfo}->{mintmaster};
+                if $self->{curInfo}->{mintmaster};
             $self->{curInfo}->{mintmaster} .= $origtext
-               if (! ($self->{curInfo}->{mintmaster} =~ m/$origtext/));
+               if (! $self->{curInfo}->{mintmaster} || ! ($self->{curInfo}->{mintmaster} =~ m/$origtext/));
             $self->{isMintmaster} = 0;
         }
         elsif ($origtext =~ m/$self->{translations}->{engraver}\s?:\s*/)
@@ -1111,6 +1111,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         # remise à zéro pour recherche suivante
 
         $self->clearAndSet();
+        $self->{insideTech} = 0 ;
+        $self->{insideDesc} = 0 ;
 
         $self->{insideScript} = 0;
 

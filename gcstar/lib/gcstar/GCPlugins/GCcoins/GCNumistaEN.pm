@@ -46,7 +46,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{translations} = {
             Country    => "Issuer",
             Autorit    => "Autorit",
-            King       => "King",
+            King       => "(King|Queen)",
             Period     => "Period",
             Type       => "Type",
             Calend     => "Calendar",
@@ -65,7 +65,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             Num        => "Number",
             #              TODO : au 25/07/2020, il y a confusion avec le mot "Date" sans S dans le tableau des tirages
             #              en cas d'année unique, par exemple les commémoratives (cf rattrapage)
-            Year       => "Years",
+            Year       => "Years?",
 
             Commemo    => "Commemorative issue",
             Avers      => "Obverse",
