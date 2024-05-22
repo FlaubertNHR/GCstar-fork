@@ -1517,7 +1517,7 @@ use Gtk3;
         {
             if ($previousFile)
             {
-                $self->openFile($previousFile);
+                $success = $self->openFile($previousFile);
             }
             else
             {
@@ -1527,6 +1527,7 @@ use Gtk3;
         $self->{openingFile} = 0;
         # Just to be sure
         $self->{saveIsNeeded} = 0;
+        return $success;
     }
 
     sub openList
@@ -3623,6 +3624,7 @@ use Gtk3;
             $self->{searchJob}->{data}->autoflush(1);
         }
 
+        $self->{options}->file('') if (! -e localName($self->{options}->file));
         $self->refreshTitle;
         my $iconPrefix = $ENV{GCS_SHARE_DIR}.'/icons/gcstar_';
         my $pixbuf16 = Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'16x16.png');
@@ -4081,40 +4083,15 @@ use Gtk3;
 
         $self->{items}->setOptions($self->{options});
 
-        return if (! -r localName($self->{options}->file));
+        my $success = $self->openFile($self->{options}->file);
 
-        my ($success, $error) = $self->{items}->load($self->{options}->file, $splash, 0);
-
-        if ($success)
+        if ($splash)
         {
-            $self->checkDefaultImage;
-            $self->refreshFilters;
-            $self->refreshTitle;
-            $self->{menubar}->setLock($self->{items}->getLock);
-            $self->addFileHistory($self->{options}->file);
-            $self->checkPanelContent;
-            $self->checkBorrowers;
-            # TODO : test if spelling can be used
-            #$self->checkSpellChecking;
-        }
-        else
-        {
-            $splash->hide if $splash;
-            my $dialog = new GCCriticalErrorDialog(
-                $self,
-                GCUtils::formatOpenSaveError(
-                    $self->{lang},
-                    $self->{options}->file,
-                    $error
-                )
-            );
-            $dialog->show;
-            $self->{options}->file('');
+            $splash->hide if !$success;
+            $splash->setProgress(0.99) if $success;
         }
 
-        $self->{itemsView}->setSortOrder;
-
-        $splash->setProgress(0.99) if $splash;
+        return;
     }
 
     sub initEnd
@@ -4135,7 +4112,6 @@ use Gtk3;
         }
 
         $self->reloadDone(0,$self->{splash});
-        #$self->{itemsView}->done;
         $self->{items}->display($self->{items}->select(-1,1));
 
         if ($ENV{GCS_PROFILING} > 2)
