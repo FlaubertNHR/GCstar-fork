@@ -188,16 +188,9 @@ use GCExport::GCExportBase;
         return \@options;
     }
 
-#    sub getName
-#    {
-#        my $self = shift;
-#        
-#        return "External";
-#    }
-
     sub getFilePatterns
     {
-       return (['GCstar (*.gcs, *.gcz)', ['.gcz', '.gcs']]);
+        return (['GCstar (*.gcs, *.gcz)', ['.gcs', '.gcz']]);
     }
 
     
