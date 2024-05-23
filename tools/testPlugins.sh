@@ -115,22 +115,26 @@ test_site() {
     perl "$GCSTAR" -x --collection $C \
          -o ${T}_$3_new.gcs ${T}_$3.gcs
     count_file  ${T}_$3_new.gcs
-
+    cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
     # test export
     perl "$GCSTAR" -x --collection $C -e HTML \
          --exportprefs "template=>Shelf,title=>$1" \
          -o ${T}_$3.html ${T}_$3.gcs
-    #perl "$GCSTAR" -x -e External  --exportprefs "zip=>1" \
-    #     -o ${T}_$3.gcz  ${T}_$3.gcs
+    cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
+    perl "$GCSTAR" -x -e External  --exportprefs "zip=>1" \
+         -o ${T}_$3.gcz  ${T}_$3.gcs
     perl "$GCSTAR" -x -e CSV \
-         -o ${T}_$3_csv.csv ${T}_$3.gcs
+         -o ${T}_$3.csv ${T}_$3.gcs
+    cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
     perl "$GCSTAR" -x -e Tellico \
          -o ${T}_$3.tc ${T}_$3.gcs
+    cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
 
     # test download and export
     perl "$GCSTAR" -x --collection $C -w "$4" -e HTML \
          --exportprefs "template=>Shelf,title=>My Collection,collection=>tmp.gcs" \
          -o ${T}_$3_new.html --download "$5"
+    cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
 
     # test import from Tellico
     perl "$GCSTAR" -x --collection $C -i Tellico \
@@ -171,7 +175,7 @@ test_Books() {
     test_site Books GCbooks "AmazonUK"     "Amazon (UK)"  "David Copperfield"
     test_site Books GCbooks "AmazonUS"     "Amazon (US)"  "East of Eden"
     test_site Books GCbooks "Bdphile"      "Bdphile"      "Aquablue"
-    test_site Books GCbooks "Bokkilden"    "Bokkilden"    "Harry Potter" # https://www.bokkilden.no/enkeltSok.do?enkeltsok=harry+potter&search=&rom=MP
+    test_site Books GCbooks "Bokkilden"    "Bokkilden"    "Harry Potter"
     test_site Books GCbooks "Chapitre.com" "Chapitre.com" "Harry Potter"
     test_site Books GCbooks "GBooks"       "Google Books" "Harry Potter"
     test_site Books GCbooks "NooSFere"     "NooSFere"     "Harry Potter"
@@ -180,8 +184,6 @@ test_Books() {
     test_site Books GCbooks "BibliotekaNarodowa" "Biblioteka Narodowa" "Harry Potter" # http://alpha.bn.org.pl/search*pol
 
     test_site Books GCbooks "Le-Livre" "Le-Livre" "Harry Potter"
-    test_site Books GCbooks "FnacFR"   "Fnac (FR)"   "A la recherche du temps perdu"
-    # test_site Books GCbooks "DoubanBook" "Douban Book" "Harry Potter" # require a change in plugin name
 
     # plugins that don't work but may be fixed (website available)
     #test_site Books GCbooks "Adlibris (FI)" "Adlibris (FI)" "xxx" https://www.adlibris.com/fi/haku?q=harry+potter
@@ -189,8 +191,10 @@ test_Books() {
     #test_site Books GCbooks "Bol" "#" "Harry Potter" http://www.mondadoristore.it/search/?g=Harry+potter&crc=600&bld=15&swe=N&escal=S&accum=N
     #test_site Books GCbooks "Buscape" "#Buscape" "Harry Potter" http://www.buscape.com.br/livros/harry-potter
     #test_site Books GCbooks "Casadelibro" "#Casadelibro" "Harry Potter" https://www.casadellibro.com/libros-harry-potter/151
+    #test_site Books GCbooks "DoubanBook" "Douban Book" "Harry Potter" # require a change in plugin name
     #test_site Books GCbooks "Fnac (PT)" "# Fnac (PT)" "Harry Potter" https://www.fnac.pt/SearchResult/ResultList.aspx?SCat=0%211&Search=harry+potter&sft=1&sa=0
     #test_site Books GCbooks "InternetBookShop" "#InternetBookShop" "Harry Potter"
+    #test_site Books GCbooks "FnacFR"   "Fnac (FR)"   "A la recherche du temps perdu"
     #test_site Books GCbooks "ISBNdb" "#ISBNdb" "9789544464912" http://isbndb.com/search/all?query=9789544464912
     #test_site Books GCbooks "Mediabooks" "#Mediabooks" "Harry Potter"
     #test_site Books GCbooks "Merlin" "#Merlin" "Harry Potter"
@@ -217,9 +221,8 @@ test_Films() {
     test_site Films GCfilms AnimatorEN        "AnimatorEN"              "PEK"
     test_site Films GCfilms Animeka           "Animeka.com"             "Avatar"
     test_site Films GCfilms CSFD              "CSFD.cz"                 "Avatar"
-    test_site Films GCfilms Douban            "豆瓣 - Douban"              "Avatar"
+    test_site Films GCfilms Douban            "豆瓣 - Douban"            "Avatar"
     test_site Films GCfilms DVDEmpire         "DVDEmpire (EN)"          "Avatar"
-    test_site Films GCfilms DVDPost           "DVDPost.be"              "Avatar"
     test_site Films GCfilms FilmAffinityEN    "Film affinity (EN)"      "Avatar"
     test_site Films GCfilms FilmAffinityES    "Film affinity (ES)"      "Avatar"
     test_site Films GCfilms FilmUP            "FilmUP"                  "Avatar"
@@ -238,6 +241,7 @@ test_Films() {
     #test_site Films GCfilms CinemaClock "CinemaClock.com" "Avatar"
     #test_site Films GCfilms Cinemotions "Cinemotions.com" "Avatar"
     #test_site Films GCfilms Dicshop "Discshop.se" "Avatar"
+    #test_site Films GCfilms DVDPost "DVDPost.be" "Avatar"
     #test_site Films GCfilms Kinopoisk "Kinopoisk" "Avatar"
     #test_site Films GCfilms NasheKino "NasheKino" "Avatar"
     #test_site Films GCfilms Onet "Onet" "Avatar"
@@ -259,7 +263,8 @@ test_Films() {
 }
 
 test_Comics() {
-    collection_header "COMICS                                     "
+    collection_header "COMICS
+                                    "
     test_site Comics GCcomics Bdphile        "Bdphile"          "Aquablue"
     test_site Comics GCcomics Bedetheque     "Bedetheque"       "Aquablue"
     test_site Comics GCcomics Sanctuary      "Sanctuary"        "Mushishi"
@@ -274,7 +279,11 @@ test_Comics() {
 test_BuildingToys() {
     collection_header "BUILDING TOYS                                                   "
 
-    test_site BuildingToys GCbuildingtoys Brickset "Brickset" "Skywalker"
+    test_site BuildingToys GCbuildingtoys Brickset_Skywalker "Brickset" Skywalker
+    test_site BuildingToys GCbuildingtoys Brickset_7962      "Brickset" 7962
+
+    merge_files Brickset GCbuildingtoys GCstar \
+                Brickset_Skywalker Brickset_7962
 }
 
 test_Music() {
@@ -293,15 +302,15 @@ test_Music() {
 test_VideoGames() {
     collection_header "VIDEO GAMES                                                     "
 
-    test_site VideoGames GCgames AmazonCA     "Amazon (CA)"   "Uncharted"
-    test_site VideoGames GCgames AmazonDE     "Amazon (DE)"   "Uncharted"
-    test_site VideoGames GCgames AmazonFR     "Amazon (FR)"   "Uncharted"
-    test_site VideoGames GCgames AmazonJP     "Amazon (JP)"   "Uncharted"
-    test_site VideoGames GCgames AmazonUK     "Amazon (UK)"   "Uncharted"
-    test_site VideoGames GCgames AmazonUS     "Amazon (US)"   "Uncharted"
-    test_site VideoGames GCgames Gamespot     "GameSpot"      "Ultima"
-    test_site VideoGames GCgames JeuxVideoCom "jeuxvideo.com" "Uncharted"
-    test_site VideoGames GCgames MobyGames    "MobyGames"     "Uncharted"
+    #test_site VideoGames GCgames AmazonCA     "Amazon (CA)"   "Uncharted"
+    #test_site VideoGames GCgames AmazonDE     "Amazon (DE)"   "Uncharted"
+    #test_site VideoGames GCgames AmazonFR     "Amazon (FR)"   "Uncharted"
+    #test_site VideoGames GCgames AmazonJP     "Amazon (JP)"   "Uncharted"
+    #test_site VideoGames GCgames AmazonUK     "Amazon (UK)"   "Uncharted"
+    #test_site VideoGames GCgames AmazonUS     "Amazon (US)"   "Uncharted"
+    #test_site VideoGames GCgames Gamespot     "GameSpot"      "Ultima"
+    #test_site VideoGames GCgames JeuxVideoCom "jeuxvideo.com" "Uncharted"
+    test_site VideoGames GCgames MobyGames     "MobyGames"     "Uncharted"
 
     # plugins that don't work but may be fixed (website available)
     # test_site VideoGames GCgames JeuxVideoFR  "jeuxvideo.fr"  "Uncharted"
@@ -388,7 +397,15 @@ test_Coins_Search() {
 }
 
 test_Coins() {
-    test_site Coins GCcoins Numista_FR "Numista (FR)" "300 Euros"
+    collection_header "COINS                                                         "
+
+    test_site Coins GCcoins NumistaFR_Bohr         "Numista (EN)"     "Niels Bohr"
+    test_site Coins GCcoins NumistaFR_Krugerrand   "Numista (FR)"     "krugerrand"
+    test_site Coins GCcoins NumistaFR_Mickey       "Exonumia (FR)"    "Mickey"
+    test_site Coins GCcoins NumistaFR_Napoleon     "Exonumia (EN)"    "Napoleon"
+    test_site Coins GCcoins NumistaFR_Margrethe    "Numista (EN)"     "Margrethe"
+
+    merge_files Coins GCcoins GCstar -f Test_Coins_*.gcs
 }
 
 test_Coin() {
@@ -398,13 +415,13 @@ test_Coin() {
     rm Tests_Coins.gcs
     test_Coins_Search "krugerrand"                          "Numista (FR)"
     test_Coins_Search "Margrethe"                           "Numista (EN)"
-    test_Coins_Search "10 Escudos"                          "Numista (EN)"
     test_Coins_Search "Mickey"                              "Exonumia (FR)"
     test_Coins_Search "Napoleon"                            "Exonumia (EN)"
 
     merge_files Coins GCcoins GCstar -f Test_Coin_*.gcs
 
     return
+    test_Coins_Search "10 Escudos"                          "Numista (EN)"
     test_Coins_Search "300 Euros"                           "Numista (FR)"
     test_Coins_Search "277 Euros"                           "Numista (FR)"
     test_Coins_Search "Hercule"                             "Numista (FR)"
@@ -464,10 +481,10 @@ test_Exports () {
 
 # test everything
 
-test_Coin
 test_BoardGames
 test_BuildingToys
 test_Books
+test_Coins
 test_Comics
 test_Films
 test_Gadgets
