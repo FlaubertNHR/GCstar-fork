@@ -50,6 +50,7 @@ use utf8;
         $self->{itemIdx} = -1;
         $self->{itemsList} = ();
         $self->{oldPass} = -1;
+        $self->{cookieJar} = "";
 
         bless ($self, $class);
         return $self;
