@@ -95,6 +95,7 @@ test_site() {
     # root for test files
     R=Test_$1_$3
 
+    touch ${R}_
     rm -r ${R}_* 2>&1 > /dev/null
 
     sleep 1
@@ -262,7 +263,7 @@ test_Comics() {
     test_site Comics GCcomics AmazonFR       "Amazon (FR)"      "Mushishi"
 
     merge_files Comics GCcomics GCstar \
-                BDphile Bedetheque MangaSanctuary
+                BDphile Bedetheque MangaSanctuary AmazonFR
 
     #test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen" # site closed in 2019
 }
@@ -273,12 +274,12 @@ test_BuildingToys() {
     test_site BuildingToys GCbuildingtoys Brickset_Skywalker "Brickset" Skywalker
     test_site BuildingToys GCbuildingtoys Brickset_7962      "Brickset" 7962
 
-    merge_files Brickset GCbuildingtoys GCstar \
+    merge_files BuildingToys GCbuildingtoys GCstar \
                 Brickset_Skywalker Brickset_7962
 }
 
 test_Music() {
-    collection_header "MUSICS                                                          "
+    collection_header "MUSIC                                                           "
 
     test_site Music GCmusics Discogs "Discogs" "Eliminator"
     test_site Music GCmusics MusicBrainz "MusicBrainz" "Outlandos"
@@ -473,13 +474,13 @@ test_Exports () {
 # test everything
 
 test_BoardGames
-test_BuildingToys
 test_Books
+test_BuildingToys
 test_Coins
 test_Comics
 test_Films
 test_Gadgets
-test_Musics
+test_Music
 test_VideoGames
 
 test_Exports
