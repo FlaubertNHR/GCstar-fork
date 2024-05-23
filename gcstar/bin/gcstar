@@ -306,9 +306,6 @@ if ($MULTI_PROCESS)
     }
 }
 
-use Gtk3;
-use GCMainWindow;
-
 my %searchJob = ();
 
 if ($MULTI_PROCESS)
@@ -327,6 +324,10 @@ if ($MULTI_PROCESS)
         close RDATA;
     }
 }
+
+use Gtk3;
+use GCMainWindow;
+
 Gtk3->init;
 my $window = new GCFrame($options, $VERSION, \%searchJob);
 
