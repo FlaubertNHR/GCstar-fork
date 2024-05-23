@@ -87,7 +87,7 @@ merge_files()
 
 test_site() {
     echo "=============================================================================="
-    echo '=====     ' $3 $5
+    echo '=====     ' $3 : $5
     echo ''
 
     # collection type
@@ -113,7 +113,7 @@ test_site() {
          -o ${R}.html ${R}.gcs
 
     # test export to GCZ
-    perl "$GCSTAR" -x -e External  --exportprefs "zip=>1" \
+    perl "$GCSTAR" -x -e External --exportprefs "zip=>1" \
          -o ${R}.gcz  ${R}.gcs
 
     # test export to CSV
@@ -197,8 +197,7 @@ test_Books() {
     # Alapage InternetBokHandeln LiberOnWeb Mareno
 
     merge_files Books GCBooks GCstar \
-                AmazonCA AmazonDE AmazonFR AmazonUK AmazonUS Bdphile FnacFR GBooks \
-                NooSFere BibliotekaNarodowa Bokkilden Chapitre.com Le-Livre
+                -f Test_Books_*.gcs
 }
 
 test_Films() {
@@ -262,10 +261,10 @@ test_Comics() {
     test_site Comics GCcomics Sanctuary      "Sanctuary"        "Mushishi"
     test_site Comics GCcomics AmazonFR       "Amazon (FR)"      "Mushishi"
 
+    #test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen" # site closed in 2019
+
     merge_files Comics GCcomics GCstar \
                 BDphile Bedetheque MangaSanctuary AmazonFR
-
-    #test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen" # site closed in 2019
 }
 
 test_BuildingToys() {
@@ -283,8 +282,8 @@ test_Music() {
 
     test_site Music GCmusics Discogs "Discogs" "Eliminator"
     test_site Music GCmusics MusicBrainz "MusicBrainz" "Outlandos"
-    #test_site Music GCmusics MusicBrainz "MusicBrainz" "Eliminator" # Tellico file too big
 
+    #test_site Music GCmusics MusicBrainz "MusicBrainz" "Eliminator" # Tellico file too big
     #test_site Music GCmusics DoubanMusic "Doubanmusic" "Eliminator" # requires a patch to GCDoubanmusic.pm
 
     merge_files Music GCmusics GCstar \
@@ -294,15 +293,15 @@ test_Music() {
 test_VideoGames() {
     collection_header "VIDEO GAMES                                                     "
 
-    #test_site VideoGames GCgames AmazonCA     "Amazon (CA)"   "Uncharted"
-    #test_site VideoGames GCgames AmazonDE     "Amazon (DE)"   "Uncharted"
-    #test_site VideoGames GCgames AmazonFR     "Amazon (FR)"   "Uncharted"
-    #test_site VideoGames GCgames AmazonJP     "Amazon (JP)"   "Uncharted"
-    #test_site VideoGames GCgames AmazonUK     "Amazon (UK)"   "Uncharted"
-    #test_site VideoGames GCgames AmazonUS     "Amazon (US)"   "Uncharted"
-    #test_site VideoGames GCgames Gamespot     "GameSpot"      "Ultima"
-    #test_site VideoGames GCgames JeuxVideoCom "jeuxvideo.com" "Uncharted"
-    test_site VideoGames GCgames MobyGames     "MobyGames"     "Uncharted"
+    test_site VideoGames GCgames AmazonCA     "Amazon (CA)"   "Uncharted"
+    test_site VideoGames GCgames AmazonDE     "Amazon (DE)"   "Uncharted"
+    test_site VideoGames GCgames AmazonFR     "Amazon (FR)"   "Uncharted"
+    test_site VideoGames GCgames AmazonJP     "Amazon (JP)"   "Uncharted"
+    test_site VideoGames GCgames AmazonUK     "Amazon (UK)"   "Uncharted"
+    test_site VideoGames GCgames AmazonUS     "Amazon (US)"   "Uncharted"
+    test_site VideoGames GCgames Gamespot     "GameSpot"      "Ultima"
+    test_site VideoGames GCgames JeuxVideoCom "jeuxvideo.com" "Uncharted"
+    test_site VideoGames GCgames MobyGames    "MobyGames"     "Uncharted"
 
     # plugins that don't work but may be fixed (website available)
     # test_site VideoGames GCgames JeuxVideoFR  "jeuxvideo.fr"  "Uncharted"
@@ -313,8 +312,7 @@ test_VideoGames() {
     # test_site VideoGames GCgames TheLegacy    "TheLegacy"     "Keen"
 
     merge_files VideoGames GCgames GCstar \
-                AmazonCA AmazonDE AmazonFR AmazonJP AmazonUK AmazonUS \
-                Gamespot JeuxVideoCom MobyGames
+                -f Test_VideoGames_*.gcs
 }
 
 test_BoardGames() {
@@ -441,20 +439,38 @@ test_Coin() {
     test_Coins_Search "louisiane"                           "Numista (FR)"
 }
 
+test_Series() {
+    collection_header "SERIES                                                     "
+
+    test_site Series GCTVseries Allocine      "Allocine (FR)"     "Good Omens"
+    test_site Series GCTVseries IMDb          "IMDb"              "Good Omens"
+    test_site Series GCTVseries TheMovieDB_DE "The Movie DB (DE)" "Good Omens"
+    test_site Series GCTVseries TheMovieDB_EN "The Movie DB (EN)" "Good Omens"
+    test_site Series GCTVseries TheMovieDB_ES "The Movie DB (ES)" "Good Omens"
+    test_site Series GCTVseries TheMovieDB_FR "The Movie DB (FR)" "Good Omens"
+    test_site Series GCTVseries Tvdb_EN       "Tvdb"              "Good Omens"
+    test_site Series GCTVseries Tvdb_ES       "Tvdb ES"           "Good Omens"
+    test_site Series GCTVseries Tvdb_FR       "Tvdb FR"           "Good Omens"
+    test_site Series GCTVseries Tvdb_IT       "Tvdb IT"           "Good Omens"
+
+    merge_files Series GCTVseries GCstar \
+                -f Test_Series_*.gcs
+}
+
 test_export () {
     extension="${2,,}"
     perl "$GCSTAR" -x -c $1 -e $2 -o Test_$3.$extension Test_$3.gcs
 }
 
 test_Exports () {
-    test_export TVseries CSV Series_Dvdb
-    test_export TVepisodes CSV Episodes_Dvdb
+    test_export TVseries     CSV Series_Dvdb
+    test_export TVepisodes   CSV Episodes_Dvdb
     test_export Buildingtoys CSV Construction
-    test_export Wines CSV Wines
-    test_export Software CSV Software
-    test_export Minicars CSV Minicars
-    test_export Periodicals CSV Periodicals
-    test_export Coins CSV Coins
+    test_export Wines        CSV Wines
+    test_export Software     CSV Software
+    test_export Minicars     CSV Minicars
+    test_export Periodicals  CSV Periodicals
+    test_export Coins        CSV Coins
 }
 
 # test a web site
@@ -481,6 +497,7 @@ test_Comics
 test_Films
 test_Gadgets
 test_Music
+test_Series
 test_VideoGames
 
 test_Exports
