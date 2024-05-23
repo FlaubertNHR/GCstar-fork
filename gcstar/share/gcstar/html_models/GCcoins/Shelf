@@ -239,7 +239,7 @@ function hidePrevious()
 [ITEM]
 <div class="coin">
  <div class="imgbox">
-  <img src="$$front$$" height="$$HEIGHT_PIC$$" alt="$$country$$ $$name$$ ($$number1$$)" title="$$name$$" />
+  <img src="$$picture$$" height="$$HEIGHT_PIC$$" alt="$$country$$ $$name$$ ($$number1$$)" title="$$name$$" />
  </div>
  <div class="info">
    <h2>$$country$$ $$name$$ ($$number1$$)</h2>
@@ -248,7 +248,8 @@ function hidePrevious()
      <table>
       <tr>
         <td rowspan="7" width="10%">
-          <img class="imginfo" src="$$front$$" height="$$HEIGHT_PIC$$" alt="$$country$$ $$name$$ ($$number1$$)" title="$$name$$" />
+          <img class="imginfo" src="$$picture$$" height="$$HEIGHT_PIC$$" alt="$$country$$ $$name$$ ($$number1$$)" title="$$name$$" />
+          <img class="imginfo" src="$$back$$" height="$$HEIGHT_PIC$$" alt="$$country$$ $$name$$ ($$number1$$)" title="$$name$$" />
         </td>
         <th>$$name_LABEL$$</th><td>$$name$$</td>
       </tr>
