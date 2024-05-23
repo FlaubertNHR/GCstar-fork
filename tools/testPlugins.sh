@@ -80,13 +80,6 @@ merge_files()
     count_file ${R}_all.gcs
     count_file ${R}_all_csv.csv
 
-    if test -f ${R}_all.gcs
-    then
-        echo $(grep -E 'title=|name=' ${R}_all.gcs | wc) ${R}_all.gcs
-        echo $(cat ${R}_all_csv.csv | wc) ${R}_all_csv.csv
-    else
-        echo "#### ERROR #### " ${R}_all.gcs
-    fi
     echo ""
     echo ""
     echo ""
@@ -100,62 +93,60 @@ test_site() {
     # collection type
     C=$2
     # root for test files
-    T=Test_$1
+    R=Test_$1_$3
 
-    rm -r ${T}_$3_* 2>&1 > /dev/null
+    rm -r ${R}_* 2>&1 > /dev/null
 
     sleep 1
-    # test download from web site
-    perl "$GCSTAR" -x --collection $C -w "$4" -o ${T}_$3.gcs --download "$5"
-    cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
 
-    count_file ${T}_$3.gcs
+    # test download from web site
+    perl "$GCSTAR" -x --collection $C -w "$4" -o ${R}.gcs --download "$5"
 
     # test saving a gcs file
     perl "$GCSTAR" -x --collection $C \
-         -o ${T}_$3_new.gcs ${T}_$3.gcs
-    count_file  ${T}_$3_new.gcs
-    cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
-    # test export
+         -o ${R}_new.gcs ${R}.gcs
+
+    # test export to HTML
     perl "$GCSTAR" -x --collection $C -e HTML \
          --exportprefs "template=>Shelf,title=>$1" \
-         -o ${T}_$3.html ${T}_$3.gcs
-    cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
-    perl "$GCSTAR" -x -e External  --exportprefs "zip=>1" \
-         -o ${T}_$3.gcz  ${T}_$3.gcs
-    perl "$GCSTAR" -x -e CSV \
-         -o ${T}_$3.csv ${T}_$3.gcs
-    cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
-    perl "$GCSTAR" -x -e Tellico \
-         -o ${T}_$3.tc ${T}_$3.gcs
-    cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
+         -o ${R}.html ${R}.gcs
 
-    # test download and export
+    # test export to GCZ
+    perl "$GCSTAR" -x -e External  --exportprefs "zip=>1" \
+         -o ${R}.gcz  ${R}.gcs
+
+    # test export to CSV
+    perl "$GCSTAR" -x -e CSV \
+         -o ${R}.csv ${R}.gcs
+
+    # test export to Tellico
+   perl "$GCSTAR" -x -e Tellico \
+         -o ${R}.tc ${R}.gcs
+
+    # test download and export to HTML
     perl "$GCSTAR" -x --collection $C -w "$4" -e HTML \
          --exportprefs "template=>Shelf,title=>My Collection,collection=>tmp.gcs" \
-         -o ${T}_$3_new.html --download "$5"
-    cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
+         -o ${R}_new.html --download "$5"
 
     # test import from Tellico
     perl "$GCSTAR" -x --collection $C -i Tellico \
-         -o ${T}_$3_Tellico.gcs ${T}_$3.tc
-    count_file ${T}_$3_Tellico.gcs
+         -o ${R}_Tellico.gcs ${R}.tc
 
     echo "______________________________________________________________________________"
     echo "GCS files"
-    count_file ${T}_$3.gcs
-    count_file ${T}_$3_new.gcs
-    count_file ${T}_$3_Tellico.gcs
+    count_file ${R}.gcs
+    count_file ${R}_new.gcs
+    count_file ${R}_Tellico.gcs
     echo "______________________________________________________________________________"
     echo "HTML files"
-    count_file ${T}_$3.html
-    count_file ${T}_$3_new.html
+    count_file ${R}.html
+    count_file ${R}_new.html
     echo "______________________________________________________________________________"
     echo "CSV file"
-    count_file ${T}_$3_csv.csv
+    count_file ${R}.csv
     echo "________________________________________"
     echo "Tellico file"
-    count_file ${T}_$3.tc
+    count_file ${R}.tc
     echo ""
     echo ""
 }
@@ -388,14 +379,6 @@ test_Gadgets() {
                 AmazonUK_all AmazonUS_all UPCitemDB_all
 }
 
-test_Coins_Search() {
-    FileName=Test_Coin_${1// /_}.gcs
-    echo $FileName
-    perl "$GCSTAR" -x --collection GCcoins -w "$2" -o $FileName --download "$1"
-    cat $FileName >> Tests_Coins.gcs
-    wc $FileName
-}
-
 test_Coins() {
     collection_header "COINS                                                         "
 
@@ -406,6 +389,14 @@ test_Coins() {
     test_site Coins GCcoins NumistaFR_Margrethe    "Numista (EN)"     "Margrethe"
 
     merge_files Coins GCcoins GCstar -f Test_Coins_*.gcs
+}
+
+test_Coins_Search() {
+    FileName=Test_Coin_${1// /_}.gcs
+    echo $FileName
+    perl "$GCSTAR" -x --collection GCcoins -w "$2" -o $FileName --download "$1"
+    cat $FileName >> Tests_Coins.gcs
+    wc $FileName
 }
 
 test_Coin() {
