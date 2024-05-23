@@ -262,36 +262,51 @@ use strict;
         $self->{plugin}->{title} = $title;
         $self->{plugin}->{type} = 'load';
         $self->{plugin}->{urlField} = $self->{model}->{commonFields}->{url};
-        $self->{plugin}->{pass} = 1;
 
-        $self->{plugin}->load;
-        my $itemNumber = $self->{plugin}->getItemsNumber();
-        $self->{plugin}->{type} = 'info';
-        for (my $i = 0;
-                $i < $itemNumber;
-                $i++)
+        my $nbPasses = $self->{plugin}->getNumberPasses;
+        for (my $pass = 1; $pass <= $nbPasses; $pass++)
         {
-            $self->{plugin}->{wantedIdx} = $i;
-            my $info = $self->{plugin}->getItemInfo;
-            foreach (@{$self->{model}->{managedImages}})
+            $self->{plugin}->{pass} = $pass;
+            $self->{plugin}->load;
+            $self->{plugin}->{type} = 'info';
+            my $itemNumber = $self->{plugin}->getItemsNumber();
+
+            if ($pass eq $nbPasses)
             {
-                $info->{$_} = $self->downloadPicture($info->{$_});
-            }
-            foreach my $pic(@{$self->{model}->{fieldsMultiImage}})
-            {
-                next if ! $info->{$pic};
-                foreach my $img(@{$info->{$pic}})
+                # last pass : get all items
+                for (my $i = 0;
+                        $i < $itemNumber;
+                        $i++)
                 {
-                    $img = [$self->downloadPicture($img)];
-                }            }
-            foreach my $field (@{$self->{model}->{fieldsNames}})
-            {
-                if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'formatted')
-                {
-                    $info->{$field} = $self->{parent}->formatLabel($self->{model}->{fieldsInfo}->{$field}->{init},$info);
+                    $self->{plugin}->{wantedIdx} = $i;
+                    my $info = $self->{plugin}->getItemInfo;
+                    foreach (@{$self->{model}->{managedImages}})
+                    {
+                        $info->{$_} = $self->downloadPicture($info->{$_});
+                    }
+                    foreach my $pic(@{$self->{model}->{fieldsMultiImage}})
+                    {
+                        next if ! $info->{$pic};
+                        foreach my $img(@{$info->{$pic}})
+                        {
+                            $img = [$self->downloadPicture($img)];
+                        }            }
+                    foreach my $field (@{$self->{model}->{fieldsNames}})
+                    {
+                        if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'formatted')
+                        {
+                            $info->{$field} = $self->{parent}->formatLabel($self->{model}->{fieldsInfo}->{$field}->{init},$info);
+                        }
+                    }
+                    push @data, $info;
                 }
             }
-            push @data, $info;
+            else
+            {
+                # first passes : choose the first item
+                my @items = $self->{plugin}->getItems();
+                $self->{plugin}->{nextUrl} = $items[0]->{nextUrl};
+            }
         }
         $self->{data}->setItemsList(\@data);
     }
