@@ -196,8 +196,7 @@ test_Books() {
     # plugin for sites that closed
     # Alapage InternetBokHandeln LiberOnWeb Mareno
 
-    merge_files Books GCBooks GCstar \
-                -f Test_Books_*.gcs
+    merge_files Books GCBooks GCstar -f Test_Books_*.gcs
 }
 
 test_Films() {
@@ -246,11 +245,7 @@ test_Films() {
     # plugin for sites that closed
     # Alapage Alpacine CartelesMetropoliGlobal CartelesPeliculas CulturaliaNet Mediadis MonsieurCinema
 
-    merge_files Films GCfilms GCstar \
-                Allmovie Allocine AmazonDE AmazonFR AmazonUK AmazonUS \
-                Animator AnimatorEN Animeka CSFD Douban DvDEmpire DVDPost \
-                FilmAffinityEN FilmAffinityES FilmUP FilmWeb InternetBookshop \
-                IMDb MovieCovers MovieMeter OdeonHU OFDd
+    merge_files Films GCfilms GCstar -f Test_Films_*_new.gcs
 }
 
 test_Comics() {
@@ -263,8 +258,7 @@ test_Comics() {
 
     #test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen" # site closed in 2019
 
-    merge_files Comics GCcomics GCstar \
-                BDphile Bedetheque MangaSanctuary AmazonFR
+    merge_files Comics GCcomics GCstar -f Test_Comics_*_new.gcs
 }
 
 test_BuildingToys() {
@@ -273,8 +267,7 @@ test_BuildingToys() {
     test_site BuildingToys GCbuildingtoys Brickset_Skywalker "Brickset" Skywalker
     test_site BuildingToys GCbuildingtoys Brickset_7962      "Brickset" 7962
 
-    merge_files BuildingToys GCbuildingtoys GCstar \
-                Brickset_Skywalker Brickset_7962
+    merge_files BuildingToys GCbuildingtoys GCstar -f Test_BuildingToys_*_new.gcs
 }
 
 test_Music() {
@@ -286,8 +279,7 @@ test_Music() {
     #test_site Music GCmusics MusicBrainz "MusicBrainz" "Eliminator" # Tellico file too big
     #test_site Music GCmusics DoubanMusic "Doubanmusic" "Eliminator" # requires a patch to GCDoubanmusic.pm
 
-    merge_files Music GCmusics GCstar \
-                Discogs MusicBrainz
+    merge_files Music GCmusics GCstar -f Test_Music_*_new.gcs
 }
 
 test_VideoGames() {
@@ -311,8 +303,7 @@ test_VideoGames() {
     # Alapage, DicoDuNet, Ludus
     # test_site VideoGames GCgames TheLegacy    "TheLegacy"     "Keen"
 
-    merge_files VideoGames GCgames GCstar \
-                -f Test_VideoGames_*.gcs
+    merge_files VideoGames GCgames GCstar -f Test_VideoGames_*_new.gcs
 }
 
 test_BoardGames() {
@@ -323,8 +314,7 @@ test_BoardGames() {
 
     # test_site BoardGames GCboardgames ReservoirJeux "Reservoir Jeux"  "Carcassonne"
 
-    merge_files BoardGames GCboardgames GCstar \
-                BoardGameGeek TricTrac
+    merge_files BoardGames GCboardgames GCstar -f Test_BoardGames_*_new.gcs
 }
 
 test_Gadgets() {
@@ -373,9 +363,7 @@ test_Gadgets() {
 
     merge_files Gadgets_UPCitemDB GCgadgets GCstar Clock Earphones Camera Disk Camera_bis
 
-    merge_files Gadgets GCgadgets GCstar \
-                AmazonCA_all AmazonDE_all AmazonFR_all AmazonQC_all \
-                AmazonUK_all AmazonUS_all UPCitemDB_all
+    merge_files Gadgets GCgadgets GCstar -f Test_Gadgets_*_new.gcs
 }
 
 test_Coins() {
@@ -387,7 +375,7 @@ test_Coins() {
     test_site Coins GCcoins NumistaFR_Napoleon     "Exonumia (EN)"    "Napoleon"
     test_site Coins GCcoins NumistaFR_Margrethe    "Numista (EN)"     "Margrethe"
 
-    merge_files Coins GCcoins GCstar -f Test_Coins_*.gcs
+    merge_files Coins GCcoins GCstar -f Test_Coins_*_new.gcs
 }
 
 test_Coins_Search() {
@@ -453,8 +441,7 @@ test_Series() {
     test_site Series GCTVseries Tvdb_FR       "Tvdb FR"           "Good Omens"
     test_site Series GCTVseries Tvdb_IT       "Tvdb IT"           "Good Omens"
 
-    merge_files Series GCTVseries GCstar \
-                -f Test_Series_*.gcs
+    merge_files Series GCTVseries GCstar -f Test_Series_*.gcs
 }
 
 test_export () {
