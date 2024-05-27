@@ -421,6 +421,21 @@ test_Coin() {
     test_Coins_Search "louisiane"                           "Numista (FR)"
 }
 
+test_Episodes() {
+    collection_header "EPISODES                                                     "
+
+    test_site Episodes GCTVepisodes TheMovieDB_DE "The Movie DB (DE)" "Good Omens"
+    test_site Episodes GCTVepisodes TheMovieDB_EN "The Movie DB (EN)" "Good Omens"
+    test_site Episodes GCTVepisodes TheMovieDB_ES "The Movie DB (ES)" "Good Omens"
+    test_site Episodes GCTVepisodes TheMovieDB_FR "The Movie DB (FR)" "Good Omens"
+    test_site Episodes GCTVepisodes Tvdb_EN       "Tvdb"              "Good Omens"
+    test_site Episodes GCTVepisodes Tvdb_ES       "Tvdb ES"           "Good Omens"
+    test_site Episodes GCTVepisodes Tvdb_FR       "Tvdb FR"           "Good Omens"
+    test_site Episodes GCTVepisodes Tvdb_IT       "Tvdb IT"           "Good Omens"
+
+    merge_files Episodes GCTVepisodes GCstar -f Test_Episodes_*.gcs
+}
+
 test_Series() {
     collection_header "SERIES                                                     "
 
@@ -475,6 +490,7 @@ test_Books
 test_BuildingToys
 test_Coins
 test_Comics
+test_Episodes
 test_Films
 test_Gadgets
 test_Music
