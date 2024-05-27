@@ -40,7 +40,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
         if ( $self->{parsingList} )
 		{
             if (  ($tagname eq 'a')
-               && ($attr->{class} =~ /product_link/) )
+               && $attr->{class} && ($attr->{class} =~ /product_link/) )
             {
                 $self->{itemIdx}++;
                 my $url = $attr->{href};
@@ -49,7 +49,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
                 # Result display doesn't manage arrays. Simple list fields are managed as texts. No push
 				$self->{itemsList}[ $self->{itemIdx} ]->{publisher} = $self->getName();
             }
-			if ( !($self->{itemIdx} < 0) )
+			if ( !($self->{itemIdx} < 0) && $attr->{id})
             {
                 if ($attr->{id} =~ /^prodTitle_/)
                 {
@@ -93,27 +93,27 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
             }			
 		}
 		else {
-			if ($attr->{class} =~ /product-title/ || $attr->{id} =~ /_lblTitle$/)
+			if (($attr->{class} && $attr->{class} =~ /product-title/) || ($attr->{id} && $attr->{id} =~ /_lblTitle$/))
             {
                 $self->{insideTitle} = 1;
             }
-			elsif ($attr->{class} =~ /product-subtitle/ || $attr->{id} =~ /_lblSubTitle$/)
+			elsif (($attr->{class} && $attr->{class} =~ /product-subtitle/) || ($attr->{id} && $attr->{id} =~ /_lblSubTitle$/))
             {
                 $self->{insideSubTitle} = 1;
             }
-            elsif ($attr->{id} =~ /_lblAuthor$/)
+            elsif ($attr->{id} && $attr->{id} =~ /_lblAuthor$/)
             {
                 $self->{insideActors} = 1;
             }
-            elsif ($attr->{id} =~ /_lblInstrument$/)
+            elsif ($attr->{id} && $attr->{id} =~ /_lblInstrument$/)
             {
                 $self->{insideInstrument} = 1;
             }
-            elsif ($attr->{id} =~ /_lblFormat$/)
+            elsif ($attr->{id} && $attr->{id} =~ /_lblFormat$/)
             {
                 $self->{insideVideo1Format} = 1;
             }
-            elsif ($attr->{id} =~ /_lblDifficulty$/)
+            elsif ($attr->{id} && $attr->{id} =~ /_lblDifficulty$/)
             {
                 $self->{insideLevel} = 1;
             }
