@@ -261,6 +261,8 @@ use strict;
         $self->leave("No fetch plugin specified") if !$self->{plugin};
         $self->{plugin}->{title} = $title;
         $self->{plugin}->{type} = 'load';
+        # for some plugins which share code between models, it initialize the fields for the current model (Amazon)
+        $self->{plugin}->getSearchFieldsArray();
         $self->{plugin}->{urlField} = $self->{model}->{commonFields}->{url};
 
         my $nbPasses = $self->{plugin}->getNumberPasses;
@@ -269,13 +271,13 @@ use strict;
             $self->{plugin}->{pass} = $pass;
             $self->{plugin}->load;
             $self->{plugin}->{type} = 'info';
-            my $itemNumber = $self->{plugin}->getItemsNumber();
+            my $itemsNumber = $self->{plugin}->getItemsNumber();
 
             if ($pass eq $nbPasses)
             {
                 # last pass : get all items
                 for (my $i = 0;
-                        $i < $itemNumber;
+                        $i < $itemsNumber;
                         $i++)
                 {
                     $self->{plugin}->{wantedIdx} = $i;
