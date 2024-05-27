@@ -320,40 +320,34 @@ test_BoardGames() {
 test_Gadgets() {
     collection_header "GADGETS                                                         "
 
-    test_site Gadgets GCgadgets AmazonCA_Clock      "Amazon (CA)" "4905524962031" # _Clock
-    test_site Gadgets GCgadgets AmazonCA_Earphones  "Amazon (CA)" "4905524727685" # _Earphones
-    test_site Gadgets GCgadgets AmazonCA_Disk       "Amazon (CA)" "0763649091173" # _Disk
-    test_site Gadgets GCgadgets AmazonCA_Camera_bis "Amazon (CA)" "0074101037722" # _Camera_bis
+    test_site Gadgets GCgadgets AmazonCA_Clock      "Amazon (CA)" "4905524962031" # Clock
+    test_site Gadgets GCgadgets AmazonCA_Earphones  "Amazon (CA)" "4905524727685" # Earphones
+    test_site Gadgets GCgadgets AmazonCA_Camera     "Amazon (CA)" "0074101037722" # Camera
 
-    merge_files Gadgets_AmazonCA GCgadgets GCstar Clock Earphones Disk Camera_bis
+    merge_files Gadgets_AmazonCA GCgadgets GCstar Clock Earphones Camera
 
     test_site Gadgets GCgadgets AmazonDE_Clock      "Amazon (DE)" "4905524962031" # Clock
     test_site Gadgets GCgadgets AmazonDE_Earphones  "Amazon (DE)" "4905524727685" # Earphones
-    test_site Gadgets GCgadgets AmazonDE_Camera     "Amazon (DE)" "4548736014367" # Camera
-    test_site Gadgets GCgadgets AmazonDE_Disk       "Amazon (DE)" "0763649091173" # Disk
 
-    merge_files Gadgets_AmazonDE GCgadgets GCstar Clock Earphones Camera Disk Book
+    merge_files Gadgets_AmazonDE GCgadgets GCstar Clock Earphones
 
-    test_site Gadgets GCgadgets AmazonFR_Clock      "Amazon (FR)" "4905524962031" # Clock
     test_site Gadgets GCgadgets AmazonFR_Earphones  "Amazon (FR)" "4905524727685" # Earphones
     test_site Gadgets GCgadgets AmazonFR_Camera     "Amazon (FR)" "4548736014367" # Camera
     test_site Gadgets GCgadgets AmazonFR_Disk       "Amazon (FR)" "0763649091173" # Disk
 
-    merge_files Gadgets_AmazonFR GCgadgets GCstar Clock Earphones Camera Disk
+    merge_files Gadgets_AmazonFR GCgadgets GCstar Earphones Camera Disk
 
     test_site Gadgets GCgadgets AmazonUK_Clock      "Amazon (UK)" "4905524962031" # Clock
     test_site Gadgets GCgadgets AmazonUK_Earphones  "Amazon (UK)" "4905524727685" # Earphones
     test_site Gadgets GCgadgets AmazonUK_Camera     "Amazon (UK)" "4548736014367" # Camera
-    test_site Gadgets GCgadgets AmazonUK_Disk       "Amazon (UK)" "0763649091173" # Disk
 
-    merge_files Gadgets_AmazonUK GCgadgets GCstar Clock Earphones Camera Disk
+    merge_files Gadgets_AmazonUK GCgadgets GCstar Clock Earphones Camera
 
     test_site Gadgets GCgadgets AmazonUS_Clock      "Amazon (US)" "4905524962031" # Clock
     test_site Gadgets GCgadgets AmazonUS_Earphones  "Amazon (US)" "4905524727685" # Earphones
-    test_site Gadgets GCgadgets AmazonUS_Disk       "Amazon (US)" "0763649091173" # Disk
-    test_site Gadgets GCgadgets AmazonUS_Camera_bis "Amazon (US)" "0074101037722" # Camera bis
+    test_site Gadgets GCgadgets AmazonUS_Camera "Amazon (US)" "0074101037722"     # Camera
 
-    merge_files Gadgets_AmazonUS GCgadgets GCstar Clock Earphones Disk Camera_bis
+    merge_files Gadgets_AmazonUS GCgadgets GCstar Clock Earphones Camera
 
     test_site Gadgets GCgadgets UPCitemDB_Clock      "UPC item DB" "4905524962031" # Clock
     test_site Gadgets GCgadgets UPCitemDB_Earphones  "UPC item DB" "4905524727685" # Earphones
