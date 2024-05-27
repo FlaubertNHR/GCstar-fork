@@ -276,17 +276,6 @@ use GCExportImport;
 
         ($self->{dirName} = $self->{fileName}) =~ s/\.[^.]*?$//;
         $self->{dirName} .= '_images';
-        if ( -e localName($self->{dirName}))
-        {
-            my @images = glob $self->{dirName}.'/*';
-            # TODO : Kerenoc : check deletion
-            foreach my $image(@images)
-            {
-                unlink localName($image);
-            }
-            rmdir localName($self->{dirName});
-            unlink localName($self->{dirName}) if ( -e localName($self->{dirName}));
-        }
         if ($self->{options}->{withPictures})
         {
             mkdir localName($self->{dirName});
