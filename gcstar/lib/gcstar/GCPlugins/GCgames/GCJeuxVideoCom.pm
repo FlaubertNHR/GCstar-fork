@@ -37,7 +37,7 @@ use utf8;
     {
         my ($self, $src) = @_;
         my $n = '0A12B34C56D78E9F';
-        my $res = 'http://www.jeuxvideo.com';
+        my $res = 'https://www.jeuxvideo.com';
         my $s = reverse $src;
         my ($c, $l);
         while (length $s)
@@ -160,7 +160,7 @@ use utf8;
                 my $url = $1;
                 my $platform = $self->getPlatformName($2);
                 $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://www.jeuxvideo.com'.$url;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = 'https://www.jeuxvideo.com'.$url;
                 $self->{itemsList}[$self->{itemIdx}]->{name} = $name;
                 $self->{itemsList}[$self->{itemIdx}]->{platform} = $platform;
                 $self->{itemsList}[$self->{itemIdx}]->{released} = $released;
@@ -297,7 +297,7 @@ use utf8;
                 }
                 elsif ($attr->{'data-modal'} && ($attr->{'data-modal'} eq 'image') && $self->{is})
                 {
-                    $self->{curInfo}->{$self->{is}} = 'http:'.$attr->{'data-selector'};
+                    $self->{curInfo}->{$self->{is}} = 'https:'.$attr->{'data-selector'};
                     $self->{is} = '';
                 }
                elsif ($attr->{class} && $attr->{class} =~ m/gameHeaderBanner__platformLink/)
@@ -371,7 +371,7 @@ use utf8;
             {
                 if ($attr->{class} =~ /icon-menu-tips/)
                 {
-                    my $newUrl = "http://www.jeuxvideo.com" . $attr->{href};
+                    my $newUrl = "https://www.jeuxvideo.com" . $attr->{href};
                     $self->{curInfo}->{nextUrl} = $newUrl;
                 }
                 elsif ($attr->{class} =~ m/Banner__title/)
@@ -608,13 +608,14 @@ use utf8;
     {
         my ($self, $word) = @_;
         $word =~ s/\+/ /g;
-        return 'http://www.jeuxvideo.com/rechercher.php?q='.$word.'&m=9';
+        return 'https://www.jeuxvideo.com/rechercher.php?q='.$word.'&m=9';
     }
 
     sub getItemUrl
     {
         my ($self, $url) = @_;
 
+        $url =~ s/http:/https:/;
         return $url if $url;
         return 'http://www.jeuxvideo.com/';
     }
