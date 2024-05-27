@@ -272,7 +272,8 @@ use strict;
             $self->{plugin}->load;
             $self->{plugin}->{type} = 'info';
             my $itemsNumber = $self->{plugin}->getItemsNumber();
-
+            # uncomment next line when running testPlugins.sh to reduce downloaded data
+            # $itemsNumber = 1;
             if ($pass eq $nbPasses)
             {
                 # last pass : get all items
