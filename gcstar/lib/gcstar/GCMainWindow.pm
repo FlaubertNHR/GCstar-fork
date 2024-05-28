@@ -1437,6 +1437,7 @@ use Gtk3;
         my ($self, $filename) = @_;
 
         return if !$self->checkAndSave;
+        return if (! $filename);
         if (! -r localName($filename))
         {
             my $dialog = Gtk3::MessageDialog->new($self,
