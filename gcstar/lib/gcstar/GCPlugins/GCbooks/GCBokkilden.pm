@@ -36,7 +36,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+
         $self->{inside}->{$tagname}++;
 
         if ($self->{parsingEnded})
@@ -63,7 +63,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isBook} && $tagname eq 'cite')
             {
-                	$self->{isAuthor} = 1;
+                $self->{isAuthor} = 1;
             }
         }
         else
@@ -109,30 +109,30 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-	        if ($tagname eq 'article')
-	        {
-	            $self->{isBook} = 0;
-	        }
-	        elsif ($tagname eq 'cite')
-	        {
-	        	$self->{isAuthor} = 0;
-	        }
+            if ($tagname eq 'article')
+            {
+                $self->{isBook} = 0;
+            }
+            elsif ($tagname eq 'cite')
+            {
+                $self->{isAuthor} = 0;
+            }
         }
         else
         {
-	        if ($tagname eq 'div')
-	        {
-	            $self->{isTitle} = 0;
-	            $self->{isDescription} = 0;
-	        }
-	        elsif ($tagname eq 'p')
-	        {
-	            $self->{isAuthor} = 0;
-	        }
-	        elsif ($tagname eq 'nav')
-	        {
-	        	$self->{is} = '';
-	        }
+            if ($tagname eq 'div')
+            {
+                $self->{isTitle} = 0;
+                $self->{isDescription} = 0;
+            }
+            elsif ($tagname eq 'p')
+            {
+                $self->{isAuthor} = 0;
+            }
+            elsif ($tagname eq 'nav')
+            {
+                $self->{is} = '';
+            }
         }
     }
 
@@ -172,7 +172,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
             }
         }
-       	else
+           else
         {
              if ($self->{isTitle} eq 1)
              {
@@ -221,7 +221,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                    : ($origtext eq 'Utgave')         ? 'edition'
                    : ($origtext eq 'Serie')          ? 'serie'
                    : $self->{is};
-             }           
+             }
              elsif ($self->{is})
              {
                  $origtext =~ s/^\s*//;
@@ -237,12 +237,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
                  }
                  elsif ($type eq 'serie')
                  {
-                 	$self->{is} = 'volume';
+                     $self->{is} = 'volume';
                  }
                  elsif ($type eq 'volume')
                  {
-                 	$origtext =~ s/.*\s//;
-                 	$origtext = '' if (! ($origtext =~ m/^\d+$/));
+                     $origtext =~ s/.*\s//;
+                     $origtext = '' if (! ($origtext =~ m/^\d+$/));
                  }
                  $self->{curInfo}->{$type} = $origtext;
              }
@@ -274,7 +274,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             edition => 0,
         };
 
-
         return $self;
     }
 
@@ -298,8 +297,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $self->{isDescription} = 0;
             $self->{isTitle} = 0;
        }
-
-        return $html;
+       return $html;
     }
 
     sub getSearchUrl
@@ -311,8 +309,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getItemUrl
     {
         my ($self, $url) = @_;
-        return "http://www.bokkilden.no/$url"
-            if $url !~ m|http://www.bokkilden.no/|;
+        return "https://www.bokkilden.no/$url"
+            if $url !~ m|https?://www.bokkilden.no/|;
         return $url;
     }
 
