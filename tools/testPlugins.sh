@@ -161,42 +161,37 @@ collection_header() {
 
 test_Books() {
     collection_header "BOOKS                                                           "
-    test_site Books GCbooks "AmazonCA"     "Amazon (CA)"  "Harry Potter"
-    test_site Books GCbooks "AmazonDE"     "Amazon (DE)"  "Das Jesus Video"
-    test_site Books GCbooks "AmazonFR"     "Amazon (FR)"  "A la recherche du temps perdu"
-    test_site Books GCbooks "AmazonUK"     "Amazon (UK)"  "David Copperfield"
-    test_site Books GCbooks "AmazonUS"     "Amazon (US)"  "East of Eden"
-    test_site Books GCbooks "Bdphile"      "Bdphile"      "Aquablue"
-    test_site Books GCbooks "Bokkilden"    "Bokkilden"    "Harry Potter"
-    test_site Books GCbooks "Chapitre.com" "Chapitre.com" "Harry Potter"
-    test_site Books GCbooks "GBooks"       "Google Books" "Harry Potter"
-    test_site Books GCbooks "NooSFere"     "NooSFere"     "Harry Potter"
-
-    # plugins to check
+    test_site Books GCbooks "AmazonCA"           "Amazon (CA)"         "Harry Potter"
+    test_site Books GCbooks "AmazonDE"           "Amazon (DE)"         "Das Jesus Video"
+    test_site Books GCbooks "AmazonFR"           "Amazon (FR)"         "A la recherche du temps perdu"
+    test_site Books GCbooks "AmazonUK"           "Amazon (UK)"         "David Copperfield"
+    test_site Books GCbooks "AmazonUS"           "Amazon (US)"         "East of Eden"
+    test_site Books GCbooks "Bdphile"            "Bdphile"             "Aquablue"
     test_site Books GCbooks "BibliotekaNarodowa" "Biblioteka Narodowa" "Harry Potter" # http://alpha.bn.org.pl/search*pol
-
-    test_site Books GCbooks "Le-Livre" "Le-Livre" "Harry Potter"
+    test_site Books GCbooks "Bokkilden"          "Bokkilden"           "Harry Potter"
+    test_site Books GCbooks "Chapitre.com"       "Chapitre.com"        "Harry Potter"
+    test_site Books GCbooks "GBooks"             "Google Books"        "Harry Potter"
+    test_site Books GCbooks "Le-Livre"           "Le-Livre"            "Harry Potter"
+    test_site Books GCbooks "NooSFere"           "NooSFere"            "Harry Potter"
 
     # plugins that don't work but may be fixed (website available)
-    #test_site Books GCbooks "Adlibris (FI)" "Adlibris (FI)" "xxx" https://www.adlibris.com/fi/haku?q=harry+potter
-    #test_site Books GCbooks "Adlibris (SV)" "Adlibris (SV)" "xxx" https://www.adlibris.com/se/sok?q=harry+potter
-    #test_site Books GCbooks "Bol" "#" "Harry Potter" http://www.mondadoristore.it/search/?g=Harry+potter&crc=600&bld=15&swe=N&escal=S&accum=N
-    #test_site Books GCbooks "Buscape" "#Buscape" "Harry Potter" http://www.buscape.com.br/livros/harry-potter
-    #test_site Books GCbooks "Casadelibro" "#Casadelibro" "Harry Potter" https://www.casadellibro.com/libros-harry-potter/151
-    #test_site Books GCbooks "DoubanBook" "Douban Book" "Harry Potter" # require a change in plugin name
-    #test_site Books GCbooks "Fnac (PT)" "# Fnac (PT)" "Harry Potter" https://www.fnac.pt/SearchResult/ResultList.aspx?SCat=0%211&Search=harry+potter&sft=1&sa=0
-    #test_site Books GCbooks "InternetBookShop" "#InternetBookShop" "Harry Potter"
-    #test_site Books GCbooks "FnacFR"   "Fnac (FR)"   "A la recherche du temps perdu"
-    #test_site Books GCbooks "ISBNdb" "#ISBNdb" "9789544464912" http://isbndb.com/search/all?query=9789544464912
-    #test_site Books GCbooks "Mediabooks" "#Mediabooks" "Harry Potter"
-    #test_site Books GCbooks "Merlin" "#Merlin" "Harry Potter"
-    #test_site Books GCbooks "NUKat" "#NUKat" "Harry Potter"
-    #test_site Books GCbooks "Saraiva" "#Saraiva" "Harry Potter"
+    #test_site Books GCbooks "Adlibris (FI)"    "Adlibris (FI)"     "Harry Potter"  # https://www.adlibris.com/fi/haku?q=harry+potter
+    #test_site Books GCbooks "Adlibris (SV)"    "Adlibris (SV)"     "Harry Potter"  # https://www.adlibris.com/se/sok?q=harry+potter
+    #test_site Books GCbooks "Bol"              "Bol"               "Harry Potter"  # http://www.mondadoristore.it/search/?g=Harry+potter&crc=600&bld=15&swe=N&escal=S&accum=N
+    #test_site Books GCbooks "Buscape"          "#Buscape"          "Harry Potter"  # http://www.buscape.com.br/livros/harry-potter
+    #test_site Books GCbooks "Casadelibro"      "#Casadelibro"      "Harry Potter"  # https://www.casadellibro.com/libros-harry-potter?query=harry%20potter
+    #test_site Books GCbooks "DoubanBook"       "Douban Book"       "Harry Potter"  # https://api.douban.com/v2/book/search?q=harry+potter&fields=id,title&apiKey=0ac44ae016490db2204ce0a042db2916
+    #test_site Books GCbooks "InternetBookShop" "#InternetBookShop" "Harry Potter"  # https://www.ibs.it/algolia-search?ts=as&query=harry%20potter&query_seo=harry%20potter&qs=true
+    #test_site Books GCbooks "FnacFR"           "Fnac (FR)"         "Harry Potter"  # https://www.fnac.com/SearchResult/ResultList.aspx?Search=silo&sft=1&sa=0
+    #test_site Books GCbooks "ISBNdb"           "#ISBNdb"           "9789544464912" # http://isbndb.com/search/all?query=9789544464912
+    #test_site Books GCbooks "Mediabooks"       "#Mediabooks"       "Harry Potter"  # https://leyaonline.com/pt/pesquisa/pesquisar.php?texto=harry%20potter
+    #test_site Books GCbooks "NUKat"            "#NUKat"            "Harry Potter"  # http://katalog.nukat.edu.pl/search/query?term_1=harry+potter&theme=nukat
+    #test_site Books GCbooks "Saraiva"          "#Saraiva"          "Harry Potter"
 
     # plugin for sites that closed
-    # Alapage InternetBokHandeln LiberOnWeb Mareno
+    # Alapage InternetBokHandeln LiberOnWeb Mareno Merlin
 
-    merge_files Books GCBooks GCstar -f Test_Books_*.gcs
+    merge_files Books GCBooks GCstar -f Test_Books_*_new.gcs
 }
 
 test_Films() {
@@ -433,7 +428,7 @@ test_Episodes() {
     test_site Episodes GCTVepisodes Tvdb_FR       "Tvdb FR"           "Good Omens"
     test_site Episodes GCTVepisodes Tvdb_IT       "Tvdb IT"           "Good Omens"
 
-    merge_files Episodes GCTVepisodes GCstar -f Test_Episodes_*.gcs
+    merge_files Episodes GCTVepisodes GCstar -f Test_Episodes_*_new.gcs
 }
 
 test_Series() {
@@ -450,7 +445,7 @@ test_Series() {
     test_site Series GCTVseries Tvdb_FR       "Tvdb FR"           "Good Omens"
     test_site Series GCTVseries Tvdb_IT       "Tvdb IT"           "Good Omens"
 
-    merge_files Series GCTVseries GCstar -f Test_Series_*.gcs
+    merge_files Series GCTVseries GCstar -f Test_Series_*_new.gcs
 }
 
 test_export () {
