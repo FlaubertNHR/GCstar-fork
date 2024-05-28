@@ -32,19 +32,19 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Bol                  | IT   | TPF-UnclePetros       | nok    | to fix (moved to Mondadori) |
 | Buscape              | PT   | TPF                   | nok    | to fix | 
 | Casadelibro          | ES   | PPF                   | nok    | to fix | 
-| Doubanbook 豆瓣      | ZH   | BW                    | nok    | API v2 requires a key|
+| Doubanbook 豆瓣     | ZH   | BW                     | nok    | API v2 requires a key|
 | Fnac (FR)            | FR   | TPF - Kerenoc         | nok    | to fix : protection system |
 | Fnac (PT)            | PT   | TPF                   | nok    | to fix |
 | InternetBookshop IBS | IT   | TPF                   | nok    | to fix (moved to IBS.it) |
 | ISBNdb               | EN   | TPF                   | nok    | to fix | 
-| Merlin               | PL   | WG                    | nok    | to fix | 
 | NUKat                | PL   | WG                    | nok    | to fix |
 | Saraiva              | PT   | Nurev                 | nok    | to fix |
 | ~~Alapage~~            | FR   | TPF                 | ko     | closed site : removed |
-| ~~BDGuest~~            | FR   | jpa31                 | ko    | replaced by Bedetheque|
+| ~~BDGuest~~            | FR   | jpa31               | ko     | replaced by Bedetheque|
 | ~~InternetBokHandeln~~ | SV   | TPF                 | ko     | closed site : removed |
 | ~~LiberOnWer~~         | IT   | TPF                 | ko     | closed site : removed |
 | ~~Mareno~~             | PL   | WG                  | ko     | closed site : removed |
+| ~~Merlin~~             | PL   | WG                  | ko     | closed site : removed | 
 
 
 ## Building toys
