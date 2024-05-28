@@ -3,6 +3,7 @@ package GCPlugins::GCbooks::GCBokkilden;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -52,60 +53,46 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if (($tagname eq 'article'))
             {
-                $self->{isBook} = 1;
+                $self->{isTitle} = 1;
                 $self->{itemIdx}++;
             }
-            elsif ($self->{isBook})
+            elsif ($self->{isTitle} && $tagname eq 'a')
             {
-                if ($tagname eq 'a')
-                {
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
-                    $self->{isTitle} = 1;
-                }
-                elsif ($tagname eq 'cite')
-                {
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                $self->{isBook} = 1;
+            }
+            elsif ($self->{isBook} && $tagname eq 'cite')
+            {
                 	$self->{isAuthor} = 1;
-                }
             }
         }
         else
         {
-            if ($tagname eq 'article' && $attr->{class} =~ m/(list-item-line|product)/)
+            if ($tagname eq 'img' && ! $self->{curInfo}->{cover} && $attr->{class} && $attr->{class} =~ /block/)
             {
-                $self->{isBook} = 1
-            }
-            return if (!$self->{isBook});
-            if ($tagname eq 'img' && $attr->{itemprop} eq 'image')
-            {
-                $self->{curInfo}->{cover} = 'http://www.bokkilden.no/'
+                $self->{curInfo}->{cover} = 'https://www.bokkilden.no/'
                                               . $attr->{src};
             }
-            elsif (($tagname eq 'h1' && $attr->{class} eq 'title'))
+            elsif ($tagname eq 'h1' && ! $self->{curInfo}->{title})
             {
                 $self->{isTitle} = 1;
             }
-            elsif ($tagname eq 'span' && $attr->{itemprop} eq 'author' &&!$self->{curInfo}->{authors})
+            elsif ($tagname eq 'span' && $attr->{itemprop} && $attr->{itemprop} eq 'author' &&!$self->{curInfo}->{authors})
             {
                 $self->{isTitle} = 0;
                 $self->{isAuthor} = 2;
             }
-            elsif ($attr->{class} eq 'text' && $attr->{itemprop} eq 'description')
+            elsif ($tagname eq 'section' && $attr->{id} && $attr->{id} eq 'om-boka')
             {
                 $self->{isDescription} = 1;
             }
-            elsif (($self->{isBook}) && $self->{inside}->{aside})
+            elsif ($tagname eq 'section' && $attr->{id} && $attr->{id} eq 'detaljer')
             {
-                my $origtext = $attr->{itemprop};
-                $self->{is} =
-                     ($origtext eq 'datePublished')  ? 'publication'
-                   : ($origtext eq 'publisher')      ? 'publisher'
-                   : ($origtext eq 'Innb.: ')        ? 'format'
-                   : ($origtext eq 'inLanguage')     ? 'language'
-                   : ($origtext eq 'numberOfPages')  ? 'pages'
-                   : ($origtext eq 'isbn')           ? 'isbn'
-                   : ($origtext eq 'Utgave: ')       ? 'edition'
-                   : ($origtext eq 'Genre:')         ? 'genre'
-                   : $self->{is};
+                $self->{isDetails} = 1;
+            }
+            elsif ($tagname eq 'nav')
+            {
+                $self->{is} = 'genre';
             }
             elsif ($self->{isDescription} eq 1)
             {
@@ -120,13 +107,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $tagname) = @_;
         $self->{inside}->{$tagname}--;
 
-        if ($tagname eq 'aside')
+        if ($self->{parsingList})
         {
-            $self->{parsingEnded} = 1;
-        }
-        elsif ($self->{parsingList})
-        {
-	        if ($tagname eq 'h3')
+	        if ($tagname eq 'article')
 	        {
 	            $self->{isBook} = 0;
 	        }
@@ -146,6 +129,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	        {
 	            $self->{isAuthor} = 0;
 	        }
+	        elsif ($tagname eq 'nav')
+	        {
+	        	$self->{is} = '';
+	        }
         }
     }
 
@@ -154,6 +141,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $origtext) = @_;
 
         return if ($self->{parsingEnded});
+
+        $origtext =~ s/\n//g;
+        $origtext =~ s/^\s+//;
+        $origtext =~ s/\s+$//g;
+        return if ($origtext eq '');
 
         if ($self->{parsingList})
         {
@@ -217,6 +209,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     $self->{curInfo}->{authors} .= ' '.$origtext;
                  }
              }
+             elsif ($self->{isDetails} && $self->{inside}->{dt})
+             {
+                $self->{is} =
+                     ($origtext eq 'Utgivelsesår')   ? 'publication'
+                   : ($origtext eq 'Forlag')         ? 'publisher'
+                   : ($origtext eq 'Format')         ? 'format'
+                   : ($origtext eq 'Språk')          ? 'language'
+                   : ($origtext eq 'Sider')          ? 'pages'
+                   : ($origtext eq 'ISBN')           ? 'isbn'
+                   : ($origtext eq 'Utgave')         ? 'edition'
+                   : ($origtext eq 'Serie')          ? 'serie'
+                   : $self->{is};
+             }           
              elsif ($self->{is})
              {
                  $origtext =~ s/^\s*//;
@@ -251,20 +256,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                      if $self->{curInfo}->{translator};
                  $self->{curInfo}->{translator} .= $origtext;
              }
-             elsif (($self->{isBook}) && $self->{inside}->{aside})
-             {
-                 $self->{is} =
-                     ($origtext eq 'Utgitt: ') ? 'publication'
-                   : ($origtext eq 'Forlag: ') ? 'publisher'
-                   : ($origtext eq 'Innb.: ')  ? 'format'
-                   : ($origtext =~ /Spr..?k:/) ? 'language'
-                   : ($origtext eq 'Sider: ')  ? 'pages'
-                   : ($origtext eq 'ISBN: ')   ? 'isbn'
-                   : ($origtext eq 'Utgave: ') ? 'edition'
-                   : ($origtext eq 'Genre:')   ? 'genre'
-                   : ($origtext eq 'SERIE:')   ? 'serie'
-                   : '';
-            }
          }
     }
 
@@ -303,11 +294,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $self->{is} = '';
             $self->{isCover} = 0;
             $html =~ s| *\n *||g;
-            #$html =~ s|<a href="emneliste\.do\?emnekode=[.0-9]*">(.*?)</a>|$1|gim;
-            #$html =~ s|<a href="sok\.do\?enkeltsok=[^"]*">([^<]*)</a>|<author>$1</author>|gim;
-            #"
-            #$html =~ s|<a href="sok\.do\?.*?rolle1=Oversetter">(.*?)</a>|<translator>$1</translator>|gim;
-        }
+            $self->{isDetails} = 0;
+            $self->{isDescription} = 0;
+            $self->{isTitle} = 0;
+       }
 
         return $html;
     }
@@ -316,7 +306,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $word) = @_;
         return "https://www.bokkilden.no/enkeltSok.do?enkeltsok=".$word."&rom=MP";
-        return "http://www.bokkilden.no/SamboWeb/sok.do?rom=MP&enkeltsok=$word&innsnevre=ja";
    }
 
     sub getItemUrl
@@ -351,7 +340,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getAuthor
     {
-        return 'Tian';
+        return 'Tian - Kerenoc';
     }
 
 }
