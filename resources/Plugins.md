@@ -27,6 +27,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Google Books (MW)    | EN   | MW                    | ok     | to fix (covers) | 
 | Le-Livre             | FR   | Varkolak              | ok     | |
 | NooSFere             | FR   | Varkolak              | ok     | |
+| NUKat                | PL   | WG                    | ok     | |
 | AdLibris (FI)        | FI   | TPF                   | nok    | to fix | 
 | AdLibris (SV)        | SV   | TPF                   | nok    | to fix | 
 | Bol                  | IT   | TPF-UnclePetros       | nok    | to fix (moved to Mondadori) |
@@ -37,7 +38,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Fnac (PT)            | PT   | TPF                   | nok    | to fix |
 | InternetBookshop IBS | IT   | TPF                   | nok    | to fix (moved to IBS.it) |
 | ISBNdb               | EN   | TPF                   | nok    | to fix | 
-| NUKat                | PL   | WG                    | nok    | to fix |
+
 | Saraiva              | PT   | Nurev                 | nok    | to fix |
 | ~~Alapage~~            | FR   | TPF                 | ko     | closed site : removed |
 | ~~BDGuest~~            | FR   | jpa31               | ko     | replaced by Bedetheque|
