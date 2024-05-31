@@ -418,6 +418,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
 		my ($self, $word) = @_;
 	
+	    return "http://www.buscape.com.br/livros/".$word;
         if ($self->{searchField} eq 'isbn')
         {
            return "http://compare.buscape.com.br/proc_unico?id=3482&Carac1000000000=" .$word;
