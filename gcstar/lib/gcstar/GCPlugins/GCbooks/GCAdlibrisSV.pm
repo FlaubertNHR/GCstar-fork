@@ -40,6 +40,7 @@ use GCPlugins::GCbooks::GCbooksAdlibrisCommon;
         bless ($self, $class);
 
         $self->{isLang} = 'se';
+        $self->{searchKey} = 'sok';
 
         return $self;
     }
