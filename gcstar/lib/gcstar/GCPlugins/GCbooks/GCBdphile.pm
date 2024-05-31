@@ -117,7 +117,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return $self->{pass} if ($self->{searchField} eq 'title' && $self->{lastPass});
         # three pass to choose writer then serie then album
         return 3 if ($self->{searchField} eq $self->{authorField});
-        return 2;
+        return 1;
     }
 
     sub getReturnedFields
