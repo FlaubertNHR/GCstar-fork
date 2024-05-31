@@ -353,7 +353,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $word =~ s/%F[9B]/u/g ;
         $word =~ s/%F[46]/o/g ;
         $word =~ s/%E7/c/g ;
-
+        my $html = $self->loadPage("https://www.fnac.com/");
+        return "https://www.fnac.com/SearchResult/ResultList.aspx?Search=".$word."&sft=1&sa=0";
         return "http://www.fnac.com/search/quick.do?filter=-3&text=". $word ."&category=book";
     }
     
