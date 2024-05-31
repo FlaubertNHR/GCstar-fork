@@ -434,6 +434,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getSearchUrl
     {
 		my ($self, $word) = @_;
+		return "http://www.mondadoristore.it/search/?g=".$word."&crc=600&bld=15&swe=N&escal=S&accum=N";
 		
         if ($self->{searchField} eq 'isbn')
         {
