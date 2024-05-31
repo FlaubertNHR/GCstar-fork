@@ -335,7 +335,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getSearchUrl
     {
 		my ($self, $word) = @_;
+		        my $html = $self->loadPage('https://www.ibs.it/');
 		
+        return "https://www.ibs.it/algolia-search?ts=as&query=".$word."&query_seo=".$word."&qs=true";
 		return "http://www.internetbookshop.it/ser/serpge.asp?type=keyword&x=".$word;
                 return "https://www.ibs.it/ser/serpge.asp?type=keyword&x=".$word;
     }
