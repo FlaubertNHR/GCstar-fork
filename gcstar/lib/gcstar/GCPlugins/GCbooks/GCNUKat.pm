@@ -45,45 +45,45 @@ my $searchURL = "";
 
         if ($self->{parsingList})
         {
-        	if ($tagname eq 'img' && $attr->{alt} && $attr->{alt} eq 'books')
-        	{
-        		$self->{isBook} = 1;
-        	}
-        	elsif ($self->{isBook} && $tagname eq 'a' && $attr->{class} && $attr->{class} eq 'title')
-        	{
-
-        		$self->{itemIdx}++;
-        		$attr->{href} =~ s/\.\.\///;
-        		$self->{itemsList}[$self->{itemIdx}]->{url} = "http://katalog.nukat.edu.pl/".$attr->{href};
-        		$self->{isTitle} = 1;
-        		$self->{isBook} = 0;
-        	}
-        	elsif ($tagname eq 'a' && $attr->{class} && $attr->{class} eq 'item')
-        	{
-        		$self->{nextPage} = $attr->{href}
-        		  if($attr->{href} =~ m/pageNumber=/);
-        	}
-        	elsif ($tagname eq 'i' && $attr->{class} && $attr->{class} =~ m/chevron-right/)
-        	{
-        		$self->{nextPage} =~ s/\.\///;
-        		$self->{nextUrl} = "http://katalog.nukat.edu.pl/search/".$self->{nextPage}
-        		  if $self->{nextPage};
-        	}
-        	elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/recordfields/)
+            if ($tagname eq 'img' && $attr->{alt} && $attr->{alt} eq 'books')
             {
-                $self->{isDetails} = 1 if ($self->{itemIdx} > -1); 
+                $self->{isBook} = 1;
+            }
+            elsif ($self->{isBook} && $tagname eq 'a' && $attr->{class} && $attr->{class} eq 'title')
+            {
+
+                $self->{itemIdx}++;
+                $attr->{href} =~ s/\.\.\///;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = "http://katalog.nukat.edu.pl/".$attr->{href};
+                $self->{isTitle} = 1;
+                $self->{isBook} = 0;
+            }
+            elsif ($tagname eq 'a' && $attr->{class} && $attr->{class} eq 'item')
+            {
+                $self->{nextPage} = $attr->{href}
+                  if($attr->{href} =~ m/pageNumber=/);
+            }
+            elsif ($tagname eq 'i' && $attr->{class} && $attr->{class} =~ m/chevron-right/)
+            {
+                $self->{nextPage} =~ s/\.\///;
+                $self->{nextUrl} = "http://katalog.nukat.edu.pl/search/".$self->{nextPage}
+                  if $self->{nextPage};
+            }
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/recordfields/)
+            {
+                $self->{isDetails} = 1 if ($self->{itemIdx} > -1);
             }
         }
         else
         {
-        	if ($tagname eq 'h2' && $attr->{id} && $attr->{id} eq 'title')
-        	{
-        		$self->{isTitle} = 1;
-        	}
-        	elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} eq 'row recordfields')
-        	{
-        		$self->{isDetail} = 1;
-        	}
+            if ($tagname eq 'h2' && $attr->{id} && $attr->{id} eq 'title')
+            {
+                $self->{isTitle} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} eq 'row recordfields')
+            {
+                $self->{isDetail} = 1;
+            }
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/recordImage/)
             {
                 $self->{isCover} = 1;
@@ -91,8 +91,8 @@ my $searchURL = "";
             }
             elsif ($self->{isCover} && $tagname eq 'img')
             {
-            	$self->{curInfo}->{cover} = $attr->{src};
-            	$self->{isCover} = 0;
+                $self->{curInfo}->{cover} = $attr->{src};
+                $self->{isCover} = 0;
             }
         }
     }
@@ -101,13 +101,11 @@ my $searchURL = "";
     {
         my ($self, $tagname) = @_;
 
-        $self->{isFound} = 0;
         $self->{inside}->{$tagname}--;
         if ($tagname eq 'div')
         {
-        	$self->{isDetails} = 0 ;
+            $self->{isDetails} = 0 ;
         }
-
     }
 
     sub text
@@ -121,22 +119,22 @@ my $searchURL = "";
         if ($self->{parsingList})
         {
             if ($self->{isTitle})
-        	{
-        		($self->{itemsList}[$self->{itemIdx}]->{title} = $origtext) =~ s/ *\/.*//;
-        		$self->{itemsList}[$self->{itemIdx}]->{authors} = $1
-        		    if ($origtext =~ m/\/(.*)/); 
-        		$self->{isTitle} = 0;
-        	}
-        	elsif ($self->{isDetails} && $origtext eq 'Adres wydawniczy')
-        	{
-        		$self->{isPublication} = 1;
-        		$self->{isDetails} = 0;
-        	}
-        	elsif ($self->{isPublication})
-        	{
-        		$self->{itemsList}[$self->{itemIdx}]->{edition} = $origtext;
-        		$self->{isPublication} = 0;
-        	}
+            {
+                ($self->{itemsList}[$self->{itemIdx}]->{title} = $origtext) =~ s/ *\/.*//;
+                $self->{itemsList}[$self->{itemIdx}]->{authors} = $1
+                    if ($origtext =~ m/\/(.*)/);
+                $self->{isTitle} = 0;
+            }
+            elsif ($self->{isDetails} && $origtext eq 'Adres wydawniczy')
+            {
+                $self->{isPublisher} = 1;
+                $self->{isDetails} = 0;
+            }
+            elsif ($self->{isPublisher})
+            {
+                $self->{itemsList}[$self->{itemIdx}]->{edition} = $origtext;
+                $self->{isPublisher} = 0;
+            }
         }
         else
         {
@@ -147,18 +145,18 @@ my $searchURL = "";
             }
             elsif ($self->{isAuthor})
             {
-            	($self->{curInfo}->{authors} = $origtext) =~ s/\(.*//;
-            	$self->{isAuthor} = 0;
+                ($self->{curInfo}->{authors} = $origtext) =~ s/\(.*//;
+                $self->{isAuthor} = 0;
             }
             elsif ($self->{isDetail})
             {
-            	$self->{isAuthor}    = 1 if $origtext eq 'Autor';
-            	$self->{isISBN}      = 1 if $origtext eq 'ISBN';
-            	$self->{isFormat}    = 1 if $origtext eq 'Opis fizyczny';
-            	$self->{isPublisher} = 1 if $origtext eq 'Adres wydawniczy';
-            	$self->{isOriginal}  = 1 if $origtext eq 'Tytuł ujednolicony';
+                $self->{isAuthor}    = 1 if $origtext eq 'Autor';
+                $self->{isISBN}      = 1 if $origtext eq 'ISBN';
+                $self->{isFormat}    = 1 if $origtext eq 'Opis fizyczny';
+                $self->{isPublisher} = 1 if $origtext eq 'Adres wydawniczy';
+                $self->{isOriginal}  = 1 if $origtext eq 'Tytuł ujednolicony';
                 $self->{isGenre}     = 1 if $origtext eq 'Gatunek';
-                $self->{isDetail} = 0; 
+                $self->{isDetail} = 0;
             }
             elsif ($self->{isFormat})
             {
@@ -179,15 +177,15 @@ my $searchURL = "";
                 $self->{curInfo}->{publisher} = $origtext;
                 if ($origtext =~ m/.*: *(.*), *(\d+).?/)
                 {
-                	$self->{curInfo}->{publisher} = $1;
-                	$self->{curInfo}->{publication} = $2;
+                    $self->{curInfo}->{publisher} = $1;
+                    $self->{curInfo}->{publication} = $2;
                 }
                 $self->{isPublisher} = 0;
             }
             elsif ($self->{isOriginal})
             {
-            	$self->{curInfo}->{original} = $origtext;
-            	$self->{isOriginal} = 0;
+                $self->{curInfo}->{original} = $origtext;
+                $self->{isOriginal} = 0;
             }
          }
     }
@@ -218,28 +216,17 @@ my $searchURL = "";
         $self->{insideResults} = 0;
         $self->{actorsCounter} = 0;
 
-        foreach my $field( ( 'Title','Detail', 'Author', 'ISBN','Format', 'Publisher', 'Original', 'Genre' ) )
+        foreach my $field( ( 'Book', 'Title','Detail', 'Author', 'ISBN','Format', 'Publisher', 
+                        'Original', 'Genre', 'Cover' ) )
         {
             print " = ".$field;
             $self->{"is$field"} = 0;
         }
         $self->{nexPage} = '';
-        $self->{isBook} = 0;
-        $self->{isUrl} = 0;
-        $self->{isEditor_Publication_Format_Lang} = 0 ;
-        $self->{isAnalyse} = 0;
-        $self->{isFound} = 0;
-        $self->{isEdition} = 0;
-        $self->{isLanguage} = 0;
-        $self->{isPublication} = 0;
-        $self->{isSerie} = 0;
-        $self->{isCover} = 0;
-        $self->{isTranslator} = 0;
-        $self->{isArtist} = 0;
-        
+
         return $html;
     }
-    
+
     sub getSearchUrl
     {
         my ($self, $word) = @_;
@@ -258,7 +245,7 @@ my $searchURL = "";
     {
         return "NUKat";
     }
-    
+
     sub getCharset
     {
         my $self = shift;
@@ -270,7 +257,7 @@ my $searchURL = "";
     {
         return 'WG - Kerenoc';
     }
-    
+
     sub getLang
     {
         return 'PL';
