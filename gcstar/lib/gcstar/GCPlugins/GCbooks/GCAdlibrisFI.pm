@@ -3,6 +3,7 @@ package GCPlugins::GCbooks::GCAdlibrisFI;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -47,14 +48,20 @@ use GCPlugins::GCbooks::GCbooksAdlibrisCommon;
 
     sub getName
     {
-        return "ZZZ Adlibris (FI)";
+        return "Adlibris (FI)";
     }
-    
+
     sub getLang
     {
         return 'FI';
     }
 
+    sub getCharset
+    {
+        my $self = shift;
+
+        return "ISO-8859-1";
+    }
 }
 
 1;

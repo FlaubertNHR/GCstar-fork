@@ -178,15 +178,15 @@ test_Books() {
     #test_site Books GCbooks "Adlibris (FI)"    "Adlibris (FI)"     "Harry Potter"  # https://www.adlibris.com/fi/haku?q=harry+potter
     #test_site Books GCbooks "Adlibris (SV)"    "Adlibris (SV)"     "Harry Potter"  # https://www.adlibris.com/se/sok?q=harry+potter
     #test_site Books GCbooks "Bol"              "Bol"               "Harry Potter"  # http://www.mondadoristore.it/search/?g=Harry+potter&crc=600&bld=15&swe=N&escal=S&accum=N
-    #test_site Books GCbooks "Buscape"          "#Buscape"          "Harry Potter"  # http://www.buscape.com.br/livros/harry-potter
-    #test_site Books GCbooks "Casadelibro"      "#Casadelibro"      "Harry Potter"  # https://www.casadellibro.com/libros-harry-potter?query=harry%20potter
+    #test_site Books GCbooks "Buscape"          "Buscape"           "Harry Potter"  # http://www.buscape.com.br/livros/harry-potter
+    #test_site Books GCbooks "Casadelibro"      "Casadelibro"       "Harry Potter"  # https://www.casadellibro.com/libros-harry-potter?query=harry%20potter
     #test_site Books GCbooks "DoubanBook"       "Douban Book"       "Harry Potter"  # https://api.douban.com/v2/book/search?q=harry+potter&fields=id,title&apiKey=0ac44ae016490db2204ce0a042db2916
-    #test_site Books GCbooks "InternetBookShop" "#InternetBookShop" "Harry Potter"  # https://www.ibs.it/algolia-search?ts=as&query=harry%20potter&query_seo=harry%20potter&qs=true
     #test_site Books GCbooks "FnacFR"           "Fnac (FR)"         "Harry Potter"  # https://www.fnac.com/SearchResult/ResultList.aspx?Search=silo&sft=1&sa=0
-    #test_site Books GCbooks "ISBNdb"           "#ISBNdb"           "9789544464912" # http://isbndb.com/search/all?query=9789544464912
-    #test_site Books GCbooks "Mediabooks"       "#Mediabooks"       "Harry Potter"  # https://leyaonline.com/pt/pesquisa/pesquisar.php?texto=harry%20potter
-    #test_site Books GCbooks "NUKat"            "#NUKat"            "Harry Potter"  # http://katalog.nukat.edu.pl/search/query?term_1=harry+potter&theme=nukat
-    #test_site Books GCbooks "Saraiva"          "#Saraiva"          "Harry Potter"
+    #test_site Books GCbooks "InternetBookShop" "InternetBookShop"  "Harry Potter"  # https://www.ibs.it/algolia-search?ts=as&query=harry%20potter&query_seo=harry%20potter&qs=true
+    #test_site Books GCbooks "ISBNdb"           "ISBNdb"            "9789544464912" # http://isbndb.com/search/all?query=9789544464912
+    #test_site Books GCbooks "Mediabooks"       "Mediabooks"        "Harry Potter"  # https://leyaonline.com/pt/pesquisa/pesquisar.php?texto=harry%20potter
+    #test_site Books GCbooks "NUKat"            "NUKat"             "Harry Potter"  # http://katalog.nukat.edu.pl/search/query?term_1=harry+potter&theme=nukat
+    #test_site Books GCbooks "Saraiva"          "Saraiva"           "Harry Potter"  # https://www.saraiva.com.br/harry%20potter?_q=harry%20potter&map=ft
 
     # plugin for sites that closed
     # Alapage InternetBokHandeln LiberOnWeb Mareno Merlin

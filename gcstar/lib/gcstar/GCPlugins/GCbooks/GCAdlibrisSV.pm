@@ -3,6 +3,7 @@ package GCPlugins::GCbooks::GCAdlibrisSV;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -47,14 +48,20 @@ use GCPlugins::GCbooks::GCbooksAdlibrisCommon;
 
     sub getName
     {
-        return "ZZZ Adlibris (SV)";
+        return "Adlibris (SV)";
     }
-    
+
     sub getLang
     {
         return 'SV';
     }
 
+    sub getCharset
+    {
+        my $self = shift;
+
+        return "ISO-8859-1";
+    }
 }
 
 1;

@@ -12,40 +12,40 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 
 ## Books
 
-| Plugin               | Lang | Authors               | Status | Comment |
-| ------               | ---  | ------                | -----  | ------- |
+| Plugin               | Lang | Authors                       | Status | Comment |
+| ------               | ---  | ------                        | -----  | ------- |
+| AdLibris (FI)        | FI   | TPF-Kerenoc                   | ok     | | 
+| AdLibris (NO)        | NO   | TPF-Kerenoc                   | ok     | | 
+| AdLibris (SV)        | SV   | TPF-Kerenoc                   | ok     | | 
 | Amazon BR            | PT   | Varkolak-Kerenoc-Knight Rider | ok     | |
-| Amazon CA-UK-US      | EN   | Varkolak-Kerenoc      | ok     | |
-| Amazon DE            | DE   | Varkolak-Kerenoc      | ok     | |
-| Amazon PL            | PL   | Varkolak-Kerenoc      | ok     | |
-| Amazon FR-QC         | FR   | Varkolak-Kerenoc      | ok     | |
-| Bdphile              | FR   | Jonas-Kerenoc-MNormand | ok     | |
-| Bedetheque           | FR   | Mckmonster-Jpa31-Kerenoc | to improve | writer search not working |
-| BibliotekaNarodowa   | PL   | MW                    | ok     | migration to json API |
-| Bokkilden            | NO   | Tian                  | ok     | |
-| Chapitre             | FR   | TPF-Kerenoc           | ok     | |
-| Google Books (MW)    | EN   | MW                    | ok     | to fix (covers) | 
-| Le-Livre             | FR   | Varkolak              | ok     | |
-| NooSFere             | FR   | Varkolak              | ok     | |
-| NUKat                | PL   | WG                    | ok     | |
-| AdLibris (FI)        | FI   | TPF                   | nok    | to fix | 
-| AdLibris (SV)        | SV   | TPF                   | nok    | to fix | 
-| Bol                  | IT   | TPF-UnclePetros       | nok    | to fix (moved to Mondadori) |
-| Buscape              | PT   | TPF                   | nok    | to fix | 
-| Casadelibro          | ES   | PPF                   | nok    | to fix | 
-| Doubanbook 豆瓣     | ZH   | BW                     | nok    | API v2 requires a key|
-| Fnac (FR)            | FR   | TPF - Kerenoc         | nok    | to fix : protection system |
-| Fnac (PT)            | PT   | TPF                   | nok    | to fix |
-| InternetBookshop IBS | IT   | TPF                   | nok    | to fix (moved to IBS.it) |
-| ISBNdb               | EN   | TPF                   | nok    | to fix | 
-
-| Saraiva              | PT   | Nurev                 | nok    | to fix |
-| ~~Alapage~~            | FR   | TPF                 | ko     | closed site : removed |
-| ~~BDGuest~~            | FR   | jpa31               | ko     | replaced by Bedetheque|
-| ~~InternetBokHandeln~~ | SV   | TPF                 | ko     | closed site : removed |
-| ~~LiberOnWer~~         | IT   | TPF                 | ko     | closed site : removed |
-| ~~Mareno~~             | PL   | WG                  | ko     | closed site : removed |
-| ~~Merlin~~             | PL   | WG                  | ko     | closed site : removed | 
+| Amazon CA-UK-US      | EN   | Varkolak-Kerenoc              | ok     | |
+| Amazon DE            | DE   | Varkolak-Kerenoc              | ok     | |
+| Amazon PL            | PL   | Varkolak-Kerenoc              | ok     | |
+| Amazon FR-QC         | FR   | Varkolak-Kerenoc              | ok     | |
+| Bdphile              | FR   | Jonas-Kerenoc-MNormand        | ok     | |
+| Bedetheque           | FR   | Mckmonster-Jpa31-Kerenoc      | to improve | writer search not working |
+| BibliotekaNarodowa   | PL   | MW                            | ok     | migration to json API |
+| Bokkilden            | NO   | Tian                          | ok     | |
+| Chapitre             | FR   | TPF-Kerenoc                   | ok     | |
+| Google Books (MW)    | EN   | MW                            | ok     | to fix (covers) | 
+| Le-Livre             | FR   | Varkolak                      | ok     | |
+| NooSFere             | FR   | Varkolak                      | ok     | |
+| NUKat                | PL   | WG                            | ok     | |
+| Bol                  | IT   | TPF-UnclePetros               | nok    | to fix (moved to Mondadori) |
+| Buscape              | PT   | TPF                           | nok    | to fix | 
+| Casadelibro          | ES   | PPF                           | nok    | to fix | 
+| Doubanbook 豆瓣     | ZH   | BW                             | nok    | API v2 requires a key|
+| Fnac (FR)            | FR   | TPF - Kerenoc                 | nok    | to fix : protection system |
+| Fnac (PT)            | PT   | TPF                           | nok    | to fix |
+| InternetBookshop IBS | IT   | TPF                           | nok    | to fix (moved to IBS.it) |
+| ISBNdb               | EN   | TPF                           | nok    | to fix | 
+| Saraiva              | PT   | Nurev                         | nok    | to fix |
+| ~~Alapage~~            | FR   | TPF                         | ko     | closed site : removed |
+| ~~BDGuest~~            | FR   | jpa31                       | ko     | replaced by Bedetheque|
+| ~~InternetBokHandeln~~ | SV   | TPF                         | ko     | closed site : removed |
+| ~~LiberOnWer~~         | IT   | TPF                         | ko     | closed site : removed |
+| ~~Mareno~~             | PL   | WG                          | ko     | closed site : removed |
+| ~~Merlin~~             | PL   | WG                          | ko     | closed site : removed | 
 
 
 ## Building toys
