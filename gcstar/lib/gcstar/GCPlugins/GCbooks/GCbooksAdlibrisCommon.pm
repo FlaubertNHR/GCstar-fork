@@ -48,9 +48,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-             my $item = $self->{json}->{ProductVariants}->[0];
-             $item->{Description} =~ s/<p>//g;
-             $item->{Description} =~ s/(<br>|<\/p>)/\n/g;
+            my $item = $self->{json}->{ProductVariants}->[0];
+            $item->{Description} =~ s/(<p>|<\/?b>|<\/?i>)//g;
+            $item->{Description} =~ s/(<br>|<\/p>)/\n/g;
             $self->{curInfo}->{title}        = $item->{Title};
             $self->{curInfo}->{authors}      = $item->{Authors}->[0];
             $self->{curInfo}->{isbn}         = $item->{Ean};
@@ -115,27 +115,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isAuthor})
             {
-                my @array = split(/&/,$origtext);
-                my $element;
-                foreach $element (@array)
-                {
-                   my @nom_prenom = split(/,/,$element);
-                   # Enleve les blancs en debut de chaine
-                   $nom_prenom[0] =~ s/^\s+//;
-                   $nom_prenom[1] =~ s/^\s+//;
-                   # Enleve les blancs en fin de chaine
-                   $nom_prenom[0] =~ s/\s+$//;
-                   $nom_prenom[1] =~ s/\s+$//;
                    if ($self->{itemsList}[$self->{itemIdx}]->{authors} eq '')
                    {
-                      $self->{itemsList}[$self->{itemIdx}]->{authors} = $nom_prenom[1] ." " . $nom_prenom[0];
+                      $self->{itemsList}[$self->{itemIdx}]->{authors} = $origtext;
                    }
                    else
                    {
-                      $self->{itemsList}[$self->{itemIdx}]->{authors} .= ", " . $nom_prenom[1] ." " . $nom_prenom[0];
+                      $self->{itemsList}[$self->{itemIdx}]->{authors} .= ", " . $origtext;
                    }
-                }
-
                 $self->{isAuthor} = 0 ;
             }
             elsif ($self->{isFormat})
