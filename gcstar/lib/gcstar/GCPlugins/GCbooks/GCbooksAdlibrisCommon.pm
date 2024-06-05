@@ -52,18 +52,33 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $item->{Description} =~ s/(<p>|<\/?b>|<\/?i>)//g;
             $item->{Description} =~ s/(<br>|<\/p>)/\n/g;
             $self->{curInfo}->{title}        = $item->{Title};
-            $self->{curInfo}->{authors}      = $item->{Authors}->[0];
             $self->{curInfo}->{isbn}         = $item->{Ean};
-            $self->{curInfo}->{cover}        = $item->{Images}->{ProductImages}->[0]->{Url};
             $self->{curInfo}->{format}       = $item->{Format};
-            $self->{curInfo}->{language}     = $item->{Language};
+            $self->{curInfo}->{language}     =    
             $self->{curInfo}->{description}  = $item->{Description};
+            $self->{curInfo}->{cover}        = $item->{Images}->{ProductImages}->[0]->{Url};
             $self->{curInfo}->{pages}        = $item->{ProductInfo}->{Page}->{Values}->[0]->{Value};
             $self->{curInfo}->{artist}       = $item->{ProductInfo}->{Illustrators}->{Values}->[0]->{Value};
             $self->{curInfo}->{publisher}    = $item->{ProductInfo}->{Publisher}->{Values}->[0]->{Value};
             $self->{curInfo}->{serie}        = $item->{ProductInfo}->{Series}->{Values}->[0]->{Value};
             $self->{curInfo}->{translator}   = $item->{ProductInfo}->{Translators}->{Values}->[0]->{Value};
             $self->{curInfo}->{publication}  = $item->{ProductInfo}->{Published}->{Values}->[0]->{Value};
+            foreach my $author (@{$item->{Authors}})
+            {
+                $self->{curInfo}->{authors} .= $author.", ";
+            }
+            $self->{curInfo}->{authors} =~ s/, $//;
+            my @genresPaths = split(/\|/, $item->{CategoryNamePath});
+            foreach my $genresPath (@genresPaths)
+            {
+                my @genres = split(/\//, $genresPath);
+                foreach my $genre (@genres)
+                {
+                    $self->{curInfo}->{genre} .= $genre.", "
+                      if ($self->{curInfo}->{genre} !~ m/$genre/ && $genre ne 'Böcker');
+                }
+            }
+            $self->{curInfo}->{genre} =~ s/, $//;
         }
     }
 
