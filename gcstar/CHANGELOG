@@ -21,10 +21,11 @@
         - Extend Allocine.fr plugin to TV series (with episode summaries)
         - Extend Amazon plugins to comics
         - Extend Amazon plugins BR and QC to games and gadgets
+        - Extend AdLibris to Norwegian version
 
     * Plugins evolutions
         - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API), 
-          TricTrac (JSON API)
+          TricTrac (JSON API), AdLibris (SV, FI)
         - JeuxVideo.com now requires the use of a cookies.txt file
         - Multi-discs support on MusicBrainz
         - Keyword search on format for MusicBrainz (format:12"Vinyl Eliminator for example)
@@ -32,6 +33,7 @@
 
     * Plugins unavailable
         - Website DVDPost (Films) closed (Belgium)
+        - Website Marlin (Books) closed (Poland)
 
     * New features for developers
         - in models, a "miniature" attribute can be set to true for image tags to allow choosing the picture for
