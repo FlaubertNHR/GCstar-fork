@@ -6,7 +6,14 @@
 #	msys2_packages : all binary packages
 #	perl_dependencies : generic Perl modules to build and run GCstar
 #	optional_dependencies : for a more functional GCstar
+#   custom_libgd : minimal lib supporting PNG images
 #	optional_GD_dependencies : to add statistics
+#   prepare_dependencies : extract necessary Perl and MSYS2 environment
+#	prepare_files : GCstar application files
+#	create_installer : setup executable
+#
+# credits : 
+#   https://github.com/MaxPerl/perl-Gtk3-windows-installer/blob/master/install-perl-Gtk3-mingw64.pl
 #
 
 install_step=$1
@@ -161,7 +168,7 @@ install_perl_dependencies() {
   # installation ask if external tests need to be performed
   yes n | cpanm -n "LWP::Protocol::https"
 
-  for m in 'Glib' 'Cairo' 'Cairo' 'Glib::Object::Introspection' 'Cairo::GObject'
+  for m in 'Glib' 'Cairo' 'Glib::Object::Introspection' 'Cairo::GObject'
   do
 	install_perl_module $m hack_makefile
   done
