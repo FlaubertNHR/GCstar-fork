@@ -76,6 +76,12 @@ hack_makefile () {
 	#	  https://github.com/orbital-transfer-example/perl-gtk3-starter-basic
 	#	  https://project-renard.github.io/doc/development/meeting-log/posts/2016/05/03/windows-build-with-msys2/
 	
+	# patch CairoSurface to prevent error https://gitlab.gnome.org/GNOME/perl-cairo/-/issues/2
+	test -f CairoSurface.xs && sed -i 's/unsigned long length;/STRLEN length;/' CairoSurface.xs
+
+	# patch Makefile.PL for GD to prevent error on gdlib.pc
+	test -f GD.xs && sed -i 's/\(ExtUtils.*pkgconfig\/gdlib\)\"/\1.pc\"/' Makefile.PL
+
 	perl Makefile.PL verbose $* > hack.log
 
 	grep " LIBS =>" hack.log | sed 's/ *LIBS => \[*q\[*//' | sed 's/\]//g' | \
@@ -147,7 +153,7 @@ install_perl_dependencies() {
   cpanm -n 'ExtUtils::Depends'
   cpanm -n 'ExtUtils::PkgConfig'
 
-  for m in Date::Calc LWP::Simple
+  for m in Date::Calc LWP::Simple File::Which
   do
 	cpanm -n "$m"
   done
@@ -453,7 +459,17 @@ install_upload_installer() {
 	test -f $t && curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file $t \
 		"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/$version/$t?select=package_file"
 	echo "====== Packages uploaded"
+}
 
+install_all() {
+	install_msys2_packages
+	install_perl_dependencies
+	install_optional_dependencies
+	install_custom_libgd
+	install_optional_GD_dependencies
+	install_prepare_dependencies
+	install_prepare_files
+	install_create_installer
 }
 
 echo "Installation step: $install_step"
