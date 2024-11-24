@@ -84,7 +84,10 @@ hack_makefile () {
 	#	  https://project-renard.github.io/doc/development/meeting-log/posts/2016/05/03/windows-build-with-msys2/
 	
 	# patch CairoSurface to prevent error https://gitlab.gnome.org/GNOME/perl-cairo/-/issues/2
-	test -f CairoSurface.xs && sed -i 's/unsigned long length;/STRLEN length;/' CairoSurface.xs
+	test -f CairoSurface.xs && gawk -i inplace '/unsigned long length;/ {
+		if (second == 0) { sub(/unsigned long length;/, "STRLEN length;"); }
+		second += 1;
+		}1' CairoSurface.xs
 
 	# patch Makefile.PL for GD to prevent error on gdlib.pc
 	test -f GD.xs && sed -i 's/\(ExtUtils.*pkgconfig\/gdlib\)\"/\1.pc\"/' Makefile.PL
