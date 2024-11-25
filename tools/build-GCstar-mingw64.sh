@@ -111,8 +111,10 @@ fix_makefile () {
 	# function to fix the Makefile for some packages : Net::FreeDB
 	#
 
-	sed "/'DEFINE'/s/''/'-DPACKED='/" < Makefile.PL > tmp.PL
-	mv tmp.PL Makefile.PL
+	ls -l FreeDB.xs
+	sed -i '/Function defs/a\
+		int getOsVersion(void);' lib/win32.h
+	sed -i "/'DEFINE'/s/''/'-DPACKED='/" Makefile.PL
 	perl ./Makefile.PL $*
 	cp Makefile Makefile_libs_$RANDOM
 }
@@ -281,10 +283,12 @@ libpangowin32-1.0-0.dll
 libpcre2-8-0.dll
 libpixman-1-0.dll
 libpng16-16.dll
+librsvg-2-2.dll
 libsharpyuv-0.dll
 libssl-*-x64.dll
 libstdc++-6.dll
 libthai-0.dll
+libtiff-6.dll
 libwebp-7.dll
 libwebpdecoder-3.dll
 libwebpdemux-2.dll
