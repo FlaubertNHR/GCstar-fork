@@ -45,7 +45,6 @@ use utf8;
         $self->{container} = $container;
         $self->{style} = $container->{style};
         $self->{file} = $container->{parent}->{options}->file;
-        $self->{collectionDir} = $container->{collectionDir};
         $self->{model} = $container->{parent}->{model};
         $self->{imageCache} = $container->{imageCache};
         $self->{dataManager} = $container->{parent}->{items};

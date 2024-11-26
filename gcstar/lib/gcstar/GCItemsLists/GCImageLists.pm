@@ -32,11 +32,11 @@ my $timeOutBetweenEnhancements = 50;
 {
     package GCBaseImageList;
 
-    use File::Basename;
+    use base "Gtk3::VBox";
+
     use GCItemsLists::GCImageListComponents;
     use GCUtils;
     use GCStyle;
-    use base "Gtk3::VBox";
 
     sub new
     {
@@ -275,14 +275,12 @@ my $timeOutBetweenEnhancements = 50;
         $self->clearView if (! $self->{initializing}) || $forceClear;
         $self->{number} = 0;
         my $idx = 0;
-        $self->{collectionDir} = dirname($self->{parent}->{options}->file);
         foreach (@{$self->{itemsArray}})
         {
             $splash->setProgressForItemsSort($idx++) if $splash;
             next if ! $_->{displayed};
             $self->addDisplayedItem($_);
         }
-        delete $self->{collectionDir};
         # Determine new current displayed
         $self->{current} = $self->{idxToDisplayed}->{$currentIdx} if $currentIdx;
         $self->{current} = 0 if ! defined $currentIdx;
@@ -444,8 +442,7 @@ my $timeOutBetweenEnhancements = 50;
         $coverField = $info->{miniature} if $info->{miniature};
         my $displayedImage = GCUtils::getDisplayedImage($info->{$coverField},
                                                         '',
-                                                        $self->{parent}->{options}->file,
-                                                        $self->{collectionDir});
+                                                        $self->{parent}->{options}->file);
         my $item = {
                      idx => $idx,
                      title => $self->{parent}->transformTitle($info->{$self->{titleField}}),
@@ -1170,6 +1167,7 @@ my $timeOutBetweenEnhancements = 50;
     package GCImageList;
 
     use base "Gtk3::VBox";
+
     use File::Temp qw/ tempfile /;
 
     my $defaultGroup = 'GCMAINDEFAULTGROUP';

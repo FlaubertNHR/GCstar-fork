@@ -35,7 +35,9 @@ use Gtk3;
 
 {
     package GCBaseTextList;
+
     use base "Gtk3::ScrolledWindow";
+
     use GCUtils;
 
     sub new
@@ -332,16 +334,16 @@ use Gtk3;
            print "\nDBG = = = ".$text." [".$path->to_string." | ".$idx."] ".$value;
            return 0;
         });
-        # print "\nDBG ------------------------";
     }
 }
 
 {
     package GCTextList;
 
+    use base 'GCBaseTextList';
+
     use Gtk3::SimpleList;
     use GCUtils;
-    use base 'GCBaseTextList';
 
     sub new
     {
@@ -360,7 +362,7 @@ use Gtk3;
 
         my $columnType = ($parent->{model}->{fieldsInfo}->{$self->{titleField}}->{type} eq 'number') ?
                          'Glib::Int' :
-                        'Glib::String';
+                         'Glib::String';
         my $column = Gtk3::TreeViewColumn->new_with_attributes($title,  Gtk3::CellRendererText->new,
                                                                'text' => 0);
         $column->set_resizable(1);
@@ -742,8 +744,8 @@ use Gtk3;
 {
     package GCDetailedList;
 
-    use File::Basename;
     use base 'GCBaseTextList';
+
     use List::Util qw(max min);
 
     sub new
@@ -1027,7 +1029,6 @@ use Gtk3;
                 {
                     $sorttype = "text";
                 }
-
                 # Set the column for the desired type of sorting
                 if ($sorttype eq "number")
                 {
@@ -1646,6 +1647,7 @@ use Gtk3;
         my ($self, $value, $field, $isGeneratedMaster, $multiAllowed, $isForSort, $forceArray) = @_;
 
         my $type = '';
+        return undef if ! $field;
         $type = $self->{parent}->{model}->{fieldsInfo}->{$field}->{type}
             if defined $self->{parent}->{model}->{fieldsInfo}->{$field}->{type};
 
