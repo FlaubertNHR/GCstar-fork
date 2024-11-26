@@ -53,7 +53,7 @@ use GCPlugins::GCbooks::GCAmazon;
         my $self = shift;
         
         $self->{translations} = {
-            publisher     => "(Editeur|Édition|Fabricant|Marque)",
+            publisher     => "(Editeur|Fabricant|Marque)",
             publication   => "(Date de publication|Date de sortie)",
             language      => "Langue",
             isbn          => "ISBN-13",
@@ -71,7 +71,7 @@ use GCPlugins::GCbooks::GCAmazon;
             translator    => "Traduction",
             artist        => "Illustration",
             platform      => "Plate-forme",
-            skip          => "En lire plus",
+            skip          => "(En lire plus|Voir plus de d)",
             end           => "(Votre avis|Questions et r|Produits li|Commentaires clients|Utilisez moins de mots)"
         };
     }
