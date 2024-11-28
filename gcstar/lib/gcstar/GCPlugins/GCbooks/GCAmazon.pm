@@ -45,7 +45,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
         if ($self->{parsingList})
         {
-            if ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /AdHolder/)
+            if ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /AdHolder/ && $self->{searchType} ne 'gadgets')
             {
                 $self->{isSponsored} = 1;
             }
@@ -53,7 +53,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isSponsored} = 0;
             }
-            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class}  =~ /s-result-item/ &&
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /s-result-item/ &&
                  $attr->{"data-asin"})
             {
                 $self->{isSponsored} = 0;
@@ -85,7 +85,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isUrl} = 1 ;
                 $self->{isAuthor} = 0 ;
             }
-            elsif ($tagname eq 'div' && $attr->{'data-asin'})
+            elsif (0 && $tagname eq 'div' && $attr->{'data-asin'})
             {
                 $self->{isUrl} = 1 ;
                 $self->{isSponsored} = 0 ;
@@ -104,7 +104,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isTitle} = 0;
             }
             # Capture URL of item
-            elsif ($self->{isUrl} eq 2 && $tagname eq 'a' && $attr->{href} =~ /keywords=/)
+            elsif ($self->{isUrl} eq 2 && $tagname eq 'a' && $attr->{href} =~ /keywords/)
             {
                 my $rootURL = '';
                 $rootURL = 'http://'.$self->baseWWWamazonUrl if ($attr->{href} =~ m/^\//);
@@ -381,9 +381,9 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
         if ($self->{parsingList})
         {
-            if ($origtext =~ /$self->{translations}->{sponsored}/)
+            if ($origtext =~ /$self->{translations}->{sponsored}/ && $self->{searchType} ne 'gadgets')
             {
-                $self->{isSponsored} = 1 ;
+                $self->{isSponsored} = 1;
                 $self->{isTitle} = 0;
             }
             elsif ($self->{isUrl} eq 2)
@@ -418,7 +418,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isTitle} = 0;
             }
             elsif (($self->{isEdition} || $self->{isAuthor} eq 1) &&
-                    ($origtext eq '|' || $origtext =~ /$self->{translations}->{by}$/i))
+                    ($origtext eq '|' || $origtext =~ /^ *$self->{translations}->{by}$/i))
             {
                 $self->{isAuthor} = 2;
                 $self->{isEdition} = 0;
