@@ -182,7 +182,14 @@ BEGIN {
                 }
                 else
                 {
-                    push @newDates, GCUtils::timeToStr(GCPreProcess::reverseDate($date), $dateFormat);
+                    if ($date =~ /\/.*\//)
+                    {
+                        push @newDates, GCUtils::timeToStr(GCPreProcess::reverseDate($date), $dateFormat);
+                    }
+                    else
+                    {
+                        push @newDates, $date;
+                    }
                 }
                 if (!$date)
                 {
