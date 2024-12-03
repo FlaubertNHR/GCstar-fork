@@ -38,7 +38,6 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
     {
         my $self = shift;
 
-        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
         $self->{suffix} = 'ca';
 
         return ['title', 'ean'];
@@ -47,6 +46,8 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
+
+        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
         return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?__mk_fr_CA=ÅMÅŽÕÑ&url=search-alias%3Delectronics&field-keywords=' . "$word";
     }
 }

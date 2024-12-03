@@ -43,8 +43,7 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
     {
         my $self = shift;
 
-        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'fr';
+        $self->{suffix} = 'de';
 
         return ['title', 'ean'];
     }
@@ -52,6 +51,8 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
+
+        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
         return 'http://' . $self->baseWWWamazonUrl . "/s?k=$word&__mk_de_DE=ÅMÅŽÕÑ&sprefix=$word&ref=nb_sb_noss_1";
     }
 }

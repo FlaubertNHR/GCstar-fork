@@ -45,7 +45,7 @@ use GCPlugins::GCPluginsBase;
 
     sub getSearchFieldsArray
     {
-        return ['series'];
+        return ['title','ean'];
     }
 
     sub initFieldNames
@@ -54,7 +54,7 @@ use GCPlugins::GCPluginsBase;
 
         $self->{searchType} = 'gadgets';
 
-        # some plugins are used for books, comics, gadgets and games that use different names for some fields
+        # some plugins (Amazon) are used for books, comics, gadgets and games that use different names for some fields
         $self->{titleField}       = 'title';
         $self->{seriesField}      = 'series';
         $self->{coverField}       = 'cover';

@@ -43,8 +43,7 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
     {
         my $self = shift;
 
-        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'fr';
+        $self->{suffix} = 'br';
 
         return ['title', 'ean'];
     }
@@ -53,12 +52,11 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
     {
         my ($self, $word) = @_;
 
+        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
         # load home page first to set cookies
         my $html = $self->loadPage('https://' . $self->baseWWWamazonUrl."/");
-
         return 'https://' . $self->baseWWWamazonUrl . "/s?k=$word&__mk_pt_PT=ÅMÅŽÕÑ&sprefix=$word&ref=nb_sb_noss_1";
     }
-
 }
 
 1;
