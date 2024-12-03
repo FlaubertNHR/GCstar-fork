@@ -39,19 +39,11 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
         return 'ean';
     }
 
-    sub getSearchFieldsArray
-    {
-        my $self = shift;
-
-        $self->{suffix} = 'fr';
-
-        return ['title', 'ean'];
-    }
-
     sub getSearchUrl
     {
         my ($self, $word) = @_;
 
+        $self->{suffix} = 'fr';
         GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
         return 'http://' . $self->baseWWWamazonUrl . "/s?k=$word&__mk_fr_FR=ÅMÅŽÕÑ&sprefix=$word&ref=nb_sb_noss_1";
     }

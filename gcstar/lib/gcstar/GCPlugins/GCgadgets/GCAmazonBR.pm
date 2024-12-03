@@ -39,19 +39,11 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
         return 'ean';
     }
 
-    sub getSearchFieldsArray
-    {
-        my $self = shift;
-
-        $self->{suffix} = 'br';
-
-        return ['title', 'ean'];
-    }
-
     sub getSearchUrl
     {
         my ($self, $word) = @_;
 
+        $self->{suffix} = 'br';
         GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
         # load home page first to set cookies
         my $html = $self->loadPage('https://' . $self->baseWWWamazonUrl."/");

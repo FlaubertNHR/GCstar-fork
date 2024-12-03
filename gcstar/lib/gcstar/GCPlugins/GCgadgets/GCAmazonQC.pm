@@ -34,19 +34,16 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
     use base qw(GCPlugins::GCbooks::GCPluginAmazonQC);
     use base qw(GCPlugins::GCgadgets::GCgadgetsPluginsBase);
 
-    sub getSearchFieldsArray
+    sub getEanField
     {
-        my $self = shift;
-
-        $self->{suffix} = 'ca';
-
-        return ['title', 'ean'];
+        return 'ean';
     }
 
     sub getSearchUrl
     {
         my ($self, $word) = @_;
 
+        $self->{suffix} = 'ca';
         GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
         return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?__mk_fr_CA=ÅMÅŽÕÑ&url=search-alias%3Delectronics&field-keywords=' . "$word";
     }
