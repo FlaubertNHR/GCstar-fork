@@ -392,13 +392,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($self->{isTitle} eq 1 && $origtext ne 'Choix' && $origtext ne 'Results')
             {
-                if ($self->{searchType} eq 'games' && $self->{itemIdx} ne -1
-                    && (! $self->{itemsList}[$self->{itemIdx}]->{platform}
-                        || $self->{itemsList}[$self->{itemIdx}]->{platform} eq 'Prime Video'))
-                {
-                    $self->{itemsList}[$self->{itemIdx}] = undef;
-                    $self->{itemIdx}--;
-                }
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{url};
                 if ($self->{brandName})
@@ -408,7 +401,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 }
                 $self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} = $origtext;
                 $self->{itemsList}[$self->{itemIdx}]->{authors} = '';
-                $self->{isTitle} = 2 ;
+                $self->{isTitle} = 0 ;
                 $self->{isEdition} = 1;
                 $self->{isAuthor} = 0;
             }
@@ -747,6 +740,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
     {
         my ($self, $html) = @_;
 
+
         # minimum initialization
         $self->{isUrl} = 0;
         $self->{isTitle} = 0;
@@ -795,6 +789,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
+
         return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?url=search-alias=stripbooks&field-keywords=' . "$word";
     }
 
