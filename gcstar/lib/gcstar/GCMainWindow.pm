@@ -436,6 +436,8 @@ use Gtk3;
                 $plugin->setCookieJar($self->{options}->cookieJar);
                 $plugin->setCacheWeb($self->{options}->cacheWeb);
                 # Title to search
+                $query = $query->[0] if (ref($query) eq 'ARRAY'); # 1st value if array
+                $query = $query->[0] if (ref($query) eq 'ARRAY'); # or array of arrays
                 $plugin->{title} = $query;
                 $plugin->{pass} = $pass;
                 # Type set to load means a search on the website
@@ -3410,6 +3412,10 @@ use Gtk3;
         my ($self, $value, $field, $withMulti) = @_;
 
         my $type = '';
+        if (! $field)
+        {
+            print "\nDBG transformValue with no field ".$self." ".$value;
+        }
         $type = $self->{model}->{fieldsInfo}->{$field}->{type}
             if defined $self->{model}->{fieldsInfo}->{$field}->{type};
         if ($self->{model}->{commonFields}->{borrower}->{name} && $field eq $self->{model}->{commonFields}->{borrower}->{name})
@@ -3439,7 +3445,7 @@ use Gtk3;
             }
             elsif ($type eq 'button')
             {
-                $value =~ s/.*##//;
+                $value =~ s/.*##// if $value;
             }
             if ($field eq $self->{model}->{commonFields}->{title})
             {
