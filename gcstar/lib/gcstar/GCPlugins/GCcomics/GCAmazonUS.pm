@@ -26,6 +26,7 @@ package GCPlugins::GCcomics::GCAmazonUS;
 use strict;
 
 use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCcomics::GCcomicsCommon;
 
 {
     package GCPlugins::GCcomics::GCPluginAmazonUS;
