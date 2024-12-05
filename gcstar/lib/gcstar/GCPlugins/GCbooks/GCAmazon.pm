@@ -233,12 +233,17 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isDescription} = 0;
                 $self->{isCode} = 1;
             }
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ /platformInformation_feature_div/)
+            {
+                $self->{isDetails} = 0;
+                $self->{isPublication} = 1;
+            }
             elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ /_feature_div/)
             {
                 $self->{isDetails} = 0;
                 $self->{isDescription} = 0;
             }
-             elsif (($tagname eq 'li' || $tagname eq 'tr') && $self->{isDetails} eq 2)
+            elsif (($tagname eq 'li' || $tagname eq 'tr') && $self->{isDetails} eq 2)
             {
                 $self->{curInfo}->{characteristics} .= "\n"
                     if ($self->{curInfo}->{characteristics} && $self->{curInfo}->{characteristics} !~ m/\n$/);
@@ -538,7 +543,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 }
                 $self->{isAuthor} = 0 ;
             }
-
             elsif ($self->{isPublication} && $origtext =~ /$self->{translations}->{platform}/)
             {
                 $self->{isPlatform} = 1;
