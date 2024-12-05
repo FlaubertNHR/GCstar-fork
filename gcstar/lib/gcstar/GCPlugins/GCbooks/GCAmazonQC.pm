@@ -51,8 +51,9 @@ use GCPlugins::GCbooks::GCAmazonFR;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return 'https://www.amazon.ca/s?i=stripbooks&k='.$word.'&ref=nb_sb_noss_1&language=fr_CA&url=search-alias=stripbooks';
-        return 'https://'.$self->baseWWWamazonUrl.'/s/ref=nb_sb_noss_1?url=search-alias=stripbooks&field-keywords='.$word;
+
+        $word = $self->setSponsored($word);
+        return 'https://'.$self->baseWWWamazonUrl.'/s?i=stripbooks&k='.$word.'&ref=nb_sb_noss_1&language=fr_CA&url=search-alias=stripbooks';
     }
 }
 

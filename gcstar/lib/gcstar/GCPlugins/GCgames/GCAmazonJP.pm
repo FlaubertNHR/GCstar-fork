@@ -107,10 +107,8 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         my $html = $self->loadPage('http://www.amazon.co.jp');
 
-        return 'http://www.amazon.co.jp/s?i=aps&k='.$word.'&ref=nb_sb_noss_1&sprefix='.$word.',aps,606&url=search-alias=aps';
-        #return 'http://www.amazon.co.jp/s?i=videogames&k='.$word.'&ref=nb_sb_noss_1&sprefix='.$word.',videogames,606&url=search-alias=videogames';
-        #return 'http://www.amazon.co.jp/s?i=videogames&k=uncharted&ref=nb_sb_noss_1&url=search-alias=videogames';
-        #return 'http://'. $self->baseWWWamazonUrl.'/s/ref=nb_sb_noss_1?url=search-alias=videogames&field-keywords=' .$word;
+        $word = $self->setSponsored($word);
+        return 'http://'.$self->baseWWWamazonUrl.'/s?i=aps&k='.$word.'&ref=nb_sb_noss_1&sprefix='.$word.',aps,606&url=search-alias=aps';
     }
 }
 

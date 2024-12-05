@@ -30,6 +30,8 @@
         - Multi-discs support on MusicBrainz
         - Keyword search on format for MusicBrainz (format:12"Vinyl Eliminator for example)
         - Keyword search on format for Discogs (format:vinyl OUtlandos for example)
+        - Keyword "sponsored:yes"/"sponsored:no" in the Title field to include/exclude sponsored items 
+          (the default is "no" except for Gadgets collections)
 
     * Plugins unavailable
         - Website DVDPost (Films) closed (Belgium)

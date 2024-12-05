@@ -51,6 +51,8 @@ use GCPlugins::GCbooks::GCAmazon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
+
+        $word = $self->setSponsored($word);
         return 'http://' . $self->baseWWWamazonUrl . "/s?k=$word&i=stripbooks&__mk_pl_PL=%C3%85M%C3%85%C5%BD%C3%95%C3%91&sprefix=$word%2Cstripbooks%2C100&ref=nb_sb_noss_1";
     }
 

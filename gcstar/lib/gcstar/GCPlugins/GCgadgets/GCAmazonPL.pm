@@ -45,6 +45,7 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
 
         $self->{suffix} = 'pl';
         GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
+        $word = $self->setSponsored($word);
         return 'http://' . $self->baseWWWamazonUrl . "/s?k=$word&__mk_pl_PL=%C3%85M%C3%85%C5%BD%C3%95%C3%91&sprefix=$word%2C100&ref=nb_sb_noss_1";
     }
 }

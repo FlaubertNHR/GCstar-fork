@@ -70,7 +70,8 @@ use GCPlugins::GCgames::GCgamesCommon;
         my ($self, $word) = @_;
 
         my $html = $self->loadPage('http://www.amazon.co.uk');
-        return 'http://www.amazon.'.$self->{suffix}.'/s/ref=nb_sb_noss_1?url=search-alias=videogames&field-keywords=' .$word;
+        $word = $self->setSponsored($word);
+        return 'http://'.$self->baseWWWamazonUrl.'/s/ref=nb_sb_noss_1?url=search-alias=videogames&field-keywords=' .$word;
     }
 }
 

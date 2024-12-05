@@ -53,8 +53,9 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        my $html = $self->loadPage('https://' . $self->baseWWWamazonUrl."/");
 
+        my $html = $self->loadPage('https://' . $self->baseWWWamazonUrl."/");
+        $word = $self->setSponsored($word);
         return 'https://'. $self->baseWWWamazonUrl.'/s/ref=nb_sb_noss_1?url=search-alias=videogames&field-keywords=' .$word;
     }
 }

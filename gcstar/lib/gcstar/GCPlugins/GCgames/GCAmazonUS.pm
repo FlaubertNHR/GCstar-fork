@@ -65,10 +65,8 @@ use GCPlugins::GCgames::GCgamesCommon;
         my ($self, $word) = @_;
 
         my $html = $self->loadPage('http://www.amazon.com');
+        $word = $self->setSponsored($word);
         return 'http://www.amazon.com/s?k='.$word.'&i=videogames-intl-ship&sprefix='.$word.'%2Cvideogames-intl-ship%2C327&ref=nb_sb_noss_2';
-        return 'http://www.amazon.' . $self->{suffix} .'/gp/search/?redirect=true&search-alias=videogames&keywords='.$word;
-
-        return 'http://www.amazon.'.$self->{suffix}.'/s/ref=nb_sb_noss_1?url=search-alias=videogames&field-keywords=' .$word;
     }
 }
 

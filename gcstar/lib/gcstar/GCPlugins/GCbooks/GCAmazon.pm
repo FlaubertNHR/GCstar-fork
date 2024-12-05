@@ -45,7 +45,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
         if ($self->{parsingList})
         {
-            if ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /AdHolder/ && $self->{searchType} ne 'gadgets')
+            if ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /AdHolder/ && $self->{searchType} ne 'gadgets' && $self->{getSponsored} ne 1)
             {
                 $self->{isSponsored} = 1;
             }
@@ -381,7 +381,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
         if ($self->{parsingList})
         {
-            if ($origtext =~ /$self->{translations}->{sponsored}/ && $self->{searchType} ne 'gadgets')
+            if ($origtext =~ /$self->{translations}->{sponsored}/ && $self->{searchType} ne 'gadgets' && $self->{getSponsored} ne 1)
             {
                 $self->{isSponsored} = 1;
                 $self->{isTitle} = 0;
@@ -740,7 +740,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
     {
         my ($self, $html) = @_;
 
-
         # minimum initialization
         $self->{isUrl} = 0;
         $self->{isTitle} = 0;
@@ -786,10 +785,23 @@ use GCPlugins::GCstar::GCAmazonCommon;
         return $html;
     }
 
+    sub setSponsored
+    {
+    	my ($self, $word) = @_;
+
+        if ($word =~ /sponsored%3A/)
+        {
+            $self->{getSponsored} = 1 if ($word =~ /sponsored%3Ay/);
+            $self->{getSponsored} = 0 if ($word =~ /sponsored%3An/);
+            $word =~ s/ *sponsored%3A[^ ]*//;
+        }
+        return $word;
+    }
     sub getSearchUrl
     {
         my ($self, $word) = @_;
 
+        $word = $self->setSponsored($word);
         return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?url=search-alias=stripbooks&field-keywords=' . "$word";
     }
 
@@ -821,7 +833,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
     sub getSearchFieldsArray
     {
-        # TODO: Kerenoc: check if 'isbn' needs to be first to enable EAN/Scanner search
         return ['title', 'authors', 'isbn'];
     }
 

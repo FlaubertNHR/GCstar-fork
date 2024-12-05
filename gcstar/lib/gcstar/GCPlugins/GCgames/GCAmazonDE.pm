@@ -57,9 +57,8 @@ use GCPlugins::GCgames::GCgamesCommon;
         # load home page first to set cookies
         my $html = $self->loadPage('http://www.amazon.de');
 
+        $word = $self->setSponsored($word);
         return 'http://www.amazon.de/s?i=aps&k='.$word.'&ref=nb_sb_noss_1&sprefix='.$word.',aps,606&url=search-alias=aps';
-        #return 'http://www.amazon.'.$self->{suffix}.'/s/ref=nb_sb_noss_1?url=search-alias=videogames&field-keywords=' .$word;
-        #return 'http://'. $self->baseWWWamazonUrl.'/s/ref=nb_sb_noss_1?url=search-alias=videogames&field-keywords=' .$word;
     }
 }
 

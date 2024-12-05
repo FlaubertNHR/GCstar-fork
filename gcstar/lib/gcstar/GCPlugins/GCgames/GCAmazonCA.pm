@@ -58,6 +58,8 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
+
+        $word = $self->setSponsored($word);
         return 'http://www.amazon.' . $self->{suffix} .'/gp/search/?redirect=true&search-alias=videogames&keywords='.$word;
     }
 }

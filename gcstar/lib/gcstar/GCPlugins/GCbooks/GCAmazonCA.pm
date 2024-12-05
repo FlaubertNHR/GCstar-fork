@@ -47,12 +47,6 @@ use GCPlugins::GCbooks::GCAmazon;
     {
         return 'EN';
     }
-
-    sub getSearchUrl
-    {
-        my ($self, $word) = @_;
-        return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?url=search-alias=stripbooks&field-keywords=' . "$word";
-    }
 }
 
 1;

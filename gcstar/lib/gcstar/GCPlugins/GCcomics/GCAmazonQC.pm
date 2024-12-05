@@ -57,6 +57,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
+
+        $word = $self->setSponsored($word);
         return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?__mk_fr_CA=ÅMÅŽÕÑ&field-keywords=' . "$word";
     }
 }

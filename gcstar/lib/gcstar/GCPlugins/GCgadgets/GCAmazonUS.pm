@@ -45,6 +45,7 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
 
         $self->{suffix} = 'com';
         GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
+        $word = $self->setSponsored($word);
         return 'http://' . $self->baseWWWamazonUrl . '/s?ref=nb_sb_noss_1&field-keywords=' . "$word";
     }
 }

@@ -45,7 +45,9 @@ use GCPlugins::GCPluginsBase;
 
     sub getSearchFieldsArray
     {
-        return ['series'];
+    	my $self = shift;
+
+        return ['series', 'title', 'writer', 'isbn'];
     }
 
     sub initFieldNames
