@@ -36,6 +36,7 @@
     * Plugins unavailable
         - Website DVDPost (Films) closed (Belgium)
         - Website Marlin (Books) closed (Poland)
+        - Website Saraiva (Books) closed (Brazil)
 
     * New features for developers
         - in models, a "miniature" attribute can be set to true for image tags to allow choosing the picture for
