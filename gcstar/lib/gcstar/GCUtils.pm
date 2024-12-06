@@ -896,13 +896,18 @@ sub downloadFile
         my $debugFile;
         $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url)
             if ($debugPhase > 0);
-        $debugFile =~ s/NLOP_IZ_NZ.*/NLOP_IZ_NZ/; # short filename for long BibliotekaNarodowa queries
-        $debugFile =~ s/dib_.*keywords_/keywords_/
-            if ($debugFile =~ /amazon/); # short filename for long Amazon queries
-        $debugFile =~ s/_ref_sr_.*//
-            if ($debugFile =~ /amazon/); # short filename for long Amazon queries
-        print "\nDebugFile $debugFile";
-        # Amazon : ref=sr_.*
+
+        # short filename for long BibliotekaNarodowa queries
+        $debugFile =~ s/NLOP_IZ_NZ.*/NLOP_IZ_NZ/;
+        # short filename for long Amazon queries
+        if ($debugFile =~ /amazon/)
+        {
+            $debugFile =~ s/dib.*keywords_/keywords_/;
+            $debugFile =~ s/_ref_sr_.*//;
+            $debugFile =~ s/_spc_.*_url_/_url/;
+            $debugFile =~ s/OptOutParam.*//;
+            $debugFile =~ s/_sspa_3F.*keyword/_keyword/;
+        }
 
         my $response;
         my $result;
