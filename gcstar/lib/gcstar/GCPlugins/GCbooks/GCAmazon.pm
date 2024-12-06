@@ -95,7 +95,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isPlatform} = 1;
             }
-            elsif ( ($tagname eq 'a') && ($attr->{class}=~ m/a-link-normal/) && ($attr->{class}=~ m/a-text-bold/) && ($self->{isPlatform}) )
+            elsif ( ($tagname eq 'a') && $attr->{class} && ($attr->{class}=~ m/a-link-normal/) && ($attr->{class}=~ m/a-text-bold/) && ($self->{isPlatform}) )
             {
                 $self->{isPlatform} = 2;
             }
@@ -122,8 +122,12 @@ use GCPlugins::GCstar::GCAmazonCommon;
         }
         else
         {
+            if ($tagname eq 'a' && $attr->{href} && $attr->{href} =~ /esrb-teen-black-curtain/)
+            {
+                $self->{curInfo}->{nextUrl} = 'http://'.$self->baseWWWamazonUrl.$attr->{href};
+            }
             # Detection of book themes based on best seller ranks
-            if ($tagname eq 'ul' && $self->{isTheme} == 0 && $attr->{class} && $attr->{class} =~ m/zg_hrsr/)
+            elsif ($tagname eq 'ul' && $self->{isTheme} == 0 && $attr->{class} && $attr->{class} =~ m/zg_hrsr/)
             {
                 $self->{isTheme} = 1 ;
             }
@@ -448,7 +452,14 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($self->{isPlatform} eq 2 && $self->{itemIdx} ne -1)
             {
-                $self->{itemsList}[$self->{itemIdx}]->{platform} = $origtext; #$self->transformPlatform($origtext);
+                if ($origtext =~ /(Prime Video|Audio CD|Vinyl|Softcover|Hardcover)/)
+                {
+                    $self->{itemIdx}--;
+                }
+                else
+                {
+                    $self->{itemsList}[$self->{itemIdx}]->{platform} = $origtext; #$self->transformPlatform($origtext);
+                }
                 $self->{isPlatform} = 0; # platform found
             }
             elsif ($origtext =~ /^$self->{translations}->{end}/)
@@ -765,6 +776,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
         $self->{isField} = 0;
         $self->{isPlatform} = 0;
         $self->{isEnd} = 0;
+        $self->{getSponsored} = 0;
 
         if ($self->{parsingList})
         {
@@ -791,7 +803,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
     sub setSponsored
     {
-    	my ($self, $word) = @_;
+        my ($self, $word) = @_;
 
         if ($word =~ /sponsored%3A/)
         {
