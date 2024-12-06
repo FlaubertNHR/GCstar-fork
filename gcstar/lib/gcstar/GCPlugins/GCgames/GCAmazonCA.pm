@@ -26,19 +26,14 @@ package GCPlugins::GCgames::GCAmazonCA;
 use strict;
 use utf8;
 
-use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCbooks::GCAmazonCA;
 use GCPlugins::GCgames::GCgamesCommon;
 
 {
     package GCPlugins::GCgames::GCPluginAmazonCA;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+    use base qw(GCPlugins::GCbooks::GCPluginAmazonCA);
     use base qw(GCPlugins::GCgames::GCgamesPluginsBase);
-
-    sub getName
-    {
-        return "Amazon (CA)";
-    }
 
     sub getEanField
     {
