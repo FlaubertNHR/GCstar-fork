@@ -27,8 +27,9 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | BibliotekaNarodowa    | PL   | MW                            | ok     | migration to json API |
 | Bokkilden             | NO   | Tian                          | ok     | |
 | Chapitre              | FR   | TPF-Kerenoc                   | ok     | |
-| Google Books (MW)     | EN   | MW                            | ok     | to fix (covers) | 
+| Google Books          | EN   | MW                            | ok     | to fix (covers) |
 | Le-Livre              | FR   | Varkolak                      | ok     | |
+| LeyaOnline            | PT   | Kerenoc                       | ok     | |
 | NooSFere              | FR   | Varkolak                      | ok     | |
 | NUKat                 | PL   | WG                            | ok     | |
 | Bol                   | IT   | TPF-UnclePetros               | nok    | to fix (moved to Mondadori) |
@@ -38,12 +39,14 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Fnac (FR)             | FR   | TPF - Kerenoc                 | nok    | to fix : protection system |
 | Fnac (PT)             | PT   | TPF                           | nok    | to fix |
 | InternetBookshop IBS  | IT   | TPF                           | nok    | to fix (moved to IBS.it) |
-| ISBNdb                | EN   | TPF                           | nok    | to fix | 
+| ISBNdb                | EN   | TPF                           | nok    | to fix |
+| ISFdb                 | EN   |                               | todo   | SiFi community database | 
 | ~~Alapage~~           | FR   | TPF                           | ko     | closed site : removed |
 | ~~BDGuest~~           | FR   | jpa31                         | ko     | replaced by Bedetheque|
 | ~~InternetBokHandeln~~| SV   | TPF                           | ko     | closed site : removed |
 | ~~LiberOnWer~~        | IT   | TPF                           | ko     | closed site : removed |
 | ~~Mareno~~            | PL   | WG                            | ko     | closed site : removed |
+| ~~Mediabooks~~        | PT   | TPF                           | ko     | replaced by LeyaOnline |
 | ~~Merlin~~            | PL   | WG                            | ko     | closed site : removed | 
 | ~~Saraiva~~           | PT   | Nurev                         | ko     | closed site : removed |
 
