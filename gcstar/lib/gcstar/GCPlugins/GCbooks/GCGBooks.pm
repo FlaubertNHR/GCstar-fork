@@ -175,6 +175,10 @@ my $JSONResultsStructure = "";
                                 {
                                     $self->{curInfo}->{cover} = $_->{volumeInfo}->{imageLinks}->{medium};
                                 }
+                                elsif (defined $_->{volumeInfo}->{imageLinks}->{thumbnail})
+                                {
+                                    $self->{curInfo}->{cover} = $_->{volumeInfo}->{imageLinks}->{thumbnail};
+                                }
                                 
                                 if (defined $_->{volumeInfo}->{language}) #language
                                 {
