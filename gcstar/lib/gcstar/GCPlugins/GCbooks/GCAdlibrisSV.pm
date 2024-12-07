@@ -42,6 +42,7 @@ use GCPlugins::GCbooks::GCbooksAdlibrisCommon;
 
         $self->{isLang} = 'se';
         $self->{searchKey} = 'sok';
+        $self->{searchFilter} = '&filter=categoryfacet:böcker';
 
         return $self;
     }

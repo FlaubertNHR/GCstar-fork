@@ -42,6 +42,7 @@ use GCPlugins::GCbooks::GCbooksAdlibrisCommon;
 
         $self->{isLang} = 'fi';
         $self->{searchKey} = 'haku';
+        $self->{searchFilter} = '&filter=categoryfacet%3akirjat';
 
         return $self;
     }

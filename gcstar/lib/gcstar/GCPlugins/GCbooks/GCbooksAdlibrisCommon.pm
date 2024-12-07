@@ -204,7 +204,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $word) = @_;
 
-        return "https://www.adlibris.com/". $self->{isLang}."/".$self->{searchKey}."?q=" . $word;
+        return "https://www.adlibris.com/". $self->{isLang}."/".$self->{searchKey}."?q=" . $word.$self->{searchFilter};
     }
 
     sub getItemUrl
