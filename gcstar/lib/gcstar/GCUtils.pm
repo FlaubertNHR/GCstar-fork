@@ -908,6 +908,10 @@ sub downloadFile
             $debugFile =~ s/OptOutParam.*//;
             $debugFile =~ s/_sspa_3F.*keyword/_keyword/;
         }
+        if ($debugFile =~ /books.google.com/)
+        {
+            $debugFile =~ s/imgtk.*//;
+        }
 
         my $response;
         my $result;
@@ -935,7 +939,7 @@ sub downloadFile
             $ua->default_header('Accept-Encoding' => 'x-gzip');
             $ua->default_header('Accept' => 'text/html,application/xhtml+xml,application/xml,application/json;q=0.9,image/avif,image/webp,*/*;q=0.8');
 
-            #$ua->get($url, ':content_file' => $dest);
+            # $ua->get($url, ':content_file' => $dest);
             if ($post)
             {
                 $response = $ua->post($url, $post);
@@ -945,8 +949,8 @@ sub downloadFile
                 $response = $ua->get($url);
             }
 
-            #UnclePetros 03/07/2011:
-            #code to handle correctly 301 and 302 response messages
+            # UnclePetros 03/07/2011:
+            # code to handle correctly 301 and 302 response messages
             if ($response->code == '301' || $response->code == '302' || $response->code == '308')
             {
                 my $location = $response->header("location");
@@ -983,6 +987,7 @@ sub downloadFile
             print FILE $result || $response->content;
             close FILE;
         }
+
         return $result || ($response && $response->content);
 }
 
