@@ -38,11 +38,12 @@
         - Website DVDPost (Films) closed (Belgium)
         - Website Marlin (Books) closed (Poland)
         - Website Saraiva (Books) closed (Brazil)
+        - Website Mediabooks (Books) closed (Portugal), replaced by LeyaOnline
 
     * New features for developers
-        - in models, a "miniature" attribute can be set to true for image tags to allow choosing the picture for
-          image list. An hidden short text tag "miniature" has to be added to allow to save the user's choice. See 
-          the Coins model as an example.
+        - In models, a "miniature" attribute can be set to true for image tags. It allows for each item to choose which picture field to use
+          for the image list ("Miniature" choice in the Right-Click popup menu on an image). An hidden short text tag "miniature" has to be added to allow to save the user's 
+          choice. See the Coins model as an example.
 
     * Bug fixes
         - Problems opening or importing user extended collections
