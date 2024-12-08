@@ -42,19 +42,20 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $html) = @_;
 
-        if ($self->{parsingList})
+        if ($self->{parsingList} || ! $self->{json})
         {
             HTML::Parser::parse($self,$html);
         }
         else
         {
             my $item = $self->{json}->{ProductVariants}->[0];
+
             $item->{Description} =~ s/(<p>|<\/?b>|<\/?i>)//g;
             $item->{Description} =~ s/(<br>|<\/p>)/\n/g;
             $self->{curInfo}->{title}        = $item->{Title};
             $self->{curInfo}->{isbn}         = $item->{Ean};
             $self->{curInfo}->{format}       = $item->{Format};
-            $self->{curInfo}->{language}     =    
+            $self->{curInfo}->{language}     = $item->{Language};
             $self->{curInfo}->{description}  = $item->{Description};
             $self->{curInfo}->{cover}        = $item->{Images}->{ProductImages}->[0]->{Url};
             $self->{curInfo}->{pages}        = $item->{ProductInfo}->{Page}->{Values}->[0]->{Value};
@@ -88,19 +89,38 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            if (($tagname eq 'a') && $attr->{class} && $attr->{class} eq 'search-result__product__name')
+            if ($tagname eq 'a' && $attr->{class} && $attr->{class} eq 'search-result__product__name')
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.adlibris.com" . $attr->{href};
                 $self->{isTitle} = 1 ;
             }
-            elsif (($tagname eq 'a') && $attr->{itemprop} && ($attr->{itemprop} =~ m/author/))
+            elsif ($tagname eq 'a' && $attr->{itemprop} && ($attr->{itemprop} =~ m/author/))
             {
                 $self->{isAuthor} = 1 ;
             }
-            elsif (($tagname eq 'span') && $attr->{class} && ($attr->{class} =~ m/book-format/))
+            elsif ($tagname eq 'span' && $attr->{class} && ($attr->{class} =~ m/book-format/))
             {
                 $self->{isFormat} = 1 ;
+            }
+        }
+        else
+        {
+            if ($tagname eq 'title')
+            {
+                $self->{isTitle} = 1;
+            }
+            elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ /product__attribute__name/)
+            {
+                $self->{isAttribute} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ /acc-description/)
+            {
+                $self->{isDescription} = 1;
+            }
+            elsif ($tagname eq 'img' && ! $self->{curInfo}->{cover})
+            {
+                $self->{curInfo}->{cover} = $attr->{src};
             }
         }
     }
@@ -130,20 +150,53 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isAuthor})
             {
-                   if ($self->{itemsList}[$self->{itemIdx}]->{authors} eq '')
-                   {
-                      $self->{itemsList}[$self->{itemIdx}]->{authors} = $origtext;
-                   }
-                   else
-                   {
-                      $self->{itemsList}[$self->{itemIdx}]->{authors} .= ", " . $origtext;
-                   }
+                if ($self->{itemsList}[$self->{itemIdx}]->{authors} eq '')
+                {
+                    $self->{itemsList}[$self->{itemIdx}]->{authors} = $origtext;
+                }
+                else
+                {
+                    $self->{itemsList}[$self->{itemIdx}]->{authors} .= ", " . $origtext;
+                }
                 $self->{isAuthor} = 0 ;
             }
             elsif ($self->{isFormat})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{format} = $origtext;
                 $self->{isFormat} = 0 ;
+            }
+        }
+        else
+        {
+            if ( $self->{isTitle} eq 1)
+            {
+                $self->{curInfo}->{title} = $origtext;
+                $self->{isTitle} = 0;
+            }
+            elsif ( $self->{isDescription} eq 1)
+            {
+                $self->{curInfo}->{description} = $origtext;
+                $self->{isDescription} = 0;
+            }
+            elsif ($self->{searching} && $origtext ne ':')
+            {
+                $self->{curInfo}->{$self->{searching}} = $origtext;
+                $self->{isAttribute} = 0;
+                $self->{curInfo}->{publication} =~ s/([0-9]*)\.([0-9]*)\.([0-9]*)/\3\/\2\/\1/
+                    if $self->{searching} eq 'publication';
+                undef $self->{searching};
+            }
+            else
+            {
+                while (my ($key, $value) = each(%{$self->{attributeMap}}))
+                {
+                    if ($origtext =~ /^$key *:*$/)
+                    {
+                        $self->{searching} = $value;
+                        $self->{isAttribute}= 2;
+                    }
+                }
+
             }
         }
     }
@@ -164,6 +217,27 @@ use GCPlugins::GCbooks::GCbooksCommon;
         };
 
         $self->{isLang} = 'se';
+
+        $self->{attributeMap} = {
+                    'Forfatter'     => 'authors',
+                    'Oversetter'    => 'translator',
+                    'Illustratør'   => 'artist',
+                    'ISBN'          => 'isbn',
+                    'Språk'         => 'language',
+                    'Serie'         => 'serie',
+                    'Utgitt'        => 'publication',
+                    'Forlag'        => 'publisher',
+                    'Antall sider'  => 'pages',
+                    'Verkt'         => 'format',
+        };
+
+        return $self;
+    }
+
+    sub preProcess
+    {
+        my ($self, $html) = @_;
+
         $self->{isTitle} = 0;
         $self->{isAuthor} = 0;
         $self->{isFormat} = 0;
@@ -173,28 +247,23 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isLangAndReliure} = 0;
         $self->{isDescription} = 0;
 
-        return $self;
-    }
-
-    sub preProcess
-    {
-        my ($self, $html) = @_;
-
         if (! $self->{parsingList})
         {
             my $lang = $self->getLang();
-            $html =~ s|.*window.pageData = ||s;
-            $html =~ s|<\/script>.*||s;
-            $html =~ s|;[\n\r ]*$||;
-
-            my $encoding = $self->getCharset();
-            if ($encoding ne 'UTF-8')
+            $self->{json} = "";
+            if ($html =~ /window.pageData/)
             {
-                eval { $html = decode($encoding,$html); };
+                $html =~ s|.*window.pageData = ||s;
+                $html =~ s|<\/script>.*||s;
+                $html =~ s|;[\n\r ]*$||;
+                my $encoding = $self->getCharset();
+                if ($encoding ne 'UTF-8')
+                {
+                    eval { $html = decode($encoding,$html); };
+                }
+                $html = encode('utf-8',$html);
+                $self->{json} = decode_json($html);
             }
-            $html = encode('utf-8',$html);
-
-            $self->{json} = decode_json($html);
         }
 
         return $html;
@@ -216,7 +285,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getAuthor
     {
-        return 'TPF';
+        return 'TPF - Kerenoc';
     }
 
     sub getSearchFieldsArray
