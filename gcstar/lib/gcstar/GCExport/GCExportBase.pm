@@ -271,7 +271,6 @@ use GCExportImport;
             && ($options->{file} !~ /\.\w*$/);
         $self->{fileName} = $options->{file};
         $self->{original} = $options->{collection};
-        $self->{origDir} = dirname($self->{original});
         ($self->{dirName} = $self->{fileName}) =~ s/\.[^.]*?$//;
         $self->{dirName} .= '_images';
         if ($self->{options}->{withPictures})

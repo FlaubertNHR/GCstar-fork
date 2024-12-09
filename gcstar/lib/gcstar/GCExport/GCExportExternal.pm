@@ -85,8 +85,6 @@ use GCExport::GCExportBase;
         my $imagesSubDir = $baseName.'_pictures';
         $self->{imageDir} = $baseDir.'/'.$imagesSubDir;
         $self->{original} = $options->{collection};
-        #$self->{original} =~ s/\\/\//g if ($^O =~ /win32/i);
-        $self->{origDir} = dirname($self->{original});
 
         eval {
             chdir localName($baseDir);

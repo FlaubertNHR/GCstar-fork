@@ -82,7 +82,6 @@ use GCExport::GCExportBase;
         my $imagesSubDir = 'images';
         $self->{imageDir} = $baseDir.'/'.$imagesSubDir;
         $self->{original} = $options->{collection};
-        $self->{origDir} = dirname($self->{original});
 
         eval {
             chdir localName(dirname($self->{fileName}));
