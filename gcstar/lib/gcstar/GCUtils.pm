@@ -927,7 +927,7 @@ sub downloadFile
         }
         if ($debugPhase < 2 || (!(-f $debugFile)))
         {
-            if (!($settings->{proxy} =~ m/^#/))
+            if ($settings->{proxy} && !($settings->{proxy} =~ m/^#/))
             {
                 $ua->proxy(['http','https'], $settings->{proxy});
             }
