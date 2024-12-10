@@ -420,7 +420,7 @@ use strict;
         my ($self, $pictureUrl) = @_;
 
         return '' if ! $pictureUrl;
-        my ($name,$path,$suffix) = fileparse($pictureUrl, "\.gif", "\.jpg", "\.jpeg", "\.png","\.webp");
+        my ($name,$path,$suffix) = fileparse($pictureUrl, '\.gif', '\.jpg', '\.jpeg', '\.png','\.webp');
         (undef, my $picture) = tmpnam;
         $suffix = ".jpg" if (!$suffix);
         $picture .= $suffix;
