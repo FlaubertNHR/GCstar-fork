@@ -326,6 +326,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return ['isbn', 'title'];
     }
 
+    sub getDefaultPictureSuffix
+    {
+        return '.jpg';
+    }
+
     sub getName
     {
         return 'Bokkilden';
