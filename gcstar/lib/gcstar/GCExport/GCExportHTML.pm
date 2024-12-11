@@ -562,6 +562,10 @@ use GCExport::GCExportBase;
         eval $self->{post};
         print "Errors with HTML template in POST:\n  $@\n" if $@;
 
+        if ($^O =~ /win32/i)
+        {
+            $body =~ s/src=\"([a-zA-Z]:)[\\\/]/src="file:\/\/\/\1\//g;
+        }
         $$headerRef = $header;
         $$bodyRef = $body;
     }
