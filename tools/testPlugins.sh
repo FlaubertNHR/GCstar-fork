@@ -126,7 +126,7 @@ test_site() {
 
     # test download and export to HTML
     perl "$GCSTAR" -x --collection $C -w "$4" -e HTML \
-         --exportprefs "template=>Shelf,title=>My Collection,collection=>tmp.gcs" \
+         --exportprefs "template=>Shelf,title=>My Collection" \
          -o ${R}_new.html --download "$5"
 
     # test import from Tellico
