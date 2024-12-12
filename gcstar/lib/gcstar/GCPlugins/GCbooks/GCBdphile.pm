@@ -199,7 +199,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{started} = 1;
                 $self->{type} = 'album';
             }
-            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} eq 'list_view')
+            elsif (($tagname eq 'section' && $attr->{id} =~ m/page-title/)
+                    || ($tagname eq 'div' && $attr->{id} && $attr->{id} eq 'list_view'))
             {
                 $self->{started} = 1;
                 $self->{type} = 'serie';
