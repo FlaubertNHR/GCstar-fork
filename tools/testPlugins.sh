@@ -72,13 +72,13 @@ merge_files()
 
     perl "$GCSTAR" -x --collection $C -o ${R}_all.gcs -i $I $FILES
     perl "$GCSTAR" -x -e CSV \
-         -o ${R}_all_csv.csv ${R}_all.gcs
+         -o ${R}_all.csv ${R}_all.gcs
 
     echo "______________________________________________________________________________"
     echo "Merged file"
 
     count_file ${R}_all.gcs
-    count_file ${R}_all_csv.csv
+    count_file ${R}_all.csv
 
     echo ""
     echo ""
@@ -254,7 +254,10 @@ test_Comics() {
     test_site Comics GCcomics AmazonCA       "Amazon (CA)"      "Mushishi"
     test_site Comics GCcomics AmazonDE       "Amazon (DE)"      "Mushishi"
     test_site Comics GCcomics AmazonFR       "Amazon (FR)"      "Mushishi"
-
+    test_site Comics GCcomics AmazonPL       "Amazon (QC)"      "Mushishi"
+    test_site Comics GCcomics AmazonQC       "Amazon (QC)"      "Mushishi"
+    test_site Comics GCcomics AmazonUK       "Amazon (UK)"      "Mushishi"
+    test_site Comics GCcomics AmazonUS       "Amazon (US)"      "Mushishi"
 
     #test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen" # site closed in 2019
 
