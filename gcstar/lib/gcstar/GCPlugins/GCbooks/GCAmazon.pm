@@ -45,13 +45,9 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
         if ($self->{parsingList})
         {
-            if ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /AdHolder/ && $self->{searchType} ne 'gadgets' && $self->{getSponsored} ne 1)
+            if ($tagname eq 'a' && $attr->{class} && $attr->{class} =~ /sponsored/ && $self->{getSponsored} ne 1)
             {
                 $self->{isSponsored} = 1;
-            }
-            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /s-item-container/)
-            {
-                $self->{isSponsored} = 0;
             }
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /s-result-item/ &&
                  $attr->{"data-asin"})
@@ -59,13 +55,9 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isSponsored} = 0;
                 $self->{isUrl} = 1;
             }
-            elsif ($tagname eq 'h2' && $self->{isUrl} eq 1)
+            elsif ($tagname eq 'div' && $self->{isUrl} eq 1 && $attr->{class} =~ /a-section/)
             {
                 $self->{isUrl} = 2;
-            }
-            elsif (0 && $tagname eq 'div' && $attr->{class} && $attr->{class}  =~ /sg-col-inner/)
-            {
-                $self->{isSponsored} = 0;
             }
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class}  =~ /color-secondary/)
             {
@@ -85,15 +77,9 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isUrl} = 1 ;
                 $self->{isAuthor} = 0 ;
             }
-            elsif (0 && $tagname eq 'div' && $attr->{'data-asin'})
-            {
-                $self->{isUrl} = 1 ;
-                $self->{isSponsored} = 0 ;
-                $self->{isAuthor} = 0 ;
-            }
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /price-instructions/)
             {
-                $self->{isPlatform} = 1;
+                $self->{isPlatform} = 1 if ($self->{searchType} eq 'games');
             }
             elsif ( ($tagname eq 'a') && $attr->{class} && ($attr->{class}=~ m/a-link-normal/) && ($attr->{class}=~ m/a-text-bold/) && ($self->{isPlatform}) )
             {
@@ -113,7 +99,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isUrl} = 0 ;
                 $self->{isTitle} = 1 ;
             }
-
+            elsif ($tagname eq 'h2' && $self->{isTitle} eq 1)
+            {
+            	$self->{isTitle} = 2;
+            }
             # Identify beginning of new book (next text is title)
             elsif ($tagname eq 'h5')
             {
@@ -399,11 +388,11 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{brandName} = $origtext;
             }
-            elsif ($self->{isTitle} eq 1 && $origtext ne 'Choix' && $origtext ne 'Results')
+            elsif ($self->{isTitle} eq 2 && $origtext ne 'Choix' && $origtext ne 'Results')
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{url};
-                if ($self->{brandName})
+                if (0 && $self->{brandName})
                 {
                     $origtext = $self->{brandName}." ".$origtext;
                     $self->{brandName} = "";
@@ -414,7 +403,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isEdition} = 1;
                 $self->{isAuthor} = 0;
             }
-            elsif ($self->{isTitle} eq 2)
+            elsif ($self->{isTitle} eq 3)
             {
                 $self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} .= " ".$origtext;
                 $self->{isTitle} = 0;
@@ -549,14 +538,14 @@ use GCPlugins::GCstar::GCAmazonCommon;
                     $self->{author} .= " ".$origtext;
                     $self->{author} =~ s/, *$//;
                     $self->{author} = ", ".$self->{author}
-                        if ($self->{curInfo}->{authors} ne '');
+                        if ($self->{curInfo}->{authors} && $self->{curInfo}->{authors} ne '');
                     $self->{curInfo}->{authors} .= $self->{author};
                 }
                 $self->{isAuthor} = 0 ;
             }
             elsif ($self->{isPublication} && $origtext =~ /$self->{translations}->{platform}/)
             {
-                $self->{isPlatform} = 1;
+                $self->{isPlatform} = 1 if ($self->{searchType} eq 'games');
             }
             elsif ($self->{isPlatform})
             {
@@ -776,7 +765,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
         $self->{isField} = 0;
         $self->{isPlatform} = 0;
         $self->{isEnd} = 0;
-        $self->{getSponsored} = 0;
 
         if ($self->{parsingList})
         {
@@ -805,11 +793,12 @@ use GCPlugins::GCstar::GCAmazonCommon;
     {
         my ($self, $word) = @_;
 
+        $self->{getSponsored} = $self->{searchType} eq 'gadgets' ? 1 : 0 ;
         if ($word =~ /sponsored%3A/)
         {
             $self->{getSponsored} = 1 if ($word =~ /sponsored%3Ay/);
             $self->{getSponsored} = 0 if ($word =~ /sponsored%3An/);
-            $word =~ s/ *sponsored%3A[^ ]*//;
+            $word =~ s/\+* *sponsored%3A[^ ]*//;
         }
         return $word;
     }
