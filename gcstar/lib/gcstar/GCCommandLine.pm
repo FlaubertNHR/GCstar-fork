@@ -122,7 +122,7 @@ use strict;
         $self->{useStdOut} = 0;
         if (!$output)
         {
-            (undef, $self->{file}) = tmpnam;
+            $self->{file} = tmpnam;
             $self->{useStdOut} = 1;
         }
 
@@ -421,12 +421,13 @@ use strict;
 
         return '' if ! $pictureUrl;
         my ($name,$path,$suffix) = fileparse($pictureUrl, '\.gif', '\.jpg', '\.jpeg', '\.png','\.webp');
-        (undef, my $picture) = tmpnam;
+        my $picture = tmpnam;
+        push @{$self->{toBeRemoved}}, $picture;
         $suffix = ".jpg" if (!$suffix);
         $picture .= $suffix;
 
         GCUtils::downloadFile($pictureUrl, $picture, $self->{parent}->{options});
-        # push @{$self->{toBeRemoved}}, $picture;
+
         return $picture;
     }
 
