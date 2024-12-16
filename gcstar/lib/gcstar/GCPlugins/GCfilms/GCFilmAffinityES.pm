@@ -50,7 +50,7 @@ use GCPlugins::GCfilms::GCFilmAffinityCommon;
             actors   => 1,
         };
         
-        $self->{urlRoot} = 'http://www.filmaffinity.com/es/';
+        $self->{urlRoot} = 'https://www.filmaffinity.com/es/';
         $self->{lang} = 'es';
         $self->{patternOriginal} = qr/tulo original/i;
         $self->{patternDate} = qr/^año$/i;
@@ -59,7 +59,7 @@ use GCPlugins::GCfilms::GCFilmAffinityCommon;
         $self->{patternActors} = qr/^reparto/i;
         $self->{patternGenre} = qr/g.*nero/i;
         $self->{patternSynopsis} = qr/sinopsis/i;
-        $self->{patternSearch} = qr/^Búsqueda\s+de /;
+        $self->{patternSearch} = qr/^Resultados\s+para\s+/;
         $self->{patternLists} = qr/Añadir a listas/;
 
         return $self;

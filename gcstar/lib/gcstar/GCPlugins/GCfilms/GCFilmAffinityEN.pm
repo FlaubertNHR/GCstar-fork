@@ -42,7 +42,7 @@ use GCPlugins::GCfilms::GCFilmAffinityCommon;
         my $self  = $class->SUPER::new();
         bless($self, $class);
 
-        $self->{urlRoot} = 'http://www.filmaffinity.com/en/';
+        $self->{urlRoot} = 'https://www.filmaffinity.com/en/';
         $self->{lang} = 'en';
         $self->{patternOriginal} = qr/original title/i;
         $self->{patternDate} = qr/year/i;
@@ -51,7 +51,7 @@ use GCPlugins::GCfilms::GCFilmAffinityCommon;
         $self->{patternActors} = qr/cast/i;
         $self->{patternGenre} = qr/genre/i;
         $self->{patternSynopsis} = qr/synopsis/i;
-        $self->{patternSearch} = qr/^Search\s+for /;
+        $self->{patternSearch} = qr/^Showing\sresults\s+for\s+/;
         $self->{patternLists} = qr/Add to lists/;
                 
         return $self;

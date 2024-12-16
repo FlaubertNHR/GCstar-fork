@@ -302,7 +302,7 @@ use utf8;
        my ($self, $url) = @_;
        foreach my $item(@{$self->{itemsList}})
        {
-             return 1 if ($item->{url} eq $url);
+             return 1 if ($item->{url} =~ /$url/);
        }
        return 0;
     }

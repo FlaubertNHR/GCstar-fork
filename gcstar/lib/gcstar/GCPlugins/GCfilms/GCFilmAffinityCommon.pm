@@ -59,29 +59,35 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
                 $self->{itemsList}[ $self->{itemIdx} ]->{title} = $attr->{title};
                 $self->{itemsList}[ $self->{itemIdx} ]->{date} = $self->{currentDate};
+                $self->{searchingMovie} = 0;
             }
-            elsif (($tagname eq 'a') && $self->{searchingMovie}
-                && ($attr->{href} =~ m/search.php.stype=director/))
+            elsif ($tagname eq 'a' && $self->{searchingDirectors})
             {
-                $self->{itemsList}[ $self->{itemIdx} ]->{director} = $attr->{title};
+                ($self->{itemsList}[ $self->{itemIdx} ]->{director} .= ", ".$attr->{title}) =~ s/^, //;
             }
-            elsif (($tagname eq 'a') && $self->{searchingMovie}
-                && ($attr->{href} =~ m/search.php.stype=cast/))
+            elsif ($tagname eq 'a' && $self->{searchingActors})
             {
-                $self->{itemsList}[ $self->{itemIdx} ]->{actors} = $attr->{title};
+                ($self->{itemsList}[ $self->{itemIdx} ]->{actors} .= ", ".$attr->{title}) =~ s/^, //;
             }
-            elsif ($tagname eq 'div' && $attr->{class} =~ /ye.w/)
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /ye.w/)
             {
                 $self->{isDate} = 1;
                 $self->{isMovie} = 0;
             }
-            elsif ($tagname eq 'div' && $attr->{class} eq 'mc-info-container')
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /mc-title/)
             {
                 $self->{searchingMovie} = 1;
+                $self->{searchingDirectors} = 1;
+                $self->{searchingActors} = 1;
             }
-            elsif ($tagname eq 'div' && $attr->{class} eq 'mc-actions')
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /mc-director/)
             {
-                $self->{searchingMovie} = 1;
+                $self->{searchingDirectors} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /mc-cast/)
+            {
+                $self->{searchingActors} = 1;
+                $self->{searchingDirectors} = 0;
             }
         }
         else
@@ -109,7 +115,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{image} = $attr->{href};
                 }
             }
-            elsif ($tagname eq 'div' && $attr->{itemprop} eq 'ratingValue')
+            elsif ($tagname eq 'div' && $attr->{itemprop} && $attr->{itemprop} eq 'ratingValue')
             {
                 $self->{curInfo}->{ratingpress} = $attr->{content};
              }

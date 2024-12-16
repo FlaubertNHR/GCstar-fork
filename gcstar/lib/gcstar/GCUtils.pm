@@ -769,7 +769,6 @@ sub localName
     my $file = shift;
 
     my $resu = Encode::encode(locale_fs => $file);
-    # $resu =~ s/\\/\//g;
     return $resu if ($^O =~ /win32/i);
     $resu = $file;
     return $resu;
