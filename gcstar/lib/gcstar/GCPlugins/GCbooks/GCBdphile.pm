@@ -100,6 +100,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
     # getNumberPasses
     # tests:
     #    title:Pawnee => single one shot
+    #    title:Aquablue => multiple albums
+    #    title:Tintin => too many albums
     #    serie:La Belette => multiple edition of one-shot
     #    serie:Blanco => single serie
     #    writer:Pellicer => single author/writer then only one-shots
@@ -117,7 +119,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return $self->{pass} if ($self->{searchField} eq 'title' && $self->{lastPass});
         # three pass to choose writer then serie then album
         return 3 if ($self->{searchField} eq $self->{authorField});
-        return 1;
+        return 2;
     }
 
     sub getReturnedFields
@@ -211,7 +213,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{type} = 'search';
             }
         }
-        return if ! $self->{started};
+        return if ($self->{started} ne 1 || $self->{ended});
 
         if ($self->{parsingList})
         {
@@ -233,14 +235,16 @@ use GCPlugins::GCbooks::GCbooksCommon;
                      || ($attr->{href} =~ m;/(series|album)/(bd|manga|comics)/; )
                      || ($attr->{href} =~ m;/album/view/; ) )
                 {
-                    return if ($attr->{href} =~ m/series/ and $self->{pass} > 2);
+                    return if ($attr->{href} =~ m/series/ &&
+                                (($self->{pass} > 2 && $self->{searchField} eq $self->{authorField})
+                                 || ($self->{pass} > 1 && $self->{searchField} ne $self->{authorField})));
                     (my $serie = $attr->{href}) =~ s/\/(bd|manga|comics)\/(\d+)\-?.*/\/view\/$2/;
                     return if $self->{loadedUrl} eq $serie;
                     $attr->{href} =~ s|/$||;
                     $attr->{href} =~ s|\#.*||;
                     return if $self->existsUrl($attr->{href});
                     $self->addSearchItem($attr);
-                    $self->{lastPass} = 0 if (! ($attr->{href} =~ m;info/album;));
+                    $self->{lastPass} = 1 if ($attr->{href} =~ m;(info/album|album/view););
                 }
             }
             elsif ($tagname eq 'h1' || $tagname eq 'h3')
@@ -361,6 +365,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isHiddenDiv} = 0;
             }
+            elsif ($tagname eq 'table')
+            {
+                $self->{ended} = 1;
+            }
         }
         else
         {
@@ -419,6 +427,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if ($self->{isTitle})
             {
+                print " ".$origtext;
                 if ($origtext =~ m/La série/)
                 {
                     $self->{itemIdx}--;
@@ -684,8 +693,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{serie} = "";
         $self->{titleAlbum} = "";
         $self->{started} = 0;
+        $self->{ended} = 0;
 
-        $self->{lastPass} = 1 if ($self->{parsingList});
+        $self->{lastPass} = 0 if ($self->{parsingList});
+
         return $html;
     }
 }

@@ -274,7 +274,9 @@ use strict;
             my $itemsNumber = $self->{plugin}->getItemsNumber();
             # uncomment next line when running testPlugins.sh to reduce downloaded data
             # $itemsNumber = 1;
-            if ($pass eq $nbPasses)
+            # the plugins may change the result of getNumberPasses to adapt to the search results
+            # it's used by Bdphile
+            if ($pass eq $self->{plugin}->getNumberPasses)
             {
                 # last pass : get all items
                 for (my $i = 0;
