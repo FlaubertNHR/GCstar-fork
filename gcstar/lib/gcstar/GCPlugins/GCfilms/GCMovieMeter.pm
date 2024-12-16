@@ -168,7 +168,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             # Your code for processing search results here
             if ($tagname eq "a")
             {
-                if ($attr->{href} =~ m/\/film\/[0-9]+/)
+                if ($attr->{href} =~ m/\/film\/[0-9]+/ && $attr->{href} !~ m/toplijst\/film/)
                 {
                     my $url = $attr->{href};
                     $self->{isMovie} = 1;
