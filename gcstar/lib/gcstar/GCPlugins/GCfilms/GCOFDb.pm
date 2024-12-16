@@ -87,7 +87,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($attr->{itemprop} eq "image")
                 {
-                    $self->{curInfo}->{image} = "https://ssl.ofdb.de/".$attr->{src}
+                    $self->{curInfo}->{image} = "https://www.ofdb.de/".$attr->{src}
                         if !$self->{curInfo}->{image};
                 }
                 elsif ($attr->{src} =~ m|img\.ofdb\.de/film/[0-9]+/[0-9]*.jpg|)
