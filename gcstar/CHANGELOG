@@ -13,6 +13,9 @@
         - Limited support for negative dates
         - Importation of GCstar files (.gcs) in the new collection dialog
         - Launch quick search when changing the field to search
+        - Small performance improvement for large items lists
+        - Improved import for folders of podcast audio files
+        - Shortkey Alt-M to restore a hidden menubar
         - Export/import to/from Tellico for board games and comics
         - The miniature picture for image list can be choosen for each item (coins, minicars, smartcards, software, stamps)
 
@@ -33,6 +36,7 @@
         - Keyword search on format for Discogs (format:vinyl OUtlandos for example)
         - Keyword "sponsored:yes"/"sponsored:no" in the Title field to include/exclude sponsored items 
           (the default is "no" except for Gadgets collections)
+        - Content rating for TheMovieDB (Films, Series, Episodes)
 
     * Plugins unavailable
         - Website DVDPost (Films) closed (Belgium)
@@ -41,9 +45,14 @@
         - Website Mediabooks (Books) closed (Portugal), replaced by LeyaOnline
 
     * New features for developers
-        - In models, a "miniature" attribute can be set to true for image tags. It allows for each item to choose which picture field to use
+        - In models, a "miniature" attribute can be set to true for image tags. It allows, for each item to
+          choose which picture field to use
           for the image list ("Miniature" choice in the Right-Click popup menu on an image). An hidden short text tag "miniature" has to be added to allow to save the user's 
           choice. See the Coins model as an example.
+
+    * Packaging
+        - Option for the "install" script to support FHS (--fhs) : some packaging patches can be avoided
+        - Windows : Mingw64 Perl 5.38.2 + Gtk3 3.24.43
 
     * Bug fixes
         - Problems opening or importing user extended collections
@@ -52,11 +61,15 @@
         - Images list setting on empty collection (GCstar hanging)
         - Problem when copying images when saving to a new collection
         - Small fixes for detailed lists
+        - Updater support for FHS systems
+
+    * Contributors
+        - Giacomo Montagner
 
 --------------------------------------------------------------------------------
 1.8.0
 
-    * Release based Gtk3 as the default version (main Gitlab branch)
+    * Release based on Gtk3 as the default version (main Gitlab branch)
 
     * New features for users
         - Warning : the Stamps and Periodicals models have changed
