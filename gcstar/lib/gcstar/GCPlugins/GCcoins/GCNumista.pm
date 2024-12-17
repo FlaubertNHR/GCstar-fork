@@ -51,18 +51,16 @@ use GCPlugins::GCcoins::GCcoinsCommon;
 
         if ($self->{searchField} eq 'country')
         {
-            # recherche sur le pays (&r=pays:nom traduit en &r=pays%3Anom)
-            $url = $rootUrl."?ca=3&no=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&mode=simplifie&p=1&e=&d=&i=&v=&m=&a=&t=&dg=&w=&g=&f=";
-            $url .= "&ct=" . $self->getSearchType() . "&q=100&r=pays:".$word;
+            # recherche sur le pays 
+            $url = $rootUrl."?r=$word&st=all&cat=y&im1=&im2=&ru=&ie=&ca=3&no=&v=&a=&dg=&i=&b=&m=&f=&t=&t2=&w=&mt=&u=&g=&se=&c=&wi=&sw=";
         }
         elsif ($self->{searchField} eq 'number1')
         {
-            # recherche par KM (&km=numero)
-            # todo : ne marche pas si séparateur espace
-            # KM# 757 ne fonctionne pas, il faut envoyer KM#757
+            # recherche par KM (&no=numero)
+            # todo : ne marche plus au 17/12/2024
+            # KM# 757 ne fonctionne pas, il faut envoyer la valeur seule 757
             $word =~ s/ //;
-            $url = $rootUrl."?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y";
-            $url .= "&ct=" . $self->getSearchType() . "&q=100&r=".$word;
+            $url = $rootUrl."?r=&no=$word&st=all&cat=y&im1=&im2=&ru=&ie=&ca=3&no=&v=&a=&dg=&i=&b=&m=&f=&t=&t2=&w=&mt=&u=&g=&se=&c=&wi=&sw=";
         }
         else
         {
@@ -77,8 +75,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             # on remplace les espaces internes par des plus
             $word =~ s/ /\+/gi;
             $word =~ s/\+\+*/\+/g;
-            $url = $rootUrl."?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y";
-            $url .= "&ct=" . $self->getSearchType() . "&q=100&r=$word";
+            $url = $rootUrl."?r=$word&st=all&cat=y&im1=&im2=&ru=&ie=&ca=3&no=&v=&a=&dg=&i=&b=&m=&f=&t=&t2=&w=&mt=&u=&g=&se=&c=&wi=&sw=";
         }
 
         return $url;
