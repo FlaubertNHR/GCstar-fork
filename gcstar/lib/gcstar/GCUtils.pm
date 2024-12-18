@@ -262,7 +262,7 @@ sub ageContentRating
     my ($rating, $country, $type) = @_;
 
     my $contentRatings = ($type eq 'films') ? $contentRatingsMovies : $contentRatingsTV;
-    return $rating if ($rating =~ /^\d+$/);
+    return $rating if ($rating =~ /^\d+$/ || $rating eq '');
     return $1 if ($rating =~ /(\d+)/);
     return $contentRatings->{$country}->{$rating} if $contentRatings->{$country};
     print "\nDBG !!!!!!!!! GCUtils::ageContentRating rating ".$rating." not supported for country ".$country;
