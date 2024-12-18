@@ -204,6 +204,7 @@ test_Films() {
     test_site Films GCfilms AmazonFR          "Amazon (FR)"             "Avatar"
     test_site Films GCfilms AmazonUK          "Amazon (UK)"             "Avatar"
     test_site Films GCfilms AmazonUS          "Amazon (US)"             "Avatar"
+    test_site Films GCfilms AniDB             "AniDB"                   "Avatar"
     test_site Films GCfilms Animator          "Animator"                "Ava"
     test_site Films GCfilms AnimatorEN        "AnimatorEN"              "PEK"
     test_site Films GCfilms Animeka           "Animeka.com"             "Avatar"
@@ -220,9 +221,12 @@ test_Films() {
     test_site Films GCfilms MovieMeter        "MovieMeter.nl"           "Avatar"
     test_site Films GCfilms OdeonHU           "Odeon.hu"                "Avatar"
     test_site Films GCfilms OFDd              "OFDb.de"                 "Avatar"
+    test_site Films GCfilms TheMovieDB        "The Movie DB"            "Avatar"
+    test_site Films GCfilms TheMovieDBDE      "The Movie DB (DE)"       "Avatar"
+    test_site Films GCfilms TheMovieDBES      "The Movie DB (ES)"       "Avatar"
+    test_site Films GCfilms TheMovieDBFR      "The Movie DB (FR)"       "Avatar"
 
     # plugins that don't work but may be fixed (website available)
-    #test_site Films GCfilms AniDB "AniDB" "Avatar"
     #test_site Films GCfilms AnimeNfo "AnimeNfo Anime" "Avatar"
     #test_site Films GCfilms BeyazPerde "Beyaz Perde" "Avatar"
     #test_site Films GCfilms CinemaClock "CinemaClock.com" "Avatar"
@@ -234,10 +238,7 @@ test_Films() {
     #test_site Films GCfilms Onet "Onet" "Avatar"
     #test_site Films GCfilms PortHU "port.hu" "Avatar"
     #test_site Films GCfilms Stopklatka "Stopklatka" "Avatar"
-    #test_site Films GCfilms TheMovieDB "The Movie DB" "Avatar"
-    #test_site Films GCfilms TheMovieDBDE "The Movie DB (DE)" "Avatar"
-    #test_site Films GCfilms TheMovieDBES "The Movie DB (ES)" "Avatar"
-    #test_site Films GCfilms TheMovieDBFR "The Movie DB (FR)" "Avatar"
+
 
     # plugin for sites that closed
     # Alapage Alpacine CartelesMetropoliGlobal CartelesPeliculas CulturaliaNet Mediadis MonsieurCinema

@@ -3,6 +3,7 @@ package GCPlugins::GCfilms::GCAniDB;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -35,27 +36,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+
         $self->{inside}->{$tagname}++;
 
-        if ($self->{parsingEnded})
-        {
-            if ($tagname eq 'a')
-            {
-                if ($attr->{href} =~ m/animedb\.pl\?show=animeatt&aid=([0-9]*)/)
-                {
-                    $self->{itemIdx} = 0;
-                    $self->{itemsList}[0]->{url} = "animedb\.pl\?show=anime&aid=" . $1;
-                }
-            }
-            return;
-        }
+        return if ($self->{parsingEnded});
 
         if ($self->{parsingList})
         {
             if ($tagname eq 'a')
             {
-                if ($attr->{href} =~ m/animedb\.pl\?show=anime&aid=[0-9]*/)
+                if ($attr->{href} =~ m/\/anime\/[0-9]+/)
                 {
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
@@ -76,31 +66,46 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq 'img')
             {
-                if ($attr->{src} =~ m/http\:\/\/img[0-9]\.anidb\.info\/pics\/anime\/[0-9]*\.jpg/)
+                if ($attr->{src} =~ m/\/images\/main\//)
                 {
                     $self->{curInfo}->{image} = $attr->{src} if !$self->{curInfo}->{image};
                 }
             }
-            elsif ($tagname eq 'p')
+            elsif ($tagname eq 'div')
             {
-                if ($attr->{class} eq 'desc')
+                if ($attr->{itemprop} && $attr->{itemprop} eq 'description')
                 {
                     $self->{insideSynopsis} = 1;
                 }
+                elsif ($attr->{id} && $attr->{id} eq 'userstats')
+                {
+                    $self->{insideSynopsis} = 0;
+                }
+            }
+            elsif ($tagname eq 'br/' && $self->{insideSynopsis})
+            {
+                $self->{curInfo}->{synopsis} .= "\n";
             }
             elsif ($tagname eq 'th')
             {
                 $self->{isField} = 1 if $attr->{class} eq 'field';
+            }
+            elsif ($tagname eq 'label' && $attr->{itemprop} eq 'alternateName' && $self->{isOriginal})
+            {
+                $self->{isOriginal} = 2;
+            }
+            elsif ($tagname eq 'span' && $attr->{itemprop} && $attr->{itemprop} eq 'genre' && $self->{isGenre})
+            {
+                $self->{isGenre} = 2;
             }
         }
     }
 
     sub end
     {
-		my ($self, $tagname) = @_;
+        my ($self, $tagname) = @_;
 
-        $self->{inside}->{$tagname}--;
-        $self->{insideSynopsis} = 0 if $tagname eq 'p';
+        $self->{inside}->{$tagname}--;;
     }
 
     sub text
@@ -108,12 +113,18 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $origtext) = @_;
 
         return if ($self->{parsingEnded});
-           
+
+        $origtext =~ s/[\r\n]//g;
+        $origtext =~ s/^\s*//;
+        $origtext =~ s/\s*$//;
+
+        return if ($origtext eq '');
+
         if ($self->{parsingList})
         {
             if ($self->{insideHeadline})
             {
-                $self->{parsingEnded} = 1 if $origtext !~ m/Anime List - Search for:/;
+                $self->{parsingEnded} = 1 if $origtext !~ m/Anime List - Results for:/;
                 $self->{insideHeadline} = 0;
             }
 
@@ -137,31 +148,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $origtext =~ s/\s{2,}/ /g;
                 $self->{curInfo}->{synopsis} .= $origtext;
-                #$self->{curInfo}->{synopsis} =~ s|GCBRGC|<br>|g;
-                #$self->{curInfo}->{synopsis} =~ s/^\s*//;
-                $self->{insideSynopsis} = 0;
             }
-#            elsif ($self->{inside}->{div})
-#            {
-#                $self->{curInfo}->{title} = $1 if $origtext =~ m/Title: (.*) /;
-#                if ($origtext =~ m/(?:Jap. Kanji|English): (.*) /)
-#                {
-#                    $self->{curInfo}->{original} = $1;
-#                }
-#                $self->{curInfo}->{date} = $1 if $origtext =~ m/Year: (.*)/;
-#                $self->{curInfo}->{director} = $1 if $origtext =~ m/Companies: (.*) /;
-#                if ($origtext =~ m/Genre: (.*)/)
-#                {
-#                    $self->{curInfo}->{genre} = $1;
-#                    $self->{curInfo}->{genre} =~ s/ - //;
-#                }
-#            }
             elsif ($self->{isField})
             {
-                $self->{isTitle} = 1 if $origtext eq 'Title';
+                $self->{isOriginal} = 0;
+                $self->{isGenre} = 0;
+                $self->{isTitle} = 1 if $origtext eq 'Main Title';
+                $self->{isOriginal} = 1 if $origtext eq 'Official Title';
                 $self->{isOrig} = 1 if $origtext =~ /kanji/i;
                 $self->{isYear} = 1 if $origtext eq 'Year';
-                $self->{isGenre} = 1 if $origtext eq 'Genre';
+                $self->{isGenre} = 1 if $origtext eq 'Tags';
+                $self->{isRating} = 1 if $origtext eq 'Rating';
                 $self->{isField} = 0;
             }
             elsif ($self->{inside}->{td})
@@ -171,25 +168,39 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{title} = $origtext;
                     $self->{isTitle} = 0;
                 }
-                elsif ($self->{isOrig})
+                elsif ($self->{isOriginal} eq 2)
                 {
-                    $self->{curInfo}->{original} = $origtext;
-                    $self->{isOrig} = 0;
+                    return if grep(/$origtext/, $self->{curInfo}->{original});
+                    $self->{curInfo}->{original} .= " - " if $self->{curInfo}->{original};
+                    $self->{curInfo}->{original} .= $origtext;
+                    $self->{isOriginal} = 1;
                 }
                 elsif ($self->{isYear})
                 {
-                    $self->{curInfo}->{date} = $origtext;
+                    if ($origtext =~ /([0-9][0-9])\.([0-9][0-9])\.([0-9][0-9][0-9][0-9])/)
+                    {
+                        $self->{curInfo}->{date} = "$1/$2/$3";
+                    }
+                    else
+                    {
+                        $self->{curInfo}->{date} = $origtext;
+                    }
                     $self->{isYear} = 0;
                 }
-                elsif ($self->{isGenre})
+                elsif ($self->{isGenre} eq 2)
                 {
-                    ($self->{curInfo}->{genre} = $origtext) =~ s/\s//g;
-                    $self->{curInfo}->{genre} =~ s/-$//;
-                    $self->{isGenre} = 0;
+                    $self->{curInfo}->{genre} .= ", " if $self->{curInfo}->{genre};
+                    $self->{curInfo}->{genre} .= $origtext;
+                    $self->{isGenre} = 1;
+                }
+                elsif ($self->{isRating})
+                {
+                    ($self->{curInfo}->{ratingpress} = $origtext) =~ s/\s//g;
+                    $self->{isRating} = 0;
                 }
             }
         }
-    } 
+    }
 
     sub new
     {
@@ -205,11 +216,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             actors => 0,
         };
 
-        $self->{isInfo} = 0;
-        $self->{isMovie} = 0;
-        $self->{curName} = undef;
-        $self->{curUrl} = undef;
-        $self->{isField} = 0;
         return $self;
     }
 
@@ -218,50 +224,43 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $html) = @_;
 
         $self->{parsingEnded} = 0;
+        $self->{isField} = 0;
+        $self->{isInfo} = 0;
+        $self->{isMovie} = 0;
+        $self->{isGenre} = 0;
+        $self->{isTitle} = 0;
+        $self->{isOriginal} = 0;
+        $self->{isRating} = 0;
+        $self->{curName} = undef;
+        $self->{curUrl} = undef;
 
-        $html =~ s/<a href="animedb\.pl\?show=producer&prid=[0-9]*" title="[^"]*">([^<]*)<\/a>/$1/g;
-        $html =~ s/<a href="animedb\.pl\?show=genre" target="_blank">(Genre:)<\/a>/$1/g;
-        $html =~ s/<a href="animedb\.pl\?show=animelist&amp;genid=[^"]*" title="[^"]*">([^<]*)<\/a>/$1/g;
-        $html =~ s/ - <a href="animedb\.pl\?show=search&do\.search=1(&search\.anime.genre.[0-9]*=on){1,}" title="search for other animes with all of these genres">\[similar\]<\/a> //;
-        #$html =~ s/<td> ([^:]*): <\/td>\s*<td> ([^<]*) ?<\/td>/<div>$1: $2<\/div>/g;
-        $html =~ s/<br \/>/\n/g;
-        $html =~ s/<b>Awards:<\/b><br><a href="[^"]*" target="_blank"><img src="[^"]*" border=0 alt="[^"]*" title="[^"]*"><\/a> <hr>//g;
-
-        #Removed italic strings (useful for synopsis source)
-        $html =~ s|<i>(.*?)</i>|$1|g;
-        #Extract synopsis
-        #$html =~ s|<td>([^<]*?)</td>\s*?</tr>\s*?</table>\s*?<hr>|<div class="synopsis">$1</div>|ms;
-        
-        #Remove Headline tag
-        $html =~ s/>\W*?<!-- headline -->/>/;
-        
         return $html;
     }
-    
+
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-	
-        return "http://anidb.info/perl-bin/animedb.pl?show=animelist&adb.search=$word";
+        my ($self, $word) = @_;
+
+        return "http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=$word";
     }
-    
+
     sub getItemUrl
     {
-		my ($self, $url) = @_;
-		
-        return 'http://anidb.info/perl-bin/' . $url;
+        my ($self, $url) = @_;
+
+        return 'http://anidb.net' . $url;
     }
 
     sub getName
     {
-        return 'ZZZ AniDB';
+        return 'AniDB';
     }
-    
+
     sub getAuthor
     {
         return 'MeV';
     }
-    
+
     sub getLang
     {
         return 'EN';
@@ -270,10 +269,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getCharset
     {
         my $self = shift;
-    
+
         return "UTF-8";
     }
-
 }
 
 1;

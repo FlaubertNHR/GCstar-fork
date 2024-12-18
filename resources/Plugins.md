@@ -91,6 +91,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Amazon UK       | EN   | Tian - Kerenoc              | ok         | common code to be shared |
 | Amazon US       | EN   | Tian - Kerenoc              | ok         | specific code |
 | Animator        | RU   | zserghei                    | ok         | presumed ok, not tested with cyrillic charset |
+| AniDB           | EN   | MeV                         | ok         | |
 | AnimatorEN      | EN   | zserghei                    | ok         | to improve, minimum English version |
 | Animeka.com     | FR   | MeV                         | ok         | |
 | CSFD            | CZ   | Petr Gajduek                | ok         | |
@@ -107,7 +108,6 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | MovieMeter      | NL   | MaTiZ                       | ok         | |
 | OdeonHU         | HU   | Anonymous                   | ok         | |
 | OFDb            | DE   | MeV                         | ok         | |
-| AniDB           | EN   | MeV                         | nok        | to fix |
 | AnimeNfo        | EN   | MeV                         | nok        | to fix |
 | Beyaz Perde     | TR   | Zuencap                     | nok        | to fix |
 | CinemaClock.com | FR   | MeV                         | nok        | to fix |
