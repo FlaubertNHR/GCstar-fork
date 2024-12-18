@@ -111,7 +111,6 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | TheMovieDB      | DE EN ES FR | Zombiepig            | ok         | new key for the API v3|
 | Beyaz Perde     | TR   | Zuencap                     | nok        | to fix |
 | CinemaClock.com | FR   | MeV                         | nok        | to fix |
-| CineMotions.com | FR   | MeV                         | nok        | to fix |
 | Kinopoisk       | RU   | Nazarov Pavel               | nok        | to fix |
 | Discshop.se     | SV   | Tian                        | nok        | to fix |
 | DVDPost.be      | EN   | MeV                         | nok        | to fix, based on French version |
@@ -122,6 +121,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | ~~AnimeNfo~~                | EN  | MeV              | ko         | closed web site |
 | ~~CartelesPeliculas~~       | ES  | DoVerMan         | ko         | closed web site |
 | ~~CartelesMetropoliGlobal~~ | ES  | DoVerMan         | ko         | closed web site |
+| ~~CineMotions.com~~         | FR | MeV               | ok         | closed web site |
 | ~~CulturaliaNet~~           | ES  | MeV              | ko         | closed web site |
 | ~~DVDPost~~                 | FR  | MeV - Kerenoc    | ok         | closed web site |
 | ~~Mediadis~~                | EN  | Tian             | ko         | closed site |
