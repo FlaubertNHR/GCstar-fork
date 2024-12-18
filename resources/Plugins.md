@@ -108,7 +108,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | MovieMeter      | NL   | MaTiZ                       | ok         | |
 | OdeonHU         | HU   | Anonymous                   | ok         | |
 | OFDb            | DE   | MeV                         | ok         | |
-| AnimeNfo        | EN   | MeV                         | nok        | to fix |
+| TheMovieDB      | DE EN ES FR | Zombiepig            | ok         | new key for the API v3|
 | Beyaz Perde     | TR   | Zuencap                     | nok        | to fix |
 | CinemaClock.com | FR   | MeV                         | nok        | to fix |
 | CineMotions.com | FR   | MeV                         | nok        | to fix |
@@ -119,7 +119,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Onet            | PL   | Marek Cendrowicz            | nok        | to fix |
 | Port.hu         | HU   | Anonymous                   | nok        | to fix |
 | Stopklatka      | PL   | Marek Cendrowicz            | nok        | to fix |
-| TheMovieDB      | DE EN ES FR | Zombiepig            | ok         | new key for the API v3|
+| ~~AnimeNfo~~                | EN  | MeV              | ko         | closed web site |
 | ~~CartelesPeliculas~~       | ES  | DoVerMan         | ko         | closed web site |
 | ~~CartelesMetropoliGlobal~~ | ES  | DoVerMan         | ko         | closed web site |
 | ~~CulturaliaNet~~           | ES  | MeV              | ko         | closed web site |

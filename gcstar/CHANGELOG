@@ -43,6 +43,7 @@
         - Website Marlin (Books) closed (Poland)
         - Website Saraiva (Books) closed (Brazil)
         - Website Mediabooks (Books) closed (Portugal), replaced by LeyaOnline
+        - Website Animenfo (Films) closed
 
     * New features for developers
         - In models, a "miniature" attribute can be set to true for image tags. It allows, for each item to
