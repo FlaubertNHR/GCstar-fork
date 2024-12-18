@@ -94,6 +94,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | AniDB           | EN   | MeV                         | ok         | |
 | AnimatorEN      | EN   | zserghei                    | ok         | to improve, minimum English version |
 | Animeka.com     | FR   | MeV                         | ok         | |
+| Beyaz Perde     | TR   | Zuencap                     | ok         | errors in actors field |
 | CSFD            | CZ   | Petr Gajduek                | ok         | |
 | Douban 豆瓣     | ZH   | BW                          | nok        | API v2 requires a key |
 | DVDEmpire       | EN   | FiXx                        | to improve | lots of missing fields |
@@ -109,7 +110,6 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | OdeonHU         | HU   | Anonymous                   | ok         | |
 | OFDb            | DE   | MeV                         | ok         | |
 | TheMovieDB      | DE EN ES FR | Zombiepig            | ok         | new key for the API v3|
-| Beyaz Perde     | TR   | Zuencap                     | nok        | to fix |
 | CinemaClock.com | FR   | MeV                         | nok        | to fix |
 | Kinopoisk       | RU   | Nazarov Pavel               | nok        | to fix |
 | Discshop.se     | SV   | Tian                        | nok        | to fix |

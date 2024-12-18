@@ -208,6 +208,7 @@ test_Films() {
     test_site Films GCfilms Animator          "Animator"                "Ava"
     test_site Films GCfilms AnimatorEN        "AnimatorEN"              "PEK"
     test_site Films GCfilms Animeka           "Animeka.com"             "Avatar"
+    test_site Films GCfilms BeyazPerde        "Beyaz Perde"             "Avatar"
     test_site Films GCfilms CSFD              "CSFD.cz"                 "Avatar"
     test_site Films GCfilms Douban            "豆瓣 - Douban"            "Avatar"
     test_site Films GCfilms DVDEmpire         "DVDEmpire (EN)"          "Avatar"
@@ -228,7 +229,6 @@ test_Films() {
 
     # plugins that don't work but may be fixed (website available)
     #test_site Films GCfilms AnimeNfo "AnimeNfo Anime" "Avatar"
-    #test_site Films GCfilms BeyazPerde "Beyaz Perde" "Avatar"
     #test_site Films GCfilms CinemaClock "CinemaClock.com" "Avatar"
     #test_site Films GCfilms Cinemotions "Cinemotions.com" "Avatar"
     #test_site Films GCfilms Dicshop "Discshop.se" "Avatar"

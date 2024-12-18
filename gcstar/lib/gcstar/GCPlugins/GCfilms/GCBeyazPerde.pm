@@ -3,6 +3,7 @@ package GCPlugins::GCfilms::GCBeyazPerde;
 ###################################################
 #
 #  Copyright 2007-2009 Zuencap
+#  Copyright 2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -33,6 +34,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
 
+    use MIME::Base64;
+
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
@@ -41,26 +44,22 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingList})
         {
-            if ($tagname eq "a")
+            if ($tagname eq "span" && $attr->{class} && $attr->{class} =~ /meta-title/)
             {
-                if ($attr->{href} =~ /\/film\// && $attr->{class} eq "turuncucizgisiz_11_px")
-                {
-                    my $url = $attr->{href};
-                    $self->{isMovie} = 1;
-                    $self->{itemIdx}++;
-                    $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
-                }
+                (my $urlEncoded = $attr->{class}) =~ s/ .*//;
+                $urlEncoded =~ s/ACr//g;
+                my $url = decode_base64($urlEncoded);
+                $self->{isMovie} = 1;
+                $self->{itemIdx}++;
+                $self->{itemsList}[ $self->{itemIdx} ]->{url} = "https://www.beyazperde.com".$url;
             }
         }
         else
         {
-            if ($tagname eq "img")
+            if ($tagname eq "img" && $attr->{class} && $attr->{class} =~ /thumbnail-img/)
             {
-                if ($attr->{src} =~ /^\/images\/film\//)
-                {
-                    $self->{curInfo}->{image} = "http://beyazperde.mynet.com" . $attr->{src}
-                      if !$self->{curInfo}->{image};
-                }
+                $self->{curInfo}->{image} = $attr->{src}
+                    if !$self->{curInfo}->{image};
             }
             elsif ($tagname eq "td")
             {
@@ -170,7 +169,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{director} = $origtext;
                 $self->{insideDirector} = 0;
             }
-            elsif ($self->{insideSynopsis} == 2)
+            elsif ($self->{insideSynopsis} && $self->{insideSynopsis} == 2)
             {
                 ($self->{curInfo}->{synopsis} .= $origtext) =~ s/^\s*//;
             }
@@ -225,12 +224,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{insideOtherTitles} = 0;
                 }
             }
-            elsif ($self->{insideTitle} == 1)
-            {
-                $self->{curInfo}->{title} = $origtext;
-                $self->{insideTitle} = 0;
-            }
-            elsif ($self->{insideTitle} == 2)
+            elsif ($self->{insideTitle} && $self->{insideTitle} == 2)
             {
                 $self->{curInfo}->{original} = $origtext;
                 $self->{insideTitle} = 0;
@@ -296,7 +290,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return "http://beyazperde.mynet.com/arama.asp?kat=film&keyword=$word";
+        return "https://www.beyazperde.com/aramak/?q=$word";
     }
 
     sub getItemUrl
@@ -304,7 +298,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $url) = @_;
 
         return $url if $url;
-        return 'http://beyazperde.mynet.com/';
+        return 'https://www.beyazperde.com/';
     }
 
     sub convertCharset
@@ -315,7 +309,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "ZZZ Beyaz Perde";
+        return "Beyaz Perde";
     }
 
     sub getAuthor
