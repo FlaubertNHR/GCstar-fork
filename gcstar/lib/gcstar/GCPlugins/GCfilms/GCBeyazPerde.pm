@@ -55,7 +55,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $url =~ s/.*fiche/fiche/;
                     #$url = "/film/".$url if ($url =~ m/film/);
                     $url = "/series/".$url if ($url =~ m/serie/);
-                    if ($self->{pass} eq 1 && $url =~ /^\/(filmler)\/(film|serie)/ && $url !~ /fragman/)
+                    if ($self->{pass} eq 1 && $url =~ /^\/(filmler|diziler)\/(film|dizi)/ && $url !~ /fragman/)
                     {
                         $self->{isInfo} = 1;
                         $self->{itemIdx}++;
@@ -63,16 +63,21 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                         if ($self->{searchType} eq 'tvseries')
                         {
                             # use webpage with list of seasons instead of the main page on serie
-                            $url =~ s/_gen_cserie=/-/;
+                            $url .= "sezon\/";
                             $url =~ s/.html/\/saisons\//;
                             $self->{itemsList}[ $self->{itemIdx} ]->{url} = undef;
-                            $self->{itemsList}[ $self->{itemIdx} ]->{nextUrl} = 'http://www.allocine.fr' . $url;
+                            $self->{itemsList}[ $self->{itemIdx} ]->{nextUrl} = 'http://www.beyazperde.com' . $url;
                         }
                     }
                 }
                 elsif ($tagname eq 'a' && $attr->{class} =~ m/meta-title-link/)
                 {
                     my $url = $attr->{href};
+                    if ($self->{searchType} eq 'tvseries')
+                    {
+                        return if $url !~ /\/sezon\-/;	
+                    }
+
                     return if $url =~ /_gen_cserie/;
                     $self->{isInfo} = 1;
                     $self->{itemIdx}++;
@@ -250,8 +255,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 return if ($self->{curInfo}->{actors});
                 # two pass plugin : title is set in the first pass
                 # loading second web page for casting
-                ($self->{curInfo}->{series} = $origtext) =~ s/ : .*//;
-                ($self->{curInfo}->{season} = $origtext) =~ s/.*Episodes de la saison //;
+                ($self->{curInfo}->{series} = $origtext) =~ s/ *: Sezon.*//;
+                ($self->{curInfo}->{season} = $origtext) =~ s/.*: Sezon //;
             }
             elsif ($self->{insideDirector} eq 2 && $origtext ne ',')
             {
@@ -463,7 +468,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return 'Beyaz Perde';
+        return 'Beyaz Perde (TR)';
     }
 
     sub getAuthor

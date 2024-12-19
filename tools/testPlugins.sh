@@ -208,7 +208,7 @@ test_Films() {
     test_site Films GCfilms Animator          "Animator"                "Ava"
     test_site Films GCfilms AnimatorEN        "AnimatorEN"              "PEK"
     test_site Films GCfilms Animeka           "Animeka.com"             "Avatar"
-    test_site Films GCfilms BeyazPerde        "Beyaz Perde"             "Avatar"
+    test_site Films GCfilms BeyazPerde        "Beyaz Perde (TR)"        "Avatar"
     test_site Films GCfilms CSFD              "CSFD.cz"                 "Avatar"
     test_site Films GCfilms Douban            "豆瓣 - Douban"            "Avatar"
     test_site Films GCfilms DVDEmpire         "DVDEmpire (EN)"          "Avatar"
@@ -444,6 +444,7 @@ test_Series() {
     collection_header "SERIES                                                     "
 
     test_site Series GCTVseries Allocine      "Allocine (FR)"     "Good Omens"
+    test_site Series GCTVseries BeyazPerde    "Beyaz Perde (TR)"  "Breaking Bad"
     test_site Series GCTVseries IMDb          "IMDb"              "Good Omens"
     test_site Series GCTVseries TheMovieDB_DE "The Movie DB (DE)" "Good Omens"
     test_site Series GCTVseries TheMovieDB_EN "The Movie DB (EN)" "Good Omens"

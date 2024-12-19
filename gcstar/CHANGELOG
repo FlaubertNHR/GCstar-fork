@@ -26,6 +26,7 @@
         - Extend Amazon plugins BR and QC to games and gadgets
         - Extend AdLibris to Norwegian version
         - New books plugin for Portuguese LeyaOneline (replaces Mediabooks)
+        - New TV Series plugin for BeyazPerde (TR) based on Allocine plugin code
 
     * Plugins evolutions
         - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API), 
