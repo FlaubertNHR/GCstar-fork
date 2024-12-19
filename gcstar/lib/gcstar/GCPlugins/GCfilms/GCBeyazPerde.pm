@@ -357,6 +357,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideDate} = 1;
             }
+            elsif ($origtext =~ /İlk yayın tarih/)
+            {
+                (my $date = $origtext) =~ s/.*: *//;
+                ($self->{curInfo}->{$self->{publicationField}} = $origtext) =~ s/.*: *//;
+                $self->{curInfo}->{$self->{publicationField}} = GCUtils::strToTime($date,'%d %B %Y',$self->getLang());
+            }
             elsif ($origtext eq 'Date de sortie inconnue')
             {
                 $self->{insideTime} = 1;
