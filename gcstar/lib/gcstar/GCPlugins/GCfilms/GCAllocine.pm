@@ -222,7 +222,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 # possible wrong values : Diffusé sur, Date inconnue
                 $self->{itemsList}[ $self->{itemIdx} ]->{$self->{publicationField}} = GCUtils::strToTime($origtext,'%d %B %Y',$self->getLang())
-                    if ($origtext !~ /(inconnu|diffus)/);
+                    if ($origtext !~ /(inconnu|diffus|épisodes)/);
                 $self->{isInfo} = 3;
             }
             elsif ($self->{isInfo} eq 3)
@@ -343,6 +343,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideDate} = 1;
             }
+            elsif ($origtext =~ /Diffus/)
+            {
+                (my $date = $origtext) =~ s/.*: *//;
+                ($self->{curInfo}->{$self->{publicationField}} = $origtext) =~ s/.*: *//;
+                $self->{curInfo}->{$self->{publicationField}} = GCUtils::strToTime($date,'%d %B %Y',$self->getLang());
+            }
             elsif ($origtext eq 'Date de sortie inconnue')
             {
                 $self->{insideTime} = 1;
@@ -417,7 +423,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{isSerie}       = 0;
 
         my @tagsName = ('Country', 'Date', 'Director', 'Episode', 'Field', 'Genre', 'Movie',
-                        'Original', 'PressRating', 'Results', 'Synopsis', 'Time');
+                        'Original', 'PressRating', 'Results', 'Synopsis', 'Time', 'Title');
         map { $self->{'inside'.$_} = 0; } @tagsName;
 
         $self->{curName}       = undef;
