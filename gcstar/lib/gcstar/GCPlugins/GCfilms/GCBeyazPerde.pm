@@ -66,7 +66,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                             $url .= "sezon\/";
                             $url =~ s/.html/\/saisons\//;
                             $self->{itemsList}[ $self->{itemIdx} ]->{url} = undef;
-                            $self->{itemsList}[ $self->{itemIdx} ]->{nextUrl} = 'http://www.beyazperde.com' . $url;
+                            $self->{itemsList}[ $self->{itemIdx} ]->{nextUrl} = $self->{rootUrl} . $url;
                         }
                     }
                 }
@@ -440,7 +440,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{isSerie}       = 0;
 
         my @tagsName = ('Country', 'Date', 'Director', 'Episode', 'Field', 'Genre', 'Movie',
-                        'Original', 'PressRating', 'Results', 'Synopsis', 'Time');
+                        'Original', 'PressRating', 'Results', 'Synopsis', 'Time', 'Title');
         map { $self->{'inside'.$_} = 0; } @tagsName;
 
         $self->{curName}       = undef;
