@@ -65,7 +65,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                             $url =~ s/_gen_cserie=/-/;
                             $url =~ s/.html/\/saisons\//;
                             $self->{itemsList}[ $self->{itemIdx} ]->{url} = undef;
-                            $self->{itemsList}[ $self->{itemIdx} ]->{nextUrl} = 'http://www.allocine.fr' . $url;
+                            $self->{itemsList}[ $self->{itemIdx} ]->{nextUrl} = $self->{rootUrl} . $url;
                         }
                     }
                 }
@@ -139,7 +139,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($tagname eq 'a' && $attr->{href} =~ m/\/casting/i && ! $self->{curInfo}->{actors})
             {
                 # set URL for casting tab
-                $self->{curInfo}->{nextUrl} = 'http://www.allocine.fr'.$attr->{href}
+                $self->{curInfo}->{nextUrl} = $self->{rootUrl}.$attr->{href}
                     if ( (! ($attr->{href} =~ m/episode/)) && (! ($self->{loadedUrl} =~ m/casting/)));
             }
             elsif ($tagname eq 'a' && $attr->{href} =~ m/serie-tv\/genre/i)
@@ -410,6 +410,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             actors   => 1,
         };
 
+        $self->{rootUrl} = 'https://www.allocine.fr';
+        $self->{searchUrl} = '/rechercher/movie/';
+
         bless($self, $class);
         return $self;
     }
@@ -437,7 +440,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
-        return "http://www.allocine.fr/rechercher/movie/?q=$word";
+        return $self->{rootUrl}.$self->{searchUrl}."?q=$word";
     }
 
     sub getSearchCharset
@@ -452,7 +455,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $url) = @_;
 
-        return 'http://www.allocine.fr' . $url;
+        return $self->{rootUrl} . $url;
     }
 
     sub getName
