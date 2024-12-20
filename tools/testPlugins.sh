@@ -230,10 +230,8 @@ test_Films() {
 
     # plugins that don't work but may be fixed (website available)
     #test_site Films GCfilms CinemaClock "CinemaClock.com" "Avatar"
-    #test_site Films GCfilms Dicshop "Discshop.se" "Avatar"
+    #test_site Films GCfilms Discshop "Discshop.se" "Avatar"
     #test_site Films GCfilms PortHU "port.hu" "Avatar"
-    #test_site Films GCfilms Stopklatka "Stopklatka" "Avatar"
-
 
     # plugin for sites that closed
     # Alapage Alpacine CartelesMetropoliGlobal CartelesPeliculas CulturaliaNet Mediadis MonsieurCinema

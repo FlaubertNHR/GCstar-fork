@@ -47,6 +47,8 @@
         - Website Animenfo (Films) closed
         - Website CineMotions (Films) closed (France)
         - Website NasheKino (Films) closed (Russia)
+        - Website Onet (Films) changed (Poland)
+        - Website Stopklatka (Films) changed (Poland)
 
     * New features for developers
         - In models, a "miniature" attribute can be set to true for image tags. It allows, for each item to

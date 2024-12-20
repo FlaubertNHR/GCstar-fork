@@ -113,19 +113,19 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | TheMovieDB      | DE EN ES FR | Zombiepig            | ok         | new key for the API v3|
 | CinemaClock.com | FR   | MeV                         | nok        | to fix |
 | Discshop.se     | SV   | Tian                        | nok        | to fix |
-| DVDPost.be      | EN   | MeV                         | nok        | to fix, based on French version |
 | Port.hu         | HU   | Anonymous                   | nok        | to fix |
-| Stopklatka      | PL   | Marek Cendrowicz            | nok        | to fix |
 | ~~AnimeNfo~~                | EN  | MeV              | ko         | closed site |
 | ~~CartelesPeliculas~~       | ES  | DoVerMan         | ko         | closed site |
 | ~~CartelesMetropoliGlobal~~ | ES  | DoVerMan         | ko         | closed site |
 | ~~CineMotions.com~~         | FR  | MeV              | ko         | closed site |
 | ~~CulturaliaNet~~           | ES  | MeV              | ko         | closed site |
 | ~~DVDPost~~                 | FR  | MeV - Kerenoc    | ko         | closed site |
+| ~~DVDPost.be~~              | EN  | MeV              | ko         | closed site |
 | ~~Mediadis~~                | EN  | Tian             | ko         | closed site |
 | ~~MonsieurCinema.com~~      | FR  | MeV              | ko         | closed site |
 | ~~NasheKino~~               | RU  | zserghei         | ko         | closed site |
 | ~~Onet~~                    | PL  | Marek Cendrowicz | ko         | closed site |
+| ~~Stopklatka~~              | PL  | Marek Cendrowicz | ko         | site changed |
 
 ## Gadgets
 
