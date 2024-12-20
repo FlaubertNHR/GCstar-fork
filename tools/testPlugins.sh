@@ -233,8 +233,9 @@ test_Films() {
     #test_site Films GCfilms Discshop "Discshop.se" "Avatar"
     #test_site Films GCfilms PortHU "port.hu" "Avatar"
 
-    # plugin for sites that closed
-    # Alapage Alpacine CartelesMetropoliGlobal CartelesPeliculas CulturaliaNet Mediadis MonsieurCinema
+    # sites that closed or changed
+    # Alapage Alpacine AnimeNfo CartelesMetropoliGlobal CartelesPeliculas CulturaliaNet Cinemotions 
+    # DVDPost Mediadis Metropoli MonsieurCinema Onet Stopklatka
 
     merge_files Films GCfilms GCstar -f Test_Films_*_new.gcs
 }
