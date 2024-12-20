@@ -105,13 +105,13 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | FilmWeb         | PL   | Tian - Kerenoc              | to improve | |
 | IBS - Internet Bookshop | IT   | t-storm             | ok         | |
 | IMDb            | EN   | groms - snaporaz            | ok         | |
-| Moviecovers     | FR   | 2emeagauche - P Fratczak    | ok | |
+| Kinopoisk       | RU   | Nazarov Pavel               | ok         | |
+| Moviecovers     | FR   | 2emeagauche - P Fratczak    | ok         | |
 | MovieMeter      | NL   | MaTiZ                       | ok         | |
 | OdeonHU         | HU   | Anonymous                   | ok         | |
 | OFDb            | DE   | MeV                         | ok         | |
 | TheMovieDB      | DE EN ES FR | Zombiepig            | ok         | new key for the API v3|
 | CinemaClock.com | FR   | MeV                         | nok        | to fix |
-| Kinopoisk       | RU   | Nazarov Pavel               | nok        | to fix |
 | Discshop.se     | SV   | Tian                        | nok        | to fix |
 | DVDPost.be      | EN   | MeV                         | nok        | to fix, based on French version |
 | NasheKino       | RU   | zserghei                    | nok        | to fix (cyrillic characters) |
