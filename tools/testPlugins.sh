@@ -229,12 +229,8 @@ test_Films() {
     test_site Films GCfilms TheMovieDBFR      "The Movie DB (FR)"       "Avatar"
 
     # plugins that don't work but may be fixed (website available)
-    #test_site Films GCfilms AnimeNfo "AnimeNfo Anime" "Avatar"
     #test_site Films GCfilms CinemaClock "CinemaClock.com" "Avatar"
-    #test_site Films GCfilms Cinemotions "Cinemotions.com" "Avatar"
     #test_site Films GCfilms Dicshop "Discshop.se" "Avatar"
-    #test_site Films GCfilms DVDPost "DVDPost.be" "Avatar"
-    #test_site Films GCfilms NasheKino "NasheKino" "Avatar"
     #test_site Films GCfilms Onet "Onet" "Avatar"
     #test_site Films GCfilms PortHU "port.hu" "Avatar"
     #test_site Films GCfilms Stopklatka "Stopklatka" "Avatar"

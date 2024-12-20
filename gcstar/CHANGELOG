@@ -46,6 +46,7 @@
         - Website Mediabooks (Books) closed (Portugal), replaced by LeyaOnline
         - Website Animenfo (Films) closed
         - Website CineMotions (Films) closed (France)
+        - Website NasheKino (Films) closed (Russia)
 
     * New features for developers
         - In models, a "miniature" attribute can be set to true for image tags. It allows, for each item to
