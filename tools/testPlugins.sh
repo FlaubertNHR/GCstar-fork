@@ -231,7 +231,6 @@ test_Films() {
     # plugins that don't work but may be fixed (website available)
     #test_site Films GCfilms CinemaClock "CinemaClock.com" "Avatar"
     #test_site Films GCfilms Dicshop "Discshop.se" "Avatar"
-    #test_site Films GCfilms Onet "Onet" "Avatar"
     #test_site Films GCfilms PortHU "port.hu" "Avatar"
     #test_site Films GCfilms Stopklatka "Stopklatka" "Avatar"
 
