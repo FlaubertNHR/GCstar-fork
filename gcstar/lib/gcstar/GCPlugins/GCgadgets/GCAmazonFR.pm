@@ -34,6 +34,12 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
     use base qw(GCPlugins::GCbooks::GCPluginAmazonFR);
     use base qw(GCPlugins::GCgadgets::GCgadgetsPluginsBase);
 
+    sub getSearchFieldsArray
+    {
+        my $self = shift;
+        return GCPlugins::GCgadgets::GCgadgetsPluginsBase::getSearchFieldsArray($self)
+    }
+
     sub getEanField
     {
         return 'ean';
@@ -48,7 +54,6 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
         $word = $self->setSponsored($word);
         return 'http://' . $self->baseWWWamazonUrl . "/s?k=$word&__mk_fr_FR=ÅMÅŽÕÑ&sprefix=$word&ref=nb_sb_noss_1";
     }
-
 }
 
 1;

@@ -39,7 +39,13 @@ use GCPlugins::GCgadgets::GCgadgetsCommon;
         return 'ean'
     }
 
-    sub getSearchUrl
+    sub getSearchFieldsArray
+    {
+        my $self = shift;
+        return GCPlugins::GCgadgets::GCgadgetsPluginsBase::getSearchFieldsArray($self)
+    }
+
+     sub getSearchUrl
     {
         my ($self, $word) = @_;
 
