@@ -46,7 +46,7 @@ use GCPlugins::GCPluginsBase;
 
     sub getSearchFieldsArray
     {
-        return ['title'];
+        return ['title', 'authors', 'isbn'];
     }
 
     sub getEanField
@@ -54,7 +54,7 @@ use GCPlugins::GCPluginsBase;
         my $self = shift;
         my $fields = $self->getSearchFieldsArray;
         return 'isbn'
-            if $fields->[0] eq 'isbn';
+            if grep($fields, 'isbn');
         return undef;
     }
 
@@ -63,6 +63,7 @@ use GCPlugins::GCPluginsBase;
         my $self = shift;
 
         $self->{searchType} = 'books';
+        $self->{searchFieldsArray} = ['title', 'authors', 'isbn'];
 
         # some plugins are used for books, gadgets and comics that use different names for some fields
         $self->{titleField}       = 'title';

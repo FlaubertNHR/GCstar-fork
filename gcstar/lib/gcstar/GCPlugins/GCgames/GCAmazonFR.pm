@@ -2,8 +2,8 @@ package GCPlugins::GCgames::GCAmazonFR;
 
 ###################################################
 #
-#  Copyright 2005-2009 Tian
-#  Copyright 2017-2022 Kerenoc
+#  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -26,28 +26,28 @@ package GCPlugins::GCgames::GCAmazonFR;
 use strict;
 use utf8;
 
-use GCPlugins::GCbooks::GCAmazonFR;
 use GCPlugins::GCgames::GCgamesCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCgames::GCPluginAmazonFR;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazonFR);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
     use base qw(GCPlugins::GCgames::GCgamesPluginsBase);
 
-    sub getEanField
+    sub baseWWWamazonUrl
     {
-        return 'ean';
+        return "www.amazon.fr";
     }
 
-    sub getSearchFieldsArray
+    sub getName
     {
-        my $self = shift;
+        return "Amazon (FR)";
+    }
 
-        GCPlugins::GCgames::GCgamesPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'fr';
-
-        return ['name', 'ean'];
+    sub getLang
+    {
+        return 'FR';
     }
 
     sub getSearchUrl
@@ -55,7 +55,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         my ($self, $word) = @_;
 
         $word = $self->setSponsored($word);
-        return 'https://www.amazon.' . $self->{suffix} .'/s/ref=nb_sb_noss_1?url=search-alias=videogames&field-keywords=' .$word;
+        return "https://".$self->baseWWWamazonUrl.'/s/ref=nb_sb_noss_1?url=search-alias=videogames&field-keywords=' .$word;
     }
 }
 

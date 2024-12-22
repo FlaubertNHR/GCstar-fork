@@ -2,8 +2,8 @@ package GCPlugins::GCgadgets::GCAmazonFR;
 
 ###################################################
 #
-#  Copyright 2005-2009 Tian
-#  Copyright 2016-2024 Kerenoc
+#  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -24,35 +24,30 @@ package GCPlugins::GCgadgets::GCAmazonFR;
 ###################################################
 
 use strict;
+use utf8;
 
-use GCPlugins::GCbooks::GCAmazonFR;
 use GCPlugins::GCgadgets::GCgadgetsCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCgadgets::GCPluginAmazonFR;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazonFR);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
     use base qw(GCPlugins::GCgadgets::GCgadgetsPluginsBase);
 
-    sub getSearchFieldsArray
+    sub baseWWWamazonUrl
     {
-        my $self = shift;
-        return GCPlugins::GCgadgets::GCgadgetsPluginsBase::getSearchFieldsArray($self)
+        return "www.amazon.fr";
     }
 
-    sub getEanField
+    sub getName
     {
-        return 'ean';
+        return "Amazon (FR)";
     }
 
-    sub getSearchUrl
+    sub getLang
     {
-        my ($self, $word) = @_;
-
-        $self->{suffix} = 'fr';
-        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
-        $word = $self->setSponsored($word);
-        return 'http://' . $self->baseWWWamazonUrl . "/s?k=$word&__mk_fr_FR=ÅMÅŽÕÑ&sprefix=$word&ref=nb_sb_noss_1";
+        return 'FR';
     }
 }
 

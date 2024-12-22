@@ -77,12 +77,14 @@ use GCPlugins::GCPluginsBase;
     {
         my $self = shift;
 
-        $self->{searchType} = 'games';
-
         $self->{hasField} = {
             name => 1,
-            platform => 1
+            platform => 1,
+            released => 1,
         };
+
+        $self->{searchType} = 'games';
+        $self->{searchFieldsArray} = ['name', 'ean'];
 
         # some plugins are used for different models that use different names for some fields
         # models : books, comics, gadgets, games

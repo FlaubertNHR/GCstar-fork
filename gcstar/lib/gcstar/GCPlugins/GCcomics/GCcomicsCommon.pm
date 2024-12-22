@@ -45,8 +45,6 @@ use GCPlugins::GCPluginsBase;
 
     sub getSearchFieldsArray
     {
-    	my $self = shift;
-
         return ['series', 'title', 'writer', 'isbn'];
     }
 
@@ -55,6 +53,7 @@ use GCPlugins::GCPluginsBase;
         my $self = shift;
 
         $self->{searchType} = 'comics';
+        $self->{searchFieldsArray} = ['series', 'title', 'writer', 'isbn'];
 
         # some plugins are used for books, gadgets and comics that use different names for some fields
         $self->{titleField}       = 'title';

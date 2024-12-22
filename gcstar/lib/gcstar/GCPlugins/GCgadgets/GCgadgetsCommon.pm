@@ -53,6 +53,7 @@ use GCPlugins::GCPluginsBase;
         my $self = shift;
 
         $self->{searchType} = 'gadgets';
+        $self->{searchFieldsArray} = ['title','ean'];
 
         # some plugins (Amazon) are used for books, comics, gadgets and games that use different names for some fields
         $self->{titleField}       = 'title';

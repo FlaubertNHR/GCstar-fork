@@ -2,7 +2,7 @@ package GCPlugins::GCbooks::GCAmazonFR;
 
 ###################################################
 #
-#  Copyright 2005-2009 Tian
+#  Copyright 2005-2010 Christian Jodar
 #  Copyright 2017-2024 Kerenoc
 #
 #  This file is part of GCstar.
@@ -26,54 +26,28 @@ package GCPlugins::GCbooks::GCAmazonFR;
 use strict;
 use utf8;
 
-use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCbooks::GCbooksCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCbooks::GCPluginAmazonFR;
-    
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
+    use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
 
     sub baseWWWamazonUrl
     {
-        return "www.amazon.fr";    
+        return "www.amazon.fr";
     }
-    
+
     sub getName
     {
         return "Amazon (FR)";
     }
-    
+
     sub getLang
     {
         return 'FR';
-    }
-
-    sub initTranslations
-    {
-        my $self = shift;
-        
-        $self->{translations} = {
-            publisher     => "(Editeur|Fabricant|Marque)",
-            publication   => "(Date de publication|Date de sortie)",
-            language      => "Langue",
-            isbn          => "ISBN-13",
-            dimensions    => "Dimensions du produit",
-            series        => "Collection",
-            pages         => "pages",
-            by            => "(de|par)",
-            product       => "(Informations sur le produit|Description du produit|Description du fabricant|Détails sur le produit)",
-            brand         => "Marque",
-            details       => "Descriptif technique",
-            additional    => "Informations complémentaires",
-            sponsored     => "Sponsorisé",
-            description   => "Description",
-            author        => "Auteur",
-            translator    => "Traduction",
-            artist        => "Illustration",
-            platform      => "Plate-forme",
-            skip          => "(En lire plus|Voir plus de d)",
-            end           => "(Votre avis|Questions et r|Produits li|Commentaires clients|Utilisez moins de mots)"
-        };
     }
 }
 
