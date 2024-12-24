@@ -24,29 +24,38 @@ package GCPlugins::GCcomics::GCAmazonCA;
 ###################################################
 
 use strict;
+use utf8;
 
-use GCPlugins::GCbooks::GCAmazonCA;
 use GCPlugins::GCcomics::GCcomicsCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCcomics::GCPluginAmazonCA;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazonCA);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
 
-    sub getEanField
+    sub baseWWWamazonUrl
     {
-        return 'isbn';
+        return "www.amazon.ca";
     }
 
-    sub getSearchFieldsArray
+     sub getName
     {
-        my $self = shift;
+        return "Amazon (CA)";
+    }
 
-        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'ca';
+    sub getLang
+    {
+        return 'EN';
+    }
 
-        return ['series', 'title', 'writer', 'isbn'];
+    sub getSearchUrl
+    {
+        my ($self, $word) = @_;
+
+        $word = $self->setSponsored($word);
+        return 'https://' . $self->baseWWWamazonUrl . '/s?k='.$word.'&i=stripbooks&language=en_CA';
     }
 }
 

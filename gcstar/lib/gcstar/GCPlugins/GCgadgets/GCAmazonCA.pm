@@ -23,36 +23,38 @@ package GCPlugins::GCgadgets::GCAmazonCA;
 ###################################################
 
 use strict;
+use utf8;
 
-use GCPlugins::GCbooks::GCAmazonCA;
 use GCPlugins::GCgadgets::GCgadgetsCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCgadgets::GCPluginAmazonCA;
     
-    use base qw(GCPlugins::GCbooks::GCPluginAmazonCA);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
     use base qw(GCPlugins::GCgadgets::GCgadgetsPluginsBase);
 
-    # TODO : check that ean field is ok with command line
-    sub getEanField
+    sub baseWWWamazonUrl
     {
-        return 'ean'
+        return "www.amazon.ca";
     }
 
-    sub getSearchFieldsArray
+    sub getName
     {
-        my $self = shift;
-        return GCPlugins::GCgadgets::GCgadgetsPluginsBase::getSearchFieldsArray($self)
+        return "Amazon (CA)";
     }
 
-     sub getSearchUrl
+    sub getLang
+    {
+        return 'FR';
+    }
+
+    sub getSearchUrl
     {
         my ($self, $word) = @_;
 
-        $self->{suffix} = 'ca';
-        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
         $word = $self->setSponsored($word);
-        return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?field-keywords=' . "$word";
+        return 'https://'.$self->baseWWWamazonUrl.'/s/ref=nb_sb_noss_1?field-keywords=' . "$word";
     }
 }
 

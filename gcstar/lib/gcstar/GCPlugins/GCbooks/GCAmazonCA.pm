@@ -26,12 +26,14 @@ package GCPlugins::GCbooks::GCAmazonCA;
 use strict;
 use utf8;
 
-use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCbooks::GCbooksCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCbooks::GCPluginAmazonCA;
     
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
+    use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
 
     sub baseWWWamazonUrl
     {
@@ -46,6 +48,14 @@ use GCPlugins::GCbooks::GCAmazon;
     sub getLang
     {
         return 'EN';
+    }
+
+    sub getSearchUrl
+    {
+        my ($self, $word) = @_;
+
+        $word = $self->setSponsored($word);
+        return 'https://'.$self->baseWWWamazonUrl.'/s?i=stripbooks&k='.$word.'&ref=nb_sb_noss_1&language=en_CA&url=search-alias=stripbooks';
     }
 }
 
