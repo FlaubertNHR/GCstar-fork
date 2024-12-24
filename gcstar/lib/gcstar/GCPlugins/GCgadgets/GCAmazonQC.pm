@@ -24,35 +24,38 @@ package GCPlugins::GCgadgets::GCAmazonQC;
 ###################################################
 
 use strict;
+use utf8;
 
-use GCPlugins::GCbooks::GCAmazonQC;
 use GCPlugins::GCgadgets::GCgadgetsCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCgadgets::GCPluginAmazonQC;
-    
-    use base qw(GCPlugins::GCbooks::GCPluginAmazonQC);
+
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
     use base qw(GCPlugins::GCgadgets::GCgadgetsPluginsBase);
 
-    sub getEanField
+    sub baseWWWamazonUrl
     {
-        return 'ean';
+        return "www.amazon.ca";
     }
 
-    sub getSearchFieldsArray
+    sub getName
     {
-        my $self = shift;
-        return GCPlugins::GCgadgets::GCgadgetsPluginsBase::getSearchFieldsArray($self)
+        return "Amazon (QC)";
+    }
+
+    sub getLang
+    {
+        return 'FR';
     }
 
     sub getSearchUrl
     {
         my ($self, $word) = @_;
 
-        $self->{suffix} = 'ca';
-        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
         $word = $self->setSponsored($word);
-        return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?__mk_fr_CA=ÅMÅŽÕÑ&url=search-alias%3Delectronics&field-keywords=' . "$word";
+        return 'https://'.$self->baseWWWamazonUrl.'/s?k='.$word.'&i=electronics&__mk_fr_CA=%C3%85M%C3%85%C5%BD%C3%95%C3%91&ref=nb_sb_noss_1';
     }
 }
 

@@ -26,12 +26,14 @@ package GCPlugins::GCbooks::GCAmazonQC;
 use strict;
 use utf8;
 
-use GCPlugins::GCbooks::GCAmazonFR;
+use GCPlugins::GCbooks::GCbooksCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCbooks::GCPluginAmazonQC;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazonFR);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
+    use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
 
     sub baseWWWamazonUrl
     {

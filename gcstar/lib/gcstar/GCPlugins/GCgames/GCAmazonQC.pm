@@ -26,28 +26,28 @@ package GCPlugins::GCgames::GCAmazonQC;
 use strict;
 use utf8;
 
-use GCPlugins::GCbooks::GCAmazonQC;
 use GCPlugins::GCgames::GCgamesCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCgames::GCPluginAmazonQC;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazonQC);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
     use base qw(GCPlugins::GCgames::GCgamesPluginsBase);
 
-    sub getEanField
+    sub baseWWWamazonUrl
     {
-        return 'ean';
+        return "www.amazon.ca";
     }
 
-    sub getSearchFieldsArray
+    sub getName
     {
-        my $self = shift;
+        return "Amazon (QC)";
+    }
 
-        GCPlugins::GCgames::GCgamesPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'ca';
-
-        return ['name', 'ean'];
+    sub getLang
+    {
+        return 'FR';
     }
 
     sub getSearchUrl
@@ -55,9 +55,9 @@ use GCPlugins::GCgames::GCgamesCommon;
         my ($self, $word) = @_;
         
         # load home page first to set cookies
-        my $html = $self->loadPage('http://www.amazon.ca');        
+        #my $html = $self->loadPage('http://www.amazon.ca');        
         $word = $self->setSponsored($word);
-        return 'https://www.amazon.ca/s?k='.$word.'&i=videogames&__mk_fr_CA=%C3%85M%C3%85%C5%BD%C3%95%C3%91&crid=2CJV095JLIFQ1&sprefix='.$word.'%2Cvideogames%2C144&ref=nb_sb_noss_2';
+        return 'https://' . $self->baseWWWamazonUrl . '/s?k='.$word.'&i=videogames&__mk_fr_CA=%C3%85M%C3%85%C5%BD%C3%95%C3%91&crid=2CJV095JLIFQ1&sprefix='.$word.'%2Cvideogames%2C144&ref=nb_sb_noss_2';
    }
 }
 

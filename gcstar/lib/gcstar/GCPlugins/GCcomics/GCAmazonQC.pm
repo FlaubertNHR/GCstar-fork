@@ -24,34 +24,30 @@ package GCPlugins::GCcomics::GCAmazonQC;
 ###################################################
 
 use strict;
+use utf8;
 
-use GCPlugins::GCbooks::GCAmazonQC;
 use GCPlugins::GCcomics::GCcomicsCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCcomics::GCPluginAmazonQC;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazonQC);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
-
-    sub getEanField
-    {
-        return 'isbn';
-    }
-
-    sub getSearchFieldsArray
-    {
-        my $self = shift;
-
-        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'ca';
-
-        return ['series', 'title', 'writer', 'isbn'];
-    }
 
     sub baseWWWamazonUrl
     {
         return "www.amazon.ca";
+    }
+
+     sub getName
+    {
+        return "Amazon (QC)";
+    }
+
+    sub getLang
+    {
+        return 'FR';
     }
 
     sub getSearchUrl
@@ -59,7 +55,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         my ($self, $word) = @_;
 
         $word = $self->setSponsored($word);
-        return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?__mk_fr_CA=ÅMÅŽÕÑ&field-keywords=' . "$word";
+        return 'https://' . $self->baseWWWamazonUrl . '/s?k='.$word.'&i=stripbooks&language=fr_CA';
     }
 }
 
