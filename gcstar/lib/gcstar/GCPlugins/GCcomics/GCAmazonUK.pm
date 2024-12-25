@@ -25,28 +25,36 @@ package GCPlugins::GCcomics::GCAmazonUK;
 
 use strict;
 
-use GCPlugins::GCbooks::GCAmazonUK;
 use GCPlugins::GCcomics::GCcomicsCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCcomics::GCPluginAmazonUK;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazonUK);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
 
-    sub getEanField
+    sub baseWWWamazonUrl
     {
-        return 'isbn';
+        return "www.amazon.co.uk";
     }
 
-    sub getSearchFieldsArray
+    sub getName
     {
-        my $self = shift;
+        return "Amazon (UK)";
+    }
 
-        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'co.uk';
+    sub getLang
+    {
+        return 'EN';
+    }
 
-        return ['series', 'title', 'writer', 'isbn'];
+    sub getSearchUrl
+    {
+        my ($self, $word) = @_;
+
+        $word = $self->setSponsored($word);
+        return 'https://'.$self->baseWWWamazonUrl.'/s?i=stripbooks&k='.$word.'&ref=nb_sb_noss_1&language=en_UK&url=search-alias=stripbooks';
     }
 }
 

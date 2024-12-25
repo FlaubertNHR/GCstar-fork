@@ -26,14 +26,14 @@ package GCPlugins::GCgames::GCAmazonUK;
 use strict;
 use utf8;
 
-use GCPlugins::GCbooks::GCAmazon;
 use GCPlugins::GCgames::GCgamesCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCgames::GCPluginAmazonUK;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
-    use base 'GCPlugins::GCgames::GCgamesPluginsBase';
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
+    use base qw(GCPlugins::GCgames::GCgamesPluginsBase);
 
     sub baseWWWamazonUrl
     {
@@ -44,32 +44,16 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         return 'Amazon (UK)';
     }
-    
+
     sub getLang
     {
         return 'EN';
-    }
-
-    sub getEanField
-    {
-        return 'ean';
-    }
-
-   sub getSearchFieldsArray
-    {
-        my $self = shift;
-
-        GCPlugins::GCgames::GCgamesPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'co.uk';
-
-        return ['name', 'ean'];
     }
 
     sub getSearchUrl
     {
         my ($self, $word) = @_;
 
-        my $html = $self->loadPage('http://www.amazon.co.uk');
         $word = $self->setSponsored($word);
         return 'http://'.$self->baseWWWamazonUrl.'/s/ref=nb_sb_noss_1?url=search-alias=videogames&field-keywords=' .$word;
     }
