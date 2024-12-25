@@ -46,7 +46,7 @@ use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
     sub getLang
     {
-        return 'FR';
+        return 'EN';
     }
 
     sub getSearchUrl

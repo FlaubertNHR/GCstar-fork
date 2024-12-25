@@ -24,33 +24,36 @@ package GCPlugins::GCgadgets::GCAmazonUS;
 ###################################################
 
 use strict;
+use utf8;
 
-use GCPlugins::GCbooks::GCAmazon;
 use GCPlugins::GCgadgets::GCgadgetsCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCgadgets::GCPluginAmazonUS;
     
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
     use base qw(GCPlugins::GCgadgets::GCgadgetsPluginsBase);
     
-    sub getEanField
+    sub baseWWWamazonUrl
     {
-        return 'ean';
+        return "www.amazon.com";
     }
 
-    sub getSearchFieldsArray
+    sub getName
     {
-        my $self = shift;
-        return GCPlugins::GCgadgets::GCgadgetsPluginsBase::getSearchFieldsArray($self)
+        return "Amazon (US)";
+    }
+
+    sub getLang
+    {
+        return 'EN';
     }
 
     sub getSearchUrl
     {
         my ($self, $word) = @_;
 
-        $self->{suffix} = 'com';
-        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
         $word = $self->setSponsored($word);
         return 'http://' . $self->baseWWWamazonUrl . '/s?ref=nb_sb_noss_1&field-keywords=' . "$word";
     }

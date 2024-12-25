@@ -26,14 +26,19 @@ package GCPlugins::GCgames::GCAmazonUS;
 use strict;
 use utf8;
 
-use GCPlugins::GCbooks::GCAmazon;
 use GCPlugins::GCgames::GCgamesCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCgames::GCPluginAmazonUS;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
-    use base 'GCPlugins::GCgames::GCgamesPluginsBase';
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
+    use base qw(GCPlugins::GCgames::GCgamesPluginsBase);
+
+    sub baseWWWamazonUrl
+    {
+        return "www.amazon.com";
+    }
 
     sub getName
     {
@@ -45,28 +50,12 @@ use GCPlugins::GCgames::GCgamesCommon;
         return 'EN';
     }
 
-    sub isPreferred
-    {
-        return 1;
-    }
-
-    sub getSearchFieldsArray
-    {
-        my $self = shift;
-
-        GCPlugins::GCgames::GCgamesPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'com';
-
-        return ['name', 'ean'];
-    }
-
     sub getSearchUrl
     {
         my ($self, $word) = @_;
 
-        my $html = $self->loadPage('http://www.amazon.com');
         $word = $self->setSponsored($word);
-        return 'http://www.amazon.com/s?k='.$word.'&i=videogames-intl-ship&sprefix='.$word.'%2Cvideogames-intl-ship%2C327&ref=nb_sb_noss_2';
+        return 'https://' . $self->baseWWWamazonUrl .'/s?k='.$word.'&i=videogames-intl-ship&sprefix='.$word.'%2Cvideogames-intl-ship%2C327&ref=nb_sb_noss_2';
     }
 }
 
