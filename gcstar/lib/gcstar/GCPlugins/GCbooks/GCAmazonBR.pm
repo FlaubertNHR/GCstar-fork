@@ -26,12 +26,14 @@ package GCPlugins::GCbooks::GCAmazonBR;
 use strict;
 use utf8;
 
-use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCbooks::GCbooksCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCbooks::GCPluginAmazonBR;
     
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
+    use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
 
     sub baseWWWamazonUrl
     {
@@ -46,34 +48,6 @@ use GCPlugins::GCbooks::GCAmazon;
     sub getLang
     {
         return 'PT';
-    }
-
-    sub initTranslations
-    {
-        my $self = shift;
-        
-        $self->{translations} = {
-            publisher     => "(Editora|Edição)",
-            publication   => "(Data de publicação|Data de lançamento)",
-            language      => "Idioma",
-            isbn          => "ISBN-13",
-            dimensions    => "Dimensões do produto",
-            series        => "Coleção",
-            pages         => "páginas",
-            by            => "por",
-            product       => "(Informações do produto|Descrição do produto)",
-            brand         => "Marca",
-            details       => "(Descrição técnica|Detalhes do produto)",
-            additional    => "Informações complementares",
-            sponsored     => "Patrocinados",
-            description   => "Descrição",
-            author        => "Autor",
-            translator    => "Tradutor",
-            artist        => "Ilustrador",
-            platform      => "Plataforma",
-            skip          => "Leia mais",
-            end           => "Sua opinião",
-        };
     }
 }
 

@@ -24,14 +24,15 @@ package GCPlugins::GCcomics::GCAmazonBR;
 ###################################################
 
 use strict;
+use utf8;
 
-use GCPlugins::GCbooks::GCAmazonBR;
 use GCPlugins::GCcomics::GCcomicsCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCcomics::GCPluginAmazonBR;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
 
     sub getEanField
@@ -39,14 +40,19 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         return 'isbn';
     }
 
-    sub getSearchFieldsArray
+    sub baseWWWamazonUrl
     {
-        my $self = shift;
-
-        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'br';
-
-        return ['series','title', 'writer', 'isbn'];
+        return "www.amazon.com.br";    
+    }
+    
+    sub getName
+    {
+        return "Amazon (BR)";
+    }
+    
+    sub getLang
+    {
+        return 'PT';
     }
  }
 

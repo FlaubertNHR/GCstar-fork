@@ -24,37 +24,30 @@ package GCPlugins::GCgadgets::GCAmazonBR;
 ###################################################
 
 use strict;
+use utf8;
 
-use GCPlugins::GCbooks::GCAmazonBR;
 use GCPlugins::GCgadgets::GCgadgetsCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCgadgets::GCPluginAmazonBR;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazonBR);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
     use base qw(GCPlugins::GCgadgets::GCgadgetsPluginsBase);
 
-    sub getEanField
+    sub baseWWWamazonUrl
     {
-        return 'ean';
+        return "www.amazon.com.br";    
     }
-
-    sub getSearchFieldsArray
+    
+    sub getName
     {
-        my $self = shift;
-        return GCPlugins::GCgadgets::GCgadgetsPluginsBase::getSearchFieldsArray($self)
+        return "Amazon (BR)";
     }
-
-    sub getSearchUrl
+    
+    sub getLang
     {
-        my ($self, $word) = @_;
-
-        $self->{suffix} = 'br';
-        GCPlugins::GCgadgets::GCgadgetsPluginsBase::initFieldNames($self);
-        # load home page first to set cookies
-        my $html = $self->loadPage('https://' . $self->baseWWWamazonUrl."/");
-        $word = $self->setSponsored($word);
-        return 'https://' . $self->baseWWWamazonUrl . "/s?k=$word&__mk_pt_PT=ÅMÅŽÕÑ&sprefix=$word&ref=nb_sb_noss_1";
+        return 'PT';
     }
 }
 
