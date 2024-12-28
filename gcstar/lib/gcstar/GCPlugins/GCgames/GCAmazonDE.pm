@@ -26,39 +26,28 @@ package GCPlugins::GCgames::GCAmazonDE;
 use strict;
 use utf8;
 
-use GCPlugins::GCbooks::GCAmazonDE;
 use GCPlugins::GCgames::GCgamesCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCgames::GCPluginAmazonDE;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazonDE);
-    use base 'GCPlugins::GCgames::GCgamesPluginsBase';
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
+    use base qw(GCPlugins::GCgames::GCgamesPluginsBase);
 
-    sub getEanField
+    sub baseWWWamazonUrl
     {
-        return 'ean';
+        return "www.amazon.de";
     }
 
-    sub getSearchFieldsArray
+    sub getName
     {
-        my $self = shift;
-
-        GCPlugins::GCgames::GCgamesPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'de';
-
-        return ['name', 'ean'];
+        return "Amazon (DE)";
     }
 
-    sub getSearchUrl
+    sub getLang
     {
-        my ($self, $word) = @_;
-
-        # load home page first to set cookies
-        my $html = $self->loadPage('http://www.amazon.de');
-
-        $word = $self->setSponsored($word);
-        return 'http://www.amazon.de/s?i=aps&k='.$word.'&ref=nb_sb_noss_1&sprefix='.$word.',aps,606&url=search-alias=aps';
+        return 'DE';
     }
 }
 

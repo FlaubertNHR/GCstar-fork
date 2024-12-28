@@ -26,54 +26,28 @@ package GCPlugins::GCbooks::GCAmazonDE;
 use strict;
 use utf8;
 
-use GCPlugins::GCbooks::GCAmazon;
+use GCPlugins::GCbooks::GCbooksCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCbooks::GCPluginAmazonDE;
     
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
+    use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
 
     sub baseWWWamazonUrl
     {
-		return "www.amazon.de";    
+		return "www.amazon.de";
     }
 
     sub getName
     {
         return "Amazon (DE)";
     }
-    
+
     sub getLang
     {
         return 'DE';
-    }
-
-    sub initTranslations
-    {
-        my $self = shift;
-        
-        $self->{translations} = {
-            publisher     => "Verlag",
-            publication   => "(Erscheinungsdatum|Erscheinungstermin)",
-            language      => "Sprache",
-            isbn          => "ISBN",
-            dimensions    => "e und/oder Gewicht",
-            series        => "Series",
-            pages         => "Seiten",
-            by            => "von",
-            product       => "(Produktinformation|Produktbeschreibungen)",
-            brand         => "Marke",
-            details       => "Technische Details",
-            additional    => "Zusätzliche Produktinformationen",
-            sponsored     => "Gesponsert",
-            description   => "Produktbeschreibungen",
-            author        => "Autor",
-            translator    => "bersetzer",  # Übersetzer
-            artist        => "Illustrator",
-            platform      => "(Platform|Plattform)",
-            skip          => "Read more",
-            end           => "(Feedback|Kundenfragen|Kundenrezensionen)"
-        };
     }
 }
 

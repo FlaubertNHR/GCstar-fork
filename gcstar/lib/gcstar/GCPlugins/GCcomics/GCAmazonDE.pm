@@ -24,29 +24,30 @@ package GCPlugins::GCcomics::GCAmazonDE;
 ###################################################
 
 use strict;
+use utf8;
 
-use GCPlugins::GCbooks::GCAmazonDE;
 use GCPlugins::GCcomics::GCcomicsCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCcomics::GCPluginAmazonDE;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazonDE);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
 
-    sub getEanField
+    sub baseWWWamazonUrl
     {
-        return 'isbn';
+        return "www.amazon.de";
     }
 
-    sub getSearchFieldsArray
+    sub getName
     {
-        my $self = shift;
+        return "Amazon (DE)";
+    }
 
-        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'de';
-
-        return ['series', 'title', 'writer', 'isbn'];
+    sub getLang
+    {
+        return 'DE';
     }
 }
 

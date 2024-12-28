@@ -923,6 +923,31 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 end           => "Sua opinião",
             };
         }
+        elsif ($lang eq 'DE')
+        {
+            $self->{translations} = {
+                publisher     => "Verlag",
+                publication   => "(Erscheinungsdatum|Erscheinungstermin)",
+                language      => "Sprache",
+                isbn          => "ISBN",
+                dimensions    => "e und/oder Gewicht",
+                series        => "Series",
+                pages         => "Seiten",
+                by            => "von",
+                product       => "(Produktinformation|Produktbeschreibungen)",
+                brand         => "Marke",
+                details       => "Technische Details",
+                additional    => "Zusätzliche Produktinformationen",
+                sponsored     => "Gesponsert",
+                description   => "Produktbeschreibungen",
+                author        => "Autor",
+                translator    => "bersetzer",  # Übersetzer
+                artist        => "Illustrator",
+                platform      => "(Platform|Plattform)",
+                skip          => "Read more",
+                end           => "(Feedback|Kundenfragen|Kundenrezensionen)"
+            };
+        }
     }
 }
 
