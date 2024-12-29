@@ -26,35 +26,28 @@ package GCPlugins::GCgames::GCAmazonPL;
 use strict;
 use utf8;
 
-use GCPlugins::GCbooks::GCAmazonPL;
 use GCPlugins::GCgames::GCgamesCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCgames::GCPluginAmazonPL;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazonPL);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
     use base qw(GCPlugins::GCgames::GCgamesPluginsBase);
 
-    sub getEanField
+    sub baseWWWamazonUrl
     {
-        return 'ean';
+        return "www.amazon.pl";
     }
 
-    sub getSearchFieldsArray
+    sub getName
     {
-        my $self = shift;
-
-        GCPlugins::GCgames::GCgamesPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'pl';
-
-        return ['name', 'ean'];
+        return "Amazon (PL)";
     }
 
-    sub getSearchUrl
+    sub getLang
     {
-        my ($self, $word) = @_;
-        $word = $self->setSponsored($word);
-        return 'https://www.amazon.' . $self->{suffix} .'/s/ref=nb_sb_noss_1?url=search-alias=videogames&field-keywords=' .$word;
+        return 'PL';
     }
 }
 

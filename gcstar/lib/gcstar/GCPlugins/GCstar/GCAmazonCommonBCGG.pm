@@ -848,32 +848,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
         my $lang = $self->getLang;
 
-        if ($lang eq 'EN')
-        {
-            $self->{translations} = {
-                publisher     => "(Publisher|Manufacturer)",
-                publication   => "(Release [dD]ate|Date First Available)",
-                language      => "Language",
-                isbn          => "ISBN",
-                dimensions    => "Product Dimensions",
-                series        => "Series",
-                pages         => "pages",
-                by            => "by",
-                product       => "(Product information|Product details|Product [Dd]escription|About the product)",
-                brand         => "Brand",
-                details       => "Technical Details",
-                additional    => "Additional Information",
-                sponsored     => "Sponsored",
-                description   => "Description",
-                author        => "Author",
-                translator    => "Translator",
-                artist        => "Illustrator",
-                platform      => "Platform",
-                skip          => "(Read more|Learn more)",
-                end           => "(Frequently bought|Sponsored products|Customers who|Customer question|Customer reviews|What other items|Feedback|Related searches)",
-            };
-        }
-        elsif ($lang eq 'FR')
+        if ($lang eq 'FR')
         {
             $self->{translations} = {
                 publisher     => "(Editeur|Fabricant|Marque)",
@@ -946,6 +921,56 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 platform      => "(Platform|Plattform)",
                 skip          => "Read more",
                 end           => "(Feedback|Kundenfragen|Kundenrezensionen)"
+            };
+        }
+        elsif ($lang eq 'PL')
+        {
+            $self->{translations} = {
+                publisher     => "(Wydawca)",
+                publication   => "(Data publikacji)",
+                language      => "Język",
+                isbn          => "ISBN-13",
+                dimensions    => "Wymiary",
+                series        => "Coleção",
+                pages         => "Długość wersji drukowanej",
+                by            => "por",
+                product       => "(Informacje o tym produkcie|Informacje o produkcie)",
+                brand         => "Marka",
+                details       => "(Szczegóły produktu|Szczegóły techniczne)",
+                additional    => "Informações complementares",
+                sponsored     => "Sponsorowane",
+                description   => "Opis",
+                author        => "Autor",
+                translator    => "Tłumacz",
+                artist        => "Ilustrator",
+                platform      => "Platforma",
+                skip          => "Leia mais",
+                end           => "Opinie o produkcie",
+            };
+        }
+        else
+        {
+            $self->{translations} = {
+                publisher     => "(Publisher|Manufacturer)",
+                publication   => "(Release [dD]ate|Date First Available)",
+                language      => "Language",
+                isbn          => "ISBN",
+                dimensions    => "Product Dimensions",
+                series        => "Series",
+                pages         => "pages",
+                by            => "by",
+                product       => "(Product information|Product details|Product [Dd]escription|About the product)",
+                brand         => "Brand",
+                details       => "Technical Details",
+                additional    => "Additional Information",
+                sponsored     => "Sponsored",
+                description   => "Description",
+                author        => "Author",
+                translator    => "Translator",
+                artist        => "Illustrator",
+                platform      => "Platform",
+                skip          => "(Read more|Learn more)",
+                end           => "(Frequently bought|Sponsored products|Customers who|Customer question|Customer reviews|What other items|Feedback|Related searches)",
             };
         }
     }

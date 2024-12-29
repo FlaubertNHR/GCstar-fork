@@ -25,29 +25,30 @@ package GCPlugins::GCcomics::GCAmazonPL;
 
 use strict;
 
-use GCPlugins::GCbooks::GCAmazonPL;
 use GCPlugins::GCcomics::GCcomicsCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCcomics::GCPluginAmazonPL;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazonPL);
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
 
-    sub getEanField
+
+    sub baseWWWamazonUrl
     {
-        return 'isbn';
+        return "www.amazon.pl";
     }
 
-    sub getSearchFieldsArray
+    sub getName
     {
-        my $self = shift;
-
-        GCPlugins::GCcomics::GCcomicsPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'pl';
-
-        return ['series','title', 'writer', 'isbn'];
+        return "Amazon (PL)";
     }
- }
+
+    sub getLang
+    {
+        return 'PL';
+    }
+}
 
 1;
