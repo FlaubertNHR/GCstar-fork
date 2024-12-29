@@ -948,6 +948,32 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 end           => "Opinie o produkcie",
             };
         }
+        elsif ($lang eq 'JA')
+        {
+            $self->{translations} = {
+	            publisher     => "(Publisher|Manufacturer)",
+	            publication   => "(Release Date|Date First Available|発売日)",
+	            language      => "Language",
+	            isbn          => "ISBN",
+	            dimensions    => "Product Dimensions",
+	            series        => "Series",
+	            pages         => "pages",
+	            by            => "by",
+	            product       => "(登録情報|商品の説明|Product [Dd]escription|Product information|Product details)",
+	            brand         => "Brand",
+	            details       => "Technical Details",
+	            additional    => "Additional Information",
+	            end           => "Feedback",
+	            sponsored     => "Sponsored",
+	            description   => "Description",
+	            author        => "Author",
+	            translator    => "Translator",
+	            artist        => "Illustrator",
+	            platform      => "プラットフォーム",
+	            skip          => "Read more",
+	            end           => "(Frequently bought|Sponsored products|Customers who|Customer question|Customer reviews|What other items)",
+	        };
+        }
         else
         {
             $self->{translations} = {

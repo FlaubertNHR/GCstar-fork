@@ -26,43 +26,14 @@ package GCPlugins::GCgames::GCAmazonJP;
 use strict;
 use utf8;
 
-use GCPlugins::GCbooks::GCAmazon;
 use GCPlugins::GCgames::GCgamesCommon;
+use GCPlugins::GCstar::GCAmazonCommonBCGG;
 
 {
     package GCPlugins::GCgames::GCPluginAmazonJP;
 
-    use base qw(GCPlugins::GCbooks::GCPluginAmazon);
-    use base 'GCPlugins::GCgames::GCgamesPluginsBase';
-
-    sub initTranslations
-    {
-        my $self = shift;
-
-        $self->{translations} = {
-            publisher     => "(Publisher|Manufacturer)",
-            publication   => "(Release Date|Date First Available|発売日)",
-            language      => "Language",
-            isbn          => "ISBN",
-            dimensions    => "Product Dimensions",
-            series        => "Series",
-            pages         => "pages",
-            by            => "by",
-            product       => "(登録情報|商品の説明|Product [Dd]escription|Product information|Product details)",
-            brand         => "Brand",
-            details       => "Technical Details",
-            additional    => "Additional Information",
-            end           => "Feedback",
-            sponsored     => "Sponsored",
-            description   => "Description",
-            author        => "Author",
-            translator    => "Translator",
-            artist        => "Illustrator",
-            platform      => "プラットフォーム",
-            skip          => "Read more",
-            end           => "(Frequently bought|Sponsored products|Customers who|Customer question|Customer reviews|What other items)",
-        };
-    }
+    use base qw(GCPlugins::GCstar::GCPluginAmazonCommonBCGG);
+    use base qw(GCPlugins::GCgames::GCgamesPluginsBase);
 
     sub baseWWWamazonUrl
     {
@@ -85,27 +56,9 @@ use GCPlugins::GCgames::GCgamesCommon;
         return 'JA';
     }
 
-    sub getEanField
-    {
-        return 'ean';
-    }
-
-    sub getSearchFieldsArray
-    {
-        my $self = shift;
-
-        GCPlugins::GCgames::GCgamesPluginsBase::initFieldNames($self);
-        $self->{suffix} = 'co.jp';
-        $self->initTranslations;
-
-        return ['name', 'ean'];
-    }
-
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-
-        my $html = $self->loadPage('http://www.amazon.co.jp');
 
         $word = $self->setSponsored($word);
         return 'http://'.$self->baseWWWamazonUrl.'/s?i=aps&k='.$word.'&ref=nb_sb_noss_1&sprefix='.$word.',aps,606&url=search-alias=aps';
