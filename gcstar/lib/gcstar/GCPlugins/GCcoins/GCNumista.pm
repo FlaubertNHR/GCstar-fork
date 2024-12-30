@@ -51,16 +51,16 @@ use GCPlugins::GCcoins::GCcoinsCommon;
 
         if ($self->{searchField} eq 'country')
         {
-            # recherche sur le pays 
+            # recherche sur le pays
             $url = $rootUrl."?r=$word&st=all&cat=y&im1=&im2=&ru=&ie=&ca=3&no=&v=&a=&dg=&i=&b=&m=&f=&t=&t2=&w=&mt=&u=&g=&se=&c=&wi=&sw=";
         }
         elsif ($self->{searchField} eq 'number1')
         {
-            # recherche par KM (&no=numero)
-            # todo : ne marche plus au 17/12/2024
-            # KM# 757 ne fonctionne pas, il faut envoyer la valeur seule 757
-            $word =~ s/ //;
-            $url = $rootUrl."?r=&no=$word&st=all&cat=y&im1=&im2=&ru=&ie=&ca=3&no=&v=&a=&dg=&i=&b=&m=&f=&t=&t2=&w=&mt=&u=&g=&se=&c=&wi=&sw=";
+            # recherche par reference Numista (1ère réfence)
+            # pour une recherche KM, il faut utiliser le champ Nom
+            $word =~ s/  *//g;
+            $word =~ s/[^0-9]*([0-9]*).*/\1/;
+            $url = "https://".(lc $self->getLang()).".numista.com/search_redirect.php?numista_search=".$word."&cat=number";
         }
         else
         {
@@ -75,6 +75,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             # on remplace les espaces internes par des plus
             $word =~ s/ /\+/gi;
             $word =~ s/\+\+*/\+/g;
+            $word =~ s/\+$//;
+            $word =~ s/[kK][mM]\+*%23\+*/KM/;
             $url = $rootUrl."?r=$word&st=all&cat=y&im1=&im2=&ru=&ie=&ca=3&no=&v=&a=&dg=&i=&b=&m=&f=&t=&t2=&w=&mt=&u=&g=&se=&c=&wi=&sw=";
         }
 
@@ -85,8 +87,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
     sub getItemUrl
     {
         my ($self, $url) = @_;
-        my $absUrl;
-        $absUrl = "https://".(lc $self->getLang()).".numista.com" . $url;
+        my $absUrl = $url;
+        $absUrl = "https://".(lc $self->getLang()).".numista.com" . $url if ($url !~ /^http/);
         return $absUrl;
     }
 
@@ -153,7 +155,13 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{inside}->{$tagname}++;
         if ($self->{parsingList})
         {
-            if (($tagname eq "div") && $attr->{class} && ($attr->{class} eq "resultat_recherche") && ($attr->{class} ne "resultat_recherche_ad"))
+            if ($tagname eq "meta" && $attr->{property} && $attr->{property} =~ m/og:url/)
+            {
+                # un seul résultat à la recherche, directement sur la page de la pièce ou du jeton
+                $self->{itemIdx}++;
+                $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{content};
+            }
+            elsif (($tagname eq "div") && $attr->{class} && ($attr->{class} eq "resultat_recherche") && ($attr->{class} ne "resultat_recherche_ad"))
             {
                 $self->{isCoin} = 1;
                 $self->{itemIdx}++;
@@ -605,7 +613,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $origtext =~ s/\t/ /g;
                 $origtext =~ s/\n/ /s;
                 $origtext =~ s/  */ /g;
-                
+
                 if ($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3}) /)
                 {
                     # on se trouve sur un format de nombre avec des espaces
