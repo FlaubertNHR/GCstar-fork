@@ -809,11 +809,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 # la suite de la balise <td> ? (entre a et div) :
                 $self->{curInfo}->{comments} .= $origtext;
-                if ($origtext =~ /(\#)/)
-                {
-                    $self->{curInfo}->{"number$self->{processedNumber}"} .= $1;
-                }
-                elsif ($origtext =~ /(\d+\D?\.?\d*\D?\d*)|([A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(\d+\D?\.?\d*\D?\d*)\,|([A-Z]{0,2}\d+\D?\.?\d*\D?\d*)\,/)
+                if ($origtext =~ /(\#* *\d+\D?\.?\d*\D?\d*)|([A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(\d+\D?\.?\d*\D?\d*)\,|([A-Z]{0,2}\d+\D?\.?\d*\D?\d*)\,/)
                 {
                     $self->{curInfo}->{"number$self->{processedNumber}"} .= $1;
                     # on vire la virgule
