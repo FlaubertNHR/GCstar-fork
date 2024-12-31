@@ -803,9 +803,10 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{processedNumber} = "3" if ! defined $self->{curInfo}->{number3};
                 $self->{processedNumber} = "2" if ! defined $self->{curInfo}->{number2};
                 $self->{processedNumber} = "1" if ! defined $self->{curInfo}->{number1};
-                $self->{curInfo}->{"number$self->{processedNumber}"} .= $origtext;
                 $self->{curInfo}->{"catalogue$self->{processedNumber}"} = $origtext;
                 $self->{curInfo}->{"catalogue$self->{processedNumber}"} = "World Coins"
+                    if ($origtext =~ /^(KM|Y|C|X)$/);
+                $self->{curInfo}->{"number$self->{processedNumber}"} = $origtext
                     if ($origtext =~ /^(KM|Y|C|X)$/);
                 $self->{isRef} = 4 ;
             }
@@ -813,7 +814,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 # la suite de la balise <td> ? (entre a et div) :
                 $self->{curInfo}->{comments} .= $origtext;
-                if ($origtext =~ /(\#* *\d+\D?\.?\d*\D?\d*)|([A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(\d+\D?\.?\d*\D?\d*)\,|([A-Z]{0,2}\d+\D?\.?\d*\D?\d*)\,/)
+                if ($origtext =~ /#?\s*([A-Za-z]*\s*\d+)|#?\s*(\d+\D?\.?\d*\D?\d*)|(\d+\D?\.?\d*\D?\d*)|([A-Za-z]{0,2}\s*\d+\D?\.?\d*\D?\d*)/)
                 {
                     $self->{curInfo}->{"number$self->{processedNumber}"} .= $1;
                     # on vire la virgule
