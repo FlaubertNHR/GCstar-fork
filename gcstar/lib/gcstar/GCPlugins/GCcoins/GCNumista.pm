@@ -3,8 +3,8 @@ package GCPlugins::GCcoins::GCNumista;
 ###################################################
 #
 #  Copyright 2005-2010 Tian
-#  Copyright 2014-2021 MesBedes
-#  Copyright 2021-20
+#  Copyright 2014-2024 MesBedes
+#  Copyright 2018-2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -155,11 +155,14 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{inside}->{$tagname}++;
         if ($self->{parsingList})
         {
-            if ($tagname eq "meta" && $attr->{property} && $attr->{property} =~ m/og:url/)
+            if ($tagname eq "link" && $attr->{rel} eq "alternate" && $attr->{href} =~ m/http.*\/catalogue\//)
             {
                 # un seul résultat à la recherche, directement sur la page de la pièce ou du jeton
+                # tests : N#1415, N#53383
+                (my $url = $attr->{href}) =~ s/.*\/catalogue\//\/catalogue\//;
+                return if ($self->{itemIdx} ne -1 && $self->{itemsList}[ $self->{itemIdx} ]->{url} eq $url);
                 $self->{itemIdx}++;
-                $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{content};
+                $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
             }
             elsif (($tagname eq "div") && $attr->{class} && ($attr->{class} eq "resultat_recherche") && ($attr->{class} ne "resultat_recherche_ad"))
             {

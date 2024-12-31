@@ -30,7 +30,7 @@
 
     * Plugins evolutions
         - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API), 
-          TricTrac (JSON API), AdLibris (SV, FI), AniDB, BeyazPerde, Kinopoisk
+          TricTrac (JSON API), AdLibris (SV, FI), AniDB, BeyazPerde, Kinopoisk, Numista/Exonumia (EN, FR)
         - JeuxVideo.com now requires the use of a cookies.txt file
         - Multi-discs support on MusicBrainz
         - Keyword search on format for MusicBrainz (format:12"Vinyl Eliminator for example)
@@ -52,9 +52,8 @@
 
     * New features for developers
         - In models, a "miniature" attribute can be set to true for image tags. It allows, for each item to
-          choose which picture field to use
-          for the image list ("Miniature" choice in the Right-Click popup menu on an image). An hidden short text tag "miniature" has to be added to allow to save the user's 
-          choice. See the Coins model as an example.
+          choose which picture field to use for the image list ("Miniature" choice in the Right-Click popup menu on an image). 
+          An hidden short text tag "miniature" has to be added to allow to save the user's choice. See the Coins model as an example.
 
     * Packaging
         - Option for the "install" script to support FHS (--fhs) : some packaging patches can be avoided
@@ -70,7 +69,8 @@
         - Updater support for FHS systems
 
     * Contributors
-        - Giacomo Montagner
+        - Giacomo Montagner (VGCollect)
+        - Michel_P/MesBedes (Numista/Exonumia)
 
 --------------------------------------------------------------------------------
 1.8.0
