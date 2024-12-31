@@ -980,7 +980,7 @@ sub downloadFile
             close DEBUG_FILE;
             utf8::decode($result) if ! $dest;
         }
-        if ($dest)
+        if ($dest && ($result || $response))
         {
             open FILE, ">:raw", localName("$dest");
             print FILE $result || $response->content;
