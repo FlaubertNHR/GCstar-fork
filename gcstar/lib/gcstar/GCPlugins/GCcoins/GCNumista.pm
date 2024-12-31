@@ -797,6 +797,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # avant le 04/10/2019 le contenu de la balise <abbr> (KM) + la valeur (#757)
                 # modification après le 04/10/2019 : KM dans la balise <abbr> et la valeur (#757) en dehors
                 # modification après 31/07/2021 : plus de balise <abbr>, maintenant c'est dans un lien <a>
+                return if $origtext eq ',';
                 $self->{curInfo}->{comments} .= "\n  ".$origtext;
                 $self->{processedNumber} = "X";
                 $self->{processedNumber} = "3" if ! defined $self->{curInfo}->{number3};
