@@ -77,7 +77,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             $word =~ s/\+\+*/\+/g;
             $word =~ s/\+$//;
             $word =~ s/[kK][mM]\+*%23\+*/KM/;
-            $url = $rootUrl."?r=$word&st=all&cat=y&im1=&im2=&ru=&ie=&ca=3&no=&v=&a=&dg=&i=&b=&m=&f=&t=&t2=&w=&mt=&u=&g=&se=&c=&wi=&sw=";
+            $url = $rootUrl."?r=$word&st=147-150-149&cat=y&im1=&im2=&ru=&ie=&ca=3&no=&v=&a=&dg=&i=&b=&m=&f=&t=&t2=&w=&mt=&u=&g=&se=&c=&wi=&sw=";
         }
 
         return $url;
@@ -155,7 +155,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{inside}->{$tagname}++;
         if ($self->{parsingList})
         {
-            if ($tagname eq "link" && $attr->{rel} eq "alternate" && $attr->{href} =~ m/http.*\/catalogue\//)
+            if ($tagname eq "link" && $attr->{rel} eq "alternate" && $attr->{href} =~ m/http.*\/catalogue\/(pieces|exonumia)/)
             {
                 # un seul résultat à la recherche, directement sur la page de la pièce ou du jeton
                 # tests : N#1415, N#53383
@@ -189,8 +189,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif (($tagname eq "a") && ($attr->{href} =~ /(pieces|exonumia)(\d+)\.html/) && ($self->{isCoin} eq 5))
             {
-                my $url = $attr->{href};
-                $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
+                $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{href};
                 # nom/série
                 $self->{isCoin} = 6;
                 $self->{isInfo} = 1;
@@ -1033,12 +1032,12 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             EndRevers  => "Gestion", # zone Gestion de ma collection
             EndAvers   => "Gestion", # zone Gestion de ma collection
 
-            coin       => "Pi..?ce courante",
-            token      => "Jeton",
-            medal      => "M..?daille",
-            an_coin    => "Pi..?ce circulante comm..?morative",
-            nc_coin    => "Pi..?ce non circulante",
-            pattern    => "Essai",
+            coin       => "Pi..?ces? courantes?",
+            token      => "Jetons?",
+            medal      => "M..?dailles?",
+            an_coin    => "Pi..?ces? circulantes? comm..?moratives?",
+            nc_coin    => "Pi..?ces? non circulantes?",
+            pattern    => "Essais?",
             fantasy    => "Objets de fantaisie",
 
             translation => "Traduction",
