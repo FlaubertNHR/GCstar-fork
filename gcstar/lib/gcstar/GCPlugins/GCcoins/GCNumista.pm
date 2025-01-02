@@ -582,7 +582,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $origtext =~ s/,/\./g;
                 foreach my $item( ( 'coin','token','medal','an_coin','nc_coin','pattern','fantasy' ) )
                 {
-                    $self->{curInfo}->{type} = $item if ($origtext =~ m/$self->{translations}->{$item}/);
+                    $self->{curInfo}->{type} = $item if ($origtext =~ m/$self->{translations}->{$item}/i);
                 }
             }
             elsif ($self->{isYear} eq 1)
@@ -1035,7 +1035,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             EndAvers   => "Gestion", # zone Gestion de ma collection
 
             coin       => "Pi..?ces? courantes?",
-            token      => "Jetons?",
+            token      => "(Jetons?|Objets utilitaires|M..?taux pr..?cieux)",
             medal      => "M..?dailles?",
             an_coin    => "Pi..?ces? circulantes? comm..?moratives?",
             nc_coin    => "(Pi..?ces? non circulantes?|Pi..?ces? pour collectionneurs)",

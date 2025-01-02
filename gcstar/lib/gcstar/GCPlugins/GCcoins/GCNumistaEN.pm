@@ -78,7 +78,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             EndAvers   => "Manage", # zone Gestion de ma collection
 
             coin       => "Standard circulation coin",
-            token      => "Token",
+            token      => "(Token|Utility item|Bullion)",
             medal      => "Medal",
             an_coin    => "Circulating commemorative",
             nc_coin    => "(Non-circulating coin|Collector coin)",
