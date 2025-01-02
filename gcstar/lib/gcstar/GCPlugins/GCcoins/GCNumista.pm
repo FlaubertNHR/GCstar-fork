@@ -77,8 +77,9 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             $word =~ s/\+\+*/\+/g;
             $word =~ s/\+$//;
             $word =~ s/[kK][mM]\+*%23\+*/KM/;
-            $url = $rootUrl."?r=$word&st=147-150-149&cat=y&im1=&im2=&ru=&ie=&ca=3&no=&v=&a=&dg=&i=&b=&m=&f=&t=&t2=&w=&mt=&u=&g=&se=&c=&wi=&sw=";
-        }
+            my $searchPattern = ($self->getSearchType() eq "exonumia") ? "150-149" : "147";
+            $url = $rootUrl."?r=$word&st=".$searchPattern."&cat=y&im1=&im2=&ru=&ie=&ca=3&no=&v=&a=&dg=&i=&b=&m=&f=&t=&t2=&w=&mt=&u=&g=&se=&c=&wi=&sw=";
+         }
 
         return $url;
     }
