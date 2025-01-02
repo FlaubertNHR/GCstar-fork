@@ -84,8 +84,8 @@
         Banknote => 'Billete',
         Pattern => "Monedas de ensayo",
         Fantasy => "Monedas de fantasía",
-        "Anniversary coin" => 'Anniversary coin',
-        "Non circulating coin" => 'Non circulating coin',
+        "Anniversary coin" => 'Monedas conmemorativas',
+        "Non circulating coin" => 'Monedas no circulantes',
         Token => 'Token',
 
         Main => 'Principal',

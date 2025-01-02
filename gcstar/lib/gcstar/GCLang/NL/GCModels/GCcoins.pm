@@ -67,8 +67,8 @@
         Banknote => 'Bankbiljet',
         Pattern => "Ontwerp",
         Fantasy => "Fantasie-geld",
-        "Anniversary coin" => 'Anniversary coin',
-        "Non circulating coin" => 'Non circulating coin',
+        "Anniversary coin" => 'Herdenkingsmunt',
+        "Non circulating coin" => 'Niet-circulerende munt',
         Token => 'Token',
         
         Main => 'Hoofd',

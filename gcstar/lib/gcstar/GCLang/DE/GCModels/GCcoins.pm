@@ -68,8 +68,8 @@
         Banknote => 'Banknote',
         Pattern => "Probe",
         Fantasy => "Fantasie-Währung",
-        "Anniversary coin" => 'Anniversary coin',
-        "Non circulating coin" => 'Non circulating coin',
+        "Anniversary coin" => 'Umlaufgedenkmünze',
+        "Non circulating coin" => 'Nicht zirkulierte Münze',
         Token => 'Token',
 
         Main => 'Haupt',

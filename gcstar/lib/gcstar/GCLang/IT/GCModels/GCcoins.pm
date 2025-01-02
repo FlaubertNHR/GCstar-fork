@@ -74,8 +74,8 @@
         Banknote => 'Banconota',
         Pattern => "Modello",
         Fantasy => "Valuta di fantasia",
-        "Anniversary coin" => 'Anniversary coin',
-        "Non circulating coin" => 'Non circulating coin',
+        "Anniversary coin" => 'Moneta commemorativa',
+        "Non circulating coin" => 'Moneta non in circolazione',
         Token => 'Token',
         
         Main => 'Principale',

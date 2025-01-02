@@ -65,8 +65,8 @@
         Banknote => 'Nota do banco',
         Pattern => "Ensaios",
         Fantasy => "Moedas de fantasia",
-        "Anniversary coin" => 'Anniversary coin',
-        "Non circulating coin" => 'Non circulating coin',
+        "Anniversary coin" => 'Moedas comemorativas',
+        "Non circulating coin" => 'Moedas não circulantes',
         Token => 'Token',
         
         Main => 'Principal',
