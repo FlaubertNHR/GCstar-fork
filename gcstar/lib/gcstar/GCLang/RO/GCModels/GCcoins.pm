@@ -63,7 +63,8 @@
         Type => 'Tip',
         Coin => 'Monedă',
         Banknote => 'Bancnotă',
-
+        Pattern => "Pattern",
+        Fantasy => "Fantasy coin",
         "Anniversary coin" => 'Anniversary coin',
         "Non circulating coin" => 'Non circulating coin',
         Token => 'Token',

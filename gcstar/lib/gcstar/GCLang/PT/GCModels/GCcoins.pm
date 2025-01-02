@@ -63,7 +63,8 @@
         Type => 'Tipo',
         Coin => 'Moeda',
         Banknote => 'Nota do banco',
-
+        Pattern => "Ensaios",
+        Fantasy => "Moedas de fantasia",
         "Anniversary coin" => 'Anniversary coin',
         "Non circulating coin" => 'Non circulating coin',
         Token => 'Token',

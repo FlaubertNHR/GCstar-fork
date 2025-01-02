@@ -65,7 +65,8 @@
         Type => 'Τύπος',
         Coin => 'Κέρμα',
         Banknote => 'Χαρτονόμισμα',
-
+        Pattern => "Pattern",
+        Fantasy => "Fantasy coin",
         "Anniversary coin" => 'Anniversary coin',
         "Non circulating coin" => 'Non circulating coin',
         Token => 'Token',

@@ -81,9 +81,9 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             token      => "Token",
             medal      => "Medal",
             an_coin    => "Circulating commemorative",
-            nc_coin    => "Non-circulating coin",
-            pattern    => "Pattern", # pattern strike
-            fantasy    => "Fantasy item",
+            nc_coin    => "(Non-circulating coin|Collector coin)",
+            pattern    => "Patterns", # pattern strike
+            fantasy    => "Fantasy",
 
             translation => "Translation",
             engraver    => "Engraver",

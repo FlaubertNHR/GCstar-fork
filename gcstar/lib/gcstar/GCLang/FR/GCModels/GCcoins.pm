@@ -73,7 +73,8 @@
         Type => 'Type',
         Coin => 'Pièce',
         Banknote => 'Billet',
-
+        Pattern => 'Essai',
+        Fantasy => 'Objet de fantaisie',
         "Anniversary coin" => 'Commémorative',
         "Non circulating coin" => 'Pièce non circulante',
         Token => 'Jeton',

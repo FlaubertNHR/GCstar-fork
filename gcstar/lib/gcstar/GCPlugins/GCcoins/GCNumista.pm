@@ -79,7 +79,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             $word =~ s/[kK][mM]\+*%23\+*/KM/;
             my $searchPattern = ($self->getSearchType() eq "exonumia") ? "150-149" : "147";
             $url = $rootUrl."?r=$word&st=".$searchPattern."&cat=y&im1=&im2=&ru=&ie=&ca=3&no=&v=&a=&dg=&i=&b=&m=&f=&t=&t2=&w=&mt=&u=&g=&se=&c=&wi=&sw=";
-         }
+        }
 
         return $url;
     }
@@ -192,6 +192,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{href};
                 # nom/série
+                print "\nDBG ======= ".$attr->{href}." =========== ";
                 $self->{isCoin} = 6;
                 $self->{isInfo} = 1;
             }
@@ -579,7 +580,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isType} eq 1)
             {
                 $origtext =~ s/,/\./g;
-                foreach my $item( ( 'coin','token','medal','an_coin','nc_coin' ) )
+                foreach my $item( ( 'coin','token','medal','an_coin','nc_coin','pattern','fantasy' ) )
                 {
                     $self->{curInfo}->{type} = $item if ($origtext =~ m/$self->{translations}->{$item}/);
                 }
@@ -1037,9 +1038,9 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             token      => "Jetons?",
             medal      => "M..?dailles?",
             an_coin    => "Pi..?ces? circulantes? comm..?moratives?",
-            nc_coin    => "Pi..?ces? non circulantes?",
+            nc_coin    => "(Pi..?ces? non circulantes?|Pi..?ces? pour collectionneurs)",
             pattern    => "Essais?",
-            fantasy    => "Objets de fantaisie",
+            fantasy    => "(Objets|Monnaies) de fantaisie",
 
             translation => "Traduction",
             engraver    => "Graveur",

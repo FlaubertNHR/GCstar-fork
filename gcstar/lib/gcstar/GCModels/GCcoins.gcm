@@ -50,6 +50,8 @@ name="GCcoins">
             <value displayed="Token">token</value>
             <value displayed="Medal">medal</value>
             <value displayed="Non circulating coin">nc_coin</value>
+            <value displayed="Pattern">pattern</value>
+            <value displayed="Fantasy">fantasy</value>
         </values>
         <values id="axes">
             <value displayed="Medal">medal</value>

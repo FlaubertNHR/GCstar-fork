@@ -63,7 +63,8 @@
         Type => 'النوع',
         Coin => 'العملة',
         Banknote => 'ملاحظة المصرف',
-
+        Pattern => "Pattern",
+        Fantasy => "Fantasy coin",
         "Anniversary coin" => 'Anniversary coin',
         "Non circulating coin" => 'Non circulating coin',
         Token => 'Token',

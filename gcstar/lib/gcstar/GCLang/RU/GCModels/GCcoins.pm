@@ -63,7 +63,8 @@
         Type => 'Type',
         Coin => 'Coin',
         Banknote => 'Bank note',
-
+        Pattern => "Шаблон",
+        Fantasy => "Фантазийные монеты",
         "Anniversary coin" => 'Anniversary coin',
         "Non circulating coin" => 'Non circulating coin',
         Token => 'Token',

@@ -65,7 +65,8 @@
         Type => '类型',
         Coin => '硬币',
         Banknote => '钞票',
-
+        Pattern => "Pattern",
+        Fantasy => "Fantasy coin",
         "Anniversary coin" => 'Anniversary coin',
         "Non circulating coin" => 'Non circulating coin',
         Token => 'Token',

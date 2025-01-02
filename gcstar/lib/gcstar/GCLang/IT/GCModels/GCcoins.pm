@@ -72,7 +72,8 @@
         Type => 'Tipo',
         Coin => 'Moneta',
         Banknote => 'Banconota',
-
+        Pattern => "Modello",
+        Fantasy => "Valuta di fantasia",
         "Anniversary coin" => 'Anniversary coin',
         "Non circulating coin" => 'Non circulating coin',
         Token => 'Token',

@@ -66,7 +66,8 @@
         Type => 'Typ',
         Coin => 'Münze',
         Banknote => 'Banknote',
-
+        Pattern => "Probe",
+        Fantasy => "Fantasie-Währung",
         "Anniversary coin" => 'Anniversary coin',
         "Non circulating coin" => 'Non circulating coin',
         Token => 'Token',

@@ -356,11 +356,13 @@ test_Gadgets() {
 test_Coins() {
     collection_header "COINS                                                         "
 
-    test_site Coins GCcoins NumistaFR_Bohr         "Numista (EN)"     "Niels Bohr"
-    test_site Coins GCcoins NumistaFR_Krugerrand   "Numista (FR)"     "krugerrand"
-    test_site Coins GCcoins NumistaFR_Mickey       "Exonumia (FR)"    "Mickey"
-    test_site Coins GCcoins NumistaFR_Napoleon     "Exonumia (EN)"    "Napoleon"
-    test_site Coins GCcoins NumistaFR_Margrethe    "Numista (EN)"     "Margrethe"
+    test_site Coins GCcoins NumistaEN_Bohr          "Numista (EN)"     "Niels Bohr"
+    test_site Coins GCcoins NumistaFR_Krugerrand    "Numista (FR)"     "krugerrand"
+    test_site Coins GCcoins ExonumiaFR_Mickey       "Exonumia (FR)"    "Mickey"
+    test_site Coins GCcoins ExonumiaEN_Napoleon     "Exonumia (EN)"    "Napoleon"
+    test_site Coins GCcoins NumistaEN_Margrethe     "Numista (EN)"     "Margrethe"
+    test_site Coins GCcoins NumistaEN_Pattern       "Numista (EN)"     "Margrethe Pattern"
+    test_site Coins GCcoins NumistaFR_Pattern       "Numista (FR)"     "Margrethe Essai"
 
     merge_files Coins GCcoins GCstar -f Test_Coins_*_new.gcs
 }

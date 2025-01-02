@@ -65,7 +65,8 @@
         Type => 'Type',
         Coin => 'Muntstuk',
         Banknote => 'Bankbiljet',
-
+        Pattern => "Ontwerp",
+        Fantasy => "Fantasie-geld",
         "Anniversary coin" => 'Anniversary coin',
         "Non circulating coin" => 'Non circulating coin',
         Token => 'Token',
