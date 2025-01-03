@@ -822,6 +822,12 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     $self->{curInfo}->{"number$self->{processedNumber}"} =~ s/,//gi;
                     # on vire l'espace dedans pour faciliter la recherche par référence
                     $self->{curInfo}->{"number$self->{processedNumber}"} =~ s/ //;
+                    if ($self->{processedNumber} eq "3" && $self->{curInfo}->{catalogue3} eq "World Coins")
+                    {
+                        # always use World Coins catalogue for 2nd référence if present (3rd)
+                        ($self->{curInfo}->{number2},$self->{curInfo}->{number3}) = ($self->{curInfo}->{number3},$self->{curInfo}->{number2});
+                        ($self->{curInfo}->{catalogue2},$self->{curInfo}->{catalogue3}) = ($self->{curInfo}->{catalogue3},$self->{curInfo}->{catalogue2});
+                    }
                 }
                 $self->{isRef} = 3 if ($origtext =~ m/,$/);
             }
