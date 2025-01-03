@@ -192,7 +192,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{href};
                 # nom/série
-                print "\nDBG ======= ".$attr->{href}." =========== ";
                 $self->{isCoin} = 6;
                 $self->{isInfo} = 1;
             }
@@ -728,9 +727,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isDiameter} eq 1)
             {
                 $origtext =~ s/,/\./g;
-                foreach my $char (split('', $origtext)) {
-                    print "$char ".sprintf("%02x",ord($char))." ";
-                }
                 if ($origtext =~ /(\d+\.?\d*) mm/)
                 {
                     $self->{curInfo}->{diameter} = $1;
@@ -815,11 +811,9 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 # la suite de la balise <td> ? (entre a et div) :
                 $self->{curInfo}->{comments} .= $origtext;
-                if ($origtext =~ /#?\s*([A-Za-z]*\s*\d+)|#?\s*(\d+\D?\.?\d*\D?\d*)|(\d+\D?\.?\d*\D?\d*)|([A-Za-z]{0,2}\s*\d+\D?\.?\d*\D?\d*)/)
+                if ($origtext =~ /#?\s*(.*)/)
                 {
                     $self->{curInfo}->{"number$self->{processedNumber}"} .= $1;
-                    # on vire la virgule
-                    $self->{curInfo}->{"number$self->{processedNumber}"} =~ s/,//gi;
                     # on vire l'espace dedans pour faciliter la recherche par référence
                     $self->{curInfo}->{"number$self->{processedNumber}"} =~ s/ //;
                     if ($self->{processedNumber} eq "3" && $self->{curInfo}->{catalogue3} eq "World Coins")
