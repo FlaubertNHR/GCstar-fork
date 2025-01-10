@@ -3,7 +3,7 @@ package GCPlugins::GCfilms::GCAllocine;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
-#  Copyright 2015-2024 Kerenoc
+#  Copyright 2015-2025 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -85,7 +85,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($attr->{id} =~ m/casting/)
                 {
-                    ($self->{curInfo}->{nextUrl} = $self->{loadedUrl}) =~ s/\/casting.*/.html/;
+                    ($self->{curInfo}->{nextUrl} = $self->{loadedUrl}) =~ s/\/casting.*/.html/ if $self->{searchType} eq 'tvseries';
                     $self->{curInfo}->{actors} = undef;
                     $self->{curInfo}->{nextUrl} =~ s/ficheserie-/ficheserie_gen_cserie=/ if $self->{searchType} eq 'tvseries';
                 }
@@ -146,6 +146,18 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideActor} = 1;
             }
+            elsif ($tagname eq 'section' && $attr->{class} =~ /casting-director/ )
+            {
+                $self->{insideDirector} = 2;
+            }
+            elsif ($tagname eq 'section' && $attr->{class} =~ /casting-list/ )
+            {
+                $self->{insideDirector} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/(person-card|md-table-row)/ && $self->{insideDirector} eq 2)
+            {
+                $self->{insideDirector} = 3;
+            }
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/(person-card|md-table-row)/ && $self->{insideActor} > 1)
             {
                 $self->{insideActor} = 3;
@@ -161,10 +173,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/meta-body-nationality/)
             {
                 $self->{insideCountry} = 1;
-            }
-            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/meta-body-item/)
-            {
-                $self->{insideField} = 1;
             }
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/episode-card/)
             {
@@ -182,7 +190,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             $self->{isInfo} = 0;
             $self->{insideCountry} = 0;
             $self->{insideSynopsis} = 0 if ($self->{insideSynopsis} eq 2);
-            $self->{insideDirector} = 0;
             $self->{insideGenre} = 0;
             $self->{insideTime} = 0;
             $self->{insideDate} = 0;
@@ -194,6 +201,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             $self->{insideEpisode} = 0;
             $self->{insideResults} = 0;
             $self->{insideActor} = 0;
+            $self->{insideDirector} = 0;
         }
     }
 
@@ -240,10 +248,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 ($self->{curInfo}->{series} = $origtext) =~ s/ : .*//;
                 ($self->{curInfo}->{season} = $origtext) =~ s/.*Episodes de la saison //;
             }
-            elsif ($self->{insideDirector} eq 2 && $origtext ne ',')
+            elsif ($self->{insideDirector} eq 1 && $origtext =~ /Réalisateur/)
+            {
+                $self->{insideDirector} = 2;
+            }
+            elsif ($self->{insideDirector} eq 3 && $origtext ne ',')
             {
                 $self->{curInfo}->{director} .= ', ' if ($self->{curInfo}->{director});
                 $self->{curInfo}->{director} .= $origtext;
+                $self->{insideDirector} = 2;
             }
             elsif ($self->{insideGenre} eq 2 && $origtext ne ',' && $origtext ne '|')
             {
@@ -372,13 +385,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{original} = $origtext;
                 $self->{insideOriginal} = 0;
             }
-            elsif ($self->{insideField} eq 1)
-            {
-                $self->{insideDirector} = 2 if ($origtext eq 'De');
-                $self->{insideGenre} = 2 if ($origtext =~ m/^Genre/);
-                $self->{insideTime} = 1 if ($origtext =~ m/^Dur.*e$/); # durée
-                $self->{insideField} = 0;
-            }
         }
     }
 
@@ -456,7 +462,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return 'Allocine.fr';
+        return 'Allocine';
     }
 
     sub getAuthor

@@ -194,7 +194,7 @@ test_Books() {
 test_Films() {
     collection_header "FILMS                                                           "
     test_site Films GCfilms Allmovie          "Allmovie"                "Avatar"
-    test_site Films GCfilms Allocine          "Allocine.fr"             "Avatar"
+    test_site Films GCfilms Allocine          "Allocine"                "Avatar"
     test_site Films GCfilms AmazonDE          "Amazon (DE)"             "Avatar"
     test_site Films GCfilms AmazonFR          "Amazon (FR)"             "Avatar"
     test_site Films GCfilms AmazonUK          "Amazon (UK)"             "Avatar"

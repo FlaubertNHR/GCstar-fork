@@ -4,7 +4,7 @@ package GCPlugins::GCTVseries::GCAllocine;
 #
 #  Copyright 2005-2010 Christian Jodar
 #  Copyright 2010-2016 Zombiepig
-#  Copyright 2020-2024 Kerenoc
+#  Copyright 2020-2025 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -50,7 +50,7 @@ use GCPlugins::GCfilms::GCAllocine;
 
     sub getName
     {
-        return "Allocine (FR)";
+        return "Allocine";
     }
 
     sub siteLanguage
