@@ -128,10 +128,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideSynopsis} = 2;
             }
-            elsif (($tagname eq 'span') && $attr->{class} && $attr->{class} =~ /date/)
-            {
-                $self->{insideDate} = 2;
-            }
             elsif (($tagname eq 'span') && ($self->{insideDate} eq 1))
             {
                 $self->{insideDate} = 2;
@@ -343,7 +339,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideDate} = 1;
             }
-            elsif ($origtext =~ /Diffus/)
+            elsif ($origtext =~ /Diffus.* partir de/)
             {
                 (my $date = $origtext) =~ s/.*: *//;
                 ($self->{curInfo}->{$self->{publicationField}} = $origtext) =~ s/.*: *//;
