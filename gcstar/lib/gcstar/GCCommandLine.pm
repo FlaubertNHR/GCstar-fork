@@ -266,6 +266,7 @@ use strict;
         $self->{plugin}->{urlField} = $self->{model}->{commonFields}->{url};
 
         my $nbPasses = $self->{plugin}->getNumberPasses;
+        my $defaultInfo = $self->{model}->getDefaultValues();
         for (my $pass = 1; $pass <= $nbPasses; $pass++)
         {
             $self->{plugin}->{pass} = $pass;
@@ -295,9 +296,11 @@ use strict;
                         foreach my $img(@{$info->{$pic}})
                         {
                             $img = [$self->downloadPicture($img)];
-                        }            }
+                        }
+                    }
                     foreach my $field (@{$self->{model}->{fieldsNames}})
                     {
+                        $info->{$field} = $defaultInfo->{$field} if (! $info->{$field});
                         if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'formatted')
                         {
                             $info->{$field} = $self->{parent}->formatLabel($self->{model}->{fieldsInfo}->{$field}->{init},$info);
