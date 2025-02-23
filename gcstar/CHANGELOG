@@ -37,7 +37,7 @@
         - Keyword search on format for Discogs (format:vinyl OUtlandos for example)
         - Keyword "sponsored:yes"/"sponsored:no" in the Title field to include/exclude sponsored items 
           (the default is "no" except for Gadgets collections)
-        - Content rating for TheMovieDB (Films, Series, Episodes)
+        - Content rating for TheMovieDB (Films, Series, Episodes) (thanks do Wade Berrier)
 
     * Plugins unavailable
         - Website DVDPost (Films) closed (Belgium)
@@ -71,6 +71,7 @@
     * Contributors
         - Giacomo Montagner (VGCollect)
         - Michel_P/MesBedes (Numista/Exonumia)
+        - Wade Berrier (TheMovieDB)
 
 --------------------------------------------------------------------------------
 1.8.0
