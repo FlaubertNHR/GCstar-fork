@@ -100,7 +100,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insidePressRating} = 1;
             }
-            elsif ($tagname eq 'h1' && ! $self->{curInfo}->{title})
+            elsif ($tagname eq 'div' && $attr->{class} =~ /titlebar-page/ && ! $self->{curInfo}->{title})
             {
                 $self->{insideTitle} = 1;
             }

@@ -435,7 +435,7 @@ test_Episodes() {
 test_Series() {
     collection_header "SERIES                                                     "
 
-    test_site Series GCTVseries Allocine      "Allocine (FR)"     "Good Omens"
+    test_site Series GCTVseries Allocine      "Allocine"          "Good Omens"
     test_site Series GCTVseries BeyazPerde    "Beyaz Perde (TR)"  "Breaking Bad"
     test_site Series GCTVseries IMDb          "IMDb"              "Good Omens"
     test_site Series GCTVseries TheMovieDB_DE "The Movie DB (DE)" "Good Omens"
