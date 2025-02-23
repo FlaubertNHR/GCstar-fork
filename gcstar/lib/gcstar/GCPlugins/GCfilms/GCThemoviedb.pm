@@ -74,15 +74,42 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 (my $lang = $fullLang) =~ s/\..*//;
                 (my $country = $lang) =~ s/.*_//;
                 $lang =~ s/_.*//;
-                my ($result) = grep { $_->{iso_3166_1} eq $country } @{$json->{release_dates}->{results}};
-                my ($resultUS) = grep { $_->{iso_3166_1} eq 'US' } @{$json->{release_dates}->{results}};
-                my $resultDefault =  @{$json->{release_dates}->{results}}[0];
-                $self->{curInfo}->{age} = GCUtils::ageContentRating($result->{release_dates}[0]->{certification},$country, $self->{searchType})
-                    if ($result && $country);
-                $self->{curInfo}->{age} = GCUtils::ageContentRating($resultUS->{release_dates}[0]->{certification},'US', $self->{searchType})
-                    if ($resultUS && ! $self->{curInfo}->{age} && $country ne 'US');
-                $self->{curInfo}->{age} = GCUtils::ageContentRating($resultDefault->{release_dates}[0]->{certification},$resultDefault->{iso_31661_1}, $self->{searchType})
-                    if ($resultDefault && ! $self->{curInfo}->{age});
+
+                my $certification;
+                my $certification_country;
+
+                # Try country first, and then fall back to US
+                for my $c ($country, 'US')
+                {
+                    my ($result) = grep { $_->{iso_3166_1} eq $c } @{$json->{release_dates}->{results}};
+
+                    # # Go through each release to find a populated certification
+                    for my $release_date (@{$result->{release_dates}})
+                    {
+                        if ($release_date->{certification})
+                        {
+                            $certification = $release_date->{certification};
+                            $certification_country = $c;
+                            last;
+                        }
+                    }
+                    # Found one... done...
+                    if($certification)
+                    {
+                        last;
+                    }
+                }
+
+                # Fall back to the first result if the country isn't found
+                if (!$certification)
+                {
+                    my $resultDefault =  @{$json->{release_dates}->{results}}[0];
+                    $certification = $resultDefault->{release_dates}[0]->{certification};
+                    $certification_country = $resultDefault->{iso_3166_1};
+                }
+
+                $self->{curInfo}->{age} = GCUtils::ageContentRating($certification, $certification_country, $self->{searchType});
+
                 $self->{curInfo}->{genre} = [];
                 $self->{curInfo}->{time} = $json->{runtime};
                 $self->{curInfo}->{ratingpress} = $json->{vote_average};

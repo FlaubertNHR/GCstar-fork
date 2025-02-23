@@ -88,7 +88,7 @@ use GCPlugins::GCPluginsBase;
                     if ($result && $country);
                 $self->{data}->{age} = GCUtils::ageContentRating($resultUS->{rating},'US', $self->{searchType})
                     if ($resultUS && ! $self->{data}->{age} && $country ne 'US');
-                $self->{data}->{age} = GCUtils::ageContentRating($resultDefault->{rating},$resultDefault->{iso_31661_1}, $self->{searchType})
+                $self->{data}->{age} = GCUtils::ageContentRating($resultDefault->{rating},$resultDefault->{iso_3166_1}, $self->{searchType})
                     if ($resultDefault && ! $self->{data}->{age});
             }
             else
