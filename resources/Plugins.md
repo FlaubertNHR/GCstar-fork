@@ -88,10 +88,11 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | ------          | ---- | -------                     | ------     | ------- |
 | Allmovie        | EN   | Zombiepig - Kerenoc         | ok         | 2 passes |
 | Allocine        | FR   | Tian - Kerenoc              | ok         | 2 passes |
-| Amazon DE       | DE   | Tian - Kerenoc              | ok         | common code to be shared |
-| Amazon FR       | FR   | Tian - Kerenoc              | ok         | common code to be shared |
-| Amazon UK       | EN   | Tian - Kerenoc              | ok         | common code to be shared |
-| Amazon US       | EN   | Tian - Kerenoc              | ok         | specific code |
+| Amazon DE       | DE   | Tian - Kerenoc              | ok         | common code |
+| Amazon FR       | FR   | Tian - Kerenoc              | ok         | common code |
+| Amazon IT       | IT   | Tian - Kerenoc              | ok         | common code |
+| Amazon UK       | EN   | Tian - Kerenoc              | ok         | common code |
+| Amazon US       | EN   | Tian - Kerenoc              | ok         | common code |
 | Animator        | RU   | zserghei                    | ok         | presumed ok, not tested with cyrillic charset |
 | AniDB           | EN   | MeV                         | ok         | |
 | AnimatorEN      | EN   | zserghei                    | ok         | to improve, minimum English version |
