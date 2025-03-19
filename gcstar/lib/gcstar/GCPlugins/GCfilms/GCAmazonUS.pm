@@ -3,7 +3,7 @@ package GCPlugins::GCfilms::GCAmazonUS;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
-#  Copyright 2019 Kerenoc
+#  Copyright 2024 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -66,8 +66,9 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             In            => "in",
             Actors        => "(Actors|Starring|Supporting|Supporting actors)",
             Director      => "Directors?",
+            Country       => "Country",
             Date          => "Release date",
-            Duration      => "Running time",
+            Time          => "Running time",
             Subtitles     => "Subtitles",
             Video         => "Format",
             Sponsored     => "Sponsored",

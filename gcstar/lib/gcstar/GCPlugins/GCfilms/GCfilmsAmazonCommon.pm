@@ -59,11 +59,14 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
             return if ! $self->{beginParsing};
 
-            if ($tagname eq 'h2')
+            if ($tagname eq 'div' && $attr->{role} && $attr->{role} eq "listitem")
             {
+                $self->{isSponsored} = 0;
                 $self->{isTitle} = 1;
             }
-            elsif ($self->{isTitle} && $tagname eq 'a' && $attr->{class} =~ /a-link-normal.*a-text-normal/)
+            return if $self->{isSponsored};
+
+            if ($self->{isTitle} && $tagname eq 'a' && $attr->{class} =~ /a-link-normal.*a-text-normal/)
             {
                 if ($self->{isSponsored} eq 1)
                 {
@@ -78,14 +81,9 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.amazon.".$self->{suffix}.$attr->{href};
                 $self->{isTitle} = 2;
             }
-            return if $self->{isSponsored};
-            if ($tagname eq 'span' && $attr->{'data-component-type'} && $attr->{'data-component-type'} =~ m/sp-sponsored-result/)
+            elsif ($tagname eq 'span' && $attr->{'data-component-type'} && $attr->{'data-component-type'} =~ m/sp-sponsored-result/)
             {
                 $self->{isSponsored} = 1;
-            }
-            elsif ($tagname eq 'div' && $attr->{'data-asin'})
-            {
-                $self->{isSponsored} = 0;
             }
             elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} eq "a-size-small a-color-secondary")
             {
@@ -110,12 +108,12 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{insideSynopsis} = 2;
             }
-            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} eq 'descriptionAndDetails')
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ m/(descriptionAndDetails|productDescription_|aplus_feature_di)/)
             {
                 $self->{insideSynopsis} = 2;
             }
-            elsif ( $self->{insideSynopsis}
-                    && ($tagname eq 'style' || $tagname eq 'script' || $attr->{class} =~ /celwidget/))
+            elsif ($self->{insideSynopsis} eq 2
+                    && ($tagname eq 'style' || $tagname eq 'script'))
             {
                 $self->{insideSynopsis} = 3;
             }
@@ -148,8 +146,9 @@ use GCPlugins::GCstar::GCAmazonCommon;
             elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ m/detailBullets/) # Products Details zone
             {
                 $self->{insideField} = 1;
+                $self->{insideSynopsis} = 0;
             }
-            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} eq 'bylineInfo') # Detail line after title
+            elsif (0 && $tagname eq 'div' && $attr->{id} && $attr->{id} eq 'bylineInfo') # Detail line after title
             {
                 $self->{insideField} = 1;
             }
@@ -205,9 +204,14 @@ use GCPlugins::GCstar::GCAmazonCommon;
         {
             $self->{curInfo}->{synopsis} .= "\n";
         }
-        elsif ($tagname eq 'table' || $tagname eq 'script')
+        elsif ($tagname eq 'table' )
         {
             $self->{insideField} = 0;
+        }
+        elsif ($tagname eq 'script' || $tagname eq 'style')
+        {
+            $self->{insideField} = 0;
+            $self->{insideSynopsis} = 2 if ($self->{insideSynopsis} eq 3);
         }
         elsif ($tagname eq 'dl')   # US Prime Video
         {
@@ -268,8 +272,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
         {
             $origtext =~ s/\s{2,}/ /g;
             $origtext =~ s/\s+,/,/;
-            $origtext =~ s/^\s*//;
-            $origtext =~ s/\s*$//;
+            $origtext =~ s/^\s+//;
+            $origtext =~ s/\s+$//;
 
             return if ! $origtext;
 
@@ -293,16 +297,25 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($self->{insideTime} && ! $self->{curInfo}->{time})
             {
-                $self->{curInfo}->{time} =~ s/.*:\s*//i;
-                $self->{curInfo}->{time} = $origtext;
-                $self->{curInfo}->{time} =~ /(\d+)[^0-9]*(\d+)\s*(m|min|minutes|Minuten).*/;
-                if ($2)
+                if ($origtext =~ /(\d+)[^0-9]*(\d+)\s*(m|min|minut|minutes|Minuten).*/)
                 {
+                    # hours and minutes
                     $self->{curInfo}->{time} = 60*$1 + $2;
                 }
-                $self->{curInfo}->{time} =~ s/\..*//i;
-                $self->{curInfo}->{time} =~ s/ [a-z]+//i;
+                elsif ($origtext =~ /(\d+)\s*(m|min|minut|minutes|Minuten).*/)
+                {
+                    $self->{curInfo}->{time} = $1;
+                }
+                elsif ($origtext =~ /(\d+)\s[a-zA-Z]+/)
+                {
+                    $self->{curInfo}->{time} = 60*$1;
+                }
                 $self->{insideTime} = 0;
+            }
+            elsif ($self->{insideCountry} && ! $self->{curInfo}->{country})
+            {
+                $self->{curInfo}->{country} = $origtext;
+                $self->{insideCountry} = 0;
             }
             elsif ($self->{insideDate} && ! $self->{curInfo}->{date})
             {
@@ -370,7 +383,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($self->{insideField})
             {
-                foreach my $field (('Actors', 'Age', 'Audio', 'Date', 'Director', 'Genre', 'Subtitles', 'Video'))
+                foreach my $field (('Actors', 'Age', 'Audio', 'Country', 'Date', 'Time', 'Director', 'Genre', 'Subtitles', 'Video'))
                 {
                     $self->{"inside$field"}   = 1 if $origtext =~ /^$self->{translations}->{"$field"}$self->{fieldEnd}/i;
                 }
@@ -385,6 +398,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 return if (! ($origtext =~ m/$self->{translations}->{Stars}/));
                 $origtext =~ s/\s*$self->{translations}->{Stars}//;
                 $origtext =~ s/,/./;
+                $origtext =~ s/(\d+\.*\d*).*/\1/;
                 $self->{curInfo}->{ratingpress} = $origtext * 2;
                 $self->{insideRatingPress} = 0;
             }
@@ -395,7 +409,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
     {
         my $self = shift;
 
-        foreach my $field (('Actors', 'Age', 'Audio', 'Date', 'Director', 'Field', 'Format', 'Genre',
+        foreach my $field (('Actors', 'Age', 'Audio', 'Country', 'Date', 'Director', 'Field', 'Format', 'Genre',
                             'Image', 'Original', 'RatingPress', 'SubTitle', 'Synopsis', 'Time', 'Video'))
         {
             $self->{"inside$field"} = 0;
