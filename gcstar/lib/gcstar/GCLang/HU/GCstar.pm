@@ -169,6 +169,7 @@ hogy melyik oldalról valók az információk.',
         'ContextImageEditor' => 'Képszerkesztő',
         'ContextImgFront' => 'Borító',
         'ContextImgBack' => 'Hátlap',
+        'ContextImgRotate' => 'Rotate',
         'ContextChooseFile' => 'Choose a File',
         'ContextChooseFolder' => 'Choose a Folder',
        

@@ -180,6 +180,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'ContextImageEditor' => 'Éditeur d\'images',
         'ContextImgFront' => 'Recto',
         'ContextImgBack' => 'Verso',
+        'ContextImgRotate' => 'Rotation',
         'ContextChooseFile' => 'Sélectionner un fichier',
         'ContextChooseFolder' => 'Sélectionner un répertoire',
 

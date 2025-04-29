@@ -168,6 +168,7 @@ Webseite, von der die Informationen stammen.',
         'ContextImageEditor' => 'Bildbearbeitungsprogramm',
         'ContextImgFront' => 'Vorderseite',
         'ContextImgBack' => 'Rückseite',
+        'ContextImgRotate' => 'Rotate',
         'ContextChooseFile' => 'Datei auswählen',
         'ContextChooseFolder' => 'Verzeichnis auswählen',
 

@@ -166,6 +166,7 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
         'ContextImageEditor' => 'Image Editor', 
         'ContextImgFront' => 'Front',
         'ContextImgBack' => 'Back',
+        'ContextImgRotate' => 'Rotate',
         'ContextChooseFile' => 'Choose a File',
         'ContextChooseFolder' => 'Choose a Folder',
 

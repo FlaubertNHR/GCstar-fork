@@ -169,6 +169,7 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'ContextImageEditor' => 'Editor de Imágenes',  
         'ContextImgFront' => 'Frontal',
         'ContextImgBack' => 'Trasera',
+        'ContextImgRotate' => 'Rotate',
         'ContextChooseFile' => 'Choose a File',
         'ContextChooseFolder' => 'Choose a Folder',
 

@@ -150,6 +150,7 @@
         'ContextImageEditor' => 'Image Editor',
         'ContextImgFront' => '封面',
         'ContextImgBack' => '封底',
+        'ContextImgRotate' => 'Rotate',
         'ContextChooseFile' => '請選擇要使用的檔案',
         'ContextChooseFolder' => '選擇一個資料夾',
 

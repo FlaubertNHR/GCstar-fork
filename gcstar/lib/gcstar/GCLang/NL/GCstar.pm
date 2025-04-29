@@ -168,6 +168,7 @@ kunt u gebruik maken van de <b>onderstaande knop item details</b>.',
         'ContextImageEditor' => 'Afbeeldingsbewerker',
         'ContextImgFront' => 'Voorkant',
         'ContextImgBack' => 'Achterkant',
+        'ContextImgRotate' => 'Rotate',
         'ContextChooseFile' => 'Choose a File',
         'ContextChooseFolder' => 'Choose a Folder',
 

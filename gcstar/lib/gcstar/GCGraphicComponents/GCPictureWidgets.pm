@@ -214,9 +214,10 @@ BEGIN {
     sub animateImg
     {
         my ($self, $from, $to) = @_;
-        my $pixbuf1 = GCUtils::GCPixbuf::new_from_file($from, $self->{parent}->{defaultImage});
+
+        my $pixbuf1 = GCPixbuf::new_from_file($from, $self->{parent}->{parent}->{defaultImage});
         $pixbuf1 = GCUtils::scaleMaxPixbuf($pixbuf1, $self->{img}->{width}, $self->{img}->{height});
-        my $pixbuf2 = GCUtils::GCPixbuf::new_from_file($to, $self->{parent}->{defaultImage});
+        my $pixbuf2 = GCPixbuf::new_from_file($to, $self->{parent}->{parent}->{defaultImage});
         $pixbuf2 = GCUtils::scaleMaxPixbuf($pixbuf2, $self->{img}->{width}, $self->{img}->{height});
         my $height = $pixbuf2->get_height;
         my $width = $pixbuf2->get_width;
@@ -402,6 +403,19 @@ BEGIN {
         my ($self, $value) = @_;
         $self->flipImage(1) if $self->{flipped};
         $self->{flipActivated} = $value;
+    }
+
+    sub rotateImage
+    {
+        my ($self, $noButton) = @_;
+        my $newLabel;
+        use GCUtils;
+        print($self);
+        my $displayedImage = GCUtils::getDisplayedImage($self->{imageFile},
+                                                        $self->{parent}->{parent}->{defaultImage},
+                                                        $self->{parent}->{options}->file);
+        GCUtils::rotateImage($displayedImage);
+        $self->setImg($self->{imageFile});
     }
 
     sub flipImage
@@ -674,6 +688,11 @@ BEGIN {
             });
             $self->{imgContext}->append($self->{miniature});
         };
+        $self->{rotate} = Gtk3::MenuItem->new($parent->{lang}->{ContextImgRotate});
+        $self->{rotate}->signal_connect("activate" , sub {
+                $self->rotateImage;
+            });
+        $self->{imgContext}->append($self->{rotate});
 
         $self->{itemClear} = Gtk3::ImageMenuItem->new_from_stock('gtk-clear',undef);
         # This item will be deactivated if the component is locked

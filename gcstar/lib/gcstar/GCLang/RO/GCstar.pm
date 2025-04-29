@@ -169,6 +169,7 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         'ContextImageEditor' => 'Image Editor',
         'ContextImgFront' => 'Front',
         'ContextImgBack' => 'Back',
+        'ContextImgRotate' => 'Rotate',
         'ContextChooseFile' => 'Choose a File',
         'ContextChooseFolder' => 'Choose a Folder',
 

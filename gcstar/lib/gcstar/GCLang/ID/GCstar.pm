@@ -169,6 +169,7 @@ may use the <b>button below item details</b>.',
         'ContextImageEditor' => 'Buka dengan pengedit gambar',
         'ContextImgFront' => 'Front',
         'ContextImgBack' => 'Back',
+        'ContextImgRotate' => 'Rotate',
         'ContextChooseFile' => 'Choose a File',
         'ContextChooseFolder' => 'Choose a Folder',
         

@@ -629,11 +629,42 @@ sub scaleMaxPixbuf
                 $newWidth = $maxWidth;
                 $newHeight = $newWidth * $ratio;
             }
-
             $pixbuf = $pixbuf->scale_simple($newWidth, $newHeight, $algorithm);
         }
     }
     return $pixbuf;
+}
+
+sub rotateImage
+{
+    my $imageFile = shift;
+
+    use Cairo::GObject;
+    use Math::Trig 'pi';
+
+    # use Pixbuf to open different types of images as Cairo::ImageSurface only uses PNG
+    my $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file($imageFile);
+    my $tmpFile = File::Spec->tmpdir().'/_tmp_pixbuf_to_surface_.png';
+    $pixbuf->save($tmpFile,'png');
+    my $surface = Cairo::ImageSurface->create_from_png($tmpFile);
+    unlink '_tmp_pixbuf_to_surface_.png';
+
+    # perform the rotation of 90 degrees clockwise
+    my $w = $pixbuf->get_width;
+    my $h = $pixbuf->get_height;
+    my $surfaceResult = Cairo::ImageSurface->create ('argb32', $h, $w);
+    my $context = Cairo::Context->create($surfaceResult);
+    $context->translate($h,0);
+    $context->rotate(pi/2);
+    $context->set_source_surface($surface, 0, 0);
+    $context->paint;
+
+    # use Pixbuf to save with original type
+    $pixbuf = Gtk3::Gdk::pixbuf_get_from_surface($surfaceResult,0,0,$surfaceResult->get_width,$surfaceResult->get_height);
+    my ($name,$path,$suffix) = fileparse($imageFile, "\.gif", "\.jpg", "\.jpeg", "\.png", "\.webp");
+    my $type = substr $suffix, 1;
+    $type = 'jpeg' if $type eq 'jpg';
+    $pixbuf->save($imageFile,$type);
 }
 
 sub findPosition

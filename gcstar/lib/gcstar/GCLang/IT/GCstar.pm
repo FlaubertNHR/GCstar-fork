@@ -174,6 +174,7 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
         'ContextImageEditor' => 'Modifica Immagine', 
         'ContextImgFront' => 'Fronte',
         'ContextImgBack' => 'Retro',
+        'ContextImgRotate' => 'Rotate',
         'ContextChooseFile' => 'Scegli file',
         'ContextChooseFolder' => 'Scegli cartella',
 

@@ -178,6 +178,7 @@
         'ContextImageEditor' => 'محرر الصور',
         'ContextImgFront' => 'الواجهة',
         'ContextImgBack' => 'الخلفية',
+        'ContextImgRotate' => 'Rotate',
         'ContextChooseFile' => 'Choose a File',
         'ContextChooseFolder' => 'Choose a Folder',
         

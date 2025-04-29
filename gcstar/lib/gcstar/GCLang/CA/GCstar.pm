@@ -169,6 +169,7 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         'ContextOpenWith' => 'Obri _amb',
         'ContextImgFront' => 'A sobre',
         'ContextImgBack' => 'A sota',
+        'ContextImgRotate' => 'Rotate',
         'ContextChooseFile' => 'Tria un fitxer',
         'ContextChooseFolder' => 'Tria una carpeta',
 

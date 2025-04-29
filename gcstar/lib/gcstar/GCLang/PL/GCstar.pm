@@ -169,6 +169,7 @@ można użyć <b>przycisku pod szczegółami</b>.',
         'ContextImageEditor' => 'Otwórz w edytorze graficznym',
         'ContextImgFront' => 'Przód',
         'ContextImgBack' => 'Tył',
+        'ContextImgRotate' => 'Rotate',
         'ContextChooseFile' => 'Choose a File',
         'ContextChooseFolder' => 'Choose a Folder',
     

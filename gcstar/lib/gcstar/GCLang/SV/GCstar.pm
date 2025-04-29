@@ -166,6 +166,7 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'ContextOpenWith' => 'Öppna me_d',
         'ContextImgFront' => 'Framsida',
         'ContextImgBack' => 'Baksida',
+        'ContextImgRotate' => 'Rotate',
         'ContextChooseFile' => 'Välj en Fil',
         'ContextChooseFolder' => 'Välj en Mapp',
         
