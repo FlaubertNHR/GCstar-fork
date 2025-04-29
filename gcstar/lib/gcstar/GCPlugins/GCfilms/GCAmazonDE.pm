@@ -76,9 +76,9 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             Genre         => "Genre",
             Age           => "Alterseinstufung",
             RatedG        => "Freigegeben ohne Altersbesch",
-            RatedPG       => "FSK 6",   # to be checked
-            RatedPG13     => "FSK 12",  # to be checked
-            RatedR        => "FSK 18",  # to be checked
+            RatedPG       => "(FSK 6|Freigegeben ab 6 Jahren)",   # to be checked
+            RatedPG13     => "(FSK 12|Freigegeben ab 6 Jahren)",  # to be checked
+            RatedR        => "(FSK 18|Freigegeben ab 6 Jahren)",  # to be checked
         };
     }
 

@@ -112,6 +112,15 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{insideSynopsis} = 2;
             }
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/node-synopsis/)
+            {
+            	$self->{insideSynopsis} = 2;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/node-dp-badges/)
+            {
+                $self->{insideSynopsis} = 0;
+                $self->{insideField} = 1;
+            }
             elsif ($self->{insideSynopsis} eq 2
                     && ($tagname eq 'style' || $tagname eq 'script'))
             {
@@ -148,25 +157,30 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{insideField} = 1;
                 $self->{insideSynopsis} = 0;
             }
-            elsif (0 && $tagname eq 'div' && $attr->{id} && $attr->{id} eq 'bylineInfo') # Detail line after title
+            elsif ($tagname eq 'div' && $attr->{'data-automation-id'} && $attr->{'data-automation-id'} =~ m/(meta-info|product-details)/) # US Prime video
             {
                 $self->{insideField} = 1;
-            }
-            elsif ($tagname eq 'div' && $attr->{'data-automation-id'} && $attr->{'data-automation-id'} =~ m/meta-info/) # US Prime video
-            {
-                $self->{insideField} = 1;
-                $self->{insideSynopsis} = 3; # stop scanning for synopsis
+                $self->{insideSynopsis} = 0; # stop scanning for synopsis
+                $self->{curInfo}->{format} = 'Prime';
             }
             elsif ($tagname eq "a" && $attr->{href} =~ m/zg_hrsr/)
             {
                 $self->{insideGenre} = 1;
             }
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class}=~ m/node-dp-genres/)  # US Prime Video
+            {
+            	$self->{insideGenre} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id}=~ m/action-box-wrapper/)    # US Prime Video
+            {
+                $self->{insideGenre} = 0;
+            }
             elsif ($tagname eq "span")
             {
                 $self->{insideGenre} = 1 if ($attr->{class} && $attr->{class} eq "zg_hrsr_ladder");
                 $self->{isTitle} = 1 if ($attr->{id} && $attr->{id} eq 'productTitle');
-                $self->{insideDate} = 1 if ($attr->{'data-automation-id'} && $attr->{'data-automation-id'} =~ m/release-year/); # US Prime video
-                $self->{insideTime} = 1 if ($attr->{'data-automation-id'} && $attr->{'data-automation-id'} =~ m/runtime/);      # US Prime video
+                $self->{insideDate} = 1 if ($attr->{'data-automation-id'} && $attr->{'data-automation-id'} =~ m/release-year/);     # US Prime video
+                $self->{insideTime} = 1 if ($attr->{'data-automation-id'} && $attr->{'data-automation-id'} =~ m/runtime-badge/);    # US Prime video
                 $self->{insideAge}  = 1
                     if ($attr->{'data-automation-id'} && $attr->{'data-automation-id'} =~ m/^rating-badge/ && !$self->{curInfo}->{age}); # US Prime video
                 $self->{insideDate} = 1 if ($attr->{id} && $attr->{id} =~ /tmmSpinnerDiv_/);
@@ -240,8 +254,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 $self->{isTitle} = 0;
             }
-            elsif (($self->{inside}->{title})
-             && ($origtext !~ /^$self->{translations}->{Site}/))
+            elsif ($self->{inside}->{title} && $origtext !~ /^$self->{translations}->{Site}/)
             {
                 $self->{parsingEnded} = 1;
             }
@@ -364,8 +377,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($self->{insideSubtitles})
             {
-                $self->{curInfo}->{subt} = $origtext;
-                $self->{insideSubtitles} = 0;
+                $self->{curInfo}->{subt} .= $origtext.", ";
+                $self->{insideSubtitles} = 0 if ($self->{fieldEnd}); # if not US Prime Videos
             }
             elsif ($self->{insideGenre} eq 1)
             {
@@ -409,8 +422,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
     {
         my $self = shift;
 
-        foreach my $field (('Actors', 'Age', 'Audio', 'Country', 'Date', 'Director', 'Field', 'Format', 'Genre',
-                            'Image', 'Original', 'RatingPress', 'SubTitle', 'Synopsis', 'Time', 'Video'))
+        foreach my $field (('Actors', 'Age', 'Audio', 'Country', 'Date', 'Director', 'Format', 'Genre',
+                            'Image', 'Original', 'RatingPress', 'Subtitles', 'Synopsis', 'Time', 'Video'))
         {
             $self->{"inside$field"} = 0;
         }

@@ -76,7 +76,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             Genre         => "Genere",
             Age           => "Età consigliata",
             RatedG        => "Film per tutti",
-            RatedPG       => "Accord des parents",     # to be translated
+            RatedPG       => "Presenza dei genitori",  # to be translated
             RatedPG13     => "Accord des parents 13",  # to be translated
             RatedR        => "Vietato ai minori di 18 anni",
         };

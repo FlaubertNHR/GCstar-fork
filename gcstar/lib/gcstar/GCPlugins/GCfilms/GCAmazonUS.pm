@@ -43,7 +43,8 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             title => 1,
             date => 1,
             director => 0,
-            actors => 1,
+            actors => 0,
+            format => 1,
         };
 
         $self->{suffix} = 'com';
@@ -64,7 +65,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             Distribution  => "Starring",
             Minutes       => "minutes",
             In            => "in",
-            Actors        => "(Actors|Starring|Supporting|Supporting actors)",
+            Actors        => "(Actors|Starring|Supporting|Supporting actors|Cast)",
             Director      => "Directors?",
             Country       => "Country",
             Date          => "Release date",
