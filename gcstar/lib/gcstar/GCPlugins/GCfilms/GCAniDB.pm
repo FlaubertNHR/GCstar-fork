@@ -240,15 +240,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-
-        return "http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=$word";
+        return "https://anidb.net/anime/?adb.search=$word&do.search=1";
     }
 
     sub getItemUrl
     {
         my ($self, $url) = @_;
 
-        return 'http://anidb.net' . $url;
+        return 'https://anidb.net' . $url;
     }
 
     sub getName
@@ -267,6 +266,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     }
 
     sub getCharset
+    {
+        my $self = shift;
+
+        return "UTF-8";
+    }
+
+    sub getSearchCharset
     {
         my $self = shift;
 
