@@ -194,7 +194,7 @@ use utf8;
     {
         my $self = shift;
 
-        return getCharset;
+        return $self->getCharset;
     }
 
     # For some plugins, we need extra checks to determine if urls match
