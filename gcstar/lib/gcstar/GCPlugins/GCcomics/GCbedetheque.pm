@@ -91,14 +91,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         return 'FR';
     }
 
-    sub getSearchCharset
-    {
-        my $self = shift;
-
-        # Need urls to be double character encoded
-        return "utf8";
-    }
-
     sub new
     {
         my $proto = shift;

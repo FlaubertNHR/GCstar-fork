@@ -312,26 +312,6 @@ use GCPlugins::GCPluginsBase;
 
         return "UTF-8";
     }
-
-    sub getSearchCharset
-    {
-        my $self = shift;
-
-        # Need urls to be double character encoded
-        return "utf8";
-    }
-
-    sub convertCharset
-    {
-        my ($self, $value) = @_;
-        return $value;
-    }
-
-    sub getNotConverted
-    {
-        my $self = shift;
-        return [];
-    }
 }
 
 1;

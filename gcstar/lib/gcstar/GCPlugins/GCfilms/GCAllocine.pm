@@ -445,14 +445,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return $self->{rootUrl}.$self->{searchUrl}."?q=$word";
     }
 
-    sub getSearchCharset
-    {
-        my $self = shift;
-
-        # Need urls to be double character encoded
-        return 'utf8';
-    }
-
     sub getItemUrl
     {
         my ($self, $url) = @_;
@@ -473,12 +465,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getLang
     {
         return 'FR';
-    }
-
-    sub getCharset
-    {
-        # return 'UTF-8'; # For 1.5.0 Win32
-        return 'ISO-8859-1'; # For 1.5.0 Win32 with /lib/gcstar/GCPlugins/ ver.1.5.9svn
     }
 }
 

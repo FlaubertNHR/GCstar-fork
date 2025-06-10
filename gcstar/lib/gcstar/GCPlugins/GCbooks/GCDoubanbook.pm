@@ -164,7 +164,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getName
     {
-        return " 豆瓣";
+        return "ZZZ 豆瓣 - Douban";
     }
     
 
@@ -201,14 +201,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return 0;
     }
     
-    sub getSearchCharset
-    {
-        my $self = shift;
-        
-        # Need urls to be double character encoded
-        return "UTF-8";
-    }
-        sub getSearchFieldsArray
+    sub getSearchFieldsArray
     {
         return ['isbn', 'title'];
     }

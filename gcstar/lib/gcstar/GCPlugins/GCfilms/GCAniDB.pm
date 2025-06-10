@@ -271,13 +271,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         return "UTF-8";
     }
-
-    sub getSearchCharset
-    {
-        my $self = shift;
-
-        return "UTF-8";
-    }
 }
 
 1;

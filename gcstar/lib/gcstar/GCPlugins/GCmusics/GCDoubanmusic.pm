@@ -233,15 +233,8 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     {
         return 1;
     }
-    
-    sub getSearchCharset
-    {
-        my $self = shift;
-        
-        # Need urls to be double character encoded
-        return "UTF-8";
-    }
-	    sub getSearchFieldsArray
+
+	sub getSearchFieldsArray
     {
         return ['isbn', 'title'];
     }

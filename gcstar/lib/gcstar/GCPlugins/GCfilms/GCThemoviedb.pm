@@ -237,33 +237,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return 'EN';
     }
 
-    sub getCharset
-    {
-        my $self = shift;
-
-        return "UTF-8";
-    }
-
-    sub getSearchCharset
-    {
-        my $self = shift;
-
-        # Need urls to be double character encoded
-        return "utf8";
-    }
-
-    sub convertCharset
-    {
-        my ($self, $value) = @_;
-        return $value;
-    }
-
-    sub getNotConverted
-    {
-        my $self = shift;
-        return [];
-    }
-
     sub isPreferred
     {
         return 0;

@@ -432,14 +432,6 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
         return 1;
     }
 
-    sub getSearchCharset
-    {
-        my $self = shift;
-
-        # Need urls to be double character encoded
-        return "utf8";
-    }
-
     sub getCharset
     {
         my $self = shift;
@@ -457,12 +449,6 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
         my $self = shift;
 
         return 'en';
-    }
-
-    sub convertCharset
-    {
-        my ($self, $value) = @_;
-        return $value;
     }
 
     sub siteLanguageCode

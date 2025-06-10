@@ -123,7 +123,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "豆瓣 - Douban";
+        return "ZZZ 豆瓣 - Douban";
     }
     
 
@@ -163,14 +163,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return 1;
     }
     
-    sub getSearchCharset
-    {
-        my $self = shift;
-        
-        # Need urls to be double character encoded
-        return "UTF-8";
-    }
-	    sub getSearchFieldsArray
+    sub getSearchFieldsArray
     {
         return ['imdb', 'title'];
     }

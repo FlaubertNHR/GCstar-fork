@@ -303,13 +303,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return 'RU';
     }
 
-    sub getCharset
-    {
-        my $self = shift;
-        return "windows-1251";
-    }
-
-    sub getSearchCharset
+    sub badgetCharset
     {
         my $self = shift;
         return "windows-1251";

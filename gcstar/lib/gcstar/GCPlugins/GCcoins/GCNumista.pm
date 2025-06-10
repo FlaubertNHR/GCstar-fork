@@ -127,7 +127,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
     sub getSearchCharset
     {
         my $self = shift;
-        return "utf8";
+        return "UTF-8";
     }
 
     # getExtra

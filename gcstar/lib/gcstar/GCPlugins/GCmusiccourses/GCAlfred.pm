@@ -369,7 +369,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
         my $self = shift;
 
         # Need urls to be double character encoded
-        return "utf8";
+        return "UTF-8";
     }
 
     sub getItemUrl {
