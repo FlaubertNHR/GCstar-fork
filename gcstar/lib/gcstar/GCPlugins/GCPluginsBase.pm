@@ -250,6 +250,8 @@ use utf8;
     {
         my ($self, $value) = @_;
 
+        return $value
+            if $self->getCharset eq 'UTF-8';
         my $result = $value;
         if (ref($value) eq 'ARRAY')
         {
