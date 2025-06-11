@@ -647,7 +647,7 @@ sub rotateImage
     my $tmpFile = File::Spec->tmpdir().'/_tmp_pixbuf_to_surface_.png';
     $pixbuf->save($tmpFile,'png');
     my $surface = Cairo::ImageSurface->create_from_png($tmpFile);
-    unlink '_tmp_pixbuf_to_surface_.png';
+    unlink $tmpFile;
 
     # perform the rotation of 90 degrees clockwise
     my $w = $pixbuf->get_width;
