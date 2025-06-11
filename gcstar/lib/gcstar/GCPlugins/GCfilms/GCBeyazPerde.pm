@@ -489,8 +489,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getCharset
     {
-        # return 'UTF-8'; # For 1.5.0 Win32
-        return 'ISO-8859-1'; # For 1.5.0 Win32 with /lib/gcstar/GCPlugins/ ver.1.5.9svn
+        return 'UTF-8';
     }
 }
 

@@ -292,6 +292,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         return ['isbn', 'title'];
     }
+
+    sub getCharset
+    {
+        my $self = shift;
+
+        return "UTF-8";
+    }
 }
 
 1;

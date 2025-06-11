@@ -56,13 +56,6 @@ use GCPlugins::GCbooks::GCbooksAdlibrisCommon;
     {
         return 'SV';
     }
-
-    sub getCharset
-    {
-        my $self = shift;
-
-        return "ISO-8859-1";
-    }
 }
 
 1;

@@ -79,7 +79,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         #return "WINDOWS-1250";
         #return "UTF-8"; # page header say encoding is UTF-8 but that doesn't seem to be true
-        return "ISO-8859-1";
+        return "UTF-8";
 
     }
 

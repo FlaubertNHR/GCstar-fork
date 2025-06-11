@@ -50,14 +50,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingList} && $self->{pass} eq 1)
         {
-            if ($tagname eq "div" && $attr->{class} =~/item__c/)
+            if ($tagname eq "ul" && $attr->{class} =~/list--dividers/)
             {
                 $self->{parsingBegun} = 1;
             }
             elsif ($self->{parsingBegun} && $tagname eq "a")
             {
                 my $url = $attr->{href};
-                if (($url =~ /^\/title\/.*_tt_\d+$/) && (!$self->{alreadyListed}->{$url}))
+                if (($url =~ /^\/title\/.*_ttl_\d+$/) && (!$self->{alreadyListed}->{$url}))
                 {
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
@@ -554,7 +554,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return 'EN';
     }
 
-    sub getSearchCharset
+    sub getCharset
     {
         return 'UTF-8';
     }

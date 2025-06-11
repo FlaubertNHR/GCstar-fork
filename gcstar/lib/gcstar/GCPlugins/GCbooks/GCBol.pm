@@ -434,7 +434,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getSearchUrl
     {
 		my ($self, $word) = @_;
-		return "http://www.mondadoristore.it/search/?g=".$word."&crc=600&bld=15&swe=N&escal=S&accum=N";
+		return "http://www.mondadoristore.it/search?query=".$word;
 		
         if ($self->{searchField} eq 'isbn')
         {
@@ -460,11 +460,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         return "ZZZ Bol/Mondadori";
     }
-    
+
     sub getCharset
     {
-        my $self = shift;
-        return "ISO-8859-15";
+        return "UTF-8";
     }
 
     sub getAuthor

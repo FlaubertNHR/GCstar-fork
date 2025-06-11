@@ -301,7 +301,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my $self = shift;
 
-        return "ISO-8859-1";
+        return "UTF-8";
     }
 
     sub getAuthor

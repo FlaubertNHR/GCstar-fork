@@ -831,7 +831,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
     sub getCharset
     {
         my $self = shift;
-        return "ISO-8859-15";
+        return "UTF-8";
     }
 
     sub getEanField

@@ -97,7 +97,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
     sub getCharset
     {
         my $self = shift;
-        return "ISO-8859-1";
+        return "UTF-8";
     }
 
     # getName
