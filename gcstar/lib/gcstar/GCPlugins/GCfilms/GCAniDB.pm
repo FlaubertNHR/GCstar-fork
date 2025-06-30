@@ -4,6 +4,7 @@ package GCPlugins::GCfilms::GCAniDB;
 #
 #  Copyright 2005-2010 Christian Jodar
 #  Copyright 2024 Kerenoc
+#  Copyright 2025 Lee Lee
 #
 #  This file is part of GCstar.
 #
@@ -62,76 +63,46 @@ my $htmlstr = ""; #html source
 
         return if ($self->{parsingEnded});
 
-        #If it is <title> tag, make it run once.
-         if ($tagname eq 'title')
-         {
-            $self->{isTitleTag}=1;
-            }
-
         if ($self->{parsingList}) #Process result list example http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=angel
         {
-            if ($self->{isOnlyRec} eq 2 )
+            #If it is <title> tag, make it run once.
+            if ($tagname eq 'link' && $attr->{rel} eq 'canonical' && $attr->{href} =~ m|/anime/(\d+)|)
             {
+                $self->{itemIdx}++;
+                ($self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href}) =~ s/.*anidb.net//;
 
-                 if ($tagname eq 'td')
-                 {
-                    if ($attr->{'data-label'} eq 'Title')
-                    {
-                        $self->{isTdLabelTitle}=1; # Is td tag data-label equal to Title
-                    }
-                }
-
-
-                if ($tagname eq 'a' and $self->{isTdLabelTitle})
+            }
+            elsif ($tagname eq 'td')
+            {
+                if ($attr->{'data-label'} eq 'Title')
                 {
-                    if ($attr->{href} =~ m/\/anime\/[0-9]+/)
-                    {
-                        $self->{isMovie} = 1;
-                        $self->{isInfo} = 1;
-                        $self->{itemIdx}++ if ($self->{itemIdx} < 0) || ($attr->{href} ne $self->{itemsList}[$self->{itemIdx}]->{url});
-                        $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
-                    }
-                }
-                elsif ($tagname eq 'span' and $self->{isTdLabelTitle})
-                        {
-                    if (defined $attr->{class} and $attr->{class} eq 'match')
-                    {
-                        $self->{isMatchName} = 1; # Match Name found. Example:<span class="match">(アクダマドライブ)</span>
-                    }
-                }
-                elsif ($tagname eq 'td')
-                {
-                    $self->{isYear} = 1 if ($attr->{class} eq 'date airdate');
-                }
-                elsif ($tagname eq 'h1')
-                {
-                    $self->{insideHeadline} = 1;
+                    $self->{isTdLabelTitle}=1; # Is td tag data-label equal to Title
                 }
             }
-            elsif ($self->{isOnlyRec} eq 1 ) #While only 1 record found, website auto redirect to anime info page, example https://anidb.net/anime/2773
+            elsif ($tagname eq 'a' and $self->{isTdLabelTitle})
             {
-                if ($tagname eq 'div' ) {
-                    if ( defined $attr->{id} and $attr->{id} eq "layout-content" ) { #If found <div id="layout-content">
-                        $self->{matCount}++;
-                    }
-                    if ( defined $attr->{id} and $attr->{id} eq "layout-tabs" ) { #If found <div id="layout-tabs">
-                        $self->{matCount}++;
-                    }
+                if ($attr->{href} =~ m/\/anime\/[0-9]+/)
+                {
+                    $self->{isMovie} = 1;
+                    $self->{isInfo} = 1;
+                    $self->{itemIdx}++ if ($self->{itemIdx} < 0) || ($attr->{href} ne $self->{itemsList}[$self->{itemIdx}]->{url});
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 }
-
-
-                if ($tagname eq 'a') {
-                    if ( $self->{matCount} gt 1){ #Match <a>, example <a href="/anime/2773">
-                        $self->{matCount} = 0; #Run Once
-
-                        if ($attr->{href} =~ m/\/anime\/[0-9]+/){
-                            $self->{isMovie} = 1;
-                            $self->{isInfo} = 1;
-                            $self->{itemIdx}++ if ($self->{itemIdx} < 0) || ($attr->{href} ne $self->{itemsList}[$self->{itemIdx}]->{url});
-                            $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
-                        }
-                    }
+            }
+            elsif ($tagname eq 'span' and $self->{isTdLabelTitle})
+            {
+                if (defined $attr->{class} and $attr->{class} eq 'match')
+                {
+                    $self->{isMatchName} = 1; # Match Name found. Example:<span class="match">(アクダマドライブ)</span>
                 }
+            }
+            elsif ($tagname eq 'td')
+            {
+                $self->{isYear} = 1 if ($attr->{class} eq 'date airdate');
+            }
+            elsif ($tagname eq 'h1')
+            {
+                $self->{insideHeadline} = 1;
             }
         }
         else #Process anime info example https://anidb.net/anime/2773
@@ -192,11 +163,6 @@ my $htmlstr = ""; #html source
     {
         my ($self, $tagname) = @_;
 
-         if ($self->{isTitleTag}) #End of </title> tag
-         {
-            $self->{isTitleTag}=0;
-            }
-
         if ($tagname eq 'td')
         {
             if ($self->{isTdLabelTitle}) # initial false, become true when tr, data-label="Title"
@@ -219,17 +185,6 @@ my $htmlstr = ""; #html source
         $origtext =~ s/\s*$//;
 
         return if ($origtext eq '');
-
-        #Extract the text in between <title></title>
-         if ($self->{isTitleTag})
-         {
-            $self->resultPg ($origtext);
-
-            #Extract and format Anime Type
-            if ($self->{isOnlyRec} eq 1) {
-                $self->{curInfo}->{serie} = getMtype ($self->{htmlstr});
-            }
-        }
 
         if ($self->{parsingList})
         {
@@ -273,6 +228,9 @@ my $htmlstr = ""; #html source
         }
         else
         {
+            #Extract and format Anime Type
+            $self->{curInfo}->{serie} = getMtype ($self->{htmlstr});
+
             if ($self->{isParseDirectorA} && $self->{isFoundDir} eq 0)
             {
                 if  ($origtext eq 'Direction:')
@@ -280,7 +238,6 @@ my $htmlstr = ""; #html source
                     $self->{isParsedirName} = 1;
                 }
             }
-
             if ($self->{isParseDir})
             {
                 $self->{isParseDir} = 0;
@@ -288,7 +245,6 @@ my $htmlstr = ""; #html source
                 $self->{isFoundDir} = 1;
                 $self->{isParsedirName} = 0;
             }
-
             if ($self->{insideSynopsis})
             {
                 $origtext =~ s/\s{2,}/ /g;
@@ -379,7 +335,6 @@ my $htmlstr = ""; #html source
         $self->{curName} = undef;
         $self->{curUrl} = undef;
         $self->{isTdLabelTitle} = 0;
-        $self->{isTitleTag} = 0;
         $self->{isOnlyRec} = 0; #Match only one result match and search result is auto redirected to the match page, such as http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=6+Heart+Princess
         $self->{matCount} = 0;
         $self->{isMatchName} = 0;
@@ -431,7 +386,7 @@ my $htmlstr = ""; #html source
 
     sub getAuthor
     {
-        return 'MeV and Others';
+        return 'MeV - Lee Lee';
     }
 
     sub getLang
@@ -446,34 +401,7 @@ my $htmlstr = ""; #html source
         return "UTF-8";
     }
 
-    # Webite automatically redirect search result to an matched anime page if only 1 record found, instead of displaying results in an Anime List page.
-    sub resultPg {
-        my ($self, $origtext) = @_;
 
-        #Only 1 matched result
-        #Example: http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=Desert Rose:+Yuki+no+Mokushiroku
-        #Content of <title> Rose: Yuki no Mokushiroku - Anime - AniDB
-        my $matOne = '- Anime - AniDB';
-
-        #More than 1 matched result.
-        #Example: https://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=Rose
-        #Content of <title> Anime List - AniDB
-        my $matMulti = 'Anime List - AniDB';
-
-        if ($origtext =~ m/$matOne/) #Match 1
-        {
-            $self->{isOnlyRec} = 1; #Match 1 record
-        }
-        elsif ($origtext =~ m/$matMulti/) #Match more than 1
-        {
-            $self->{isOnlyRec} = 2; #Match more than 1 record
-        }
-        else{
-            $self->{isOnlyRec} = 0;    #Match nothing
-        }
-
-        return 0;
-    }
 
     # Format UI diplay Date.
     # Return Date String in Year.Month.Day format
