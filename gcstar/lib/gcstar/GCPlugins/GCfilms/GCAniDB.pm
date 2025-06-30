@@ -27,6 +27,27 @@ use strict;
 use utf8;
 
 use GCPlugins::GCfilms::GCfilmsCommon;
+use Time::Piece;
+
+my $loginmode = 0; #1 Login mode, 0 with anonymous mode
+my $usr = "USRNAME"; #Your AniDB Login name
+my $pas = "PASS";#Your AniDB Login pass
+
+my $matCount = 0;
+
+my $isMatchName = 0; #If matched name exist. Search with non-alphebetic character such as Chinese, Japanese, Korean...
+                   #Match pattern
+                   #<a href="/anime/3611">Angel Densetsu</a><span class="match">(冷面天使)</span>
+
+my $mtitleIdx = 0;
+
+my $isParseDirectorCredit = 0; #If found <td class="credit">
+my $isParseDirectorA = 0; #If found <a itemprop="director" itemscope itemtype="http://schema.org/Person"  href="/creator/146">
+my $isParsedirName = 0; #If found <span itemprop="name">
+my $isParseDir = 0; #Is found elements in span itemprop="name">xxx</span>
+my $isFoundDir = 0; #Is Found director name
+
+my $htmlstr = ""; #html source
 
 {
     package GCPlugins::GCfilms::GCPluginAniDB;
@@ -41,28 +62,79 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         return if ($self->{parsingEnded});
 
-        if ($self->{parsingList})
+        #If it is <title> tag, make it run once.
+         if ($tagname eq 'title')
+         {
+            $self->{isTitleTag}=1;
+            }
+
+        if ($self->{parsingList}) #Process result list example http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=angel
         {
-            if ($tagname eq 'a')
+            if ($self->{isOnlyRec} eq 2 )
             {
-                if ($attr->{href} =~ m/\/anime\/[0-9]+/)
+
+                 if ($tagname eq 'td')
+                 {
+                    if ($attr->{'data-label'} eq 'Title')
+                    {
+                        $self->{isTdLabelTitle}=1; # Is td tag data-label equal to Title
+                    }
+                }
+
+
+                if ($tagname eq 'a' and $self->{isTdLabelTitle})
                 {
-                    $self->{isMovie} = 1;
-                    $self->{isInfo} = 1;
-                    $self->{itemIdx}++ if ($self->{itemIdx} < 0) || ($attr->{href} ne $self->{itemsList}[$self->{itemIdx}]->{url});
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                    if ($attr->{href} =~ m/\/anime\/[0-9]+/)
+                    {
+                        $self->{isMovie} = 1;
+                        $self->{isInfo} = 1;
+                        $self->{itemIdx}++ if ($self->{itemIdx} < 0) || ($attr->{href} ne $self->{itemsList}[$self->{itemIdx}]->{url});
+                        $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                    }
+                }
+                elsif ($tagname eq 'span' and $self->{isTdLabelTitle})
+                        {
+                    if (defined $attr->{class} and $attr->{class} eq 'match')
+                    {
+                        $self->{isMatchName} = 1; # Match Name found. Example:<span class="match">(アクダマドライブ)</span>
+                    }
+                }
+                elsif ($tagname eq 'td')
+                {
+                    $self->{isYear} = 1 if ($attr->{class} eq 'date airdate');
+                }
+                elsif ($tagname eq 'h1')
+                {
+                    $self->{insideHeadline} = 1;
                 }
             }
-            elsif ($tagname eq 'td')
+            elsif ($self->{isOnlyRec} eq 1 ) #While only 1 record found, website auto redirect to anime info page, example https://anidb.net/anime/2773
             {
-                $self->{isYear} = 1 if ($attr->{class} eq 'date year');
-            }
-            elsif ($tagname eq 'h1')
-            {
-                $self->{insideHeadline} = 1;
+                if ($tagname eq 'div' ) {
+                    if ( defined $attr->{id} and $attr->{id} eq "layout-content" ) { #If found <div id="layout-content">
+                        $self->{matCount}++;
+                    }
+                    if ( defined $attr->{id} and $attr->{id} eq "layout-tabs" ) { #If found <div id="layout-tabs">
+                        $self->{matCount}++;
+                    }
+                }
+
+
+                if ($tagname eq 'a') {
+                    if ( $self->{matCount} gt 1){ #Match <a>, example <a href="/anime/2773">
+                        $self->{matCount} = 0; #Run Once
+
+                        if ($attr->{href} =~ m/\/anime\/[0-9]+/){
+                            $self->{isMovie} = 1;
+                            $self->{isInfo} = 1;
+                            $self->{itemIdx}++ if ($self->{itemIdx} < 0) || ($attr->{href} ne $self->{itemsList}[$self->{itemIdx}]->{url});
+                            $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                        }
+                    }
+                }
             }
         }
-        else
+        else #Process anime info example https://anidb.net/anime/2773
         {
             if ($tagname eq 'img')
             {
@@ -98,12 +170,40 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{isGenre} = 2;
             }
+            elsif ($tagname eq 'span' && defined $attr->{itemprop} && $attr->{itemprop} eq 'name' && $self->{isParsedirName} && $self->{isFoundDir} eq 0)
+            {
+                $self->{isParseDir} = 1;
+            }
+            elsif ($tagname eq 'td' && defined $attr->{class})
+            {
+                if ($attr->{class} eq 'credit' && $self->{isParseDirectorCredit} eq 0 && $self->{isFoundDir} eq 0) #<td class="credit"><a href="/creator/?credit=1">Direction:</a>
+                {
+                    $self->{isParseDirectorCredit} = 1;
+                }
+            }
+            elsif ($tagname eq 'a' && $self->{isParseDirectorCredit} && $self->{isParseDirectorA} eq 0 && $self->{isFoundDir} eq 0)
+            {
+                $self->{isParseDirectorA} = 1; #If found <a href="/creator/?credit=1">Direction:</a>
+            }
         }
     }
 
     sub end
     {
         my ($self, $tagname) = @_;
+
+         if ($self->{isTitleTag}) #End of </title> tag
+         {
+            $self->{isTitleTag}=0;
+            }
+
+        if ($tagname eq 'td')
+        {
+            if ($self->{isTdLabelTitle}) # initial false, become true when tr, data-label="Title"
+            {
+                $self->{isTdLabelTitle}=0;
+            }
+        }
 
         $self->{inside}->{$tagname}--;;
     }
@@ -120,6 +220,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         return if ($origtext eq '');
 
+        #Extract the text in between <title></title>
+         if ($self->{isTitleTag})
+         {
+            $self->resultPg ($origtext);
+
+            #Extract and format Anime Type
+            if ($self->{isOnlyRec} eq 1) {
+                $self->{curInfo}->{serie} = getMtype ($self->{htmlstr});
+            }
+        }
+
         if ($self->{parsingList})
         {
             if ($self->{insideHeadline})
@@ -130,20 +241,54 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
             if ($self->{isMovie})
             {
+                my $num = $self->{itemIdx} + 1;
+                $num = sprintf ("%03s",$num); # fix 3 digit length number
+                $origtext = $num.") ".$origtext; #Add sequencial numbering
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext
                     if ! $self->{itemsList}[$self->{itemIdx}]->{title};
+                $self->{mtitleIdx} = $self->{itemIdx};
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
                 return;
             }
             elsif ($self->{isYear})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{date} = $origtext;# if $origtext =~ m/^ [0-9]{4}(-[0-9]{4})? $/;
+                #Validate Date format. Example: 04.07.2025
+                if ($origtext =~ /(\d{2})\.(\d{2})\.(\d{4})/ )
+                {
+                    $self->{itemsList}[$self->{itemIdx}]->{date} = $self->displayDateFormat($origtext,"%d.%m.%Y");# if $origtext =~ m/^ [0-9]{4}(-[0-9]{4})? $/;
+                }
                 $self->{isYear} = 0;
+            }
+            if ($self->{isMatchName})
+            {
+                $self->{isMatchName} = 0;
+                my $num = $self->{mtitleIdx} + 1;
+                $num = sprintf ("%03s",$num); # fix 3 digit length number
+                $origtext =~ s/\(//g;    #Remove left Parentheses
+                $origtext =~ s/\)//g;    #Remove right Parentheses
+                $origtext = $num.") ".$origtext;    #Add sequencial numbering
+                $self->{itemsList}[$self->{mtitleIdx}]->{title} = $origtext;
             }
         }
         else
         {
+            if ($self->{isParseDirectorA} && $self->{isFoundDir} eq 0)
+            {
+                if  ($origtext eq 'Direction:')
+                {
+                    $self->{isParsedirName} = 1;
+                }
+            }
+
+            if ($self->{isParseDir})
+            {
+                $self->{isParseDir} = 0;
+                $self->{curInfo}->{director} = $origtext;
+                $self->{isFoundDir} = 1;
+                $self->{isParsedirName} = 0;
+            }
+
             if ($self->{insideSynopsis})
             {
                 $origtext =~ s/\s{2,}/ /g;
@@ -233,6 +378,20 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{isRating} = 0;
         $self->{curName} = undef;
         $self->{curUrl} = undef;
+        $self->{isTdLabelTitle} = 0;
+        $self->{isTitleTag} = 0;
+        $self->{isOnlyRec} = 0; #Match only one result match and search result is auto redirected to the match page, such as http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=6+Heart+Princess
+        $self->{matCount} = 0;
+        $self->{isMatchName} = 0;
+        $self->{mtitleIdx} = 0;
+
+        $self->{isParseDirectorCredit} = 0; #Parse elements in <tr class="syn">
+        $self->{isParseDirectorA} = 0; #Parse elements in <a href="/creator/?credit=1">Direction:</a>
+        $self->{isParsedirName} = 0; #Parse elements in <a href="/creator/?credit=1">Direction:</a>
+        $self->{isParseDir} = 0;
+        $self->{isFoundDir} = 0;
+
+        $self->{htmlstr} = $html; #Result in html
 
         return $html;
     }
@@ -240,14 +399,29 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return "https://anidb.net/anime/?adb.search=$word&do.search=1";
+
+        if ($loginmode)
+        {
+            return "http://anidb.net/perl-bin/animedb.pl?xuser=$usr&xpass=$pas&show=animelist&adb.search=$word";
+        }
+        else
+        {
+            return "http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=$word";
+        }
     }
 
     sub getItemUrl
     {
         my ($self, $url) = @_;
 
-        return 'https://anidb.net' . $url;
+        if ($loginmode)
+        {
+            return 'http://anidb.net' . $url . "?xuser=$usr&xpass=$pas";
+        }
+        else
+        {
+            return 'http://anidb.net' . $url . '?';
+        }
     }
 
     sub getName
@@ -257,7 +431,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getAuthor
     {
-        return 'MeV';
+        return 'MeV and Others';
     }
 
     sub getLang
@@ -270,6 +444,96 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my $self = shift;
 
         return "UTF-8";
+    }
+
+    # Webite automatically redirect search result to an matched anime page if only 1 record found, instead of displaying results in an Anime List page.
+    sub resultPg {
+        my ($self, $origtext) = @_;
+
+        #Only 1 matched result
+        #Example: http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=Desert Rose:+Yuki+no+Mokushiroku
+        #Content of <title> Rose: Yuki no Mokushiroku - Anime - AniDB
+        my $matOne = '- Anime - AniDB';
+
+        #More than 1 matched result.
+        #Example: https://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=Rose
+        #Content of <title> Anime List - AniDB
+        my $matMulti = 'Anime List - AniDB';
+
+        if ($origtext =~ m/$matOne/) #Match 1
+        {
+            $self->{isOnlyRec} = 1; #Match 1 record
+        }
+        elsif ($origtext =~ m/$matMulti/) #Match more than 1
+        {
+            $self->{isOnlyRec} = 2; #Match more than 1 record
+        }
+        else{
+            $self->{isOnlyRec} = 0;    #Match nothing
+        }
+
+        return 0;
+    }
+
+    # Format UI diplay Date.
+    # Return Date String in Year.Month.Day format
+    # Check https://www.unix.com/man_page/freebsd/3/strftime/
+    sub displayDateFormat
+    {
+        my $self = shift;
+        my ($inputDate, $DateDesc) = @_;
+        my $dispDate = Time::Piece->strptime($inputDate, $DateDesc);
+        return $dispDate->strftime("%Y.%m.%d"); #Year.Month.Day
+    }
+
+    #Extract Type from
+    #<label itemprop="alternateName">アクダマドライブ</label></td></tr><tr class="type"><th class="field">Type</th><td class="value">TV Series, <span itemprop="numberOfEpisodes">12</span> episodes</td>
+
+    sub getMtype { #chk
+        my ($htmlstr) = @_;
+        my $ret = "";
+
+        if ($htmlstr =~ m/<label itemprop="alternateName">.+?<th class="field">Type<\/th>.+?<td class="value">(.+?)<\/td>/s) {
+            my $t = $1;
+            my $toteps = -1;
+            my $mType = "";
+            my $res = "";
+
+            $t =~ s/<(?:[^>'"]*|(['"]).*?\1)*>//gs; #Remove all tags <xxx>
+            if ($t =~ m/unknown/s) { #If found 'unknown'
+                if (!($t =~ m/(\d+)/i)){ #If found number
+                    if ($t =~ m/(.*),/i) { #If found series name
+                        $mType = $1;
+                        $toteps = "unknown";
+                    }
+                    else {
+                        $mType = "unknown";
+                        $toteps = "unknown";
+                    }
+                }
+                else {
+                    $mType = "unknown";
+                    $toteps = $1;
+                }
+            }
+            elsif ($t =~ m/(\d+)/i){ #Find number. Example OVA, 4 episodes
+                $toteps = $1;
+                if ($t =~ m/(.*),/i) {
+                    $mType = $1;
+                }
+                else {
+                    $mType = "Other";
+                }
+            }
+            else {
+                $toteps = 1;
+                $mType = $t;
+            }
+            $ret = $mType.": ".$toteps." eps";
+        } else {
+          #print 'no match\n';
+        }
+        return ($ret);
     }
 }
 
