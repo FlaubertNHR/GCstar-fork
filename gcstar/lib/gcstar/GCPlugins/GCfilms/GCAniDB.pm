@@ -74,10 +74,8 @@ my $htmlstr = ""; #html source
             }
             elsif ($tagname eq 'td')
             {
-                if ($attr->{'data-label'} eq 'Title')
-                {
-                    $self->{isTdLabelTitle}=1; # Is td tag data-label equal to Title
-                }
+                $self->{isTdLabelTitle} = 1 if ($attr->{'data-label'} eq 'Title');
+                $self->{isYear} = 1 if ($attr->{class} eq 'date airdate');
             }
             elsif ($tagname eq 'a' and $self->{isTdLabelTitle})
             {
@@ -95,10 +93,6 @@ my $htmlstr = ""; #html source
                 {
                     $self->{isMatchName} = 1; # Match Name found. Example:<span class="match">(アクダマドライブ)</span>
                 }
-            }
-            elsif ($tagname eq 'td')
-            {
-                $self->{isYear} = 1 if ($attr->{class} eq 'date airdate');
             }
             elsif ($tagname eq 'h1')
             {
@@ -336,7 +330,6 @@ my $htmlstr = ""; #html source
         $self->{curUrl} = undef;
         $self->{isTdLabelTitle} = 0;
         $self->{isOnlyRec} = 0; #Match only one result match and search result is auto redirected to the match page, such as http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=6+Heart+Princess
-        $self->{matCount} = 0;
         $self->{isMatchName} = 0;
         $self->{mtitleIdx} = 0;
 
