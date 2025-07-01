@@ -139,6 +139,10 @@ my $htmlstr = ""; #html source
             {
                 $self->{isParseDir} = 1;
             }
+            elsif ($tagname eq 'span' && defined $attr->{itemprop} && $attr->{itemprop} eq 'numberOfEpisodes')
+            {
+                $self->{isEpisodes} = 1;
+            }
             elsif ($tagname eq 'td' && defined $attr->{class})
             {
                 if ($attr->{class} eq 'credit' && $self->{isParseDirectorCredit} eq 0 && $self->{isFoundDir} eq 0) #<td class="credit"><a href="/creator/?credit=1">Direction:</a>
@@ -223,7 +227,7 @@ my $htmlstr = ""; #html source
         else
         {
             #Extract and format Anime Type
-            $self->{curInfo}->{serie} = getMtype ($self->{htmlstr});
+            #$self->{curInfo}->{serie} = getMtype ($self->{htmlstr});
 
             if ($self->{isParseDirectorA} && $self->{isFoundDir} eq 0)
             {
@@ -254,6 +258,7 @@ my $htmlstr = ""; #html source
                 $self->{isYear} = 1 if $origtext eq 'Year';
                 $self->{isGenre} = 1 if $origtext eq 'Tags';
                 $self->{isRating} = 1 if $origtext eq 'Rating';
+                $self->{isType} = 1 if $origtext eq 'Type';
                 $self->{isField} = 0;
             }
             elsif ($self->{inside}->{td})
@@ -272,6 +277,11 @@ my $htmlstr = ""; #html source
                 }
                 elsif ($self->{isYear})
                 {
+                    if ($self->{serie})
+                    {
+                        $self->{curInfo}->{serie} = getMtype($self->{serie});
+                        $self->{serie} = '';
+                    }
                     if ($origtext =~ /([0-9][0-9])\.([0-9][0-9])\.([0-9][0-9][0-9][0-9])/)
                     {
                         $self->{curInfo}->{date} = "$1/$2/$3";
@@ -292,6 +302,16 @@ my $htmlstr = ""; #html source
                 {
                     ($self->{curInfo}->{ratingpress} = $origtext) =~ s/\s//g;
                     $self->{isRating} = 0;
+                }
+                elsif ($self->{isType} && !$self->{curInfo}->{serie})
+                {
+                    $self->{serie} = $origtext;
+                    $self->{isType} = 0;
+                }
+                elsif ($self->{isEpisodes})
+                {
+                    $self->{serie} .= $origtext;
+                    $self->{isEpisodes} = 0;
                 }
             }
         }
@@ -326,20 +346,22 @@ my $htmlstr = ""; #html source
         $self->{isTitle} = 0;
         $self->{isOriginal} = 0;
         $self->{isRating} = 0;
+        $self->{isYear} = 0;
+        $self->{isType} = 0;
+        $self->{isEpisodes} = 0;
         $self->{curName} = undef;
         $self->{curUrl} = undef;
         $self->{isTdLabelTitle} = 0;
         $self->{isOnlyRec} = 0; #Match only one result match and search result is auto redirected to the match page, such as http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=6+Heart+Princess
         $self->{isMatchName} = 0;
         $self->{mtitleIdx} = 0;
+        $self->{serie} = '';
 
         $self->{isParseDirectorCredit} = 0; #Parse elements in <tr class="syn">
         $self->{isParseDirectorA} = 0; #Parse elements in <a href="/creator/?credit=1">Direction:</a>
         $self->{isParsedirName} = 0; #Parse elements in <a href="/creator/?credit=1">Direction:</a>
         $self->{isParseDir} = 0;
         $self->{isFoundDir} = 0;
-
-        $self->{htmlstr} = $html; #Result in html
 
         return $html;
     }
@@ -394,8 +416,6 @@ my $htmlstr = ""; #html source
         return "UTF-8";
     }
 
-
-
     # Format UI diplay Date.
     # Return Date String in Year.Month.Day format
     # Check https://www.unix.com/man_page/freebsd/3/strftime/
@@ -407,33 +427,21 @@ my $htmlstr = ""; #html source
         return $dispDate->strftime("%Y.%m.%d"); #Year.Month.Day
     }
 
-    #Extract Type from
-    #<label itemprop="alternateName">アクダマドライブ</label></td></tr><tr class="type"><th class="field">Type</th><td class="value">TV Series, <span itemprop="numberOfEpisodes">12</span> episodes</td>
-
+    #Extract Type
     sub getMtype { #chk
-        my ($htmlstr) = @_;
+        my ($t) = @_;
         my $ret = "";
 
-        if ($htmlstr =~ m/<label itemprop="alternateName">.+?<th class="field">Type<\/th>.+?<td class="value">(.+?)<\/td>/s) {
-            my $t = $1;
-            my $toteps = -1;
-            my $mType = "";
-            my $res = "";
+            my $toteps = "unknown";
+            my $mType = "Other";
 
-            $t =~ s/<(?:[^>'"]*|(['"]).*?\1)*>//gs; #Remove all tags <xxx>
             if ($t =~ m/unknown/s) { #If found 'unknown'
                 if (!($t =~ m/(\d+)/i)){ #If found number
                     if ($t =~ m/(.*),/i) { #If found series name
                         $mType = $1;
-                        $toteps = "unknown";
-                    }
-                    else {
-                        $mType = "unknown";
-                        $toteps = "unknown";
                     }
                 }
                 else {
-                    $mType = "unknown";
                     $toteps = $1;
                 }
             }
@@ -442,18 +450,13 @@ my $htmlstr = ""; #html source
                 if ($t =~ m/(.*),/i) {
                     $mType = $1;
                 }
-                else {
-                    $mType = "Other";
-                }
             }
             else {
                 $toteps = 1;
                 $mType = $t;
             }
             $ret = $mType.": ".$toteps." eps";
-        } else {
-          #print 'no match\n';
-        }
+
         return ($ret);
     }
 }
