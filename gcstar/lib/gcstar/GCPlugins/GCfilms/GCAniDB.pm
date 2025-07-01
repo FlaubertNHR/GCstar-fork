@@ -127,6 +127,14 @@ my $pas = "PASS";#Your AniDB Login pass
             {
                 $self->{isEpisodes} = 1;
             }
+            elsif ($tagname eq 'span' && defined $attr->{title} && $attr->{title} =~ m/^language:/ && $attr->{title} !~ m/english/ && ! $self->{curInfo}->{country})
+            {
+                my $country = $attr->{title};
+                $country =~ s/language: *//;
+                $country =~ s/ *\(.*\)//;
+                $country = $self->{countries}->{$country} if $self->{countries}->{$country};
+                $self->{curInfo}->{country} = $country;
+            }
             elsif ($tagname eq 'td' && defined $attr->{class})
             {
                 if ($attr->{class} eq 'credit' && $self->{isParseDirectorCredit} eq 0 && $self->{isFoundDir} eq 0) #<td class="credit"><a href="/creator/?credit=1">Direction:</a>
@@ -314,6 +322,11 @@ my $pas = "PASS";#Your AniDB Login pass
             actors => 0,
         };
 
+        $self->{countries} = {
+            japanese => "Japan",
+            korean   => "Korea",
+            chinese  => "China",
+        };
         return $self;
     }
 
