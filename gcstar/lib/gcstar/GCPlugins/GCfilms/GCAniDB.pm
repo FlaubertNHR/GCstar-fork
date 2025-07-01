@@ -181,7 +181,7 @@ my $pas = "PASS";#Your AniDB Login pass
             {
                 my $num = $self->{itemIdx} + 1;
                 $num = sprintf ("%03s",$num); # fix 3 digit length number
-                $origtext = $num.") ".$origtext; #Add sequencial numbering
+                $self->{itemsList}[$self->{itemIdx}]->{format} = $num;
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext
                     if ! $self->{itemsList}[$self->{itemIdx}]->{title};
                 $self->{mtitleIdx} = $self->{itemIdx};
@@ -307,6 +307,7 @@ my $pas = "PASS";#Your AniDB Login pass
         bless ($self, $class);
 
         $self->{hasField} = {
+            format => 1,
             title => 1,
             date => 1,
             director => 0,
