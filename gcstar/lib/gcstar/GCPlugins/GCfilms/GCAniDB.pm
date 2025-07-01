@@ -138,6 +138,7 @@ my $pas = "PASS";#Your AniDB Login pass
             {
                 $self->{isParseDirectorA} = 1; #If found <a href="/creator/?credit=1">Direction:</a>
             }
+            $self->{curInfo}->{synopsis} .= ' ' if $self->{insideSynopsis};
         }
     }
 
