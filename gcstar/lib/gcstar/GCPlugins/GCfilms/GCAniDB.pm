@@ -30,10 +30,6 @@ use utf8;
 use GCPlugins::GCfilms::GCfilmsCommon;
 use Time::Piece;
 
-my $loginmode = 0; #1 Login mode, 0 with anonymous mode
-my $usr = "USRNAME"; #Your AniDB Login name
-my $pas = "PASS";#Your AniDB Login pass
-
 {
     package GCPlugins::GCfilms::GCPluginAniDB;
 
@@ -366,28 +362,16 @@ my $pas = "PASS";#Your AniDB Login pass
     {
         my ($self, $word) = @_;
 
-        if ($loginmode)
-        {
-            return "http://anidb.net/perl-bin/animedb.pl?xuser=$usr&xpass=$pas&show=animelist&adb.search=$word";
-        }
-        else
-        {
-            return "http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=$word";
-        }
+        # return "http://anidb.net/perl-bin/animedb.pl?xuser=$usr&xpass=$pas&show=animelist&adb.search=$word";
+        return "http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=$word";
     }
 
     sub getItemUrl
     {
         my ($self, $url) = @_;
 
-        if ($loginmode)
-        {
-            return 'http://anidb.net' . $url . "?xuser=$usr&xpass=$pas";
-        }
-        else
-        {
-            return 'http://anidb.net' . $url . '?';
-        }
+        # return 'http://anidb.net' . $url . "?xuser=$usr&xpass=$pas";
+        return 'http://anidb.net' . $url . '?';
     }
 
     sub getName
