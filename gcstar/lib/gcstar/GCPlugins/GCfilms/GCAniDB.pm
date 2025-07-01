@@ -34,22 +34,6 @@ my $loginmode = 0; #1 Login mode, 0 with anonymous mode
 my $usr = "USRNAME"; #Your AniDB Login name
 my $pas = "PASS";#Your AniDB Login pass
 
-my $matCount = 0;
-
-my $isMatchName = 0; #If matched name exist. Search with non-alphebetic character such as Chinese, Japanese, Korean...
-                   #Match pattern
-                   #<a href="/anime/3611">Angel Densetsu</a><span class="match">(冷面天使)</span>
-
-my $mtitleIdx = 0;
-
-my $isParseDirectorCredit = 0; #If found <td class="credit">
-my $isParseDirectorA = 0; #If found <a itemprop="director" itemscope itemtype="http://schema.org/Person"  href="/creator/146">
-my $isParsedirName = 0; #If found <span itemprop="name">
-my $isParseDir = 0; #Is found elements in span itemprop="name">xxx</span>
-my $isFoundDir = 0; #Is Found director name
-
-my $htmlstr = ""; #html source
-
 {
     package GCPlugins::GCfilms::GCPluginAniDB;
 
@@ -169,7 +153,7 @@ my $htmlstr = ""; #html source
             }
         }
 
-        $self->{inside}->{$tagname}--;;
+        $self->{inside}->{$tagname}--;
     }
 
     sub text
@@ -226,9 +210,6 @@ my $htmlstr = ""; #html source
         }
         else
         {
-            #Extract and format Anime Type
-            #$self->{curInfo}->{serie} = getMtype ($self->{htmlstr});
-
             if ($self->{isParseDirectorA} && $self->{isFoundDir} eq 0)
             {
                 if  ($origtext eq 'Direction:')
@@ -261,7 +242,7 @@ my $htmlstr = ""; #html source
                 $self->{isType} = 1 if $origtext eq 'Type';
                 $self->{isField} = 0;
             }
-            elsif ($self->{inside}->{td})
+            elsif (1 || $self->{inside}->{td})
             {
                 if ($self->{isTitle})
                 {
@@ -353,7 +334,7 @@ my $htmlstr = ""; #html source
         $self->{curUrl} = undef;
         $self->{isTdLabelTitle} = 0;
         $self->{isOnlyRec} = 0; #Match only one result match and search result is auto redirected to the match page, such as http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=6+Heart+Princess
-        $self->{isMatchName} = 0;
+        $self->{isMatchName} = 0; #If matched name exist. Search with non-alphebetic character such as Chinese, Japanese, Korean...
         $self->{mtitleIdx} = 0;
         $self->{serie} = '';
 
@@ -424,38 +405,39 @@ my $htmlstr = ""; #html source
         my $self = shift;
         my ($inputDate, $DateDesc) = @_;
         my $dispDate = Time::Piece->strptime($inputDate, $DateDesc);
-        return $dispDate->strftime("%Y.%m.%d"); #Year.Month.Day
+        return $dispDate->strftime("%Y-%m-%d"); #Year.Month.Day
     }
 
     #Extract Type
-    sub getMtype { #chk
+    sub getMtype {
         my ($t) = @_;
+
         my $ret = "";
+        my $toteps = "unknown";
+        my $mType = "Other";
 
-            my $toteps = "unknown";
-            my $mType = "Other";
-
-            if ($t =~ m/unknown/s) { #If found 'unknown'
-                if (!($t =~ m/(\d+)/i)){ #If found number
-                    if ($t =~ m/(.*),/i) { #If found series name
-                        $mType = $1;
-                    }
-                }
-                else {
-                    $toteps = $1;
-                }
+        if ($t =~ m/unknown/s)
+        {
+            if (!($t =~ m/(\d+)/i)) #If found number
+            {
+                $mType = $1 if ($t =~ m/(.*),/i); #If found series name
             }
-            elsif ($t =~ m/(\d+)/i){ #Find number. Example OVA, 4 episodes
+            else
+            {
                 $toteps = $1;
-                if ($t =~ m/(.*),/i) {
-                    $mType = $1;
-                }
             }
-            else {
-                $toteps = 1;
-                $mType = $t;
-            }
-            $ret = $mType.": ".$toteps." eps";
+        }
+        elsif ($t =~ m/(\d+)/i) #Find number. Example OVA, 4 episodes
+        {
+            $toteps = $1;
+            $mType = $1 if ($t =~ m/(.*),/i);
+        }
+        else
+        {
+            $toteps = 1;
+            $mType = $t;
+        }
+        $ret = $mType.": ".$toteps." eps";
 
         return ($ret);
     }
