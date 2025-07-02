@@ -77,7 +77,7 @@ use GCPlugins::GCPluginsBase;
 
         # some plugins are used for books, gadgets and comics that use different names for some fields
         $self->{titleField}       = 'title';
-        $self->{seriesField}      = 'series';
+        $self->{seriesField}      = 'serie';
         $self->{coverField}       = 'image';
         $self->{illustratorField} = 'illustrator';
         $self->{colouristField}   = 'colourist';
