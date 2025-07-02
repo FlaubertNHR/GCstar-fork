@@ -18,6 +18,7 @@
         - Shortkey Alt-M to restore a hidden menubar
         - Export/import to/from Tellico for board games and comics
         - The miniature picture for image list can be choosen for each item (coins, minicars, smartcards, software, stamps)
+        - The images associated to items can be rotated
 
     * New plugins
         - New videogames plugin for VGCollect (thanks to Giacomo Montagner)
@@ -38,7 +39,8 @@
         - Keyword search on format for Discogs (format:vinyl OUtlandos for example)
         - Keyword "sponsored:yes"/"sponsored:no" in the Title field to include/exclude sponsored items 
           (the default is "no" except for Gadgets collections)
-        - Content rating for TheMovieDB (Films, Series, Episodes) (thanks do Wade Berrier)
+        - Content rating for TheMovieDB (Films, Series, Episodes) (thanks to Wade Berrier)
+        - Better searches and scraping for AniDB (thanks to Lee Lee)
 
     * Plugins unavailable
         - Website DVDPost (Films) closed (Belgium)
