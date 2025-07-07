@@ -322,9 +322,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $word) = @_;
 
         # Grab the home page first to receive a fresh, valid cookie
-        my $response = $self->{ua}->get('http://www.filmweb.pl/');
+        my $response = $self->{ua}->get('https://www.filmweb.pl/films');
 
-        return "http://www.filmweb.pl/search?q=$word";
+        return "https://www.filmweb.pl/search#/all?query=$word";
     }
 
     sub getItemUrl
@@ -332,7 +332,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $url) = @_;
 
         return $url if $url =~ /^http:/;
-        return "http://www.filmweb.pl" . $url;
+        return "https://www.filmweb.pl" . $url;
     }
 
     sub changeUrl
