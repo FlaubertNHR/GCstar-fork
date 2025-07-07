@@ -373,7 +373,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getCharset
     {
-        return "utf-8";
+        return "UTF-8";
     }
 
 }
