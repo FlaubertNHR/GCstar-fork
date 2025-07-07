@@ -1,16 +1,35 @@
 package GCPlugins::GCfilms::GCPortHU;
 
+###################################################
+#
+#  Copyright 2007 Anonymous
+#  Copyright 2007 Tian
+#  Copyright 2010 Tenbaht
+#
+#  This file is part of GCstar.
+#
 #  GCstar is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
-#  the Free Software Foundation; either version 2 of the License, or
 #  (at your option) any later version.
+#
+#  GCstar is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCstar; if not, write to the Free Software
+#  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
+#
+###################################################
+
 
 use strict;
+use utf8;
 
 use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
-
     package GCPlugins::GCfilms::GCPluginPortHU;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
@@ -18,8 +37,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-
-        $self->{inside}->{$tagname}++;
 
         if ($self->{parsingEnded})
         {
@@ -30,21 +47,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq "a")
             {
-                if ($attr->{href} =~ m:(/pls/fi/films.film_page.*):)
+                if ($attr->{href} =~ m:(/film/.*): && $attr->{class} && $attr->{class} eq 'title')
                 {
-                    if ($self->{insideBoldText})
-                    {
-                        my $url = $1;
-                        $self->{isMovie} = 1;
-                        $self->{isInfo}  = 1;
-                        $self->{itemIdx}++;
-                        $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
-                    }
-                    else
-                    {
-                        $self->{isMovie} = 0;
-                        $self->{isInfo}  = 0;
-                    }
+                    my $url = $1;
+                    $self->{isMovie} = 1;
+                    $self->{isInfo}  = 1;
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{href};
                 }
             }
             elsif ($tagname eq "span")
@@ -69,21 +78,35 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{insideDescription} = 1;
                 }
             }
-            elsif ($tagname eq "div")
+            elsif ($tagname eq "div"  && $attr->{class})
             {
-                if (($attr->{class} eq "separator")
-                    && $self->{insideActors})
-                {
-                    $self->{insideActors}   = 0;
-                    $self->{insideSynopsis} = 1;
-                }
-                elsif (($attr->{class} eq "object_picture")
+                if (($attr->{class} eq "object_picture")
                     && (!$self->{curInfo}->{image}))
                 {
                     $attr->{style} =~ m/url\(([^\)]*)\)/;
                     $self->{curInfo}->{image}  = $1;
                     $self->{insideOtherTitles} = 0;
                     $self->{insideDescription} = 1;
+                }
+                elsif ($attr->{class} eq "title")
+                {
+                   $self->{insideTitle} = 1;
+                }
+                elsif ($attr->{class} eq "description")
+                {
+                   $self->{insideSynopsis} = 1;
+                }
+                elsif ($attr->{class} =~ m/actor/)
+                {
+                   $self->{insideActors} = 1;
+                }
+                elsif ($attr->{class} =~ m/character/)
+                {
+                   $self->{insideActors} = 2;
+                }
+                elsif ($attr->{class} =~ m/summary/)
+                {
+                   $self->{insideDescription} = 1;
                 }
             }
             elsif ($tagname eq "span")
@@ -102,6 +125,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 $self->{insideNormalText} = ($attr->{class} eq "txt");
             }
+            elsif ($tagname eq "br" && $self->{insideSynopsis})
+            {
+                $self->{curInfo}->{synopsis} .= "\n";
+            }
+            elsif ($tagname eq "section" && $attr->{class} =~ m/bottom/)
+            {
+            	$self->{parsingEnded} = 1;
+            }
         }
     }
 
@@ -109,7 +140,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $tagname) = @_;
 
-        $self->{inside}->{$tagname}--;
+        $self->{insideSynopsis} = 0 if ($tagname eq "article");
+        if ($tagname eq "div" && $self->{insideActors} eq 2)
+        {
+            $self->{insideActors} = 0;
+            $self->addActor();
+        }
+        elsif ($tagname eq "div" && $self->{insideDescription})
+        {
+            $self->{insideDescription} = 0;
+        }
     }
 
     sub text
@@ -122,7 +162,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $origtext =~ s/&#179;/3/g;
         $origtext =~ s/&#[0-9]*;//g;
         $origtext =~ s/\n//g;
+        $origtext =~ s/^\s*//m;
+        $origtext =~ s/\s*$//m;
 
+        return if !$origtext;
         return if ($self->{parsingEnded});
 
         if ($self->{parsingList})
@@ -134,7 +177,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{isInfo}                                 = 1;
                 return;
             }
-            if ($self->{isInfo} == 1)
+            elsif ($self->{isInfo} == 1)
             {
                 if ($origtext =~ m/\((.*)\)/)
                 {
@@ -143,7 +186,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{isInfo} = 0
                   if $origtext =~ m/^&nbsp;&nbsp;$/;
             }
-            if ($self->{isInfo} == 2)
+            elsif ($self->{isInfo} == 2)
             {
                 if ($origtext =~ m/([0-9]+)\)/)
                 {
@@ -166,7 +209,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideDescription} = 1;
                 return;
             }
-            if (   $self->{insideOtherTitles}
+            elsif (   $self->{insideOtherTitles}
                 && $self->{insideNormalText})
             {
                 if ($origtext =~ m/\((.*)\)/)
@@ -174,10 +217,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{original} = $1;
                 }
                 $self->{insideOtherTitles} = 0;
-                return;
             }
-            if (   $self->{insideDescription}
-                && $self->{insideBoldText})
+            elsif ($self->{insideDescription})
             {
                 if ($origtext =~ m/([0-9]+)\s+perc/)
                 {
@@ -187,69 +228,45 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{curInfo}->{date} = $1;
                 }
-                if ($origtext =~ m/^([0-9]+)\s+�v/)
+                if ($origtext =~ m/(.*),\s+\d+\s+perc/ || $origtext =~ m/(.*),\s+\d+$/)
                 {
-                    $self->{curInfo}->{age} = $1;
+                    $self->{curInfo}->{genre} = $1;
                 }
             }
-
-            if ($origtext =~ m/^rendez/)
+            elsif ($origtext =~ m/^rendez/)
             {
                 $self->{insideDirector}    = 1;
                 $self->{insideOtherTitles} = 0;
                 $self->{insideDescription} = 0;
-                return;
             }
-            if ($self->{insideDirector})
+            elsif ($self->{insideDirector})
             {
                 $self->{curInfo}->{director} = $origtext;
                 $self->{insideDirector} = 0;
-                return;
             }
-
-            if ($origtext =~ m/^szerepl/)
+            elsif ($self->{insideActors} eq 1)
             {
-                $self->{insideActors} = 1;
-                return;
+                $self->{actor} = $origtext;
             }
-            if ($self->{insideActors})
-            {     
-                if ($self->{inside}->{a})
-                {
-                    push @{$self->{curInfo}->{actors}}, [$origtext]
-                      if ($self->{actorsCounter} <
-                        $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
-                    $self->{actorsCounter}++;
-                    return;
-                }
-                elsif ($origtext =~ m/\((.*)\)/)
-                {
-                    # As we incremented it above, we have one more chance here to add a role
-                    # Without <= we would skip the role for last actor
-                    push @{$self->{curInfo}->{actors}->[ $self->{actorsCounter} - 1 ]},
-                      $1
-                      if ($self->{actorsCounter} <=
-                      $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
-                }
-            }
-
-            if (   $origtext =~ m/^(Linkek|Bemutat|Aj�nl�k)/
-                && $self->{insideBoldText})
+            elsif ($self->{insideActors} eq 2)
             {
-                $self->{parsingEnded}   = 1;
-                $self->{insideSynopsis} = 0;
-                return;
+                $self->{role} = $origtext;
             }
-
-            if (   $self->{insideSynopsis}
-                && $self->{insideNormalText}
-                && $self->{inside}->{span}
-                && !$self->{inside}->{a})
+            elsif ($self->{insideSynopsis})
             {
-                ($self->{curInfo}->{synopsis} .= $origtext) =~ s/^\s*//;
+                $self->{curInfo}->{synopsis} .= $origtext;
             }
-
         }
+    }
+
+    sub addActor
+    {
+        my $self = shift;
+
+        push @{$self->{curInfo}->{actors}}, [$self->{actor}, $self->{role}]
+            if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+        $self->{actorsCounter}++;
+        $self->{role} = "";
     }
 
     sub new
@@ -300,10 +317,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $word) = @_;
 
         my $base_url = 'http://www.port.hu/pls/ci/cinema.film_creator';
-        return "https://port.hu/kereso?q=$word";
-        return "$base_url?i_text=$word&i_film_creator=1";
+        return "https://port.hu/kereso?type=movie&q=$word";
     }
-;
+
     sub getItemUrl
     {
         my ($self, $url) = @_;
@@ -318,12 +334,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return "UTF-8";
     }
 
-    sub convertCharset
-    {
-        my ($self, $value) = @_;
-        return $value;
-    }
-
     sub getName
     {
         return "ZZZ Port.hu";
@@ -331,7 +341,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getAuthor
     {
-        return 'Anonymous';
+        return 'Anonymous - Kerenoc';
     }
 
     sub getLang
