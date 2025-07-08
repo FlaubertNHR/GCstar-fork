@@ -105,7 +105,6 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | FilmAffinityEN  | EN   | Tian - PIN - FiXx - Kerenoc | ok         | |
 | FilmAffinityES  | ES   | Tian - PIN - FiXx - Kerenoc | ok         | |
 | FilmUP          | IT   | Tian                        | ok         | |
-| FilmWeb         | PL   | Tian - Kerenoc              | to improve | |
 | IBS - Internet Bookshop | IT   | t-storm             | ok         | |
 | IMDb            | EN   | groms - snaporaz            | ok         | |
 | Kinopoisk       | RU   | Nazarov Pavel               | ok         | |
@@ -113,10 +112,11 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | MovieMeter      | NL   | MaTiZ                       | ok         | |
 | OdeonHU         | HU   | Anonymous                   | ok         | |
 | OFDb            | DE   | MeV                         | ok         | |
+| Port.hu         | HU   | Anonymous - Kereno          | ok         | |
 | TheMovieDB      | DE EN ES FR | Zombiepig            | ok         | new key for the API v3|
 | CinemaClock.com | FR   | MeV                         | nok        | to fix |
 | Discshop.se     | SV   | Tian                        | nok        | to fix |
-| Port.hu         | HU   | Anonymous                   | nok        | to fix |
+| FilmWeb         | PL   | Tian - Kerenoc              | no         | new security measures |
 | ~~AnimeNfo~~                | EN  | MeV              | ko         | closed site |
 | ~~CartelesPeliculas~~       | ES  | DoVerMan         | ko         | closed site |
 | ~~CartelesMetropoliGlobal~~ | ES  | DoVerMan         | ko         | closed site |

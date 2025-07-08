@@ -62,20 +62,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-            if ($tagname eq "img" && $attr->{class} && $attr->{class} =~ m/age-limit/)
-            {
-                ($self->{curInfo}->{age} = $attr->{alt}) =~ s/^(\d+).*/\1/;
-            }
-            elsif ($tagname eq "a" && $attr->{class} && $attr->{class} =~ m/open-gallery/ && !$self->{curInfo}->{image})
-            {
-                $attr->{style} =~ m/url\(([^\)]*)\)/;
-                $self->{curInfo}->{image}  = $1;
-            }
-            elsif ($tagname eq "div" && $attr->{class})
+            if ($tagname eq "div" && $attr->{class})
             {
                 if ($attr->{class} eq "title")
                 {
                     $self->{insideTitle} = 1;
+                }
+                elsif ($attr->{class} eq "original-title")
+                {
+                    $self->{insideOtherTitles} = 1;
                 }
                 elsif ($attr->{class} eq "description")
                 {
@@ -104,22 +99,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{insideActors} = 0;
                 }
             }
-            elsif ($tagname eq "span" && $attr->{class})
-            {
-                if ($attr->{class} eq "blackbigtitle")
-                {
-                    $self->{insideTitle} = 1;
-                }
-                elsif ($attr->{class} eq "btxt")
-                {
-                    $self->{insideBoldText} = 1;
-                }
-                else
-                {
-                    $self->{insideBoldText} = 0;
-                }
-                $self->{insideNormalText} = ($attr->{class} eq "txt");
-            }
             elsif ($tagname eq "br" && $self->{insideSynopsis})
             {
                 $self->{curInfo}->{synopsis} .= "\n";
@@ -127,6 +106,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($tagname eq "section" && $attr->{class} =~ m/bottom/)
             {
                 $self->{parsingEnded} = 1;
+            }
+            elsif ($tagname eq "img" && $attr->{class} && $attr->{class} =~ m/age-limit/)
+            {
+                ($self->{curInfo}->{age} = $attr->{alt}) =~ s/^(\d+).*/\1/;
+            }
+            elsif ($tagname eq "a" && $attr->{class} && $attr->{class} =~ m/open-gallery/ && !$self->{curInfo}->{image})
+            {
+                $attr->{style} =~ m/url\(([^\)]*)\)/;
+                $self->{curInfo}->{image}  = $1;
             }
         }
     }
@@ -184,17 +172,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{curInfo}->{title}  = $origtext;
                 $self->{insideTitle}       = 0;
-                $self->{insideOtherTitles} = 1;
-                $self->{insideDescription} = 1;
-                return;
             }
-            elsif (   $self->{insideOtherTitles}
-                && $self->{insideNormalText})
+            elsif ($self->{insideOtherTitles})
             {
-                if ($origtext =~ m/\((.*)\)/)
-                {
-                    $self->{curInfo}->{original} = $1;
-                }
+                $self->{curInfo}->{original} = $origtext;
                 $self->{insideOtherTitles} = 0;
             }
             elsif ($self->{insideDescription})
@@ -217,8 +198,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($origtext =~ m/^rendez/)
             {
                 $self->{insideDirector}    = 1;
-                $self->{insideOtherTitles} = 0;
-                $self->{insideDescription} = 0;
             }
             elsif ($self->{insideDirector})
             {
@@ -283,8 +262,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         $self->{isInfo}            = 0;
         $self->{isMovie}           = 0;
-        $self->{curName}           = undef;
-        $self->{curUrl}            = undef;
         $self->{insideDescription} = 0;
         $self->{insideSynopsis}    = 0;
         $self->{insideActors}      = 0;
@@ -316,7 +293,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "ZZZ Port.hu";
+        return "Port.hu";
     }
 
     sub getAuthor

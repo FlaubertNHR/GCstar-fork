@@ -41,6 +41,7 @@
           (the default is "no" except for Gadgets collections)
         - Content rating for TheMovieDB (Films, Series, Episodes) (thanks to Wade Berrier)
         - Better searches and scraping for AniDB (thanks to Lee Lee)
+        - Reactivate film plugin PortHU
 
     * Plugins unavailable
         - Website DVDPost (Films) closed (Belgium)
