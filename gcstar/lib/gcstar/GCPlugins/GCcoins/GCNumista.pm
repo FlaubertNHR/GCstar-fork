@@ -188,7 +188,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{isCoin} = 5;
                 $self->{itemsList}[ $self->{itemIdx} ]->{country} = $attr->{title};
             }
-            elsif (($tagname eq "a") && ($attr->{href} =~ /(pieces|exonumia)(\d+)\.html/) && ($self->{isCoin} eq 5))
+            elsif (($tagname eq "a") && ($attr->{href} =~ /\/\d+/) && ($self->{isCoin} eq 5))
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{href};
                 # nom/série
