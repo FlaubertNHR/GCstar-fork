@@ -29,7 +29,6 @@ use Encode qw(encode);
 use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
-
     package GCPlugins::GCfilms::GCPluginAnimator;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
@@ -60,7 +59,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($tagname eq "td" && $attr->{class} eq "FilmType")
             {
                 $self->{insideTime} = 1;
-                $self->{insideDate} = 1;
             }
             elsif ($tagname eq "td" && $attr->{class} eq "FilmComments")
             {
@@ -76,6 +74,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{image} = "http://www.animator.ru/db/" . $self->{curInfo}->{image}
                   if $self->{curInfo}->{image} =~ m/^\.\.\//;
                 $self->{insideImage} = 0;
+            }
+            elsif ($tagname eq "span" && $attr->{onclick} && $attr->{onclick} =~ m/year=(\d+)/)
+            {
+                $self->{curInfo}->{date} = $1;
+                $self->{curInfo}->{country} = "Россия";
+                $self->{curInfo}->{country} = "СССР" if ($self->{curInfo}->{date} < 1992);
+                $self->{insideTime} = 0;
             }
         }
     }
@@ -104,34 +109,18 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-            utf8::decode($origtext);
             $origtext =~ s/^\s+//;
             $origtext =~ s/\s+$//;
+            return if ! $origtext;
+
             if ($self->{insideTitle})
             {
                 $origtext =~ s/^\W//;
                 $origtext =~ s/\W$//;
                 $origtext                 = ucfirst(lc($origtext));
                 $self->{curInfo}->{title} = $origtext;
-                $self->{curInfo}->{genre} = "Мультфильм";
                 $self->{curInfo}->{audio} = "русский";
                 $self->{insideTitle}      = 0;
-            }
-            elsif ($self->{insideDate})
-            {
-                if ($origtext =~ m/([0-9]+)\sг/)
-                {
-                    $self->{curInfo}->{date} = $1;
-                    if ($self->{curInfo}->{date} < 1992)
-                    {
-                        $self->{curInfo}->{country} = "СССР";
-                    }
-                    else
-                    {
-                        $self->{curInfo}->{country} = "Россия";
-                    }
-                    $self->{insideDate} = 0;
-                }
             }
             elsif ($self->{insideDirector})
             {
@@ -142,19 +131,19 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{curInfo}->{synopsis} .=
                   $self->{curInfo}->{synopsis} ? "\n" . $origtext : $origtext;
-                $self->{insideSynopsis} = 0;
             }
             if ($self->{insideTime})
             {
-                if ($origtext =~ m/,\s+([0-9]+)\s+мин/)
-                {
-                    $self->{curInfo}->{time} = $1;
-                    $self->{insideTime} = 0;
-                }
+                $self->{curInfo}->{time} += $1 if ($origtext =~ m/\s+([0-9]+)\s+ЛХМ/);
+                $self->{curInfo}->{time} += $1*60 if ($origtext =~ m/\s+([0-9]+)\s+В./);
+                $self->{insideTime} = 0;
+                $origtext =~ s/,\s*\d.*//;
+                $self->{curInfo}->{genre} = "Мультфильм,".$origtext
+                    if ! $self->{curInfo}->{genre} && $origtext !~ m/\(.*\)/;
             }
             if ($self->{inside}->{td})
             {
-                $self->{insideDirector} = 1 if $origtext =~ m/режиссер/;
+                $self->{insideDirector} = 1 if $origtext =~ m/ПЕФХЯЯЕП/;
             }
         }
     }
@@ -163,6 +152,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $tagname) = @_;
         $self->{inside}->{$tagname}--;
+        $self->{insideSynopsis} = 0 if ($tagname eq "td")
     }
 
     sub new
@@ -206,7 +196,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my $self = shift;
         return "KOI8-R";
-#        return "Windows-1251";
+        return "Windows-1251";
+        return "UTF-8";
     }
 
     sub getSearchUrl
