@@ -366,10 +366,16 @@ use strict;
         my ($self, $expander, $init) = @_;
 
         my $count = 0;
+        if ($expander->{collapsedTemplate} && $expander->{collapsedTemplate} =~ /^%([^%]*)%$/ )
+        {
+            if ($self->{$1}->{list}->{data} && ref($self->{$1}->{list}->{data}) eq 'ARRAY')
+            {
+                $count = scalar @{$self->{$1}->{list}->{data}};
+            }
+        }
+
         my $label = "";
         $label = $self->formatLabel($expander->{collapsedTemplate}) if $expander->{collapsedTemplate};
-        $count = (scalar (split /,/, $label)) if $expander->{collapsedTemplate};
-        $count = 0 if ($label =~ m/\]\s*$/);
 
         if ($expander->{collapsedTemplate}
         && ($expander->get_expanded xor $init))
