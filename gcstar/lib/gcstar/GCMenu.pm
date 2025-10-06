@@ -29,6 +29,7 @@ use Gtk3;
 
 {
     package GCMenuBar;
+
     use base 'Gtk3::MenuBar';
 
     use GCExport;
@@ -1726,6 +1727,7 @@ use Gtk3;
 
 {
     package GCToolbarOptionsDialog;
+
     use base 'GCDoubleListDialog';
     use GCUtils 'localName';
 
