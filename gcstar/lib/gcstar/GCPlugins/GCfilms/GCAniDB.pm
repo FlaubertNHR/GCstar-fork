@@ -3,7 +3,7 @@ package GCPlugins::GCfilms::GCAniDB;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
-#  Copyright 2024 Kerenoc
+#  Copyright 2024-2025 Kerenoc
 #  Copyright 2025 Lee Lee
 #
 #  This file is part of GCstar.
@@ -93,10 +93,19 @@ use Time::Piece;
                 if ($attr->{itemprop} && $attr->{itemprop} eq 'description')
                 {
                     $self->{insideSynopsis} = 1;
+                    $self->{insideCast} = 0;
                 }
                 elsif ($attr->{id} && $attr->{id} eq 'userstats')
                 {
                     $self->{insideSynopsis} = 0;
+                }
+                elsif ($attr->{class} && $attr->{class} =~ m/cast/)
+                {
+                    $self->{insideCast} = 1;
+                }
+                elsif ($attr->{class} && $attr->{class} =~ m/staff/)
+                {
+                    $self->{insideCast} = 0;
                 }
             }
             elsif ($tagname eq 'br/' && $self->{insideSynopsis})
@@ -115,10 +124,6 @@ use Time::Piece;
             {
                 $self->{isGenre} = 2;
             }
-            elsif ($tagname eq 'span' && defined $attr->{itemprop} && $attr->{itemprop} eq 'name' && $self->{isParsedirName} && $self->{isFoundDir} eq 0)
-            {
-                $self->{isParseDir} = 1;
-            }
             elsif ($tagname eq 'span' && defined $attr->{itemprop} && $attr->{itemprop} eq 'numberOfEpisodes')
             {
                 $self->{isEpisodes} = 1;
@@ -133,14 +138,18 @@ use Time::Piece;
             }
             elsif ($tagname eq 'td' && defined $attr->{class})
             {
-                if ($attr->{class} eq 'credit' && $self->{isParseDirectorCredit} eq 0 && $self->{isFoundDir} eq 0) #<td class="credit"><a href="/creator/?credit=1">Direction:</a>
+                if ($attr->{class} eq 'credit') #<td class="credit"><a href="/creator/?credit=1">Direction:</a>
                 {
-                    $self->{isParseDirectorCredit} = 1;
+                    $self->{isCredit} = 1;
                 }
-            }
-            elsif ($tagname eq 'a' && $self->{isParseDirectorCredit} && $self->{isParseDirectorA} eq 0 && $self->{isFoundDir} eq 0)
-            {
-                $self->{isParseDirectorA} = 1; #If found <a href="/creator/?credit=1">Direction:</a>
+                elsif ($self->{insideCast} && $attr->{class} =~ m/creator/)
+                {
+                    $self->{isActor} = 1;
+                }
+                elsif ($self->{insideCast} && $attr->{class} =~ m/character/)
+                {
+                    $self->{isRole} = 1;
+                }
             }
             $self->{curInfo}->{synopsis} .= ' ' if $self->{insideSynopsis};
         }
@@ -180,8 +189,7 @@ use Time::Piece;
                 $self->{parsingEnded} = 1 if $origtext !~ m/Anime List - Results for:/;
                 $self->{insideHeadline} = 0;
             }
-
-            if ($self->{isMovie})
+            elsif ($self->{isMovie})
             {
                 my $num = $self->{itemIdx} + 1;
                 $num = sprintf ("%03s",$num); # fix 3 digit length number
@@ -202,7 +210,7 @@ use Time::Piece;
                 }
                 $self->{isYear} = 0;
             }
-            if ($self->{isMatchName})
+            elsif ($self->{isMatchName})
             {
                 $self->{isMatchName} = 0;
                 my $num = $self->{mtitleIdx} + 1;
@@ -215,21 +223,31 @@ use Time::Piece;
         }
         else
         {
-            if ($self->{isParseDirectorA} && $self->{isFoundDir} eq 0)
+            if ($self->{isCredit})
             {
                 if  ($origtext eq 'Direction:')
                 {
-                    $self->{isParsedirName} = 1;
+                    $self->{isParseDir} = 1;
                 }
+                $self->{isCredit} = 0;
             }
-            if ($self->{isParseDir})
+            elsif ($self->{isParseDir})
             {
-                $self->{isParseDir} = 0;
                 $self->{curInfo}->{director} = $origtext;
-                $self->{isFoundDir} = 1;
-                $self->{isParsedirName} = 0;
+                $self->{isParseDir} = 0;
             }
-            if ($self->{insideSynopsis})
+            elsif ($self->{isActor})
+            {
+                push @{$self->{curInfo}->{actors}}, [$origtext];
+                $self->{actorsCounter}++;
+                $self->{isActor} = 0;
+            }
+            elsif ($self->{isRole})
+            {
+                push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}]}, $origtext;
+                $self->{isRole} = 0;
+            }
+            elsif ($self->{insideSynopsis})
             {
                 $origtext =~ s/\s{2,}/ /g;
                 $self->{curInfo}->{synopsis} .= $origtext;
@@ -349,11 +367,12 @@ use Time::Piece;
         $self->{mtitleIdx} = 0;
         $self->{serie} = '';
 
-        $self->{isParseDirectorCredit} = 0; #Parse elements in <tr class="syn">
-        $self->{isParseDirectorA} = 0; #Parse elements in <a href="/creator/?credit=1">Direction:</a>
-        $self->{isParsedirName} = 0; #Parse elements in <a href="/creator/?credit=1">Direction:</a>
-        $self->{isParseDir} = 0;
-        $self->{isFoundDir} = 0;
+        $self->{isParseDir} = 0; #Parse elements in <a href="/creator/?credit=1">Direction:</a>
+        $self->{isCredit} = 0;
+        $self->{insideCast} = 0;
+        $self->{isActor} = 0;
+        $self->{isRole} = 0;
+        $self->{actorsCounter} = -1;
 
         return $html;
     }
