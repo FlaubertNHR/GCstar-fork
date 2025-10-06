@@ -104,6 +104,8 @@ use GCPlugins::GCPluginsBase;
                     $self->{itemsList}[$self->{itemIdx}]->{season} = $season->{season_number};
                 }
                 $self->{data}->{name} = $json->{name};
+                $self->{data}->{name} = $self->{title}
+                        if $json->{name} eq $json->{original_name};
                 $self->{data}->{time} = $json->{episode_run_time}[0];
                 foreach my $genre ( @{$json->{genres}} )
                 {
