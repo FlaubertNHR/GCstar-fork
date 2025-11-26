@@ -235,6 +235,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
         $self->{about}->set_website("http://www.gcstar.org/");
         my $versionGTK = Gtk3::MAJOR_VERSION.".".Gtk3::MINOR_VERSION.".".Gtk3::MICRO_VERSION;
         $self->{about}->add_credit_section("Environment",["Perl ".$^V." - Gtk ".$versionGTK]);
+        $self->{about}->add_credit_section("Other credits",["Powered by BGG"]);
         $self->{vbox} = ($self->{about}->get_children)[0];
         $self->{border} = $self->{vbox}->get_border_width;
         if ($self->{about}->signal_query('style_set'))

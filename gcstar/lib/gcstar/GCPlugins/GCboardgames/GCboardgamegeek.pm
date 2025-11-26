@@ -158,7 +158,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                     push @{$self->{curInfo}->{expandedby}}, [$expansion->{content}];
                 }
             }
-            $self->{curInfo}->{web} = "http://boardgamegeek.com/boardgame/".$xml->{boardgame}->{objectid};
+            $self->{curInfo}->{web} = "https://boardgamegeek.com/boardgame/".$xml->{boardgame}->{objectid};
         }
     }
 
@@ -174,6 +174,9 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             released => 1,
         };
 
+        $self->{ua}->default_header('Authorization' => 'Bearer b72683ae-0135-4cb8-a92a-11c8a3a70ad8');
+        $self->{ua}->agent('GCstar 1.8');
+
         return $self;
     }
     
@@ -185,7 +188,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         {
             # If we're not passed a url, return a hint so that gcstar knows what type
             # of addresses this plugin handles
-            $url = "http://www.boardgamegeek.com";
+            $url = "https://www.boardgamegeek.com";
         }
         elsif (index($url,"xmlapi") < 0)
         {
@@ -193,7 +196,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             # and return a url corresponding to the api page for this game
             $url =~ /\/([0-9]+)[\/]*/;
             my $id = $1;
-            $url = "http://www.boardgamegeek.com/xmlapi/boardgame/".$id."?stats=1";
+            $url = "https://www.boardgamegeek.com/xmlapi/boardgame/".$id."?stats=1";
         }
         else
         {
@@ -222,7 +225,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         # $word =~ s/\+and+/\+/g;
         # $word =~ s/\+of\+/\+/g;
 
-        return "http://www.boardgamegeek.com/xmlapi/search?search=$word";
+        return "https://www.boardgamegeek.com/xmlapi/search?search=$word";
     }
     
     sub changeUrl
