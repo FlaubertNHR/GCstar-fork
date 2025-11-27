@@ -112,6 +112,10 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             $self->{isInfo} = 0;
             $self->{insideDescription} = 2;
         }
+        elsif ($tagname eq "button" && $attr->{name} && $attr->{class})
+        {
+            $self->{curInfo}->{category} .= $attr->{name}.", " if ($attr->{class} =~ m/1nket_13/);
+        }
     }
 
     sub end
