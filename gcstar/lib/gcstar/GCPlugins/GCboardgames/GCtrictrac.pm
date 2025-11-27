@@ -74,9 +74,9 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             {
                 $self->{curInfo}->{players} = $attr->{content};
             }
-            elsif ($attr->{itemprop} eq 'minValue')
+            elsif ($attr->{itemprop} eq 'maxValue')
             {
-                $self->{curInfo}->{players} = $attr->{content};
+                $self->{curInfo}->{players} .= "-".$attr->{content};
             }
             elsif ($attr->{itemprop} eq 'ratingValue')
             {
@@ -95,19 +95,19 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         {
             $self->{isTitle} = 1;
         }
-        elsif ($tagname eq "div" && $attr->{title} && $attr->{title} eq 'Auteurs')
+        elsif ($tagname eq "span" && $attr->{title} && $attr->{title} eq 'Auteurs')
         {
             $self->{insideDesigner} = 1;
         }
-        elsif ($tagname eq "div" && $attr->{title} && $attr->{title} eq 'Artistes')
+        elsif ($tagname eq "span" && $attr->{title} && $attr->{title} eq 'Artistes')
         {
             $self->{insideIllustrator} = 1;
         }
-        elsif ($tagname eq "div" && $attr->{title} && $attr->{title} eq 'Editeurs')
+        elsif ($tagname eq "span" && $attr->{title} && $attr->{title} eq 'Editeurs')
         {
             $self->{insidePublishers} = 1;
         }
-        elsif ($tagname eq "summary")
+        elsif ($tagname eq "summary" || ($tagname eq "p" && $attr->{class} && $attr->{class} =~ /__introduction/))
         {
             $self->{isInfo} = 0;
             $self->{insideDescription} = 2;
@@ -169,17 +169,17 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         # fetching information from page
         elsif ($self->{insideDesigner} eq 2)
         {
-            $self->{curInfo}->{designedby} = $origtext;
+            $self->{curInfo}->{designedby} = $origtext if ($origtext ne "brush");
             $self->{insideDesigner} = 0;
         }
         elsif ($self->{insideIllustrator} eq 2)
         {
-            $self->{curInfo}->{illustratedby} = $origtext;
+            $self->{curInfo}->{illustratedby} = $origtext if ($origtext ne "home_work");
             $self->{insideIllustrator} = 0;
         }
         elsif ($self->{insidePublishers} eq 2)
         {
-            $self->{curInfo}->{publishedby} = $origtext;
+            $self->{curInfo}->{publishedby} = $origtext if ($origtext ne "local_shipping");
             $self->{insidePublishers} = 0;
         }
         elsif ($self->{insidePlayingTime})
@@ -188,21 +188,9 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             $self->{curInfo}->{playingtime} = $origtext if $origtext ne "null";
             $self->{insidePlayingTime} = 0
         }
-        elsif (($self->{isInfo} eq 1 ) && !($origtext eq "et") && !($origtext eq ","))
+        elsif (($self->{isInfo} eq 1 ) && ($origtext =~ m/e de partie/))
         {
-            if ($origtext =~ /Auteurs/)
-            {
-                $self->{insideDesigner} = 1;
-            }
-            elsif ($origtext =~ /Illustrateurs/)
-            {
-                $self->{insideIllustrator} = 1;
-            }
-            elsif ($origtext =~ /diteurs/)
-            {
-                $self->{insidePublishers} = 1;
-            }
-            elsif ($origtext =~ m/e de partie/)
+            if ($origtext =~ m/e de partie/)
             {
                 $self->{insidePlayingTime} = 1;
             }
