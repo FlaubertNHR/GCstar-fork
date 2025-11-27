@@ -116,6 +116,10 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         {
             $self->{curInfo}->{category} .= $attr->{name}.", " if ($attr->{class} =~ m/1nket_13/);
         }
+        elsif ($tagname eq "ul" && $attr->{class} && $attr->{class} =~ m/contentArea/)
+        {
+            $self->{insideContent} = 1;
+        }
     }
 
     sub end
@@ -138,7 +142,12 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         {
             $self->{parsingEnded} = 1;
             $self->{curInfo}->{description} =~ s/([\.\!\?])([^ ])/\1\n\2/g;
+            $self->{curInfo}->{description} .= "\n\n".$self->{boxContent};
             $self->{curInfo}->{released} = $self->{itemsList}[$self->{wantedIdx}]->{released}
+        }
+        elsif ($tagname eq "ul")
+        {
+            $self->{insideContent} = 0;
         }
     }
 
@@ -201,7 +210,12 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         }
         elsif ($self->{insideDescription} eq 2)
         {
-            $self->{curInfo}->{description} .= $origtext." ";
+            $self->{curInfo}->{description} = $origtext;
+            $self->{insideDescription} = 0;
+        }
+        elsif ($self->{insideContent})
+        {
+            $self->{boxContent} .= $origtext."\n";
         }
     }
 
@@ -227,10 +241,12 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         $self->{parsingEnded} = 0;
 
         foreach my $item( ( 'Description', 'Designer', 'Illustrator',
-                            'PlayingTime', 'Pictures', 'Publishers' ) )
+                            'PlayingTime', 'Pictures', 'Publishers', 'Content' ) )
         {
             $self->{"inside$item"} = 0;
         }
+
+        $self->{boxContent} = "";
 
         return $html;
     }
