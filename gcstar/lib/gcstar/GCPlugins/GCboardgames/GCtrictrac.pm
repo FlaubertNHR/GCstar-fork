@@ -41,11 +41,12 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         {
             my $json = decode_json($html);
 
-            for my $item (@{$json->{gameEdition}})
+            for my $item (@{$json->{data}->{gameEdition}})
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = "https://trictrac.net/jeu-de-societe/".$item->{slug};
                 $self->{itemsList}[$self->{itemIdx}]->{name} = $item->{title};
+                ($self->{itemsList}[$self->{itemIdx}]->{released} = $item->{released_at}) =~ s/-.*//;
             }
         }
         else
@@ -108,7 +109,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         }
         elsif ($tagname eq "summary")
         {
-        	$self->{isInfo} = 0;
+            $self->{isInfo} = 0;
             $self->{insideDescription} = 2;
         }
     }
@@ -128,6 +129,12 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         elsif (($tagname eq "div") && ($self->{isBoardgame} eq 1))
         {
             $self->{isBoardgame} = 0;
+        }
+        elsif ($tagname eq "section")
+        {
+            $self->{parsingEnded} = 1;
+            $self->{curInfo}->{description} =~ s/([\.\!\?])([^ ])/\1\n\2/g;
+            $self->{curInfo}->{released} = $self->{itemsList}[$self->{wantedIdx}]->{released}
         }
     }
 
