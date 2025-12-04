@@ -295,6 +295,11 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     {
         return ['title', 'artist', 'label', 'unique', 'ean'];
     }
+
+    sub getEanField
+    {
+        return 'ean';
+    }
 }
 
 1;
