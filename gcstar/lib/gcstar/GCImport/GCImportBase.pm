@@ -198,14 +198,11 @@ use GCExportImport;
                 $options->{parent}->{items}->updateSelectedItemInfoFromPanel(1,['name']);
             }
         }
-        $options->{parent}->{items}->unselect;
-        $options->{parent}->{items}->reloadList;
-        $self->{options}->{parent}->restoreCursor;
 
+        $options->{parent}->{items}->updateSelectedItemInfoFromPanel;
         $options->{parent}->checkPanelVisibility;
-        $options->{parent}->selectFirst;
-        $options->{parent}->markAsUpdated;
         $options->{parent}->viewAllItems;
+        $self->{options}->{parent}->restoreCursor;
         return $self->getEndInfo;
     }
 
