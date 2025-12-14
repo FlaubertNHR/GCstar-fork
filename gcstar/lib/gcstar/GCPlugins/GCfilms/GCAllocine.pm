@@ -90,11 +90,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{nextUrl} =~ s/ficheserie-/ficheserie_gen_cserie=/ if $self->{searchType} eq 'tvseries';
                 }
             }
-            elsif ($tagname eq 'img' && $attr->{class} && $attr->{class} =~ m/thumbnail-img/ && !$self->{curInfo}->{image})
+            elsif ($tagname eq 'meta' && $attr->{property} && $attr->{property} =~ m/og:image/ && !$self->{curInfo}->{image})
             {
-                my $src = $attr->{src};
+                my $src = $attr->{content};
                 $src = $attr->{'data-src'} if ($src =~ m/base64/);
-                $self->{curInfo}->{image} = $src;
+                $self->{curInfo}->{image} = $src if $src !~ /empty_portrait/;;
             }
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /rating-holder/) # series
             {
@@ -103,6 +103,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($tagname eq 'div' && $attr->{class} =~ /titlebar-page/ && ! $self->{curInfo}->{title})
             {
                 $self->{insideTitle} = 1;
+            }
+            elsif ($tagname eq 'section' && $attr->{class} =~ /season-title/)
+            {
+                $self->{insideSeason} = 1;
             }
             elsif (($tagname eq 'span') && ($attr->{class} && $attr->{class} =~ m/nationality/))
             {
@@ -247,6 +251,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 # loading second web page for casting
                 ($self->{curInfo}->{series} = $origtext) =~ s/ : .*//;
                 ($self->{curInfo}->{season} = $origtext) =~ s/.*Episodes de la saison //;
+            }
+            elsif ($self->{insideSeason} eq 1)
+            {
+                ($self->{curInfo}->{season} = $origtext) =~ s/.*Saison //;
+                $self->{insideSeason} = 0;
             }
             elsif ($self->{insideDirector} eq 1 && $origtext =~ /Réalisateur/)
             {
@@ -428,7 +437,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{isSerie}       = 0;
 
         my @tagsName = ('Country', 'Date', 'Director', 'Episode', 'Field', 'Genre', 'Movie',
-                        'Original', 'PressRating', 'Results', 'Synopsis', 'Time', 'Title');
+                        'Original', 'PressRating', 'Results', 'Synopsis', 'Time', 'Title', 'Season');
         map { $self->{'inside'.$_} = 0; } @tagsName;
 
         $self->{curName}       = undef;
@@ -450,6 +459,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $url) = @_;
 
         return $self->{rootUrl} . $url;
+    }
+
+    sub getCharset
+    {
+        return "UTF-8";
     }
 
     sub getName
