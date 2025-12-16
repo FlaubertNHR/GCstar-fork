@@ -95,6 +95,12 @@ use GCPlugins::GCfilms::GCAllocine;
         }
     }
 
+    sub getSearchFieldsArray
+    {
+        return ['series'];
+    }
+
+
     sub getSearchUrl
     {
         my ($self, $word) = @_;
