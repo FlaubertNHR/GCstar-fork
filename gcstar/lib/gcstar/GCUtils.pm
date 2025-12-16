@@ -436,6 +436,7 @@ sub ageContentRating
         my ($date, $reverse) = @_;
 
         my ($year, $month, $day, $sign, $prefix, $suffix) = splitDate($date,$reverse);
+
         return "" if ($year eq "" && $month eq "" && $day eq "");
         $month = 1 if ! $month;
         $day = 1 if ! $day;
@@ -449,11 +450,13 @@ sub ageContentRating
 
         my ($prefix, $suffix) = ("", "");
         my $sign = ($date =~ /(^-).*/) ? -1 : 1;
-        $prefix = $1;
+        $date =~ s/^-//;
+        $prefix = "-" if $sign eq -1;
         $prefix = '' if (! $prefix);
         $sign = ($date =~ /[0-9]( *(BC|B\.C\.|BCE|B\.C\.E\.))/) ? -1 : $sign;
         $suffix = $date;
         $suffix =~ s/.*[0-9]//;
+        $date =~ s/(.*[0-9]).*/$1/;
 
         my ($year, $month, $day) = ("", "", "");
         if ($date =~ /([0-9]+)\/([0-9]+)\/([0-9]+)/)
@@ -478,12 +481,19 @@ sub ageContentRating
         my ($year1, $month1, $day1, $sign1, $prefix1, $suffix1) = normalizeDate($date1,1);
         my ($year2, $month2, $day2, $sign2, $prefix2, $suffix2) = normalizeDate($date2,1);
 
+        $year1 = $year1 -1 if $sign1 eq -1 && $suffix1; # ISO 8601 : 1 BCE == 0000
+        $year2 = $year2 -1 if $sign2 eq -1 && $suffix2; # ISO 8601 : 1 BCE == 0000
+
+        my @cmpDate0 = (1, 1, 1);
+        my @cmpDate1 = ($year1, $month1, $day1);
+        my @cmpDate2 = ($year2, $month2, $day2);
+        $sign1 = -1 if $year1 =~ /^0+$/;            # Calc::Delta_Days does not respect ISO 8601
+        $sign2 = -1 if $year2 =~ /^0+$/;            # Calc::Delta_Days does not respect ISO 8601
+
         if ($sign1 eq -1)
         {
             if ($sign2 eq 1)
             {
-                my @cmpDate2 = ($year2, $month2, $day2);
-                my @cmpDate0 = (1, 1, 1);
                 my $diff1 = Date::Calc::Delta_Days(@cmpDate2,@cmpDate0);
                 my $diff2 = GCPreProcess::numericDate($date1,1)-GCPreProcess::numericDate("0001/01/01",1);
                 return ($diff1 + $diff2);
@@ -495,7 +505,6 @@ sub ageContentRating
         }
         else
         {
-            my @cmpDate1 = ($year1, $month1, $day1);
             if ($sign2 eq 1)
             {
                 my @cmpDate2 = ($year2, $month2, $day2);
@@ -503,7 +512,6 @@ sub ageContentRating
             }
             else
             {
-                my @cmpDate0 = (1, 1, 1);
                 my $diff1 = Date::Calc::Delta_Days(@cmpDate0,@cmpDate1);
                 my $diff2 = GCPreProcess::numericDate("0001/01/01",1)-GCPreProcess::numericDate($date2,1);
                 return ($diff1 + $diff2);
@@ -550,6 +558,7 @@ sub ageContentRating
     {
         my ($date, $reverse) = @_;
 
+        # TODO : check that $reverse is used
         return $date if ($date eq ";");
         if ($date =~ /;/)
         {
@@ -563,7 +572,7 @@ sub ageContentRating
         my ($year, $month, $day, $sign, $prefix, $suffix) = splitDate($date,$reverse);
         $month = 1 if (! $month);
         $day = 1 if (! $day);
-        $year = $year -1 if ($sign eq 1);
+        $year = $year - 1 if ($sign eq -1 && ! $prefix && $suffix);
         my $nDate = $sign*$year*12*31 + ($month - 1)*31 + $day;
 
         return $nDate;
@@ -1029,12 +1038,26 @@ sub timeToStr
 
     return "" if (! $date);
     my ($year, $month, $day, $sign, $prefix, $suffix) = GCPreProcess::splitDate($date);
-    return $date if (! $month || ! $day);
-    setlocale(POSIX::LC_ALL,'fr_FR.utf8');
-    $date = strftime($format, 0, 0, 0, $day,$month-1,$year-1900);
-    #$date = Encode::decode('iso-8859-1', $date);
-    $date = Encode::encode('UTF-8',$date);
-    #$date = Encode::decode('UTF-8',$date);
+    $year = $year + 1 if $sign eq -1 && $suffix;
+    $prefix = "" if $sign eq -1 && $suffix;
+
+    return "".$prefix.$year.$suffix if (! $month);
+    return "".$prefix.$month."/".$year.$suffix if (! $day);
+
+    # workaround for a bug in Strptime that can't parse dates from first millenium
+    my $date1 = "000$year-$month-$day";
+    my $str;
+    eval {
+        my $dt = new DateTime::Format::Strptime(
+                                pattern     => "%Y-%m-%d",
+                                locale      => $ENV{LANG});
+        my $dt1 = $dt->parse_datetime(substr($date1, length($date1)-10));
+        my $dt2 = new DateTime::Format::Strptime(
+                                pattern     => $format,
+                                locale      => $ENV{LANG});
+        $str = $dt2->format_datetime($dt1) if ($dt1);
+    };
+    $date = $str if $str;
     return "".$prefix.$date.$suffix;
 }
 
@@ -1060,7 +1083,8 @@ sub TimePieceStrToTime
 sub DateTimeFormatStrToTime
 {
     my ($date, $format, $lang) = @_;
-    my $str = $date;
+    my $oldDate = $date;
+    my $str;
 
     # if optional parameter $lang is set, use it for the input format
     $lang = $lang // $ENV{LANG};
@@ -1070,28 +1094,55 @@ sub DateTimeFormatStrToTime
     my $suffix = "";
     my $signBC = ($date =~ /[0-9]( *(BCE?|B\.C\.E?\.?))/) ? -1 : 1;
     $suffix = $1 if ($signBC eq -1);
-    $date =~ s/^-//;
+    $date =~ s/^- *//;
     $date =~ s/ *(BCE?|B\.C\.E?\.?)//;
     $date =~ s/Sept /Sep /; # bad Amazon dates
-    $date =~ s/(\d)(st|nd|th) /$1 /; # MobyGames
+    $date =~ s/(\d)(st|nd|th) /$1 /; # MobyGame
 
+    # workaround for a bug in Strptime that can't parse dates from first millenium
+    if ($format =~ /^%Y/)
+    {
+        if ($date =~ /^([0-9]+)/)
+        {
+            my $year = $1;
+            my $l = length($year);
+
+            $date = "0$date" if (length($year) eq 3);
+            $date = "00$date" if (length($year) eq 2);
+            $date = "000$date" if (length($year) eq 1);
+        }
+    }
+    elsif ($format =~ /%Y$/)
+    {
+        if ($date =~ /([0-9]+)$/)
+        {
+            my $year = $1;
+            my $l = length($year);
+
+            $date = substr($date, 0, length($date)-3)."0$year" if (length($year) eq 3);
+            $date = substr($date, 0, length($date)-2)."00$year" if (length($year) eq 2);
+            $date = substr($date, 0, length($date)-1)."000$year" if (length($year) eq 1);
+        }
+    }
     eval {
         my $dt = new DateTime::Format::Strptime(
                                 pattern     => $format,
                                 locale      => $lang);
         my $dt1 = $dt->parse_datetime($date);
-        my $dt2 = new DateTime::Format::Strptime(
-                                pattern     => "%d/%m/%Y",
-                                locale      => $ENV{LANG});
-        $str = $dt2->format_datetime($dt1) if ($dt1);
+        $str = "$3/$2/$1"
+            if ($dt1 && "".$dt1 =~ m/([0-9][0-9][0-9][0-9])-([0-9][0-9])-([0-9][0-9])/);
     };
     if ($@)
     {
         warn $@;
-        return $str;
     }
-    $str = "-".$date if ($sign eq -1);
-    $str = $date.$suffix if ($signBC eq -1 && $suffix);
+    $str = $oldDate if ! $str;
+    my ($year, $month, $day, $signN, $prefixN, $suffixN) = GCPreProcess::splitDate($str);
+    $year = $year - 1 if $signBC eq -1 && $suffix;
+    my $strSign = ($sign eq -1 || $signBC eq -1) ? "-" : "";
+    $month .= "/" if $month;
+    $day .= "/" if $day;
+    $str = "".$strSign."$day$month$year".$suffix;
     return $str;
 }
 
