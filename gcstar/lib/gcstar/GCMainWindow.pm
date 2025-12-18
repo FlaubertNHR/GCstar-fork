@@ -2299,16 +2299,17 @@ use Gtk3;
 
         if ($dateFormat ne $self->{options}->dateFormat)
         {
+            GCPreProcess::setDateFormat($self->{options}->dateFormat); # for sorting items list by date
             $self->{panel}->setDateFormat($self->{options}->dateFormat);
 
             # TODO We could optimize this with a method setDateFormat on
             # items view that would only change what needed
-           if  ($self->{itemsView}                              # We have a view
-            && ($self->{itemsView}->isUsingDate)                # It uses the date format
-            && (!$self->getDialog('Options')->{viewChanged}))   # And we didn't already change it
-           {
-                $self->setItemsList(0, 1);                      # Then we re-create it
-           }
+            if  ($self->{itemsView}                                 # We have a view
+                && ($self->{itemsView}->isUsingDate)                # It uses the date format
+                && (!$self->getDialog('Options')->{viewChanged}))   # And we didn't already change it
+            {
+                $self->setItemsList(0, 1);                          # Then we re-create it
+            }
         }
 
         if ($spellCheck ne $self->{options}->spellCheck)

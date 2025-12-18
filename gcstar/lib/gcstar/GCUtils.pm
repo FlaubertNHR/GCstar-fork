@@ -553,6 +553,15 @@ sub ageContentRating
     }
 
     our $dateFormat;  # strftime format string choosen by the user, required to normalize dates
+    our %numericDatesCache = (); # cache for the numerical value of formatted dates
+
+    sub setDateFormat
+    {
+        my $newDateFormat = shift;
+
+        $dateFormat = $newDateFormat;
+        %numericDatesCache = ();
+    }
 
     sub numericDate
     {
@@ -560,13 +569,19 @@ sub ageContentRating
 
         # TODO : check that $reverse is used
         return $date if ($date eq ";");
+        $date =~ s/ *\(.*\)//;
+        my $originDate = $date;
+        if ( exists($numericDatesCache{"$date"}) )
+        {
+            return $numericDatesCache{"$date"};
+        }
         if ($date =~ /;/)
         {
             # range of dates
             my ($date1, $date2) = split (/;/, $date);
             return "".numericDate($date1).";".numericDate($date2);
         }
-        $date = GCUtils::DateTimeFormatStrToTime($date, $dateFormat)
+        $date = GCUtils::strToTime($date, $dateFormat)
             if $date;
         $date = -99999 if ! $date;
         my ($year, $month, $day, $sign, $prefix, $suffix) = splitDate($date,$reverse);
@@ -574,6 +589,7 @@ sub ageContentRating
         $day = 1 if (! $day);
         $year = $year - 1 if ($sign eq -1 && ! $prefix && $suffix);
         my $nDate = $sign*$year*12*31 + ($month - 1)*31 + $day;
+        $numericDatesCache{"$originDate"} = $nDate;
 
         return $nDate;
     }
