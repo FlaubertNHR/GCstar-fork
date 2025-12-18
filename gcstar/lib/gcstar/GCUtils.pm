@@ -561,6 +561,8 @@ sub ageContentRating
 
         $dateFormat = $newDateFormat;
         %numericDatesCache = ();
+        %GCUtils::str2timeCache = ();
+        %GCUtils::time2strCache = ();
     }
 
     sub numericDate
@@ -570,7 +572,7 @@ sub ageContentRating
         # TODO : check that $reverse is used
         return $date if ($date eq ";");
         $date =~ s/ *\(.*\)//;
-        my $originDate = $date;
+        my $originalDate = $date;
         if ( exists($numericDatesCache{"$date"}) )
         {
             return $numericDatesCache{"$date"};
@@ -589,7 +591,7 @@ sub ageContentRating
         $day = 1 if (! $day);
         $year = $year - 1 if ($sign eq -1 && ! $prefix && $suffix);
         my $nDate = $sign*$year*12*31 + ($month - 1)*31 + $day;
-        $numericDatesCache{"$originDate"} = $nDate;
+        $numericDatesCache{"$originalDate"} = $nDate;
 
         return $nDate;
     }
@@ -1048,11 +1050,21 @@ sub downloadFile
 
 use POSIX qw/strftime setlocale/;
 use Encode::Locale;
+
+our %time2strCache = ();
+
 sub timeToStr
 {
     my ($date, $format) = @_;
 
     return "" if (! $date);
+
+    if ( exists($time2strCache{"$date"}) )
+    {
+        return $time2strCache{"$date"};
+    }
+
+    my $originalDate = $date;
     my ($year, $month, $day, $sign, $prefix, $suffix) = GCPreProcess::splitDate($date);
     $year = $year + 1 if $sign eq -1 && $suffix;
     $prefix = "" if $sign eq -1 && $suffix;
@@ -1074,7 +1086,9 @@ sub timeToStr
         $str = $dt2->format_datetime($dt1) if ($dt1);
     };
     $date = $str if $str;
-    return "".$prefix.$date.$suffix;
+    $str = "".$prefix.$date.$suffix;
+    $time2strCache{$originalDate} = $str;
+    return $str;
 }
 
 sub TimePieceStrToTime
@@ -1096,11 +1110,18 @@ sub TimePieceStrToTime
     return $str;
 }
 
+our %str2timeCache = ();
+
 sub DateTimeFormatStrToTime
 {
     my ($date, $format, $lang) = @_;
-    my $oldDate = $date;
+    my $originalDate = $date;
     my $str;
+
+    if ( exists($str2timeCache{"$date"}) )
+    {
+        return $str2timeCache{"$date"};
+    }
 
     # if optional parameter $lang is set, use it for the input format
     $lang = $lang // $ENV{LANG};
@@ -1152,13 +1173,14 @@ sub DateTimeFormatStrToTime
     {
         warn $@;
     }
-    $str = $oldDate if ! $str;
+    $str = $originalDate if ! $str;
     my ($year, $month, $day, $signN, $prefixN, $suffixN) = GCPreProcess::splitDate($str);
     $year = $year - 1 if $signBC eq -1 && $suffix;
     my $strSign = ($sign eq -1 || $signBC eq -1) ? "-" : "";
     $month .= "/" if $month;
     $day .= "/" if $day;
     $str = "".$strSign."$day$month$year".$suffix;
+    $str2timeCache{$originalDate} = $str;
     return $str;
 }
 
