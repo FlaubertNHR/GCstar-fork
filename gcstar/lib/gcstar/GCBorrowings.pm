@@ -472,7 +472,7 @@ use GCUtils;
             my $borrower = $_->{$self->{borrowerField}};
             $borrower = $self->{parent}->{model}->getDisplayedText('PanelUnknown')
                 if $borrower eq 'unknown';
-            my $lendDate = GCUtils::timeToStr($_->{$self->{lendDateField}},
+            my $lendDate = GCDates::timeToStr($_->{$self->{lendDateField}},
                                               $self->{parent}->{options}->dateFormat);
             push @{$self->{itemsList}}, {
                 $self->{titleField} => $_->{$self->{titleField}},

@@ -399,8 +399,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         # date déjà dans le bon format
         return $date if ($date =~ m|/.*/|);
 
-        $date = GCUtils::strToTime($date,"%e %B %Y","FR");
-        return GCUtils::strToTime($date,"%B %Y","FR");
+        $date = GCDates::strToTime($date,"%e %B %Y","FR");
+        return GCDates::strToTime($date,"%B %Y","FR");
     }
 }
 

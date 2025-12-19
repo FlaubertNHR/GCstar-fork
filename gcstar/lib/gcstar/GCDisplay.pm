@@ -223,13 +223,13 @@ use GCUtils;
             if (!$preprocess)
             {
                 my $fieldType = $model->{fieldsInfo}->{$filter}->{type};
-                $preprocess = ($fieldType eq 'date') ? 'numericDate'
-                            : ($fieldType eq 'number') ? 'noNullNumber'
-                            : ($fieldType eq 'yesno') ? 'noNullNumber'
-                            : ($fieldType eq 'single list') ? 'singleList'
-                            : ($fieldType eq 'double list') ? 'doubleList'
-                            : ($fieldType eq 'triple list') ? 'otherList'
-                            : ($fieldType =~ /list$/o) ? 'singleList'
+                $preprocess = ($fieldType eq 'date') ? 'GCDates::'.'numericDate'
+                            : ($fieldType eq 'number') ? 'GCPreProcess::'.'noNullNumber'
+                            : ($fieldType eq 'yesno') ? 'GCPreProcess::'.'noNullNumber'
+                            : ($fieldType eq 'single list') ? 'GCPreProcess::'.'singleList'
+                            : ($fieldType eq 'double list') ? 'GCPreProcess::'.'doubleList'
+                            : ($fieldType eq 'triple list') ? 'GCPreProcess::'.'otherList'
+                            : ($fieldType =~ /list$/o) ? 'GCPreProcess::'.'singleList'
                             : '';
                 $type->[1] = "true" if ($fieldType eq 'date');
             }
@@ -311,7 +311,7 @@ use GCUtils;
 
                 if ($filter->{preprocess})
                 {
-                    my $preProcess = 'GCPreProcess::'.$filter->{preprocess};
+                    my $preProcess = $filter->{preprocess};
                     eval {
                         no strict qw/refs/;
                         $value = $preProcess->($value);

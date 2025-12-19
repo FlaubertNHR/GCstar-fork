@@ -406,11 +406,11 @@ use Gtk3;
                     $title =~ s/\.\.\.//g;
                     my $dialog = new GCDateSelectionDialog($self->{parent});
 
-                    $dialog->date(GCPreProcess::reverseDate($self->{dateValues}->{$field}))
+                    $dialog->date(GCDates::reverseDate($self->{dateValues}->{$field}))
                         if $self->{dateValues} != undef;
                     if ($dialog->show)
                     {
-                        my $value = GCPreProcess::reverseDate($dialog->date);
+                        my $value = GCDates::reverseDate($dialog->date);
                         $self->changeFilter($widget, $field, $value);
                         $self->{dateValues}->{$field} = $value;
                     }

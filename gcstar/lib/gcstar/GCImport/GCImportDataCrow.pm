@@ -156,7 +156,7 @@ use GCImport::GCImportBase;
                 $item->{tags}     = $movie->{'tags-list'};
                 $item->{place}    = $movie->{'container-list'};
                 $item->{webPage}  = $movie->{webpage};
-                $item->{added} = GCUtils::strToTime($movie->{created},"%Y-%m-%e",undef);
+                $item->{added} = GCDates::strToTime($movie->{created},"%Y-%m-%e",undef);
                 if ($movie->{playlength} =~ m/(\d+):(\d+):(\d+)/)
                 {
                    $item->{time} = 60 * $1 + $2;

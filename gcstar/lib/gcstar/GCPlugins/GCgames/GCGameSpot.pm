@@ -262,11 +262,11 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 if (length($origtext) > 1)
                 {
-                    my $date = GCUtils::strToTime((lc $origtext),"%B %e %Y",$self->getLang());
-                    $date = GCUtils::strToTime($date,"%b %e %Y",$self->getLang());
-                    $date = GCUtils::strToTime($date,"%B %Y",$self->getLang());
-                    $date = GCUtils::strToTime($date,"%b %Y",$self->getLang());
-                    #$date = GCUtils::strToTime($date,"%Y",$self->getLang())
+                    my $date = GCDates::strToTime((lc $origtext),"%B %e %Y",$self->getLang());
+                    $date = GCDates::strToTime($date,"%b %e %Y",$self->getLang());
+                    $date = GCDates::strToTime($date,"%B %Y",$self->getLang());
+                    $date = GCDates::strToTime($date,"%b %Y",$self->getLang());
+                    #$date = GCDates::strToTime($date,"%Y",$self->getLang())
                     #    if (! ($date =~ m|/|));
                     $self->{itemsList}[$self->{itemIdx}]->{released} = $date;
                     $self->{isDate} = 0;
@@ -406,14 +406,14 @@ use GCPlugins::GCgames::GCgamesCommon;
             elsif ($self->{isReleased} && $self->{curInfo}->{released} eq '')
             {
                 # trying several date format to normalize it
-                my $date = GCUtils::strToTime((lc $origtext),"%B %e %Y",$self->getLang());
-                $date = GCUtils::strToTime($date,"%b %e %Y",$self->getLang());
-                $date = GCUtils::strToTime($date,"%B %Y", $self->getLang());
-                $date = GCUtils::strToTime($date,"%B %Y",$self->getLang());
-                $date = GCUtils::strToTime($date,"%b %Y",$self->getLang());
-                #$date = GCUtils::strToTime($date,"%Y",$self->getLang())
+                my $date = GCDates::strToTime((lc $origtext),"%B %e %Y",$self->getLang());
+                $date = GCDates::strToTime($date,"%b %e %Y",$self->getLang());
+                $date = GCDates::strToTime($date,"%B %Y", $self->getLang());
+                $date = GCDates::strToTime($date,"%B %Y",$self->getLang());
+                $date = GCDates::strToTime($date,"%b %Y",$self->getLang());
+                #$date = GCDates::strToTime($date,"%Y",$self->getLang())
                 #    if (! ($date =~ m|/|));
-                $date = GCUtils::strToTime($date,"%Y",$self->getLang())
+                $date = GCDates::strToTime($date,"%Y",$self->getLang())
                         if (! ($date =~ m|/|));
                 $self->{curInfo}->{released} = $date;
                 $self->{isReleased} = 0;

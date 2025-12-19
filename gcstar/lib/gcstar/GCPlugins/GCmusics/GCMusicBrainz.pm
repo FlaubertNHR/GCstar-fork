@@ -197,11 +197,11 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             $self->{curInfo}->{format} = $releaseFormat;
             if ($self->{curInfo}->{release} =~ m/\-.*\-/)
             {
-                $self->{curInfo}->{release} = GCUtils::strToTime($self->{curInfo}->{release},"%Y-%m-%d", $self->getLang());
+                $self->{curInfo}->{release} = GCDates::strToTime($self->{curInfo}->{release},"%Y-%m-%d", $self->getLang());
             }
             elsif ($self->{curInfo}->{release} =~ m/\-/)
             {
-                $self->{curInfo}->{release} = GCUtils::strToTime($self->{curInfo}->{release},"%Y-%m", $self->getLang());
+                $self->{curInfo}->{release} = GCDates::strToTime($self->{curInfo}->{release},"%Y-%m", $self->getLang());
             }
             my @tracks = ();
             my $mediaNumber = 0;

@@ -412,8 +412,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         # date déjà dans le bon format
         return $date if ($date =~ m|/.*/|);
 
-        $date = GCUtils::strToTime($date,"%a %e %b %Y","FR");
-        return GCUtils::strToTime($date,"%B %Y","FR");
+        $date = GCDates::strToTime($date,"%a %e %b %Y","FR");
+        return GCDates::strToTime($date,"%B %Y","FR");
     }
 
     sub getSearchUrl

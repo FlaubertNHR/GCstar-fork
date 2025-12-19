@@ -380,8 +380,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{insideReleaseDate})
             {
                 $origtext =~ s/\(.*\)//;
-                $origtext = GCUtils::strToTime($origtext,"%e %B %Y",$self->getLang());
-                $origtext = GCUtils::strToTime($origtext,"%B %e %Y",$self->getLang());
+                $origtext = GCDates::strToTime($origtext,"%e %B %Y",$self->getLang());
+                $origtext = GCDates::strToTime($origtext,"%B %e %Y",$self->getLang());
                 $origtext = $1 if ($origtext =~ m/[^\d]*(\d+)/ && ($origtext !~ m|/|));
                 $self->{curInfo}->{date} = $origtext;
                 $self->{curInfo}->{firstaired} = $origtext;

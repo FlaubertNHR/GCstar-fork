@@ -425,7 +425,7 @@ use strict;
     {
         my ($self, $value) = @_;
 
-        return GCUtils::timeToStr($value, $self->{parent}->{options}->dateFormat)
+        return GCDates::timeToStr($value, $self->{parent}->{options}->dateFormat)
     }
 
     sub addToContainer

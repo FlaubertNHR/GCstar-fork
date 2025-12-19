@@ -1066,7 +1066,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my $self = shift;
         my $value = $self->{entry}->get_text;
-        $value = GCUtils::strToTime($value, $self->{format})
+        $value = GCDates::strToTime($value, $self->{format})
             if $self->{format} && $value;
         return $value;
 
@@ -1088,7 +1088,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $text = $self->getCurrentDate;
             $self->setChanged;
         }
-        $text = GCUtils::timeToStr($text, $self->{format}) if $self->{format};
+        $text = GCDates::timeToStr($text, $self->{format}) if $self->{format};
         $self->{entry}->set_text($text);
     }
 

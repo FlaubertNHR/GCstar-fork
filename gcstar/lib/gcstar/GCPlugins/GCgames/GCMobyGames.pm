@@ -423,9 +423,9 @@ use GCPlugins::GCgames::GCgamesCommon;
                 elsif ($self->{is} eq 'released')
                 {
                     # trying to normalize the date, choosing first day of month or year
-                    $self->{curInfo}->{released} = GCUtils::strToTime((lc $origtext),"%b %e %Y", $self->getLang());
-                    $self->{curInfo}->{released} = GCUtils::strToTime($self->{curInfo}->{released},"%b %Y", $self->getLang());
-                    $self->{curInfo}->{released} = GCUtils::strToTime($self->{curInfo}->{released},"%Y", $self->getLang())
+                    $self->{curInfo}->{released} = GCDates::strToTime((lc $origtext),"%b %e %Y", $self->getLang());
+                    $self->{curInfo}->{released} = GCDates::strToTime($self->{curInfo}->{released},"%b %Y", $self->getLang());
+                    $self->{curInfo}->{released} = GCDates::strToTime($self->{curInfo}->{released},"%Y", $self->getLang())
                        if (!($self->{curInfo}->{released} =~ m|/|));
                 }
                 else

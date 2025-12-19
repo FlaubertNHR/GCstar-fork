@@ -90,7 +90,7 @@ BEGIN {
             # TODO This sort should be more complicated, depending on the type of field
             if ($type eq 'date')
             {
-                @sortedKeys = sort {GCPreProcess::numericDate($a,1) <=> GCPreProcess::numericDate($b,1)} keys %stats;
+                @sortedKeys = sort {GCDates::numericDate($a,1) <=> GCDates::numericDate($b,1)} keys %stats;
             }
             else
             {
@@ -163,8 +163,8 @@ BEGIN {
             {
                 $emptyDates = 1;
                 # We consider items without value as being the day before
-                $referenceDate = GCPreProcess::previousDate($self->{data}->[0]->[1],1);
-                $referenceDate = GCPreProcess::groupDate($referenceDate,$options{groupDatesBy},1);
+                $referenceDate = GCDates::previousDate($self->{data}->[0]->[1],1);
+                $referenceDate = GCDates::groupDate($referenceDate,$options{groupDatesBy},1);
                 $self->{data}->[0]->[0] = $referenceDate;
             }
             else
@@ -184,7 +184,7 @@ BEGIN {
                 {
                     if ($date =~ /\/.*\//)
                     {
-                        push @newDates, GCUtils::timeToStr(GCPreProcess::reverseDate($date), $dateFormat);
+                        push @newDates, GCDates::timeToStr(GCDates::reverseDate($date), $dateFormat);
                     }
                     else
                     {
@@ -197,7 +197,7 @@ BEGIN {
                     next;
                 }
                 my @cmpDate = split m|/|, $date;
-                my $diff = GCPreProcess::diffDate($date,$referenceDate);
+                my $diff = GCDates::diffDate($date,$referenceDate);
                 if ($diff > $prev + 1)
                 {
                     my @filler;
@@ -448,7 +448,7 @@ BEGIN {
         if ($type eq 'date')
         {
 
-            @valuesList = map {GCPreProcess::groupDate($_->{$sortField}, $groupDatesBy)}
+            @valuesList = map {GCDates::groupDate($_->{$sortField}, $groupDatesBy)}
                               @{$self->{data}};
         }
         else

@@ -250,7 +250,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         my (@dateElements) = split(/\s+/, lc($text));
         my $dateAsText = join(" ", @dateElements);
-        my $date = GCUtils::strToTime($dateAsText, "%B %e %Y", $self->getLang());
+        my $date = GCDates::strToTime($dateAsText, "%B %e %Y", $self->getLang());
 
         return $date;
     }

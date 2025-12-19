@@ -490,7 +490,7 @@ use utf8;
                 $self->{curInfo}->{$self->{is}} = int($self->{curInfo}->{$self->{is}} / 2) if $self->{is} eq 'ratingpress';
                 if ($self->{is} eq 'released')
                 {
-                    $self->{curInfo}->{released} = GCUtils::strToTime($self->{curInfo}->{released},"%e %b %Y", $self->getLang());
+                    $self->{curInfo}->{released} = GCDates::strToTime($self->{curInfo}->{released},"%e %b %Y", $self->getLang());
                     $self->{curInfo}->{released} = '' if ($self->{curInfo}->{released} =~ /inconnu/);
                 }
                 $self->{curInfo}->{$self->{is}} = $self->getPlatformName($self->{curInfo}->{$self->{is}}) if $self->{is} eq 'platform';

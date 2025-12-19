@@ -687,8 +687,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $date = "01/10/".$dateItems[1] if ($dateItems[0] eq '4');
             return $date;
         }
-        $date = GCUtils::strToTime($date,"%e %B %Y","FR");
-        return  GCUtils::strToTime($date,"%B %Y","FR");
+        $date = GCDates::strToTime($date,"%e %B %Y","FR");
+        return  GCDates::strToTime($date,"%B %Y","FR");
     }
 }
 

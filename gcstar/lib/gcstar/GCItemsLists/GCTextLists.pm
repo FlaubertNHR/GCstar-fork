@@ -1042,7 +1042,7 @@ use Gtk3;
                 }
                 elsif ($sorttype eq "date")
                 {
-                    push @$data, \&GCPreProcess::numericDate;
+                    push @$data, \&GCDates::numericDate;
                 }
                 elsif ($sorttype eq "button")
                 {
@@ -1663,9 +1663,7 @@ use Gtk3;
         {
             if ($type eq 'date')
             {
-                #my $dateFormat = $self->{parent}->{options}->dateFormat;
-                #$value = GCUtils::DateTimeFormatStrToTime($value, $dateFormat);
-                $value = GCPreProcess::numericDate($value);
+                $value = GCDates::numericDate($value);
             }
             else
             {

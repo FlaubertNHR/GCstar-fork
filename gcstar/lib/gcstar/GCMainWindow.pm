@@ -2299,7 +2299,7 @@ use Gtk3;
 
         if ($dateFormat ne $self->{options}->dateFormat)
         {
-            GCPreProcess::setDateFormat($self->{options}->dateFormat); # for sorting items list by date
+            GCDates::setDateFormat($self->{options}->dateFormat); # for sorting items list by date
             $self->{panel}->setDateFormat($self->{options}->dateFormat);
 
             # TODO We could optimize this with a method setDateFormat on
@@ -3177,7 +3177,7 @@ use Gtk3;
         }
         $self->{itemsView}->{initializing} = 1;
 
-        $GCPreProcess::dateFormat = $self->{options}->dateFormat; # for sorting items list by date
+        $GCDates::dateFormat = $self->{options}->dateFormat; # for sorting items list by date
 
         $self->{listOptionsPanel}->setView($view);
 
@@ -3427,7 +3427,7 @@ use Gtk3;
         {
             if ($type eq 'date')
             {
-                $value = GCUtils::timeToStr($value, $self->{options}->dateFormat);
+                $value = GCDates::timeToStr($value, $self->{options}->dateFormat);
             }
             elsif ($type =~ /list$/o)
             {

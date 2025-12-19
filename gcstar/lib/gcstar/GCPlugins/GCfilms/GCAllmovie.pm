@@ -286,7 +286,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{insideYearRuntime} eq 2)
             {
                 $origtext =~ s/\(.*//g;
-                $self->{curInfo}->{date} = GCUtils::strToTime($origtext, "%b %d %Y", "EN");
+                $self->{curInfo}->{date} = GCDates::strToTime($origtext, "%b %d %Y", "EN");
                         $self->{insideYearRuntime} = 0;
             }
             elsif ($self->{insideActors} eq 1)

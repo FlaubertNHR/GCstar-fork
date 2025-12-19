@@ -585,10 +585,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     }
                     elsif ($self->{fieldName} eq "Date de publication")
                     {
-                        $origtext = GCUtils::strToTime($origtext,"%d %B %Y",$self->getLang());
-                        $origtext = GCUtils::strToTime($origtext,"%d %b %Y",$self->getLang());
-                        $origtext = GCUtils::strToTime($origtext,"%B %Y",$self->getLang());
-                        $origtext = GCUtils::strToTime($origtext,"%Y",$self->getLang()) if ($origtext =~ /^\d+$/);
+                        $origtext = GCDates::strToTime($origtext,"%d %B %Y",$self->getLang());
+                        $origtext = GCDates::strToTime($origtext,"%d %b %Y",$self->getLang());
+                        $origtext = GCDates::strToTime($origtext,"%B %Y",$self->getLang());
+                        $origtext = GCDates::strToTime($origtext,"%Y",$self->getLang()) if ($origtext =~ /^\d+$/);
                         $self->{curInfo}->{$self->{publicationField}} .= $origtext;
                     }
                     elsif ($self->{fieldName} eq "Collection" && $self->{searchType} ne 'books')

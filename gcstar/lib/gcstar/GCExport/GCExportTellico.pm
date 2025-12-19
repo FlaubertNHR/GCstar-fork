@@ -238,7 +238,7 @@ use GCExport::GCExportBase;
         my $backInfos = $self->encodeImage($movie->{backpic});
         $self->{imagesInfos}->{$backInfos->{id}} = $backInfos;
 
-        my $year = GCPreProcess::extractYear($movie->{date});
+        my $year = GCDates::extractYear($movie->{date});
 
         $result = '  <entry>
    <title>'.$self->transformData($movie->{title}).'</title>
@@ -298,7 +298,7 @@ use GCExport::GCExportBase;
         my $backInfos = $self->encodeImage($item->{backpic});
         $self->{imagesInfos}->{$backInfos->{id}} = $backInfos;
 
-        my $year = GCPreProcess::extractYear($item->{released});
+        my $year = GCDates::extractYear($item->{released});
 
         $result = '  <entry>
    <title>'.$self->transformData($item->{name}).'</title>
@@ -349,7 +349,7 @@ use GCExport::GCExportBase;
         my $backInfos = $self->encodeImage($item->{backpic});
         $self->{imagesInfos}->{$backInfos->{id}} = $backInfos;
 
-        my $year = GCPreProcess::extractYear($item->{publication});
+        my $year = GCDates::extractYear($item->{publication});
 
         $result = '  <entry>
    <title>'.$self->transformData($item->{title}).'</title>
@@ -410,7 +410,7 @@ use GCExport::GCExportBase;
         my $backInfos = $self->encodeImage($item->{backpic});
         $self->{imagesInfos}->{$backInfos->{id}} = $backInfos;
 
-        my $year = GCPreProcess::extractYear($item->{publishdate});
+        my $year = GCDates::extractYear($item->{publishdate});
 
         $result = '  <entry>
    <title>'.$self->transformData($item->{name}).'</title>
@@ -480,7 +480,7 @@ use GCExport::GCExportBase;
         my $backInfos = $self->encodeImage($item->{backpic});
         $self->{imagesInfos}->{$backInfos->{id}} = $backInfos;
 
-        my $year = GCPreProcess::extractYear($item->{release});
+        my $year = GCDates::extractYear($item->{release});
 
         $result = '  <entry>
    <title>'.$self->transformData($item->{title}).'</title>
@@ -566,7 +566,7 @@ use GCExport::GCExportBase;
         my $imageInfos = $self->encodeImage($item->{boxpic});
         $self->{imagesInfos}->{$imageInfos->{id}} = $imageInfos;
 
-        my $year = GCPreProcess::extractYear($item->{publication});
+        my $year = GCDates::extractYear($item->{publication});
 
    $item->{suggestedage} =~ s/\+$//;
         $result = '  <entry>

@@ -235,7 +235,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{isInfo} eq 2)
             {
                 # possible wrong values : Diffusé sur, Date inconnue
-                $self->{itemsList}[ $self->{itemIdx} ]->{$self->{publicationField}} = GCUtils::strToTime($origtext,'%d %B %Y',$self->getLang())
+                $self->{itemsList}[ $self->{itemIdx} ]->{$self->{publicationField}} = GCDates::strToTime($origtext,'%d %B %Y',$self->getLang())
                     if ($origtext !~ /(inconnu|diffus)/);
                 $self->{isInfo} = 3;
             }
@@ -271,7 +271,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideDate} eq 2)
             {
-                $self->{curInfo}->{$self->{publicationField}} = GCUtils::strToTime($origtext,'%d %B %Y',$self->getLang())
+                $self->{curInfo}->{$self->{publicationField}} = GCDates::strToTime($origtext,'%d %B %Y',$self->getLang())
                     if (!($origtext =~ /(inconnu|diffus)/) && ! $self->{curInfo}->{$self->{publicationField}});
                 $self->{insideDate} = 0;
                 $self->{insideTime} = 1;
@@ -361,7 +361,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 (my $date = $origtext) =~ s/.*: *//;
                 ($self->{curInfo}->{$self->{publicationField}} = $origtext) =~ s/.*: *//;
-                $self->{curInfo}->{$self->{publicationField}} = GCUtils::strToTime($date,'%d %B %Y',$self->getLang());
+                $self->{curInfo}->{$self->{publicationField}} = GCDates::strToTime($date,'%d %B %Y',$self->getLang());
             }
             elsif ($origtext eq 'Date de sortie inconnue')
             {

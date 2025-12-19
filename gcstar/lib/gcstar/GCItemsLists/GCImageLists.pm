@@ -180,7 +180,7 @@ my $timeOutBetweenEnhancements = 50;
             {
                 if ($self->{parent}->{model}->{fieldsInfo}->{$self->{sortField}}->{type} eq 'date')
                 {
-                    @{$self->{itemsArray}} = sort {GCUtils::gccmp(GCPreProcess::numericDate($a->{sortValue}), GCPreProcess::numericDate($b->{sortValue}))} @{$self->{itemsArray}};
+                    @{$self->{itemsArray}} = sort {GCUtils::gccmp(GCDates::numericDate($a->{sortValue}), GCDates::numericDate($b->{sortValue}))} @{$self->{itemsArray}};
                 }
                 else
                 {
@@ -1745,7 +1745,7 @@ my $timeOutBetweenEnhancements = 50;
             if ($self->{parent}->{model}->{fieldsInfo}->{$self->{collectionField}}->{type} eq 'date')
             {
                 $self->{isUsingDate} = 1;
-                @tmpList = sort {GCUtils::gccmp(GCPreProcess::numericDate($a), GCPreProcess::numericDate($b))} @{$self->{orderedLists}};
+                @tmpList = sort {GCUtils::gccmp(GCDates::numericDate($a), GCDates::numericDate($b))} @{$self->{orderedLists}};
             }
             else
             {
