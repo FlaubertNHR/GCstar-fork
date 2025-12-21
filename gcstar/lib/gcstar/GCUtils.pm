@@ -109,7 +109,6 @@ sub sizeToHuman
 {
     my ($size, $sizesSymbols) = @_;
 
-    #my @prefixes = ('', 'K', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y');
     my $i = 0;
     while ((($size / 1024) > 1) && ($i < scalar @$sizesSymbols))
     {
@@ -416,10 +415,8 @@ sub localName
     # change file name encoding if necessary (Windows)
     my $file = shift;
 
-    my $resu = Encode::encode(locale_fs => $file);
-    return $resu if ($^O =~ /win32/i);
-    $resu = $file;
-    return $resu;
+    return Encode::encode(locale_fs => $file) if ($^O =~ /win32/i);
+    return $file;
 }
 
 sub createTmpFileName
