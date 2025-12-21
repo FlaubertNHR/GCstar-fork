@@ -1159,9 +1159,8 @@ use Gtk3;
             my $targetEntryMoves = [
                 Gtk3::TargetEntry->new('MY_ROW_TARGET', ['same-widget'], 42)
             ];
-            my $myMask = new Gtk3::Gdk::ModifierType('button1-mask');
-            $myMask += 'control-mask';
-            $self->{list}->enable_model_drag_source('button1-mask', $targetEntryMoves, 'copy');
+            #my $myMask = new Gtk3::Gdk::ModifierType('button1-mask');
+            #$myMask += 'control-mask';
             $self->{list}->enable_model_drag_source('button1-mask', $targetEntryMoves, 'copy');
             $self->{list}->enable_model_drag_dest( $targetEntryMoves, 'copy');
             $self->{list}->signal_connect('drag-drop' => \&dropHandler, $self);
@@ -1344,7 +1343,6 @@ use Gtk3;
         }
         $origCollection = $self->getIterCollection($origParentChildIter)
             if $origParentChildIter;
-
         my $collection = "";
         if ($targetPath)
         {
