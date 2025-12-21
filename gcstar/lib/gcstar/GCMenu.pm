@@ -1522,7 +1522,7 @@ use Gtk3;
 
         my $logoPixbuf = Gtk3::Gdk::Pixbuf->new_from_file($self->{parent}->{logosDir}.'/button.png');
         my ($width, $height) = Gtk3::IconSize::lookup(2);
-        $logoPixbuf = GCUtils::scaleMaxPixbuf($logoPixbuf, $width, $height);
+        $logoPixbuf = GCPixbuf::scaleMaxPixbuf($logoPixbuf, $width, $height);
 
         my $logo = Gtk3::Image->new_from_pixbuf($logoPixbuf);
         my $logoButton = new Gtk3::Button;

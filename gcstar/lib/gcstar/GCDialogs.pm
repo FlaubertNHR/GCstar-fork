@@ -267,7 +267,7 @@ our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
             return if $allocation->{height} < 10;
             $self->{image}->get_parent->set_size_request(-1, -1);
             $self->set_position('center');
-            my $pixbuf = GCUtils::scaleMaxPixbuf($self->{originalPixbuf}, $allocation->{width}, $allocation->{height});
+            my $pixbuf = GCPixbuf::scaleMaxPixbuf($self->{originalPixbuf}, $allocation->{width}, $allocation->{height});
             $self->{image}->set_from_pixbuf($pixbuf);
             ($self->{width}, $self->{height}) = ($width, $height);
         }) if $self->{scrollArea};

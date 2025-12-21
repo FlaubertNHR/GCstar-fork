@@ -1547,7 +1547,7 @@ use Gtk3;
         {
             my $pixbuf;
             $pixbuf = GCPixbuf::new_from_file($realPath, $self->{parent}->{defaultImage});
-            $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf,
+            $pixbuf = GCPixbuf::scaleMaxPixbuf($pixbuf,
                                               $self->{imgWidth},
                                               $self->{imgHeight},
                                               $self->{withImage});

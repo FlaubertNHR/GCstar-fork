@@ -686,7 +686,7 @@ use utf8;
             $pixbuf = GCPixbuf::new_from_file($origFileName, $self->{defaultImage});
             my $newWidth = int($picWidth * $zoom);
             my $newHeight = int($picHeight * $zoom);
-            $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $newWidth, $newHeight, 1, 0);
+            $pixbuf = GCPixbuf::scaleMaxPixbuf($pixbuf, $newWidth, $newHeight, 1, 0);
         }
         return $pixbuf;
     }
@@ -748,7 +748,7 @@ use utf8;
                                                                              $size);
 
             # Scale pixbuf and save
-            my $scaledPixbuf = GCUtils::scaleMaxPixbuf($origPixbuf, $imgWidth, $imgHeight, 0, 0);
+            my $scaledPixbuf = GCPixbuf::scaleMaxPixbuf($origPixbuf, $imgWidth, $imgHeight, 0, 0);
             GCPixbuf::save($scaledPixbuf, $cacheFilename, 'png');
         }
     }

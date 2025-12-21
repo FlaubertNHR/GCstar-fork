@@ -119,7 +119,7 @@ use Gtk3;
                                                         $self->{options}->file);
         my $pixbuf = GCPixbuf::new_from_file($displayedImage, $self->{parent}->{defaultImage});
         $self->{realImage} = $displayedImage;
-        $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $self->{width}, $self->{height});
+        $pixbuf = GCPixbuf::scaleMaxPixbuf($pixbuf, $self->{width}, $self->{height});
         $self->set_from_pixbuf($pixbuf);
         $self->set_size_request($self->{width}, $self->{height}) if $self->{fixedSize};
     }
@@ -216,9 +216,9 @@ BEGIN {
         my ($self, $from, $to) = @_;
 
         my $pixbuf1 = GCPixbuf::new_from_file($from, $self->{parent}->{parent}->{defaultImage});
-        $pixbuf1 = GCUtils::scaleMaxPixbuf($pixbuf1, $self->{img}->{width}, $self->{img}->{height});
+        $pixbuf1 = GCPixbuf::scaleMaxPixbuf($pixbuf1, $self->{img}->{width}, $self->{img}->{height});
         my $pixbuf2 = GCPixbuf::new_from_file($to, $self->{parent}->{parent}->{defaultImage});
-        $pixbuf2 = GCUtils::scaleMaxPixbuf($pixbuf2, $self->{img}->{width}, $self->{img}->{height});
+        $pixbuf2 = GCPixbuf::scaleMaxPixbuf($pixbuf2, $self->{img}->{width}, $self->{img}->{height});
         my $height = $pixbuf2->get_height;
         my $width = $pixbuf2->get_width;
         foreach my $i(0..20)
@@ -414,7 +414,7 @@ BEGIN {
         my $displayedImage = GCUtils::getDisplayedImage($self->{imageFile},
                                                         $self->{parent}->{parent}->{defaultImage},
                                                         $self->{parent}->{options}->file);
-        GCUtils::rotateImage($displayedImage);
+        GCPixbuf::rotateImage($displayedImage);
         $self->setImg($self->{imageFile});
     }
 

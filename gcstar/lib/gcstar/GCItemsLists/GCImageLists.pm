@@ -1441,7 +1441,7 @@ my $timeOutBetweenEnhancements = 50;
             $self->{style}->{bgPixmap} = $bgdir.'/list_bg.png';
 
             my $tmpPixbuf = Gtk3::Gdk::Pixbuf->new_from_file($self->{style}->{bgPixmap});
-            $tmpPixbuf = GCUtils::scaleMaxPixbuf($tmpPixbuf,
+            $tmpPixbuf = GCPixbuf::scaleMaxPixbuf($tmpPixbuf,
                                                  $self->{style}->{vboxWidth},
                                                  $self->{style}->{vboxHeight},
                                                  1);
@@ -1453,14 +1453,14 @@ my $timeOutBetweenEnhancements = 50;
             GCUtils::setWidgetPixmap($self->{mainList}->get_parent, $self->{style}->{tmpBgPixmapFile});
 
             $self->{style}->{backgroundPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($self->{style}->{bgPixmap});
-            $self->{style}->{backgroundPixbuf} = GCUtils::scaleMaxPixbuf($self->{style}->{backgroundPixbuf},
+            $self->{style}->{backgroundPixbuf} = GCPixbuf::scaleMaxPixbuf($self->{style}->{backgroundPixbuf},
                                                                 $self->{style}->{vboxWidth},
                                                                 $self->{style}->{vboxHeight},
                                                                 1);
             if ($self->{style}->{withReflect})
             {
                 $self->{style}->{foregroundPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($bgdir.'/list_fg.png');
-                $self->{style}->{foregroundPixbuf} = GCUtils::scaleMaxPixbuf($self->{style}->{foregroundPixbuf},
+                $self->{style}->{foregroundPixbuf} = GCPixbuf::scaleMaxPixbuf($self->{style}->{foregroundPixbuf},
                                                                     $self->{style}->{vboxWidth},
                                                                     $self->{style}->{vboxHeight},
                                                                     1);
