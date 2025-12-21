@@ -376,27 +376,6 @@ sub ageContentRating
         }
         return \@result;
     }
-
-    # TODO : check usage of wrapText function
-    sub wrapText
-    {
-        my ($widget, $text) = @_;
-        my $width = $widget->get_allocation->{width};
-        $width -= 30;
-        (my $oneline = $text) =~ s/\n/ /gm;
-        my $layout = $widget->create_pango_layout($oneline);
-        my (undef, $rect) = $layout->get_pixel_extents;
-        my $textWidth = $rect->{width};
-        my $lines = $textWidth / $width;
-        $lines = 1 if $lines <= 0;
-        my $columns = length($text) / $lines;
-        use integer;
-        $Text::Wrap::columns = $columns - 5;
-        $Text::Wrap::columns = 1 if $Text::Wrap::columns <= 0;
-        no integer;
-        $text = Text::Wrap::wrap('', '', $text);
-        return $text;
-    }
 };
 
 {
@@ -466,7 +445,7 @@ sub ageContentRating
         my ($year, $month, $day) = ("", "", "");
         if ($date =~ /^([0-9][0-9][0-9][0-9])-([0-9][0-9])-([0-9][0-9])/)
         {
-            # ISO8601 dates
+            # ISO 8601 dates
             ($year, $month, $day) = ($1, $2, $3);
         }
         elsif ($date =~ /([0-9]+)\/([0-9]+)\/([0-9]+)/)
