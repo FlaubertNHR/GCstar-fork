@@ -470,7 +470,14 @@ use strict;
                     $self->{panel}->addHistory($_->{$field}, 1);
                 }
             }
-
+            foreach my $field (keys %{$_})
+            {
+                # allow input of ISO 8601 dates
+                if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'date' && $_->{$field} =~ /^([0-9][0-9][0-9][0-9])-([0-9][0-9])-([0-9][0-9])/)
+                {
+                    $_->{$field} = "$3/$2/$1";
+                }
+            }
             $currentId = $_->{$idField};
 
             $self->{parent}->{itemsView}->addItem($_, 0);
