@@ -19,6 +19,7 @@
         - Export/import to/from Tellico for board games and comics
         - The miniature picture for image list can be choosen for each item (coins, minicars, smartcards, software, stamps)
         - The images associated to items can be rotated
+        - The performances of date operations are better (loading, sorting)
 
     * New plugins
         - New videogames plugin for VGCollect (thanks to Giacomo Montagner)
@@ -32,7 +33,8 @@
 
     * Plugins evolutions
         - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API), 
-          TricTrac (JSON API), AdLibris (SV, FI), AniDB, BeyazPerde, Kinopoisk, Numista/Exonumia (EN, FR)
+          TricTrac (JSON API), AdLibris (SV, FI), AniDB, BeyazPerde, Kinopoisk, Numista/Exonumia (EN, FR),
+          Allocine
         - JeuxVideo.com now requires the use of a cookies.txt file
         - Multi-discs support on MusicBrainz
         - Keyword search on format for MusicBrainz (format:12"Vinyl Eliminator for example)
@@ -42,6 +44,8 @@
         - Content rating for TheMovieDB (Films, Series, Episodes) (thanks to Wade Berrier)
         - Better searches and scraping for AniDB (thanks to Lee Lee)
         - Reactivate film plugin PortHU
+        - Authenticated API with token for BoardGamesGeek
+        - Use UTF8 whenever possible
 
     * Plugins unavailable
         - Website DVDPost (Films) closed (Belgium)
@@ -71,6 +75,7 @@
         - Problem when copying images when saving to a new collection
         - Small fixes for detailed lists
         - Updater support for FHS systems
+        - Correct number of items for expanded list widget
 
     * Contributors
         - Giacomo Montagner (VGCollect)
