@@ -269,6 +269,481 @@ sub ageContentRating
     return $rating;
 }
 
+sub round
+{
+    my $number = shift;
+    return int($number + .5);
+}
+
+sub urlDecode
+{
+    my $text = shift;
+    $text =~ tr/+/ /;
+    $text =~ s/%([a-fA-F0-9][a-fA-F0-9])/pack("C", hex($1))/eg;
+    return $text;
+}
+
+sub findPosition
+{
+    use locale;
+    my ($label, $menu) = @_;
+
+    my @children = $menu->get_children;
+    my $i = 0;
+    my $child;
+    foreach $child(@children)
+    {
+        return $i if (($i !=0) && (($child->get_children)[0]->get_label() gt $label));
+        $i++;
+    }
+    return $i;
+}
+
+sub inArray
+{
+    my $val = shift;
+
+    my $i = 0;
+    my $elem;
+    foreach $elem(@_)
+    {
+        if($val eq $elem)
+        {
+            return $i;
+        }
+        $i++;
+    }
+    return undef;
+}
+
+sub inArrayTest
+{
+    my $val = shift;
+    my $elem;
+    foreach $elem(@_)
+    {
+        return 1 if($val eq $elem);
+    }
+    return 0;
+}
+
+sub compareGtkVersion
+{
+    my ($major, $minor) = @_;
+
+    return -1 if (Gtk3::get_major_version lt $major);
+    if (Gtk3::get_major_version eq $major)
+    {
+        return -1 if (Gtk3::get_minor_version lt $minor);
+        return 0 if  (Gtk3::get_minor_version eq $minor);
+    }
+    return 1;
+}
+
+sub popupGtkMenu
+{
+    my ($self, $event) = @_;
+
+    if (GCUtils::compareGtkVersion(3,22) eq -1)
+    {
+        $self->popup(undef, undef, undef, undef, $event->button, $event->time);
+    }
+    else
+    {
+        $self->popup_at_pointer(undef);
+    }
+
+}
+
+sub setWidgetPixmap
+{
+    my ($widget, $imageFile) = @_;
+
+    $imageFile = localName($imageFile);
+    my $cssProvider = Gtk3::CssProvider->new();
+    my $cssTheme = "#backgroundImage { background-image: url(\"$imageFile\"); }";
+    $cssTheme =~ s/\\/\//g if ($^O =~ /win32/i);
+    $cssTheme =~ s/url\("([A-Z]):/url\("file:\/\/\/$1:/ if ($^O =~ /win32/i);
+    $cssProvider->load_from_data ($cssTheme);
+    my $cssString = $cssProvider->to_string;
+    $widget->set_name("backgroundImage");
+    my $styleContext = $widget->get_style_context();
+    $styleContext->add_provider($cssProvider, 700);
+}
+
+sub setWidgetColor
+{
+    my ($widget, $id, $color) = @_;
+
+    my $cssProvider = Gtk3::CssProvider->new();
+    my $cssTheme = "#$id { background-color: \"$color\"; }";
+    $cssProvider->load_from_data ($cssTheme);
+    $widget->set_name($id);
+    my $styleContext = $widget->get_style_context();
+    $styleContext->add_provider($cssProvider, 700);
+}
+
+sub getColor
+{
+    my ($c, $d) = @_;
+
+    my @colors = split m/,/, $c;
+    ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors && $d eq 'white';
+    ($colors[0], $colors[1], $colors[2]) = (0, 0, 0) if !@colors && $d eq 'black';
+    my $color = new Gtk3::Gdk::RGBA($colors[0]/65535, $colors[1]/65535, $colors[2]/65535, 1);
+    return $color;
+}
+
+sub color_to_string
+{
+    # Convert a gdk::color to an rrggbbaa hex
+    my ($color) = @_;
+    my $color_string;
+
+    $color_string = sprintf("%.2X", int($color->red  *256))
+                  . sprintf("%.2X", int($color->green*256))
+                  . sprintf("%.2X", int($color->blue *256));
+    return $color_string;
+}
+
+use File::Basename;
+use File::Path;
+use File::Copy;
+use File::Spec;
+
+sub localName
+{
+    # change file name encoding if necessary (Windows)
+    my $file = shift;
+
+    my $resu = Encode::encode(locale_fs => $file);
+    return $resu if ($^O =~ /win32/i);
+    $resu = $file;
+    return $resu;
+}
+
+sub createTmpFileName
+{
+    my $file = shift;
+
+    my $newFile = File::Spec->tmpdir()."/".basename($file);
+    copy localName($file), localName($newFile) if (! -r localName($newFile));
+    return $newFile;
+}
+
+sub getDisplayedImage
+{
+    my ($displayedImage, $default, $file, $fileDir) = @_;
+
+    $displayedImage = $default if (! $displayedImage);
+    if (!File::Spec->file_name_is_absolute($displayedImage))
+    {
+        my $dir;
+        if ($file)
+        {
+            $dir = ($fileDir || dirname($file));
+        }
+        else
+        {
+            $dir = '.';
+        }
+        if (-f localName("$dir/$displayedImage"))
+        {
+            $displayedImage = $dir.'/'.$displayedImage;
+        }
+    }
+    $displayedImage = $default if (! -f localName($displayedImage));
+
+    return GCUtils::pathToUnix($displayedImage);
+}
+
+use LWP::Simple qw($ua);
+use LWP::Protocol::https;
+
+sub downloadFile
+{
+    my ($url, $dest, $settings, $post, $noSave) = @_;
+        my $debugPhase = 0;
+        $debugPhase = 3 if $settings->{cacheWeb};
+        $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE} if ($debugPhase eq 0);
+        my $debugFile;
+        $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url)
+            if ($debugPhase > 0);
+
+        # short filename for long BibliotekaNarodowa queries
+        $debugFile =~ s/NLOP_IZ_NZ.*/NLOP_IZ_NZ/;
+        # short filename for long Amazon queries
+        if ($debugFile =~ /amazon/)
+        {
+            $debugFile =~ s/dib.*keywords_/keywords_/;
+            $debugFile =~ s/_ref_sr_.*//;
+            $debugFile =~ s/_spc_.*_url_/_url/;
+            $debugFile =~ s/OptOutParam.*//;
+            $debugFile =~ s/_sspa_3F.*keyword/_keyword/;
+        }
+        if ($debugFile =~ /books.google.com/)
+        {
+            $debugFile =~ s/imgtk.*//;
+        }
+
+        my $response;
+        my $result;
+        print "\nLoading page ".$url." ";
+        if ($post && $debugPhase > 0)
+        {
+            foreach my $postItem(@{$post})
+            {
+                $debugFile .= '_'.$postItem;
+            }
+            $debugFile =~ s/\+/_/g;
+            $debugFile =~ s/\s/_/g;
+        }
+        if ($debugPhase < 2 || (!(-f $debugFile)))
+        {
+            if ($settings->{proxy} && !($settings->{proxy} =~ m/^#/))
+            {
+                $ua->proxy(['http','https'], $settings->{proxy});
+            }
+            $ua->cookie_jar(HTTP::Cookies::Netscape->new(
+                'file' => $settings->{cookieJar}));
+            $ua->agent('Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0');
+            $ua->ssl_opts(verify_hostname => 0);
+            $ua->default_headers->referer($url);
+            $ua->default_header('Accept-Encoding' => 'x-gzip');
+            $ua->default_header('Accept' => 'text/html,application/xhtml+xml,application/xml,application/json;q=0.9,image/avif,image/webp,*/*;q=0.8');
+
+            # $ua->get($url, ':content_file' => $dest);
+            if ($post)
+            {
+                $response = $ua->post($url, $post);
+            }
+            else
+            {
+                $response = $ua->get($url);
+            }
+
+            # UnclePetros 03/07/2011:
+            # code to handle correctly 301 and 302 response messages
+            if ($response->code == '301' || $response->code == '302' || $response->code == '308')
+            {
+                my $location = $response->header("location");
+                $response = $ua->get($location);
+            }
+            if ($response->code ne '200')
+            {
+                print "DownloadFile response ".$response->code." url ".$url."\n";
+                return "";
+            }
+            eval {
+                $result = $response->decoded_content;
+            } if ! $dest;
+            if ($debugPhase == 1 || $debugPhase == 3)
+            {
+                open DEBUG_FILE, ">:raw","$debugFile";
+                binmode(DEBUG_FILE, ":utf8") if ! $dest;
+                print DEBUG_FILE ($result || $response->content);
+                close DEBUG_FILE;
+            }
+        }
+        else
+        {
+            local $/;
+            print "\nPage in cache ".pathToUnix($debugFile)." ";
+            open DEBUG_FILE, "<:raw", "$debugFile";
+            $result = <DEBUG_FILE>;
+            close DEBUG_FILE;
+            utf8::decode($result) if ! $dest;
+        }
+        if ($dest && ($result || $response))
+        {
+            open FILE, ">:raw", localName("$dest");
+            print FILE $result || $response->content;
+            close FILE;
+        }
+
+        return $result || ($response && $response->content);
+}
+
+# Our custom natural sort function
+sub gccmp
+{
+    use locale;
+    my ($string1, $string2) = @_;
+
+    my $test1 = $string1;
+    my $test2 = $string2;
+
+    # Split strings into arrays by seperating strings from numbers
+    my $nb1 = ($test1 =~ s/(-?\d+)/\|$+\|/g);
+    my $nb2 = ($test2 =~ s/(-?\d+)/\|$+\|/g);
+    # If there are no numbers in the test strings, just directly compare
+    return $string1 cmp $string2
+        if ($nb1 == 0) || ($nb2 == 0);
+
+    my @test1 = split(/\|/,$test1);
+    my @test2 = split(/\|/,$test2);
+
+    # Compare each element in the strings
+    my $result = 0;
+    for (my $pass = 0; $pass < scalar @test1; $pass++)
+    {
+        # Elements are the same, so keep searching
+        next if ($test1[$pass] eq $test2[$pass]);
+        # If both elements are numbers, do a numerical compare
+        if (($test1[$pass] =~ /-?\d+/)  && ($test2[$pass] =~ /-?\d+/))
+        {
+            # Number test
+            $result = $test1[$pass] <=> $test2[$pass];
+        }
+        else
+        {
+            # Test elements as strings
+            $result = lc($test1[$pass]) cmp lc($test2[$pass]);
+        }
+        last;
+    }
+    return $result;
+}
+
+#
+# GCPixbuf
+#
+# encapsulation of some operations on Gdk::Pixbuf
+#
+# on files, workaround to avoid problems with accentuated filenames on Windows/Mingw64 with Gtk3.24
+#
+{
+    package GCPixbuf;
+
+    use File::Basename;
+    use File::Copy;
+
+    sub new_from_file
+    {
+        my ($displayedImage, $defaultImage) = @_;
+
+        my $pixbuf;
+        eval
+        {
+            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($displayedImage));
+        };
+        if ($@)
+        {
+            eval
+            {
+                my $fName = GCUtils::createTmpFileName($displayedImage);
+                $fName =~ s/\\/\//g;
+                $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($fName));
+            };
+            if ($@)
+            {
+                $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($defaultImage));
+            }
+        }
+        return $pixbuf;
+    }
+
+    sub get_file_info
+    {
+        my ($fileName) = @_;
+
+        my $picFormat; my $picWidth; my $picHeight;
+        eval
+        {
+           ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(GCUtils::localName($fileName));
+        };
+        if ($@ || $picWidth eq 0)
+        {
+            my $fName = GCUtils::createTmpFileName($fileName);
+            ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(GCUtils::localName($fName));
+        };
+        return($picFormat, $picWidth, $picHeight);
+    }
+
+    sub save
+    {
+        my ($pixbuf, $fileName, $format) = @_;
+
+        my $f = GCUtils::localName($fileName);
+        eval
+        {
+             $pixbuf->save ($f, $format);
+        };
+        if ($@)
+        {
+            my $fName = GCUtils::createTmpFileName($f.'_save');
+            $fName =~ s/\\/\//g;
+            $pixbuf->save($fName, $format);
+            copy $fName, $f;
+        }
+    }
+
+    sub scaleMaxPixbuf
+    {
+        my ($pixbuf, $maxWidth, $maxHeight, $forceScale, $quick) = @_;
+
+        my $algorithm = $quick ? 'nearest' : 'bilinear';
+
+        if ($forceScale)
+        {
+            $pixbuf = $pixbuf->scale_simple($maxWidth, $maxHeight, $algorithm);
+        }
+        else
+        {
+            my ($width, $height) = ($pixbuf->get_width, $pixbuf->get_height);
+            if (($height > $maxHeight) || ($width > $maxWidth))
+            {
+                my ($newWidth, $newHeight);
+                my $ratio = $height / $width;
+                if (($width) * ($maxHeight / $height) < $maxWidth)
+                {
+                    $newHeight = $maxHeight;
+                    $newWidth = $newHeight / $ratio;
+                }
+                else
+                {
+                    $newWidth = $maxWidth;
+                    $newHeight = $newWidth * $ratio;
+                }
+                $pixbuf = $pixbuf->scale_simple($newWidth, $newHeight, $algorithm);
+            }
+        }
+        return $pixbuf;
+    }
+
+    sub rotateImage
+    {
+        my $imageFile = shift;
+
+        use Cairo::GObject;
+        use Math::Trig 'pi';
+
+        # use Pixbuf to open different types of images as Cairo::ImageSurface only uses PNG
+        my $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file($imageFile);
+        my $tmpFile = File::Spec->tmpdir().'/_tmp_pixbuf_to_surface_.png';
+        $pixbuf->save($tmpFile,'png');
+        my $surface = Cairo::ImageSurface->create_from_png($tmpFile);
+        unlink $tmpFile;
+
+        # perform the rotation of 90 degrees clockwise
+        my $w = $pixbuf->get_width;
+        my $h = $pixbuf->get_height;
+        my $surfaceResult = Cairo::ImageSurface->create ('argb32', $h, $w);
+        my $context = Cairo::Context->create($surfaceResult);
+        $context->translate($h,0);
+        $context->rotate(pi/2);
+        $context->set_source_surface($surface, 0, 0);
+        $context->paint;
+
+        # use Pixbuf to save with original type
+        $pixbuf = Gtk3::Gdk::pixbuf_get_from_surface($surfaceResult,0,0,$surfaceResult->get_width,$surfaceResult->get_height);
+        my ($name,$path,$suffix) = fileparse($imageFile, "\.gif", "\.jpg", "\.jpeg", "\.png", "\.webp");
+        my $type = substr $suffix, 1;
+        $type = 'jpeg' if $type eq 'jpg';
+        $pixbuf->save($imageFile,$type);
+    }
+};
+
 {
     package GCPreProcess;
 
@@ -741,482 +1216,6 @@ sub ageContentRating
     }
 };
 
-sub round
-{
-    my $number = shift;
-    return int($number + .5);
-}
-
-sub urlDecode
-{
-    my $text = shift;
-    $text =~ tr/+/ /;
-    $text =~ s/%([a-fA-F0-9][a-fA-F0-9])/pack("C", hex($1))/eg;
-    return $text;
-}
-
-sub findPosition
-{
-    use locale;
-    my ($label, $menu) = @_;
-
-    my @children = $menu->get_children;
-    my $i = 0;
-    my $child;
-    foreach $child(@children)
-    {
-        return $i if (($i !=0) && (($child->get_children)[0]->get_label() gt $label));
-        $i++;
-    }
-    return $i;
-}
-
-sub inArray
-{
-    my $val = shift;
-
-    my $i = 0;
-    my $elem;
-    foreach $elem(@_)
-    {
-        if($val eq $elem)
-        {
-            return $i;
-        }
-        $i++;
-    }
-    return undef;
-}
-
-sub inArrayTest
-{
-    my $val = shift;
-    my $elem;
-    foreach $elem(@_)
-    {
-        return 1 if($val eq $elem);
-    }
-    return 0;
-}
-
-sub compareGtkVersion
-{
-    my ($major, $minor) = @_;
-
-    return -1 if (Gtk3::get_major_version lt $major);
-    if (Gtk3::get_major_version eq $major)
-    {
-        return -1 if (Gtk3::get_minor_version lt $minor);
-        return 0 if  (Gtk3::get_minor_version eq $minor);
-    }
-    return 1;
-}
-
-sub popupGtkMenu
-{
-    my ($self, $event) = @_;
-
-    if (GCUtils::compareGtkVersion(3,22) eq -1)
-    {
-        $self->popup(undef, undef, undef, undef, $event->button, $event->time);
-    }
-    else
-    {
-        $self->popup_at_pointer(undef);
-    }
-
-}
-sub setWidgetPixmap
-{
-    my ($widget, $imageFile) = @_;
-
-    $imageFile = localName($imageFile);
-    my $cssProvider = Gtk3::CssProvider->new();
-    my $cssTheme = "#backgroundImage { background-image: url(\"$imageFile\"); }";
-    $cssTheme =~ s/\\/\//g if ($^O =~ /win32/i);
-    $cssTheme =~ s/url\("([A-Z]):/url\("file:\/\/\/$1:/ if ($^O =~ /win32/i);
-    $cssProvider->load_from_data ($cssTheme);
-    my $cssString = $cssProvider->to_string;
-    $widget->set_name("backgroundImage");
-    my $styleContext = $widget->get_style_context();
-    $styleContext->add_provider($cssProvider, 700);
-}
-
-sub setWidgetColor
-{
-    my ($widget, $id, $color) = @_;
-
-    my $cssProvider = Gtk3::CssProvider->new();
-    my $cssTheme = "#$id { background-color: \"$color\"; }";
-    $cssProvider->load_from_data ($cssTheme);
-    $widget->set_name($id);
-    my $styleContext = $widget->get_style_context();
-    $styleContext->add_provider($cssProvider, 700);
-}
-
-sub getColor
-{
-    my ($c, $d) = @_;
-
-    my @colors = split m/,/, $c;
-    ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors && $d eq 'white';
-    ($colors[0], $colors[1], $colors[2]) = (0, 0, 0) if !@colors && $d eq 'black';
-    my $color = new Gtk3::Gdk::RGBA($colors[0]/65535, $colors[1]/65535, $colors[2]/65535, 1);
-    return $color;
-}
-
-sub color_to_string
-{
-    # Convert a gdk::color to an rrggbbaa hex
-    my ($color) = @_;
-    my $color_string;
-
-    $color_string = sprintf("%.2X", int($color->red  *256))
-                  . sprintf("%.2X", int($color->green*256))
-                  . sprintf("%.2X", int($color->blue *256));
-    return $color_string;
-}
-
-use File::Basename;
-use File::Path;
-use File::Copy;
-use File::Spec;
-
-sub localName
-{
-    # change file name encoding if necessary (Windows)
-    my $file = shift;
-
-    my $resu = Encode::encode(locale_fs => $file);
-    return $resu if ($^O =~ /win32/i);
-    $resu = $file;
-    return $resu;
-}
-
-sub createTmpFileName
-{
-    my $file = shift;
-
-    my $newFile = File::Spec->tmpdir()."/".basename($file);
-    copy localName($file), localName($newFile) if (! -r localName($newFile));
-    return $newFile;
-}
-
-#
-# GCPixbuf
-#
-# encapsulation of some operations on Gdk::Pixbuf
-#
-# on files, workaround to avoid problems with accentuated filenames on Windows/Mingw64 with Gtk3.24
-#
-{
-    package GCPixbuf;
-
-    use File::Basename;
-    use File::Copy;
-
-    sub new_from_file
-    {
-        my ($displayedImage, $defaultImage) = @_;
-
-        my $pixbuf;
-        eval
-        {
-            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($displayedImage));
-        };
-        if ($@)
-        {
-            eval
-            {
-                my $fName = GCUtils::createTmpFileName($displayedImage);
-                $fName =~ s/\\/\//g;
-                $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($fName));
-            };
-            if ($@)
-            {
-                $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(GCUtils::localName($defaultImage));
-            }
-        }
-        return $pixbuf;
-    }
-
-    sub get_file_info
-    {
-        my ($fileName) = @_;
-
-        my $picFormat; my $picWidth; my $picHeight;
-        eval
-        {
-           ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(GCUtils::localName($fileName));
-        };
-        if ($@ || $picWidth eq 0)
-        {
-            my $fName = GCUtils::createTmpFileName($fileName);
-            ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf::get_file_info(GCUtils::localName($fName));
-        };
-        return($picFormat, $picWidth, $picHeight);
-    }
-
-    sub save
-    {
-        my ($pixbuf, $fileName, $format) = @_;
-
-        my $f = GCUtils::localName($fileName);
-        eval
-        {
-             $pixbuf->save ($f, $format);
-        };
-        if ($@)
-        {
-            my $fName = GCUtils::createTmpFileName($f.'_save');
-            $fName =~ s/\\/\//g;
-            $pixbuf->save($fName, $format);
-            copy $fName, $f;
-        }
-    }
-
-    sub scaleMaxPixbuf
-    {
-        my ($pixbuf, $maxWidth, $maxHeight, $forceScale, $quick) = @_;
-
-        my $algorithm = $quick ? 'nearest' : 'bilinear';
-
-        if ($forceScale)
-        {
-            $pixbuf = $pixbuf->scale_simple($maxWidth, $maxHeight, $algorithm);
-        }
-        else
-        {
-            my ($width, $height) = ($pixbuf->get_width, $pixbuf->get_height);
-            if (($height > $maxHeight) || ($width > $maxWidth))
-            {
-                my ($newWidth, $newHeight);
-                my $ratio = $height / $width;
-                if (($width) * ($maxHeight / $height) < $maxWidth)
-                {
-                    $newHeight = $maxHeight;
-                    $newWidth = $newHeight / $ratio;
-                }
-                else
-                {
-                    $newWidth = $maxWidth;
-                    $newHeight = $newWidth * $ratio;
-                }
-                $pixbuf = $pixbuf->scale_simple($newWidth, $newHeight, $algorithm);
-            }
-        }
-        return $pixbuf;
-    }
-
-    sub rotateImage
-    {
-        my $imageFile = shift;
-
-        use Cairo::GObject;
-        use Math::Trig 'pi';
-
-        # use Pixbuf to open different types of images as Cairo::ImageSurface only uses PNG
-        my $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file($imageFile);
-        my $tmpFile = File::Spec->tmpdir().'/_tmp_pixbuf_to_surface_.png';
-        $pixbuf->save($tmpFile,'png');
-        my $surface = Cairo::ImageSurface->create_from_png($tmpFile);
-        unlink $tmpFile;
-
-        # perform the rotation of 90 degrees clockwise
-        my $w = $pixbuf->get_width;
-        my $h = $pixbuf->get_height;
-        my $surfaceResult = Cairo::ImageSurface->create ('argb32', $h, $w);
-        my $context = Cairo::Context->create($surfaceResult);
-        $context->translate($h,0);
-        $context->rotate(pi/2);
-        $context->set_source_surface($surface, 0, 0);
-        $context->paint;
-
-        # use Pixbuf to save with original type
-        $pixbuf = Gtk3::Gdk::pixbuf_get_from_surface($surfaceResult,0,0,$surfaceResult->get_width,$surfaceResult->get_height);
-        my ($name,$path,$suffix) = fileparse($imageFile, "\.gif", "\.jpg", "\.jpeg", "\.png", "\.webp");
-        my $type = substr $suffix, 1;
-        $type = 'jpeg' if $type eq 'jpg';
-        $pixbuf->save($imageFile,$type);
-    }
-};
-
-sub getDisplayedImage
-{
-    my ($displayedImage, $default, $file, $fileDir) = @_;
-
-    $displayedImage = $default if (! $displayedImage);
-    if (!File::Spec->file_name_is_absolute($displayedImage))
-    {
-        my $dir;
-        if ($file)
-        {
-            $dir = ($fileDir || dirname($file));
-        }
-        else
-        {
-            $dir = '.';
-        }
-        if (-f localName("$dir/$displayedImage"))
-        {
-            $displayedImage = $dir.'/'.$displayedImage;
-        }
-    }
-    $displayedImage = $default if (! -f localName($displayedImage));
-
-    return GCUtils::pathToUnix($displayedImage);
-}
-
-use LWP::Simple qw($ua);
-use LWP::Protocol::https;
-
-sub downloadFile
-{
-    my ($url, $dest, $settings, $post, $noSave) = @_;
-        my $debugPhase = 0;
-        $debugPhase = 3 if $settings->{cacheWeb};
-        $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE} if ($debugPhase eq 0);
-        my $debugFile;
-        $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url)
-            if ($debugPhase > 0);
-
-        # short filename for long BibliotekaNarodowa queries
-        $debugFile =~ s/NLOP_IZ_NZ.*/NLOP_IZ_NZ/;
-        # short filename for long Amazon queries
-        if ($debugFile =~ /amazon/)
-        {
-            $debugFile =~ s/dib.*keywords_/keywords_/;
-            $debugFile =~ s/_ref_sr_.*//;
-            $debugFile =~ s/_spc_.*_url_/_url/;
-            $debugFile =~ s/OptOutParam.*//;
-            $debugFile =~ s/_sspa_3F.*keyword/_keyword/;
-        }
-        if ($debugFile =~ /books.google.com/)
-        {
-            $debugFile =~ s/imgtk.*//;
-        }
-
-        my $response;
-        my $result;
-        print "\nLoading page ".$url." ";
-        if ($post && $debugPhase > 0)
-        {
-            foreach my $postItem(@{$post})
-            {
-                $debugFile .= '_'.$postItem;
-            }
-            $debugFile =~ s/\+/_/g;
-            $debugFile =~ s/\s/_/g;
-        }
-        if ($debugPhase < 2 || (!(-f $debugFile)))
-        {
-            if ($settings->{proxy} && !($settings->{proxy} =~ m/^#/))
-            {
-                $ua->proxy(['http','https'], $settings->{proxy});
-            }
-            $ua->cookie_jar(HTTP::Cookies::Netscape->new(
-                'file' => $settings->{cookieJar}));
-            $ua->agent('Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0');
-            $ua->ssl_opts(verify_hostname => 0);
-            $ua->default_headers->referer($url);
-            $ua->default_header('Accept-Encoding' => 'x-gzip');
-            $ua->default_header('Accept' => 'text/html,application/xhtml+xml,application/xml,application/json;q=0.9,image/avif,image/webp,*/*;q=0.8');
-
-            # $ua->get($url, ':content_file' => $dest);
-            if ($post)
-            {
-                $response = $ua->post($url, $post);
-            }
-            else
-            {
-                $response = $ua->get($url);
-            }
-
-            # UnclePetros 03/07/2011:
-            # code to handle correctly 301 and 302 response messages
-            if ($response->code == '301' || $response->code == '302' || $response->code == '308')
-            {
-                my $location = $response->header("location");
-                $response = $ua->get($location);
-            }
-            if ($response->code ne '200')
-            {
-                print "DownloadFile response ".$response->code." url ".$url."\n";
-                return "";
-            }
-            eval {
-                $result = $response->decoded_content;
-            } if ! $dest;
-            if ($debugPhase == 1 || $debugPhase == 3)
-            {
-                open DEBUG_FILE, ">:raw","$debugFile";
-                binmode(DEBUG_FILE, ":utf8") if ! $dest;
-                print DEBUG_FILE ($result || $response->content);
-                close DEBUG_FILE;
-            }
-        }
-        else
-        {
-            local $/;
-            print "\nPage in cache ".pathToUnix($debugFile)." ";
-            open DEBUG_FILE, "<:raw", "$debugFile";
-            $result = <DEBUG_FILE>;
-            close DEBUG_FILE;
-            utf8::decode($result) if ! $dest;
-        }
-        if ($dest && ($result || $response))
-        {
-            open FILE, ">:raw", localName("$dest");
-            print FILE $result || $response->content;
-            close FILE;
-        }
-
-        return $result || ($response && $response->content);
-}
-
-
-
-# Our custom natural sort function
-sub gccmp
-{
-    use locale;
-    my ($string1, $string2) = @_;
-
-    my $test1 = $string1;
-    my $test2 = $string2;
-
-    # Split strings into arrays by seperating strings from numbers
-    my $nb1 = ($test1 =~ s/(-?\d+)/\|$+\|/g);
-    my $nb2 = ($test2 =~ s/(-?\d+)/\|$+\|/g);
-    # If there are no numbers in the test strings, just directly compare
-    return $string1 cmp $string2
-        if ($nb1 == 0) || ($nb2 == 0);
-
-    my @test1 = split(/\|/,$test1);
-    my @test2 = split(/\|/,$test2);
-
-    # Compare each element in the strings
-    my $result = 0;
-    for (my $pass = 0; $pass < scalar @test1; $pass++)
-    {
-        # Elements are the same, so keep searching
-        next if ($test1[$pass] eq $test2[$pass]);
-        # If both elements are numbers, do a numerical compare
-        if (($test1[$pass] =~ /-?\d+/)  && ($test2[$pass] =~ /-?\d+/))
-        {
-            # Number test
-            $result = $test1[$pass] <=> $test2[$pass];
-        }
-        else
-        {
-            # Test elements as strings
-            $result = lc($test1[$pass]) cmp lc($test2[$pass]);
-        }
-        last;
-    }
-    return $result;
-}
-
 our $hasTimeConversion;
 BEGIN {
     $hasTimeConversion = 1;
@@ -1240,7 +1239,6 @@ BEGIN {
             *GCDates::timeToStr = sub {return $_[0]};
         }
     }
-
 }
 
 1;
