@@ -2299,7 +2299,7 @@ use Gtk3;
 
         if ($dateFormat ne $self->{options}->dateFormat)
         {
-            GCDates::setDateFormat($self->{options}->dateFormat); # for sorting items list by date
+            GCDates::setDateFormat($self->{options}->dateFormat);   # format for date/time functions
             $self->{panel}->setDateFormat($self->{options}->dateFormat);
 
             # TODO We could optimize this with a method setDateFormat on
@@ -3177,8 +3177,6 @@ use Gtk3;
         }
         $self->{itemsView}->{initializing} = 1;
 
-        $GCDates::dateFormat = $self->{options}->dateFormat; # for sorting items list by date
-
         $self->{listOptionsPanel}->setView($view);
 
         $self->setExpandCollapseInContext($self->{itemsView}->couldExpandAll);
@@ -3634,6 +3632,7 @@ use Gtk3;
 
         $self->{options}->file('') if (! -e localName($self->{options}->file));
         $self->refreshTitle;
+
         my $iconPrefix = $ENV{GCS_SHARE_DIR}.'/icons/gcstar_';
         my $pixbuf16 = Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'16x16.png');
         my $pixbuf32 = Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'32x32.png');
@@ -3805,6 +3804,7 @@ use Gtk3;
         $splash->setProgress(0.09) if $splash;
 
         $self->{options}->searchStop(0) if ($^O =~ /win32/i);
+        GCDates::setDateFormat($self->{options}->dateFormat);  # format for date/time functions
     }
 
     sub handleDroppedFiles
