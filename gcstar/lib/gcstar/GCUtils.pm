@@ -1136,6 +1136,7 @@ sub gccmp
         my ($date, $format, $lang) = @_;
         my $str;
 
+        $lang = GCLang::getFullLang($lang) if $lang !~ /_/;
         # query and save the old locale
         my $old_locale = setlocale(LC_TIME);
         setlocale(LC_TIME, $lang);
