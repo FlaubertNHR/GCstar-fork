@@ -94,6 +94,20 @@ sub loadLangs
     return 1;
 }
 
+
+sub getFullLang
+{
+    my $lang = shift;
+    $lang =~ s/(.*)/\L$1\E_$1/;
+    $lang =~ s/_EN/_US/; # Fix for english
+    $lang =~ s/_CS/_CZ/; # Fix for Czech
+    $lang =~ s/_cn_ZH//; # Fix for Simplified Chinese
+    $lang =~ s/_ZH/_TW/; # Fix for Traditional Chinese
+    $lang .= '.UTF-8';
+    $lang = 'sr@Latn' if $lang =~ /^sr/;  # Fix for serbian
+    return $lang;
+}
+
 sub loadPluginsLangs
 {
     foreach (glob $ENV{GCS_LIB_DIR}.'/GCLang/*')
