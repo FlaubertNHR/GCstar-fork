@@ -27,13 +27,13 @@ use strict;
 use utf8;
 
 use GCPlugins::GCbooks::GCbooksCommon;
-use GCPlugins::GCcomics::GCbedetheque;
+use GCPlugins::GCcomics::GCBedetheque;
 
 {
 
-    package GCPlugins::GCbooks::GCPluginbedetheque;
+    package GCPlugins::GCbooks::GCPluginBedetheque;
 
-    use base qw(GCPlugins::GCcomics::GCPluginbedetheque);
+    use base qw(GCPlugins::GCcomics::GCPluginBedetheque);
     use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
 
     sub getSearchFieldsArray

@@ -1,4 +1,4 @@
-package GCPlugins::GCcomics::GCbedetheque;
+package GCPlugins::GCcomics::GCBedetheque;
 
 ###################################################
 #
@@ -29,7 +29,7 @@ use utf8;
 use GCPlugins::GCcomics::GCcomicsCommon;
 
 {
-    package GCPlugins::GCcomics::GCPluginbedetheque;
+    package GCPlugins::GCcomics::GCPluginBedetheque;
 
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
 
@@ -91,6 +91,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         return 'FR';
     }
 
+    sub getCharset
+    {
+        return "UTF-8";
+    }
+
     sub new
     {
         my $proto = shift;
@@ -144,7 +149,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             $html = $1;
             $self->{isResultsTable} = 0;
             $self->{parsingEnded}   = 0;
-            $self->{isCover} = 0;
             $self->{isTabs} = 0;
             $self->{isLabel} = 0;
             $self->{itemIdx}++;
@@ -197,7 +201,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     $self->{inTable} = 1;
                 }
                 elsif ( ($self->{isVolume}) && ( $tagname eq "a" ) && ( $attr->{title} eq "tooltip" ) ) {
-                    $self->{itemsList}[$self->{itemIdx}]->{image} = $attr->{rel};
+                    $self->{itemsList}[$self->{itemIdx}]->{$self->{coverField}} = $attr->{rel};
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 }
                 elsif ( ($self->{isVolume}) && ( $tagname eq "span" ) && ( $attr->{class} eq "titre" || $attr->{class} eq "libelle" || $attr->{class} eq "highlight") ) {
@@ -218,7 +222,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     $self->{isVolume} = 1;
                 }
                 elsif ( ($self->{isVolume}) && ( $tagname eq "a" ) && ( $attr->{title} eq "tooltip" ) ) {
-                    $self->{itemsList}[$self->{itemIdx}]->{image} = $attr->{rel};
+                    $self->{itemsList}[$self->{itemIdx}]->{$self->{coverField}} = $attr->{rel};
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 }
                 elsif ( ($self->{isVolume}) && ( $tagname eq "span" ) && ( $attr->{class} eq "titre" || $attr->{class} eq "libelle") ) {
@@ -231,13 +235,12 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         }
         else
         {
-            if ( ( $self->{isCover} == 0 ) && ( $tagname eq "a" ) && ( $attr->{href} =~ m/Couvertures\/.*\.[jJ][pP][gG]/ ) ) {
-                $self->{curInfo}->{image} = $attr->{href};
-                $self->{isCover} = 1;
+            if (( $tagname eq "a" ) && ( $attr->{href} =~ m/Couvertures\// && !$self->{curInfo}->{$self->{coverField}}) ) {
+                $self->{curInfo}->{$self->{coverField}} = $attr->{href};
             }
-            elsif ( $tagname eq "img" && $attr->{src} =~ /_versos/ )
+            elsif ( $tagname eq "a" && $attr->{href} =~ /Versos\// && !$self->{curInfo}->{backpic})
             {
-                $self->{curInfo}->{backpic} = $attr->{src};
+                $self->{curInfo}->{backpic} = $attr->{href};
             }
             elsif ( $tagname eq "label" ) {
                 $self->{isLabel} = 1;
