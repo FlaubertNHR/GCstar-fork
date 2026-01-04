@@ -27,7 +27,6 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Bedetheque            | FR   | Mckmonster-Jpa31-Kerenoc      | to improve | writer search not working |
 | BibliotekaNarodowa    | PL   | MW                            | ok     | migration to json API |
 | Bokkilden             | NO   | Tian                          | ok     | |
-| Chapitre              | FR   | TPF-Kerenoc                   | ok     | |
 | Google Books          | EN   | MW                            | ok     | to fix (covers) |
 | Le-Livre              | FR   | Varkolak                      | ok     | |
 | LeyaOnline            | PT   | Kerenoc                       | ok     | |
@@ -43,6 +42,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | ISBNdb                | EN   | TPF                           | nok    | to fix |
 | ISFdb                 | EN   |                               | todo   | SiFi community database | 
 | ~~Alapage~~           | FR   | TPF                           | ko     | closed site : removed |
+| ~~Chapitre~~          | FR   | TPF-Kerenoc                   | ko     | replaced by LaLibrairie |
 | ~~BDGuest~~           | FR   | jpa31                         | ko     | replaced by Bedetheque|
 | ~~InternetBokHandeln~~| SV   | TPF                           | ko     | closed site : removed |
 | ~~LiberOnWer~~        | IT   | TPF                           | ko     | closed site : removed |
