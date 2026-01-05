@@ -41,7 +41,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         if ($self->{parsingList})
         {
 
-            if (($tagname eq 'p') && ($attr->{class} eq 'tit'))
+            if (($tagname eq 'p') && $attr->{class} && ($attr->{class} eq 'tit'))
             {
                 $self->{isBook} = 1 ;
                 $self->{isUrl} = 1 ;
@@ -53,19 +53,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isUrl} = 0 ;
                 $self->{isTitle} = 1 ;
             }
-            elsif (($tagname eq 'p') && ($attr->{class} eq 'liz'))
+            elsif (($tagname eq 'p') && $attr->{class} && ($attr->{class} eq 'liz'))
             {
                 $self->{isBook} = 0 ;
             }
-            elsif (($tagname eq 'span') && ($attr->{class} eq 'autor') && ($self->{isBook}))
+            elsif (($tagname eq 'span') && $attr->{class} && ($attr->{class} eq 'autor') && ($self->{isBook}))
             {
                 $self->{isAuthor} = 1 ;
             }
-            elsif (($tagname eq 'a') && ($attr->{class} =~ m/autor/i) && ($self->{isBook}))
+            elsif (($tagname eq 'a') && $attr->{class} && ($attr->{class} =~ m/autor/i) && ($self->{isBook}))
             {
                 $self->{isAuthor} = 1 ;
             }
-            elsif (($tagname eq 'p') && ($attr->{class} eq 'puestoEditorial') && ($self->{isBook}))
+            elsif (($tagname eq 'p') && $attr->{class} && ($attr->{class} eq 'puestoEditorial') && ($self->{isBook}))
             {
                 $self->{isEditionPublication} = 1 ;
             }
@@ -382,6 +382,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             my $word2 = $word;
             $word2 =~ s|\+|%20|gi;
+            return "https://www.casadellibro.com/?query=$word";
             return "http://www.casadellibro.com/busquedas/quickResults2/0,," . $word2. ",00.html?Buscar=" .$word;
         }
 
@@ -408,6 +409,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getLang
     {
         return 'ES';
+    }
+
+    sub getCharset
+    {
+        return "UTF-8";
     }
 
     sub getSearchFieldsArray
