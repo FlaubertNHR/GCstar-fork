@@ -42,13 +42,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
         if ($self->{parsingList})
         {
 
-            if (($tagname eq 'a') && ($attr->{class} eq 'xu'))
+            if (($tagname eq 'a') && $attr->{class} && ($attr->{class} =~ /_ProductCard_/))
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 $self->{isTitle} = 1 ;
             }
-            elsif (( $attr->{class} eq 'xj') && ($self->{itemIdx} eq '-1') && ($self->{searchField} eq 'isbn'))
+            elsif ($attr->{class} && ( $attr->{class} eq 'xj') && ($self->{itemIdx} eq '-1') && ($self->{searchField} eq 'isbn'))
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
@@ -68,7 +68,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            if (( $attr->{class} eq 'xj') && ($self->{isAnalyse} eq 0))
+            if ($attr->{class} && ( $attr->{class} eq 'xj') && ($self->{isAnalyse} eq 0))
             {
                 $self->{isAnalyse} = 1 ;
             }
@@ -147,61 +147,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            if ($self->{isTitle})
+            if ($self->{isTitle} && !$self->{itemsList}[$self->{itemIdx}]->{title})
             {
-                my @array = split(/\(/,reverse($origtext));
-                my @array2;
-                if ($array[1] ne '')
-                {
-                   # J enleve le premier champs qui est sense etre le code ISBN
-                   shift(@array);
-                   my $element1;
-                   my $element2;
-                   foreach $element1 (@array)
-                   {
-                      if ($element2 eq '')
-                      {
-                         $element2 = $element1;
-                      }
-                      else
-                      {
-                         $element2 .= "(" .$element1;
-                      }
-                   }
-                   @array2 = split(/-/,$element2);
-                }
-                else
-                {
-                   @array2 = split(/-/,$array[0]);
-                }
-
-                if ($array2[1] ne '')
-                {
-                   $self->{itemsList}[$self->{itemIdx}]->{authors} = reverse($array2[0]);
-                   my $found = index($self->{itemsList}[$self->{itemIdx}]->{authors}," Cod:");
-                   if ( $found >= 0 )
-                   {
-                      $self->{itemsList}[$self->{itemIdx}]->{authors} = substr($self->{itemsList}[$self->{itemIdx}]->{authors}, 0, $found);
-                   }
-                   # Enleve les blancs en debut de chaine
-                   $self->{itemsList}[$self->{itemIdx}]->{authors} =~ s/^\s+//;
-                   # Enleve les blancs en fin de chaine
-                   $self->{itemsList}[$self->{itemIdx}]->{authors} =~ s/\s+$//g;
-                   shift(@array2);
-                }
-                my $element;
-                foreach $element (@array2)
-                {
-                   if ($self->{itemsList}[$self->{itemIdx}]->{title} eq '')
-                   {
-                      $self->{itemsList}[$self->{itemIdx}]->{title} = $element;
-                   }
-                   else
-                   {
-                      $self->{itemsList}[$self->{itemIdx}]->{title} .= "-" .$element;
-                   }
-                }
-                $self->{itemsList}[$self->{itemIdx}]->{title} = reverse($self->{itemsList}[$self->{itemIdx}]->{title});
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 $self->{isTitle} = 0 ;
             }
         }
@@ -418,7 +366,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
 		my ($self, $word) = @_;
 	
-	    return "http://www.buscape.com.br/livros/".$word;
+	    return "https://www.buscape.com.br/search?q=".$word;
         if ($self->{searchField} eq 'isbn')
         {
            return "http://compare.buscape.com.br/proc_unico?id=3482&Carac1000000000=" .$word;
