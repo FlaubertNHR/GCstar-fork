@@ -295,8 +295,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getCharset
     {
-        my $self = shift;
-
         return "UTF-8";
     }
 }
