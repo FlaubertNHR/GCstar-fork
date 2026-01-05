@@ -288,6 +288,11 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         return 'FR';
     }
 
+    sub getCharset
+    {
+        return "UTF-8";
+    }
+
     sub getDefaultPictureSuffix
     {
         return '.webp';
