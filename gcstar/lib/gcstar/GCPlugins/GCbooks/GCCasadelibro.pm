@@ -49,7 +49,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif (($tagname eq 'a') && ($self->{isBook}) && ($self->{isUrl}))
             {
                 $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.casadelibro.com" . $attr->{href};
+                $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.casadellibro.com" . $attr->{href};
                 $self->{isUrl} = 0 ;
                 $self->{isTitle} = 1 ;
             }
@@ -122,7 +122,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif (($tagname eq 'img') && ($attr->{id} eq 'imgFicha') && ($attr->{src} ne '/l/grande.gif'))
             {
-                $self->{curInfo}->{cover} = "http://www.casadelibro.com" . $attr->{src} ;
+                $self->{curInfo}->{cover} = "http://www.casadellibro.com" . $attr->{src} ;
             }
 
         }
