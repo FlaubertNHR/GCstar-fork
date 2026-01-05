@@ -171,17 +171,23 @@ my $JSONResultsStructure = "";
                     $self->{curInfo}->{pages}=uc($_->{volumeInfo}->{pageCount});
                 }
 
+                if (defined $_->{volumeInfo}->{description}) #description
+                {
+                    $self->{curInfo}->{description}=$_->{volumeInfo}->{description};
+                    $self->{curInfo}->{description} =~ s/<[^>]*>//g;
+                }
+
                 my $i=0;
                 while (defined $_->{volumeInfo}->{industryIdentifiers}[$i]) #isbn
                 {
                     if ($_->{volumeInfo}->{industryIdentifiers}[$i]->{type} eq "ISBN_10")
                     {
                         $self->{curInfo}->{isbn}=uc($_->{volumeInfo}->{industryIdentifiers}[$i]->{identifier});
-                        last;
                     }
                     if ($_->{volumeInfo}->{industryIdentifiers}[$i]->{type} eq "ISBN_13")
                     {
                         $self->{curInfo}->{isbn}=uc($_->{volumeInfo}->{industryIdentifiers}[$i]->{identifier});
+                        last;
                     }
                     $i++;
                 }
@@ -220,8 +226,9 @@ my $JSONResultsStructure = "";
                 # The only thing left is series. This is not present in any
                 # JSON. It has to be carefully extracted from HTML.
                 my $htm2 = $self->loadPage($self->{curInfo}->{web}, 0, 0);
-                $htm2 =~ m|q\=bibliogroup:%22([^&]*)%22.*|;
+                $htm2 =~ m|q\=bibliogroup:%22([^&]*)%22[^>]*>[^>]*>[^>]*>Volume[^0-9]*([0-9]*)[ <].*|;
                 my $ser = Encode::decode('utf8',uri_unescape($1));
+                ($self->{curInfo}->{volume} = $2) =~ s/ //g if $2;
                 $ser =~ s/\+/ /g; #TODO - how about diacritized characters here?
                 $self->{curInfo}->{serie}=$ser;
             }
