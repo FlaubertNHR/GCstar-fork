@@ -3,7 +3,7 @@ package GCPlugins::GCbooks::GCBdphile;
 ###################################################
 #
 #  Copyright 2005-2007 Jonas
-#  Copyright 2016-2024 Kerenoc
+#  Copyright 2016-2026 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -34,13 +34,48 @@ use GCPlugins::GCbooks::GCbooksCommon;
     use base 'GCPlugins::GCbooks::GCbooksPluginsBase';
 
     use URI::Escape;
-
+    use LWP::Simple qw($ua);
     use GCUtils;
 
+    # function from Math::Base36
+    sub encode_base36 {
+        my ( $number, $padlength ) = @_;
+
+        $padlength ||= 1;
+        die 'Invalid base10 number'  if $number    =~ m{\D};
+        die 'Invalid padding length' if $padlength =~ m{\D};
+
+        my $result = '';
+        while ( $number ) {
+            my $remainder = $number % 36;
+            $result .= $remainder <= 9 ? $remainder : chr( 55 + $remainder );
+            $number = int $number / 36;
+        }
+
+        return '0' x ( $padlength - length $result ) . reverse( $result )
+            if $padlength > length $result;
+        return reverse( $result );
+    }
     sub getSearchUrl
     {
         my ($self, $word) = @_;
 
+        my $basePage = $self->loadPage($self->{basePage}, undef, 1);
+
+        my $ts = lc(encode_base36(time()));
+        my $rand1 = lc(encode_base36(int(rand(1679616)),4));
+        my $rand2 = lc(encode_base36(int(rand(1679616)),4));
+        my $js_token="$ts.$rand1$rand2";
+        print " ==== $js_token";
+        $ua->cookie_jar->set_cookie(0, 'js_token', $js_token,
+                             , '/', 'bdphile.fr', 80
+                             , '', '', 300, 0
+                             );
+#$basePage = $self->loadPage($self->{basePage}, undef, 1);
+        $ua->cookie_jar->set_cookie(0, 'js_token', $js_token,
+                             , '/', 'bdphile.fr', 80
+                             , '', '', 300, 0
+                             );
         $word = uri_unescape($word);
         $word = uri_escape_utf8($word);
         $word =~ s/%2B/+/g;
@@ -49,15 +84,17 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{searchField} eq $self->{seriesField})
         {
-            return 'https://www.bdphile.info/search/series/?q='.$word
+            return $self->{basePage}.'/search/series/?q='.$word
         }
         elsif ($self->{searchField} eq 'title' || $self->{searchField} eq 'isbn')
         {
-            return 'https://www.bdphile.info/search/album/?q='.$word;
+            #$self->loadPage($self->{basePage}.'/search/album/?q='.$word, undef, 1);
+
+            return $self->{basePage}.'/search/album/?q='.$word;
         }
         else
         {
-            return 'https://www.bdphile.info/search/author/?q='.$word;
+            return $self->{basePage}.'/search/author/?q='.$word;
         }
     }
 
@@ -194,7 +231,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return if ($self->{stopSearch});
         if (!$self->{started})
         {
-            if ($tagname eq 'section' && $attr->{class} =~ m/details-section/)
+            if ($tagname eq 'section' && $attr->{class} && $attr->{class} =~ m/details-section/)
             {
                 $self->{started} = 1;
                 $self->{type} = 'album';
@@ -215,7 +252,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            if ($self->{loadedUrl} =~ m|/album/| && ! ($self->{loadedUrl} =~ m|info/search|))
+            if ($self->{loadedUrl} =~ m|/album/| && ! ($self->{loadedUrl} =~ m|fr/search|))
             {
                 # album : end of search
                 $self->{itemIdx} = 0;
@@ -242,7 +279,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     $attr->{href} =~ s|\#.*||;
                     return if $self->existsUrl($attr->{href});
                     $self->addSearchItem($attr);
-                    $self->{lastPass} = 1 if ($attr->{href} =~ m;(info/album|album/view););
+                    $self->{lastPass} = 1 if ($attr->{href} =~ m;(fr/album|album/view););
                 }
             }
             elsif ($tagname eq 'h1' || $tagname eq 'h3')
@@ -327,7 +364,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 elsif ($self->{isBackpic} && ($tagname eq 'a') && ($attr->{href} =~ m/image/))
                 {
-                    $self->{curInfo}->{backpic} = "https://www.bdphile.info/static/".$attr->{href}
+                    $self->{curInfo}->{backpic} = $self->{basePage}.'/static/'.$attr->{href}
                         if (! ($attr->{href} =~ m/http/));
                     $self->{isBackpic} = 0 ;
                 }
@@ -499,7 +536,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($origtext =~ m/affiner pour afficher/i || $origtext =~ m/Aucun r.*sultat/i )
             {
                 # too many results, search for series instead of albums
-                $self->{nextUrl} = 'https://www.bdphile.info/search/series/?q='.$self->{searchWord};
+                $self->{nextUrl} = $self->{basePage}.'/search/series/?q='.$self->{searchWord};
             }
             elsif ($self->{isReeditions} && $origtext =~ m/Séries proches/)
             {
@@ -647,6 +684,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         bless ($self, $class);
 
         $self->initParams();
+        $self->{basePage} = "https://www.bdphile.fr";
 
         return $self;
     }
