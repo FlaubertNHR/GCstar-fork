@@ -151,7 +151,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my $self = shift;
 
-        return "ISO-8859-2";
+        return "UTF-8";
     }
 
     sub getAuthor
