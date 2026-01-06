@@ -5,7 +5,7 @@ package GCPlugins::GCfilms::GCMovieMeter;
 #  Copyright 2005-2010 Christian Jodar
 #  Copyright 2007 Petr Gajdusek (Pajdus) <gajdusek.petr@centrum.cz>
 #  Copyright 2007 Mattias de Hollander (MaTiZ) <mdehollander@gmail.com>
-#  Copyright 2016-2018 Kerenoc
+#  Copyright 2016-2026 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -172,16 +172,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     my $url = $attr->{href};
                     $self->{isMovie} = 1;
-                    $self->{isInfo}  = 1;
                     $self->{itemIdx}++;
                     $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
-                }
-            }
-            elsif ($tagname eq "div")
-            {
-                if ($attr->{class} =~ /filmresults/)
-                {
-                    $self->{isYear} = 1;
                 }
             }
             elsif ($tagname eq "span")
@@ -206,21 +198,25 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{image} = $attr->{src};
                 }
             }
-            elsif ($attr->{itemprop} eq 'director')
-            {
-                $self->{insideDirector} = 1;
-            }
-            elsif ($attr->{itemprop} eq 'description')
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /long-desc/)
             {
                 $self->{insideDescription} = 1;
+            }
+            elsif ($tagname eq 'p' && $self->{insideDescription} eq 1)
+            {
+                $self->{insideDescription} = 2;
+            }
+            elsif ($tagname eq 'br' && $self->{insideDescription} eq 2)
+            {
+                $self->{curInfo}->{synopsis} .= "\n";
             }
             elsif ($attr->{itemprop} eq 'ratingValue')
             {
                 $self->{insideRating} = 1;
             }
-            elsif ($tagname eq 'p' && $self->{insideCountry} eq 1)
+            elsif ($tagname eq 'h3' && $attr->{class})
             {
-                $self->{insideCountry} = 2;
+                $self->{insideInfo} = 1 if $attr->{class} =~ /film--info/;
             }
         }
     }
@@ -243,20 +239,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             # Your code for processing movie information here
 
             # optional
-            if ($tagname eq "a" && $self->{insideDirector})
-            {
-                $self->{insideActors} = 1;
-                $self->{insideDirector} = 0;
-            }
-            elsif ($tagname eq "p")
+            if ($tagname eq "p")
             {
                 $self->{insideDescription} = 0;
-                $self->{insideActors} = 0;
             }
-            elsif ($tagname eq "span" && $self->{insideName})
+            elsif ($tagname eq "div" && $self->{insideInfo})
             {
-                $self->{isYear} = 1;
-                $self->{insideName} = 0;
+                $self->{insideInfo} = 0;
             }
         }
     }
@@ -267,7 +256,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub text
     {
         my ($self, $origtext) = @_;
-        return if length($origtext) < 2;
+
+        $origtext =~ s/[\t\n]*//g;
+        $origtext =~ s/^\s+|\s+$//g;
+        return if ! $origtext;
 
         if ($self->{parsingList})
         {
@@ -276,7 +268,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{"title"} = $origtext;
                 $self->{isMovie}                                  = 0;
-                $self->{isInfo}                                   = 1;
+                $self->{isYear}                                   = 1;
                 return;
             }
             elsif ($self->{isYear})
@@ -285,7 +277,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $origtext =~ s/(\)|\()//g;
                 # Remove leading or trailing whitespace
                 $origtext =~ s/^\s+|\s+$//g;
-                $self->{itemsList}[ $self->{itemIdx} ]->{"date"} = "01/01/".$origtext;
+                $self->{itemsList}[ $self->{itemIdx} ]->{"date"} = $origtext;
                 $self->{isYear} = 0;
             }
             elsif ($self->{altTitle})
@@ -309,74 +301,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if ($title)
                 {
                     $self->{curInfo}->{title} = $title;
-                    $self->{curInfo}->{date}  = $self->{itemsList}[ $self->{wantedIdx} ]->{"date"};
                     $self->{curInfo}->{original} =
                       $self->{itemsList}[ $self->{wantedIdx} ]->{"extra"};
                 }
+                $self->{insideName} = 0;
             }
-            elsif ($self->{isYear})
+            elsif ($self->{insideDescription} eq 2)
             {
-                # Split Little Miss Sunshine (2006) into title and year
-                if ($origtext =~ m/\(.*\)/)
-                {
-                    $origtext =~ s/[\(\)\t\n]//g;
-                    $self->{curInfo}->{date}  = "01/01/".$origtext;
-                }
-                $self->{isYear} = 0;
-            }
-            elsif ($self->{insideCountry} eq 2)
-            {
-                $origtext =~ s/[\t\n]*//g;
-                $origtext =~ s/\//,/g;
-                $self->{curInfo}->{country} = $origtext;
-                $self->{insideCountry} = 0;
-                $self->{insideGenres} = 1;
-            }
-            elsif ($self->{insideGenres})
-            {
-                $origtext =~ s/[\t\n]*//g;
-                $origtext =~ s/\//,/g;
-                $self->{curInfo}->{genre} = $origtext;
-                $self->{insideGenres} = 0;
-                $self->{insideTime} = 1;
-            }
-            elsif ($self->{insideTime})
-            {
-                $origtext =~ s/[\t\n]*//g;
-                $origtext =~ s/ *minuten.*//;
-                $self->{curInfo}->{time} = $origtext;
-                $self->{insideTime} = 0;
-
-            }
-            elsif ($self->{insideActors})
-            {
-               if ($origtext =~ s/[\n\t\s]met\s//)
-               {
-                    $origtext =~ s/ en /, /;
-                    $origtext =~ s/[\n\t]//g;
-                    foreach my $actor (split(" *, *", $origtext))
-                    {
-                        push @{$self->{curInfo}->{actors}}, [$actor]
-                            if $self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS;
-                        $self->{actorsCounter}++;
-                    }
-                }
-            }
-            elsif ($self->{insideDirector})
-            {
-                if (exists $self->{curInfo}->{director})
-                {
-                    $self->{curInfo}->{director} =
-                        $self->{curInfo}->{director} . ", " . $origtext;
-                }
-                else
-                {
-                    $self->{curInfo}->{director} = $origtext;
-                }
-            }
-            elsif ($self->{insideDescription})
-            {
-                $origtext =~ s/[\n\t]//g;
                 $self->{curInfo}->{synopsis} .= " ".$origtext;
             }
             elsif ($self->{insideRating})
@@ -387,7 +318,43 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 # and round to integer
                 $self->{curInfo}->{ratingpress} = int($origtext * 2 + 0.5);
                 $self->{insideRating} = 0;
-                $self->{insideCountry} = 1;
+            }
+            elsif ($self->{insideInfo})
+            {
+                if ($self->{insideInfo} eq 1)
+                {
+                    $self->{insideInfo} = $origtext;
+                }
+                elsif ($self->{insideInfo} eq 'Releasedatum:')
+                {
+                    $self->{curInfo}->{date} = GCDates::strToTime($origtext,"%d %B %Y","NL");
+                }
+                elsif ($self->{insideInfo} eq 'Gesproken taal:')
+                {
+                    ($self->{curInfo}->{audio} = $origtext) =~ s/ en /, /g;
+                }
+                elsif ($self->{insideInfo} eq 'Speelduur:')
+                {
+                    ($self->{curInfo}->{time} = $origtext) =~ s/ minuten//;
+                }
+                elsif ($self->{insideInfo} eq 'Oorsprong:')
+                {
+                    ($self->{curInfo}->{country} = $origtext) =~ s/\//,/g;
+                }
+                elsif ($self->{insideInfo} eq 'Geregisseerd door:' && $origtext ne 'en')
+                {
+                    ($self->{curInfo}->{director} .= ", ".$origtext) =~ s/^, //;
+                }
+                elsif ($self->{insideInfo} eq 'Genre:' && $origtext ne '/')
+                {
+                    ($self->{curInfo}->{genre} .= ", ".$origtext) =~ s/^, //;
+                }
+                elsif ($self->{insideInfo} eq 'Met onder meer:' && $origtext !~ /(en|,)/)
+                {
+                    push @{$self->{curInfo}->{actors}}, [$origtext]
+                            if $self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS;
+                    $self->{actorsCounter}++;
+                }
             }
         }
     }
@@ -401,8 +368,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
 
-        # $self->{ua}->cookie_jar(HTTP::Cookies->new); # not needed?
-
         # Do your init stuff here
         bless($self, $class);
 
@@ -412,7 +377,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             actors   => 0,
         };
 
-        $self->{isInfo}  = 0;
         $self->{isMovie} = 0;
 
         return $self;
@@ -428,20 +392,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         # replace <BR> and <P> tags with \n (also, </BR>,</P>, <P/>, <BR/> )
         #$html =~ s/\<(\/)?(BR|P)(\s*\/)?\>/\n/mgi;
-    
+
         $self->{insideDescription} = 0;
-        $self->{insideActors} = 0;
-        $self->{insideDirector} = 0;
         $self->{insideRating} = 0;
         $self->{insideName} = 0;
-        $self->{insideTime} = 0;
-        $self->{insideCountry} = 0;
-        $self->{insideGenres} = 0;
+        $self->{insideInfo} = 0;
         $self->{isYear} = 0;
-        
+
         return $html;
     }
-
 }
 
 1;
