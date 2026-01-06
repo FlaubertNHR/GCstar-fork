@@ -51,7 +51,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         #my $response =
           $self->{ua}->post("http://www.moviemeter.nl/film/search", [ 'search[title]' => $word ]);
         #$url = return "http://www.moviemeter.nl/film/searchresults/";
-        $url = return "http://www.moviemeter.nl/site/search?q=".$word;
+        $word =~ s/\+/ /g;
+        $url = return "http://www.moviemeter.nl/site/zoeken/$word";
 
         return $url;
     }
@@ -164,14 +165,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{inside}->{$tagname}++;
         if ($self->{parsingList})
         {
-
-            # Your code for processing search results here
-            if ($tagname eq "a")
+            if ($tagname eq 'div' && $attr->{class})
+            {
+                $self->{isMovie} = 1 if $attr->{class} =~ /sResults/;
+                $self->{isMovie} = 0 if $attr->{class} =~ /mobileHide/
+            }
+            elsif ($self->{isMovie} eq 1 && $tagname eq "a")
             {
                 if ($attr->{href} =~ m/\/film\/[0-9]+/ && $attr->{href} !~ m/toplijst\/film/)
                 {
                     my $url = $attr->{href};
-                    $self->{isMovie} = 1;
+                    $self->{isMovie} = 2;
                     $self->{itemIdx}++;
                     $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
                 }
@@ -232,7 +236,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         if ($self->{parsingList})
         {
             # Your code for processing search results here
-
         }
         else
         {
@@ -264,31 +267,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         if ($self->{parsingList})
         {
             # Your code for processing search results here
-            if ($self->{isMovie})
+            if ($self->{isMovie} eq 2)
             {
-                $self->{itemsList}[ $self->{itemIdx} ]->{"title"} = $origtext;
-                $self->{isMovie}                                  = 0;
-                $self->{isYear}                                   = 1;
-                return;
+                if ($origtext =~ /(.*\()([0-9][0-9][0-9][0-9])/)
+                {
+                    $self->{itemsList}[ $self->{itemIdx} ]->{date} = $2;
+                    ($origtext = $1) =~ s/ *\($//;
+                    $self->{isMovie} = 1;
+                }
+                $self->{itemsList}[ $self->{itemIdx} ]->{"title"} .= $origtext." ";
             }
-            elsif ($self->{isYear})
-            {
-                # Remove brackets from year: from (2002) to 2002
-                $origtext =~ s/(\)|\()//g;
-                # Remove leading or trailing whitespace
-                $origtext =~ s/^\s+|\s+$//g;
-                $self->{itemsList}[ $self->{itemIdx} ]->{"date"} = $origtext;
-                $self->{isYear} = 0;
-            }
-            elsif ($self->{altTitle})
-            {
-                $origtext =~ /Alternatieve titel:\s(.*)/;
-                $self->{itemsList}[ $self->{itemIdx} ]->{"extra"} =
-                  $self->{itemsList}[ $self->{itemIdx} ]->{"title"};
-                $self->{itemsList}[ $self->{itemIdx} ]->{"title"} = $1;
-                $self->{altTitle} = 0;
-            }
-
         }
         else
         {
@@ -297,13 +285,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 # First try to use the search results information, otherwise
                 # parse the movie information
-                my $title = $self->{itemsList}[ $self->{wantedIdx} ]->{"title"};
-                if ($title)
-                {
-                    $self->{curInfo}->{title} = $title;
-                    $self->{curInfo}->{original} =
-                      $self->{itemsList}[ $self->{wantedIdx} ]->{"extra"};
-                }
+                ($self->{curInfo}->{title} = $origtext) =~ s/ *\(.*\)//;
+                $self->{curInfo}->{date} =$self->{itemsList}[ $self->{wantedIdx} ]->{"date"};
                 $self->{insideName} = 0;
             }
             elsif ($self->{insideDescription} eq 2)
@@ -348,6 +331,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 elsif ($self->{insideInfo} eq 'Genre:' && $origtext ne '/')
                 {
                     ($self->{curInfo}->{genre} .= ", ".$origtext) =~ s/^, //;
+                }
+                elsif ($self->{insideInfo} =~ /Alternatieve titel/)
+                {
+                    ($self->{curInfo}->{original} .= " ".$origtext) =~ s/^ //;
                 }
                 elsif ($self->{insideInfo} eq 'Met onder meer:' && $origtext !~ /(en|,)/)
                 {
