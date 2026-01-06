@@ -31,138 +31,50 @@ use utf8;
 use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
-    # Replace SiteTemplate with your exporter name
-    # It must be the same name as the one used for file and main package name
     package GCPlugins::GCfilms::GCPluginMovieMeter;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
 
-    # getSearchUrl
-    # Used to get the URL that to be used to perform searches.
-    # $word is the query
-    # Returns the full URL.
     sub getSearchUrl
     {
         my ($self, $word) = @_;
         my $url;
 
-        # Your code here
-
-        #my $response =
-          $self->{ua}->post("http://www.moviemeter.nl/film/search", [ 'search[title]' => $word ]);
-        #$url = return "http://www.moviemeter.nl/film/searchresults/";
         $word =~ s/\+/ /g;
-        $url = return "http://www.moviemeter.nl/site/zoeken/$word";
-
-        return $url;
+        return "http://www.moviemeter.nl/site/zoeken/$word";
     }
 
-    # getItemUrl
-    # Used to get the full URL of a movie page.
-    # Useful when url on results pages are relative.
-    # $url is the URL as found with a search.
-    # Returns the absolute URL.
     sub getItemUrl
     {
         my ($self, $url) = @_;
 
-        return 'http://www.moviemeter.nl' if (! $url);
-        return $url if (! ($url =~ m/^\//));
         return 'http://www.moviemeter.nl'.$url;
     }
 
-    # getCharset
-    # Used to convert charset in web pages.
-    # Returns the charset as specified in pages.
     sub getCharset
     {
-        my $self = shift;
-
-        #return "WINDOWS-1250";
-        #return "UTF-8"; # page header say encoding is UTF-8 but that doesn't seem to be true
         return "UTF-8";
-
     }
 
-    # getName
-    # Used to display plugin name in GUI.
-    # Returns the plugin name.
     sub getName
     {
         return "MovieMeter.nl";
     }
 
-    # getAuthor
-    # Used to display the plugin author in GUI.
-    # Returns the plugin author name.
     sub getAuthor
     {
         return 'MaTiZ - Kerenoc';
     }
 
-    # getLang
-    # Used to fill in plugin list with user language plugins
-    # Return the language used for this site (2 letters code).
     sub getLang
     {
         return 'NL';
     }
 
-    # hasSearchYear
-    # Used to hide year column in search results
-    # Return 0 to hide column, 1 to show it.
-    sub hasSearchYear
-    {
-        return 1;
-    }
-
-    # hasSearchDirector
-    # Used to hide director column in search results
-    # Return 0 to hide column, 1 to show it.
-    sub hasSearchDirector
-    {
-        return 0;
-    }
-
-    # hasSearchActors
-    # Used to hide actors column in search results
-    # Return 0 to hide column, 1 to show it.
-    sub hasSearchActors
-    {
-        return 0;
-    }
-
-    # getExtra
-    # Used if the plugin wants an extra column to be displayed in search results
-    # Return the column title or empty string to hide the column.
-    sub getExtra
-    {
-        return 'Original Title';
-        #return '';
-    }
-
-    # changeUrl
-    # Can be used to change URL if movie URL and the one used to
-    # extract information are different.
-    # Return the modified URL.
-    sub changeUrl
-    {
-        my ($self, $url) = @_;
-
-        return $url;
-    }
-
-    # start
-    # Called each time a new HTML tag begins.
-    # $tagname is the tag name.
-    # $attr is reference to an associative array of tag attributes.
-    # $attrseq is an array reference containing all the attributes name.
-    # $origtext is the tag text as found in source file
-    # Returns nothing
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-        $self->{inside}->{$tagname}++;
+
         if ($self->{parsingList})
         {
             if ($tagname eq 'div' && $attr->{class})
@@ -174,33 +86,21 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($attr->{href} =~ m/\/film\/[0-9]+/ && $attr->{href} !~ m/toplijst\/film/)
                 {
-                    my $url = $attr->{href};
                     $self->{isMovie} = 2;
                     $self->{itemIdx}++;
-                    $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
-                }
-            }
-            elsif ($tagname eq "span")
-            {
-                if ($attr->{class} =~ /subtext/)
-                {
-                    $self->{altTitle} = 1;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{href};
                 }
             }
         }
         else
         {
-            # Your code for processing movie information here
             if ($tagname eq "h1")
             {
                 $self->{insideName} = 1;
             }
-            elsif ($tagname eq "img")
+            elsif ($tagname eq "img" && $attr->{class} && $attr->{class} =~ m/poster/i)
             {
-                if ($attr->{class} =~ m/poster/i)
-                {
-                    $self->{curInfo}->{image} = $attr->{src};
-                }
+                $self->{curInfo}->{image} = $attr->{src};
             }
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /long-desc/)
             {
@@ -214,7 +114,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{curInfo}->{synopsis} .= "\n";
             }
-            elsif ($attr->{itemprop} eq 'ratingValue')
+            elsif ($tagname eq 'span' && $attr->{itemprop} && $attr->{itemprop} eq 'ratingValue')
             {
                 $self->{insideRating} = 1;
             }
@@ -225,23 +125,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
     }
 
-    # end
-    # Called each time a HTML tag ends.
-    # $tagname is the tag name.
     sub end
     {
         my ($self, $tagname) = @_;
-        $self->{inside}->{$tagname}--;
 
-        if ($self->{parsingList})
+        if (! $self->{parsingList})
         {
-            # Your code for processing search results here
-        }
-        else
-        {
-            # Your code for processing movie information here
-
-            # optional
             if ($tagname eq "p")
             {
                 $self->{insideDescription} = 0;
@@ -253,9 +142,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
     }
 
-    # text
-    # Called each time some plain text (between tags) is processed.
-    # $origtext is the read text.
     sub text
     {
         my ($self, $origtext) = @_;
@@ -266,7 +152,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingList})
         {
-            # Your code for processing search results here
             if ($self->{isMovie} eq 2)
             {
                 if ($origtext =~ /(.*\()([0-9][0-9][0-9][0-9])/)
@@ -280,11 +165,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-            # Your code for processing movie information here
             if ($self->{insideName})
             {
-                # First try to use the search results information, otherwise
-                # parse the movie information
                 ($self->{curInfo}->{title} = $origtext) =~ s/ *\(.*\)//;
                 $self->{curInfo}->{date} =$self->{itemsList}[ $self->{wantedIdx} ]->{"date"};
                 $self->{insideName} = 0;
@@ -297,8 +179,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 # Use a dot instead of a comma as decimal seperator
                 $origtext =~ s/,/./;
-                # Scale rating to a maximum of 10
-                # and round to integer
+                # Scale rating to a maximum of 10 and round to integer
                 $self->{curInfo}->{ratingpress} = int($origtext * 2 + 0.5);
                 $self->{insideRating} = 0;
             }
@@ -346,16 +227,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
     }
 
-    # new
-    # Constructor.
-    # Returns object reference.
     sub new
     {
         my $proto = shift;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
 
-        # Do your init stuff here
         bless($self, $class);
 
         $self->{hasField} = {
@@ -369,22 +246,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return $self;
     }
 
-    # preProcess
-    # Called before each page is processed. You can use it to do some substitutions.
-    # $html is the page content.
-    # Returns modified version of page content.
     sub preProcess
     {
         my ($self, $html) = @_;
-
-        # replace <BR> and <P> tags with \n (also, </BR>,</P>, <P/>, <BR/> )
-        #$html =~ s/\<(\/)?(BR|P)(\s*\/)?\>/\n/mgi;
 
         $self->{insideDescription} = 0;
         $self->{insideRating} = 0;
         $self->{insideName} = 0;
         $self->{insideInfo} = 0;
-        $self->{isYear} = 0;
 
         return $html;
     }
