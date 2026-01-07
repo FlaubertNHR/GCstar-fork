@@ -44,7 +44,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{itemIdx}++;
                 $self->{isBook} = 1 ;
             }
-            elsif ($tagname eq 'a' && $attr->{href} =~ m|com/pt/livros/| && $self->{isBook})
+            elsif ($tagname eq 'a' && $attr->{href} =~ m;com/pt/(livros|escolar|ebook)/; && $self->{isBook})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
             }
@@ -89,6 +89,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isAnalyse} = 1;
             }
         }
+    }
+
+    sub end
+    {
+        my ($self, $tagname) = @_;
+
+        $self->{isAuthor} = 0 if $tagname eq 'div';
     }
 
     sub text
@@ -188,6 +195,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isTitle} = 0;
         $self->{isAuthor} = 0;
         $self->{isDescription} = 0;
+        $self->{isISBN} = 0;
 
         return $html;
     }
@@ -215,6 +223,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getAuthor
     {
         return 'TPF - Kerenoc';
+    }
+
+    sub getCharset
+    {
+        return "CP1252";
     }
 
     sub getLang
