@@ -156,11 +156,12 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         $self->{inside}->{$tagname}++;
         if ($self->{parsingList})
         {
-            if ($tagname eq "link" && $attr->{rel} eq "alternate" && $attr->{href} =~ m/http.*\/catalogue\/(pieces|exonumia)/)
+            if ($tagname eq "link" && $attr->{rel} eq "alternate" && $self->getLang() =~ /$attr->{hreflang}/i
+                && $attr->{href} =~ /numista.com\/\d+$/)
             {
                 # un seul résultat à la recherche, directement sur la page de la pièce ou du jeton
                 # tests : N#1415, N#53383
-                (my $url = $attr->{href}) =~ s/.*\/catalogue\//\/catalogue\//;
+                my $url = $attr->{href};
                 return if ($self->{itemIdx} ne -1 && $self->{itemsList}[ $self->{itemIdx} ]->{url} eq $url);
                 $self->{itemIdx}++;
                 $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
