@@ -475,7 +475,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         return if $self->{'platformMapping'};
 
-        my $browsePage = GCUtils::downloadFile("https://vgcollect.com/browse", undef, $self, 0, 1);
+        my $browsePage = $self->loadPage("https://vgcollect.com/browse", undef, 1);
         for my $line (split(/\n/, $browsePage))
         {
             next unless $line =~ /browse-child/;
