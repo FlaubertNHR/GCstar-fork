@@ -497,11 +497,17 @@ sub downloadFile
         }
         if ($debugPhase < 2 || !(-f $debugFile) || $noSave)
         {
+            use Net::HTTP::Methods; ## important
+            my $original = \&Net::HTTP::Methods::format_request;
+            my $outgoing_headers = '';
+            local *Net::HTTP::Methods::format_request = sub {
+                                                    $outgoing_headers = $original->(@_);
+            };;
             if ($settings->{proxy} && !($settings->{proxy} =~ m/^#/))
             {
                 $ua->proxy(['http','https'], $settings->{proxy});
             }
-
+            print "\nDBG ===== cookiejar $settings->{cookieJar}\n";
             $ua->agent('Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0');
             $ua->ssl_opts(verify_hostname => 0);
             $ua->default_headers->referer($url);
@@ -509,7 +515,9 @@ sub downloadFile
             $ua->default_header('Accept' => 'text/html,application/xhtml+xml,application/xml,application/json;q=0.9,image/avif,image/webp,*/*;q=0.8');
             $ua->default_header('Accept-Language' => 'fr,fr-FR;q=0.8,en-US;q=0.5,en;q=0.3');
             $ua->default_header('Connection' => 'keep-alive');
-
+            print "\n=================================\n";
+            print $ua->cookie_jar->as_string;
+            print "\n=================================\n";
             # $ua->get($url, ':content_file' => $dest);
             if ($post)
             {
@@ -519,7 +527,13 @@ sub downloadFile
             {
                 $response = $ua->get($url);
             }
-
+            print "[Headers Out Real]\n", $outgoing_headers, "\n\n";
+            print "[Headers Out]\n", $response->request()->as_string(), "\n\n";
+            print "[Headers In]:\n", $response->headers()->as_string, "\n\n";
+            print "\n=================================\n";
+            print $ua->cookie_jar->as_string;
+            print "\n=================================\n";
+            # UnclePetros 03/07/2011:
             # code to handle correctly 301 and 302 response messages
             if ($response->code == '301' || $response->code == '302' || $response->code == '308')
             {
@@ -531,6 +545,7 @@ sub downloadFile
                 print "DownloadFile response ".$response->code." url ".$url."\n";
                 return "";
             }
+            print $ua->cookie_jar->as_string;
             $ua->cookie_jar->extract_cookies( $response );
             eval {
                 $result = $response->decoded_content;
