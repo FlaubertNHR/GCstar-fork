@@ -1,4 +1,4 @@
-package GCPlugins::GCbooks::GCFnac;
+package GCPlugins::GCbooks::GCFnacCommon;
 
 ###################################################
 #
@@ -29,7 +29,7 @@ use utf8;
 use GCPlugins::GCbooks::GCbooksCommon;
 
 {
-    package GCPlugins::GCbooks::GCPluginFnac;
+    package GCPlugins::GCbooks::GCPluginFnacCommon;
 
     use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
 
@@ -55,16 +55,16 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($tagname eq 'p' && $attr->{class} eq "Article-descSub")
             {
-                $self->{isAuthor} = 1;
+                $self->{is_authors} = 1;
                 $self->{author} = "";
             }
-            elsif ($self->{isAuthor} eq 1 && $tagname eq 'a')
+            elsif ($self->{is_authors} eq 1 && $tagname eq 'a')
             {
-                $self->{isAuthor} = 2;
+                $self->{is_authors} = 2;
             }
-            elsif ($self->{isAuthor} && $tagname eq 'span')
+            elsif ($self->{is_authors} && $tagname eq 'span')
             {
-                $self->{isAuthor} = 0;
+                $self->{is_authors} = 0;
             }
             elsif ($tagname eq 'li' && $attr->{class} && $attr->{class} eq "moreInfos-item")
             {
@@ -81,9 +81,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isTitle} = 1 ;
             }
-            elsif (($self->{isAuthor} eq 1) && ($tagname eq 'a'))
+            elsif (($self->{is_authors} eq 1) && ($tagname eq 'a'))
             {
-                $self->{isAuthor} = 2 ;
+                $self->{is_authors} = 2 ;
             }
             elsif (($tagname eq 'img') && $attr->{class} && ($attr->{class} =~ m/viewItem--main/i))
             {
@@ -113,11 +113,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
             if ($tagname eq 'div')
             {
                 $self->{isAnalyse} = 0;
-                $self->{isAuthor} = 0;
+                $self->{is_authors} = 0;
             }
             elsif ($tagname eq 'dl')
             {
-                $self->{isAuthor} = 0;
+                $self->{is_authors} = 0;
             }
         }
     }
@@ -152,7 +152,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     $self->{isAnalyse} = 0;
                 }
             }
-            elsif ($self->{isAuthor})
+            elsif ($self->{is_authors})
             {
                 if ($origtext =~ /\(Auteur\)/)
                 {
@@ -162,7 +162,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 elsif ($origtext =~ /\(.*\)/)
                 {
                     $self->{author} = "";
-                    $self->{isAuthor} = 0;
+                    $self->{is_authors} = 0;
                 }
                 else
                 {
@@ -192,34 +192,26 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isISBN} = 1 if ($origtext =~ m/ISBN/);
                 $self->{isEAN} = 1 if ($origtext =~ m/EAN/);
-                $self->{isPublisher} = 1 if ($origtext =~ m/Editeur/);
-                $self->{isFormat} = 1 if ($origtext =~ m/Format/);
-                $self->{isSerie} = 1 if ($origtext =~ m/Collection/);
-                $self->{isPublication} = 1 if ($origtext =~ m/Date de parution/);
-                $self->{isPage} = 1 if ($origtext =~ m/pages/);
-                $self->{isTranslator} = 1 if ($origtext =~ m/Traduction/);
-                $self->{isArtist} = 1 if ($origtext =~ m/Illustration/);
-                $self->{isAuthor} = 1 if ($origtext =~ m/(Auteur|Dessinateur|Sc.nario)/);
+                while ( my ($field, $pattern) = each %{$self->{translations}} )
+                {
+                    $self->{"is_$field"} = 1 if ($origtext =~ m/$pattern/i)
+                };
                 $self->{isAnalyse} = 0 ;
             }
-            elsif ($self->{isAuthor})
+            elsif ($self->{is_authors})
             {
                 $origtext = ', '.$origtext if ($self->{curInfo}->{authors});
                 $self->{curInfo}->{authors} .= $origtext;
             }
-            elsif ($self->{isTranslator})
+            elsif ($self->{is_translator})
             {
-                # Enleve les virgules
-                $origtext =~ s/,//;
                 $self->{curInfo}->{translator} = $origtext;
-                $self->{isTranslator} = 0;
+                $self->{is_translator} = 0;
             }
-            elsif ($self->{isArtist})
+            elsif ($self->{is_artist})
             {
-                # Enleve les virgules
-                $origtext =~ s/,//;
                 $self->{curInfo}->{artist} = $origtext if ! ($origtext =~ m/illustration/i);
-                $self->{isArtist} = 0;
+                $self->{is_artist} = 0;
             }
             elsif ($self->{isISBN} && !$self->{curInfo}->{isbn})
             {
@@ -231,17 +223,17 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{curInfo}->{isbn} = $origtext;
                 $self->{isEAN} = 0 ;
             }
-            elsif ($self->{isPublisher})
+            elsif ($self->{is_publisher})
             {
                 $self->{curInfo}->{publisher} = $origtext;
-                $self->{isPublisher} = 0 ;
+                $self->{is_publisher} = 0 ;
             }
-            elsif ($self->{isFormat})
+            elsif ($self->{is_format})
             {
                 $self->{curInfo}->{format} = $origtext;
-                $self->{isFormat} = 0 ;
+                $self->{is_format} = 0 ;
             }
-            elsif ($self->{isSerie})
+            elsif ($self->{is_serie})
             {
                 if ($origtext =~ m/(.*),.* ([0-9]+) *$/)
                 {
@@ -252,18 +244,18 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     $self->{curInfo}->{edition} = $origtext;
                 }
-                $self->{isSerie} = 0 ;
+                $self->{is_serie} = 0 ;
             }
-            elsif ($self->{isPublication})
+            elsif ($self->{is_publication})
             {
                 $self->{curInfo}->{publication} = $self->decodeDate($origtext)
                     if (!$self->{curInfo}->{publication});
-                $self->{isPublication} = 0 ;
+                $self->{is_publication} = 0 ;
             }
-            elsif (($self->{isPage}))
+            elsif (($self->{is_page}))
             {
                 $self->{curInfo}->{pages} = $origtext;
-                $self->{isPage} = 0 ;
+                $self->{is_page} = 0 ;
             }
             elsif ($self->{isDescription})
             {
@@ -287,6 +279,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
             publisher => 1,
         };
 
+        $self->initTranslations();
+
         return $self;
     }
 
@@ -295,17 +289,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $html) = @_;
 
         $self->{isTitle} = 0;
-        $self->{isAuthor} = 0;
-        $self->{isPublisher} = 0;
         $self->{isISBN} = 0;
         $self->{isEAN} = 0;
-        $self->{isPublication} = 0;
-        $self->{isFormat} = 0;
-        $self->{isSerie} = 0;
-        $self->{isPage} = 0;
         $self->{isDescription} = 0;
-        $self->{isTranslator} = 0;
-        $self->{isArtist} = 0;
+        while ( my ($field, $pattern) = each %{$self->{translations}} ) {
+            $self->{"is_$field"} = 0;
+        };
 
         return $html;
     }
@@ -314,7 +303,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $word) = @_;
 
-        # suppression des accents
         $word =~ s/%E[89AB]/e/g ;
         $word =~ s/%E[024]/a/g ;
         $word =~ s/%E[EF]/i/g ;
@@ -322,9 +310,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $word =~ s/%F[46]/o/g ;
         $word =~ s/%E7/c/g ;
 
-        $self->loadPage("https://www.fnac.com/", undef, 1);
+        $self->loadPage($self->{rootURL});
 
-        return "https://www.fnac.com/SearchResult/ResultList.aspx?SCat=Livres__+BD__+Ebooks!1&SDM=list&Search=$word&sft=1";
+        return $self->{rootURL}."/SearchResult/ResultList.aspx?SCat=$self->{categorie}!1&SDM=list&Search=$word&sft=1";
     }
 
     sub getItemUrl
@@ -332,12 +320,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $url) = @_;
 
         return $url if $url;
-        return 'https://www.fnac.com/';
-    }
-
-    sub getName
-    {
-        return "Fnac (FR)";
+        return $self->{rootURL};
     }
 
     sub getCharset
@@ -348,11 +331,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getAuthor
     {
         return 'TPF - Kerenoc';
-    }
-
-    sub getLang
-    {
-        return 'FR';
     }
 
     sub getSearchFieldsArray
@@ -367,9 +345,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         # date déjà dans le bon format
         return $date if ($date =~ m|/.*/|);
 
-        my $date1 = GCDates::strToTime($date,"%e %B %Y","FR");
+        my $date1 = GCDates::strToTime($date,"%e %B %Y",$self->getLang);
         return $date1 if $date1 =~ /\//;
-        $date = GCDates::strToTime($date,"%B %Y","FR");
+        $date = GCDates::strToTime($date,"%B %Y",$self->getLang);
         return $date;
     }
 }
