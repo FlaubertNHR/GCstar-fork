@@ -27,28 +27,29 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Bedetheque            | FR   | Mckmonster-Jpa31-Kerenoc      | to improve | writer search not working |
 | BibliotekaNarodowa    | PL   | MW                            | ok     | migration to json API |
 | Bokkilden             | NO   | Tian                          | ok     | |
+| Fnac (ES)             | ES   | TPF - Kerenoc                 | ok     | sometimes fails (protection system?) |
+| Fnac (FR)             | FR   | TPF - Kerenoc                 | ok     | sometimes fails (protection system?) |
+| Fnac (PT)             | PT   | TPF - Kerenoc                 | ok     | sometimes fails (protection system?) |
 | Google Books          | EN   | MW                            | ok     | to fix (covers) |
-| Le-Livre              | FR   | Varkolak                      | ok     | |
 | LeyaOnline            | PT   | Kerenoc                       | ok     | |
 | NooSFere              | FR   | Varkolak                      | ok     | |
-| NUKat                 | PL   | WG                            | ok     | |
 | Bol                   | IT   | TPF-UnclePetros               | nok    | to fix (moved to Mondadori) |
-| Buscape               | PT   | TPF                           | nok    | to fix | 
 | Casadelibro           | ES   | PPF                           | nok    | to fix | 
 | Doubanbook 豆瓣       | ZH   | BW                             | nok    | API v2 requires a key|
-| Fnac (FR)             | FR   | TPF - Kerenoc                 | nok    | to fix : protection system |
-| Fnac (PT)             | PT   | TPF                           | nok    | to fix |
 | InternetBookshop IBS  | IT   | TPF                           | nok    | to fix (moved to IBS.it) |
-| ISBNdb                | EN   | TPF                           | nok    | to fix |
 | ISFdb                 | EN   |                               | todo   | SiFi community database | 
 | ~~Alapage~~           | FR   | TPF                           | ko     | closed site : removed |
+| ~~Buscape~~           | PT   | TPF                           | ko     | internal API, no real content | 
 | ~~Chapitre~~          | FR   | TPF-Kerenoc                   | ko     | replaced by LaLibrairie |
-| ~~BDGuest~~           | FR   | jpa31                         | ko     | replaced by Bedetheque|
+| ~~BDGuest~~           | FR   | jpa31                         | ko     | replaced by Bedetheque |
 | ~~InternetBokHandeln~~| SV   | TPF                           | ko     | closed site : removed |
+| ~~ISBNdb~~           | EN   | TPF                           | ko     | paid access |
+| ~~Le-Livre~~          | FR   | Varkolak                      | ko     | protection system |
 | ~~LiberOnWer~~        | IT   | TPF                           | ko     | closed site : removed |
 | ~~Mareno~~            | PL   | WG                            | ko     | closed site : removed |
 | ~~Mediabooks~~        | PT   | TPF                           | ko     | replaced by LeyaOnline |
 | ~~Merlin~~            | PL   | WG                            | ko     | closed site : removed | 
+| ~~NUKat~~             | PL   | WG                            | ko     | protection system |
 | ~~Saraiva~~           | PT   | Nurev                         | ko     | closed site : removed |
 
 ## Building toys
