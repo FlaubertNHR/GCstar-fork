@@ -519,7 +519,7 @@ sub downloadFile
             {
                 $response = $ua->get($url);
             }
-            # UnclePetros 03/07/2011:
+
             # code to handle correctly 301 and 302 response messages
             if ($response->code == '301' || $response->code == '302' || $response->code == '308')
             {
@@ -933,6 +933,10 @@ sub gccmp
         {
             ($year, $month) = $reverse ? ($1, $2) : ($2, $1);
         }
+        elsif ($date =~ /([0-9][0-9][0-9][0-9])/)
+        {
+            $year= $1;
+        }
         elsif ($date =~ /([0-9]+)/)
         {
             $year= $1;
@@ -1109,9 +1113,9 @@ sub gccmp
 
         return "" if (! $date);
 
-        if ( exists($time2strCache{"$date"}) )
+        if ( exists($time2strCache{"$date$format"}) )
         {
-            return $time2strCache{"$date"};
+            return $time2strCache{"$date$format"};
         }
 
         my $originalDate = $date;
@@ -1128,7 +1132,7 @@ sub gccmp
         $str = formatDate(substr($date1, length($date1)-10), $format);
         $date = $str if $str;
         $str = "".$prefix.$date.$suffix;
-        $time2strCache{"$originalDate"} = $str;
+        $time2strCache{"$originalDate$format"} = $str;
         return $str;
     }
 
@@ -1186,9 +1190,9 @@ sub gccmp
         my $originalDate = $date;
         my $str;
 
-        if (exists($str2timeCache{"$date"}) )
+        if (exists($str2timeCache{"$date$format"}) )
         {
-            return $str2timeCache{"$date"};
+            return $str2timeCache{"$date$format"};
         }
 
         # if optional parameter $lang is set, use it for the input format
@@ -1237,7 +1241,7 @@ sub gccmp
         $month .= "/" if $month;
         $day .= "/" if $day;
         $str = "".$strSign."$day$month$year".$suffix;
-        $str2timeCache{"$originalDate"} = $str;
+        $str2timeCache{"$originalDate$format"} = $str;
         return $str;
     }
 
