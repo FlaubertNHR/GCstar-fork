@@ -35,6 +35,7 @@
         - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API), 
           TricTrac (JSON API), AdLibris (SV, FI), AniDB, BeyazPerde, Kinopoisk, Numista/Exonumia (EN, FR),
           Allocine
+        - FNAC : restore plugins after web site changes, create ES plugin : may fails due to protection system
         - JeuxVideo.com now requires the use of a cookies.txt file
         - Multi-discs support on MusicBrainz
         - Keyword search on format for MusicBrainz (format:12"Vinyl Eliminator for example)
@@ -48,14 +49,19 @@
         - Use UTF8 whenever possible
 
     * Plugins unavailable
-        - Website DVDPost (Films) closed (Belgium)
-        - Website Marlin (Books) closed (Poland)
-        - Website Saraiva (Books) closed (Brazil)
-        - Website Mediabooks (Books) closed (Portugal), replaced by LeyaOnline
         - Website Animenfo (Films) closed
+        - Website Buscape (Books) changed (Brazil)
+        - Website Chapitre (Books) closed (France)
         - Website CineMotions (Films) closed (France)
+        - Website DVDPost (Films) closed (Belgium)
+        - Website IMdb (Films) removed (paying account required)
+        - Website Le-Livre (Books) protected (France)
+        - Website Marlin (Books) closed (Poland)
+        - Website Mediabooks (Books) closed (Portugal), replaced by LeyaOnline
         - Website NasheKino (Films) closed (Russia)
+        - Website NuKat (Books) protected (Poland)
         - Website Onet (Films) changed (Poland)
+        - Website Saraiva (Books) closed (Brazil)
         - Website Stopklatka (Films) changed (Poland)
 
     * New features for developers
