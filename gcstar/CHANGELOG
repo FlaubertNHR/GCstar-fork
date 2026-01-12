@@ -29,7 +29,8 @@
         - New Amazon IT plugins for books, comics, fillms, gadgets and videogames
         - Extend AdLibris to Norwegian version
         - New books plugin for Portuguese LeyaOneline (replaces Mediabooks)
-        - New TV Series plugin for BeyazPerde (TR) based on Allocine plugin code
+        - New TV Series plugin for BeyazPerde (TR) based on the Allocine plugin code
+        - New books plugin for LaLibrairie (France) to remplace the Chapitre plugin
 
     * Plugins evolutions
         - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API), 
