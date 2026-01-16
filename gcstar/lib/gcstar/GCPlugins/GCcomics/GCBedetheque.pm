@@ -48,7 +48,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         elsif ($self->{searchField} eq $self->{seriesField} )
         {
             $word =~ s/ *\(.*\)//;
-            return "http://www.bedetheque.com/search/albums?RechSerie=$word";
+            return "https://www.bedetheque.com/search/albums?RechSerie=$word";
         }
         else
         {
@@ -103,7 +103,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         my $self  = $class->SUPER::new();
         bless( $self, $class );
 
-        $self->{ua}->default_header('Referer' => 'http://www.bedetheque.com');
+        $self->{ua}->default_header('Referer' => 'https://www.bedetheque.com');
 
         $self->initFieldNames();
 

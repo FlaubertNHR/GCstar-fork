@@ -34,8 +34,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
     use base 'GCPlugins::GCbooks::GCbooksPluginsBase';
 
     use URI::Escape;
-    use LWP::Simple qw($ua);
-    use GCUtils;
 
     # function from Math::Base36
     sub encode_base36 {
@@ -66,16 +64,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my $rand1 = lc(encode_base36(int(rand(1679616)),4));
         my $rand2 = lc(encode_base36(int(rand(1679616)),4));
         my $js_token="$ts.$rand1$rand2";
-        print " ==== $js_token";
-        $ua->cookie_jar->set_cookie(0, 'js_token', $js_token,
-                             , '/', 'bdphile.fr', 80
-                             , '', '', 300, 0
-                             );
-#$basePage = $self->loadPage($self->{basePage}, undef, 1);
-        $ua->cookie_jar->set_cookie(0, 'js_token', $js_token,
-                             , '/', 'bdphile.fr', 80
-                             , '', '', 300, 0
-                             );
+        $self->{ua}->cookie_jar->set_cookie(0, 'js_token', $js_token,
+                             '/', 'bdphile.fr', 80, '', '', 300, 0);
         $word = uri_unescape($word);
         $word = uri_escape_utf8($word);
         $word =~ s/%2B/+/g;
@@ -88,8 +78,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         elsif ($self->{searchField} eq 'title' || $self->{searchField} eq 'isbn')
         {
-            #$self->loadPage($self->{basePage}.'/search/album/?q='.$word, undef, 1);
-
             return $self->{basePage}.'/search/album/?q='.$word;
         }
         else

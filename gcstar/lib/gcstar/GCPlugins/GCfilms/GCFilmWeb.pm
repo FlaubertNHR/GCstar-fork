@@ -32,8 +32,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     package GCPlugins::GCfilms::GCPluginFilmWeb;
 
-    use LWP::Simple qw($ua);
-
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
 
     sub start
@@ -322,7 +320,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $word) = @_;
 
         # Grab the home page first to receive a fresh, valid cookie
-        my $response = $self->{ua}->get('https://www.filmweb.pl/films');
+        my $response = $self->loadPage('https://www.filmweb.pl/films');
 
         return "https://www.filmweb.pl/search#/all?query=$word";
     }

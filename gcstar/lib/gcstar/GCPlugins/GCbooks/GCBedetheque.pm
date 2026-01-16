@@ -38,7 +38,7 @@ use GCPlugins::GCcomics::GCBedetheque;
 
     sub getSearchFieldsArray
     {
-        return ['serie', 'writer', 'title'];
+        return ['serie', 'authors', 'title'];
     }
 
     sub new

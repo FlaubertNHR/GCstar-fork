@@ -45,7 +45,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			{
 				$self->{isDebut} = 1;
 				$self->{itemIdx}++;
-				$self->{itemsList}[ $self->{itemIdx} ]->{url} = "http://www.manga-sanctuary.com" . $attr->{href};
+				$self->{itemsList}[ $self->{itemIdx} ]->{url} = "https://www.manga-sanctuary.com" . $attr->{href};
 				$self->{itemsList}[ $self->{itemIdx} ]->{url} = "https://www.manga-sanctuary.com/fiche_serie_editions.php?id=".$1;
 				$self->{itemsList}[ $self->{itemIdx}]->{nextUrl} = $attr->{href} = $self->{itemsList}[ $self->{itemIdx} ]->{url};
 			}
@@ -58,7 +58,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			if ( $tagname eq "a" && $attr->{href} =~ m|^/manga-| )
 			{
 				$self->{isDebut} = 1;
-				my $url = "http://www.manga-sanctuary.com" . $attr->{href};
+				my $url = "https://www.manga-sanctuary.com" . $attr->{href};
 				# check if item was already detected
 				for(my $idx = 0; $idx <= $self->{itemIdx};$idx++)
 				{
@@ -99,7 +99,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			#<a target="_blank" href="/couvertures/big/rebirth1gd.jpg"><img src="/couvertures/rebirth1gd.jpg"></a>
 			if (   ( $tagname eq "a" ) && ( $attr->{href} =~ m/public\/img.*\.[jJ][pP][gG]/ ) )
 			{
-				my $response = $self->{ua}->get("http://www.manga-sanctuary.com" . $attr->{href});
+				my $response = $self->loadPage("https://www.manga-sanctuary.com" . $attr->{href});
 				if ($response->content_type =~ m/text\/html/) #la grande image n'existe pas
 				{
 					$self->{downloadThumbnail} = 1;
@@ -555,8 +555,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 	#	my @array = split( /#/, $url );
 	#	$self->{site_internal_id} = $array[1];
 
-		return $url if $url =~ /^http/;
-		return "http://www.manga-sanctuary.com" . $url;
+		return $url if $url =~ /^https?/;
+		return "https://www.manga-sanctuary.com" . $url;
 	}
 
 	sub getNumberPasses
