@@ -456,12 +456,28 @@ sub getDisplayedImage
 
 use LWP::Simple qw($ua);
 use LWP::Protocol::https;
+use HTTP::Cookies::Netscape;
+
+our $useCache = 0;
+
+sub configureHTTP
+{
+    my ($options) = @_;
+
+    $ua->cookie_jar(HTTP::Cookies::Netscape->new(
+            'file' => $options->{cookieJar},
+            'autosave' => 1))
+        if $options->{cookieJar};
+    my $proxy = $options->{proxy} =~ m/^#/ ? "" : $options->{proxy};
+    $ua->proxy(['http','https'], $proxy);
+    $useCache = $options->{cacheWeb} if defined $options->{cacheWeb};
+}
 
 sub downloadFile
 {
     my ($url, $dest, $settings, $post, $noSave) = @_;
         my $debugPhase = 0;
-        $debugPhase = 3 if $settings->{cacheWeb};
+        $debugPhase = 3 if $useCache;
         $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE} if ($debugPhase eq 0);
         my $debugFile;
         $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url)
@@ -497,10 +513,6 @@ sub downloadFile
         }
         if ($debugPhase < 2 || !(-f $debugFile) || $noSave)
         {
-            if ($settings->{proxy} && !($settings->{proxy} =~ m/^#/))
-            {
-                $ua->proxy(['http','https'], $settings->{proxy});
-            }
             $ua->agent('Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0');
             $ua->ssl_opts(verify_hostname => 0);
             $ua->default_headers->referer($url);
@@ -527,7 +539,6 @@ sub downloadFile
                 print "DownloadFile response ".$response->code." url ".$url."\n";
                 return "";
             }
-            $ua->cookie_jar->extract_cookies( $response );
             eval {
                 $result = $response->decoded_content;
             } if ! $dest;

@@ -141,9 +141,7 @@ sub loadAllPlugins
                 {
                     # Here we create the plugin
                     my $plugin = $pluginsMap{$info->{model}}->{$info->{name}};
-                    $plugin->setProxy($info->{proxy});
-                    $plugin->setCookieJar($info->{cookieJar});
-                    $plugin->setCacheWeb($info->{cacheWeb});
+                    GCUtils::configureHTTP($info);
                     $plugin->{type} = $info->{type};
                     $plugin->{urlField} = $info->{urlField};
                     $plugin->{bigPics} = $info->{bigPics};

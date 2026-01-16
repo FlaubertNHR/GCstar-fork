@@ -413,7 +413,6 @@ use Gtk3;
         }
         # index of next plugin to try
         my $idxPlugin = -1;
-
         # Loop through search/select routine for plugin's desired number of passes
         for (my $pass = 1; $pass <= $plugin->getNumberPasses; $pass++)
         {
@@ -431,10 +430,6 @@ use Gtk3;
             # If the search cannot be stopped
             if (! $self->{options}->searchStop)
             {
-                # Prepare the plugin with required information
-                $plugin->setProxy($self->{options}->proxy);
-                $plugin->setCookieJar($self->{options}->cookieJar);
-                $plugin->setCacheWeb($self->{options}->cacheWeb);
                 # Title to search
                 $query = $query->[0] if (ref($query) eq 'ARRAY'); # 1st value if array
                 $query = $query->[0] if (ref($query) eq 'ARRAY'); # or array of arrays
@@ -715,10 +710,6 @@ use Gtk3;
             # If the search cannot be stopped
             if (! $self->{options}->searchStop)
             {
-                # Prepare the plugin with required information
-                $plugin->setProxy($self->{options}->proxy);
-                $plugin->setCookieJar($self->{options}->cookieJar);
-                $plugin->setCacheWeb($self->{options}->cacheWeb);
                 # Title to search
                 $plugin->{title} = $query;
                 $plugin->{pass} = $pass;
@@ -2324,6 +2315,7 @@ use Gtk3;
             if $self->{options}->toolbar != $toolbar;
 
         $self->checkPlugin;
+        GCUtils::configureHTTP($self->{options}->{options});
         $self->checkView;
     }
 
@@ -3983,37 +3975,15 @@ use Gtk3;
         $self->setDisplayToolBar($self->{options}->toolbar);
     }
 
-    sub checkProxy
-    {
-        my $self= shift;
-
-        $self->{plugin}->setProxy($self->{options}->proxy) if ($self->{plugin});
-    }
-
-    sub checkCookieJar
-    {
-        my $self= shift;
-
-        $self->{plugin}->setCookieJar($self->{options}->cookieJar) if ($self->{plugin});
-    }
-
-    sub checkCacheWeb
-    {
-        my $self= shift;
-
-        $self->{plugin}->setCacheWeb($self->{options}->cacheWeb) if ($self->{plugin});
-    }
-
     sub checkPlugin
     {
         my $self = shift;
 
+        print "\nDBG checkPlugin ".$self->{plugin} if $self->{plugin};
         $self->{plugin} = undef;
         $self->{plugin} = $self->{model}->getPlugin($self->{model}->{preferences}->plugin);
-
-        $self->checkProxy;
-        $self->checkCookieJar;
-        $self->checkCacheWeb;
+        return if ! $self->{plugin};
+        print "\nDBG checkPlugin end ".$self->{plugin};
     }
 
     sub checkBorrowers

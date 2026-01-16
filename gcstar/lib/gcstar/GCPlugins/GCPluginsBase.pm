@@ -30,11 +30,10 @@ use utf8;
     package GCPluginParser;
 
     use base qw(HTML::Parser);
-    use LWP::Simple qw($ua);
-    use LWP::Protocol::https;
-    use HTTP::Cookies::Netscape;
+
     use URI::Escape;
     use HTML::Entities;
+    use LWP::Simple qw($ua);
     use Encode;
     use File::Spec;
     # use IO::Socket::SSL 'debug4';
@@ -46,11 +45,9 @@ use utf8;
         my $self  = $class->SUPER::new();
 
         $self->{ua} = $ua;
-
         $self->{itemIdx} = -1;
         $self->{itemsList} = ();
         $self->{oldPass} = -1;
-        $self->{cookieJar} = "";
 
         bless ($self, $class);
         return $self;
@@ -72,9 +69,6 @@ use utf8;
     sub load
     {
         my $self = shift;
-
-        $self->checkProxy;
-        $self->checkCookieJar;
 
         # reset list if in a new pass for multi-pass plugin
         if (! $self->{nextUrl} || $self->{pass} ne $self->{oldPass})
@@ -319,8 +313,6 @@ use utf8;
     sub loadUrl
     {
         my ($self, $url) = @_;
-        $self->checkProxy;
-        $self->checkCookieJar;
 
         my $realUrl = $self->changeUrl($url);
         my $html = $self->loadPage($realUrl);
@@ -370,32 +362,6 @@ use utf8;
         } else {
             $self->{proxy} = $proxy;
         }
-    }
-
-    sub checkProxy
-    {
-        my $self = shift;
-        $ua->proxy(['http','https'], $self->{proxy});
-    }
-
-    sub setCookieJar
-    {
-        my ($self, $cookieJar) = @_;
-        $self->{cookieJar} = $cookieJar;
-    }
-
-    sub checkCookieJar
-    {
-        my $self = shift;
-        $ua->cookie_jar(HTTP::Cookies::Netscape->new(
-          'file' => "$self->{cookieJar}",
-          'autosave' => 1,));
-    }
-
-    sub setCacheWeb
-    {
-        my ($self, $cacheWeb) = @_;
-        $self->{cacheWeb} = $cacheWeb;
     }
 
     # Used to set the number of passes the plugin requires

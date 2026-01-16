@@ -54,6 +54,7 @@ our $options = undef;
         bless ($self, $class);
         $self->load($file, $main) if $file;
         $options = $self;
+        GCUtils::configureHTTP($self->{options});
         return $self;
     }
 
