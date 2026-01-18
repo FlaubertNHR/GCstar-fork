@@ -100,6 +100,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | AnimatorEN      | EN   | zserghei                    | ok         | to improve, minimum English version |
 | Animeka.com     | FR   | MeV                         | ok         | |
 | Beyaz Perde     | TR   | Zuencap - Kerenoc           | ok         | |
+| CDON            | SE   | Tian - Kerenoc              | ok         | replaces Discshop.se|
 | CSFD            | CZ   | Petr Gajduek                | ok         | |
 | Douban 豆瓣     | ZH   | BW                          | nok        | API v2 requires a key |
 | DVDEmpire       | EN   | FiXx                        | to improve | lots of missing fields |
