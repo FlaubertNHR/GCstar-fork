@@ -118,13 +118,13 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Port.hu         | HU   | Anonymous - Kereno          | ok         | |
 | TheMovieDB      | DE EN ES FR | Zombiepig            | ok         | new key for the API v3|
 | CinemaClock.com | FR   | MeV                         | nok        | to fix |
-| Discshop.se     | SV   | Tian                        | nok        | to fix |
 | FilmWeb         | PL   | Tian - Kerenoc              | no         | new security measures |
 | ~~AnimeNfo~~                | EN  | MeV              | ko         | closed site |
 | ~~CartelesPeliculas~~       | ES  | DoVerMan         | ko         | closed site |
 | ~~CartelesMetropoliGlobal~~ | ES  | DoVerMan         | ko         | closed site |
 | ~~CineMotions.com~~         | FR  | MeV              | ko         | closed site |
 | ~~CulturaliaNet~~           | ES  | MeV              | ko         | closed site |
+| ~~Discshop.se~~ | SV   | Tian                        | ko         | closed site, replaced by CDON |
 | ~~DVDPost~~                 | FR  | MeV - Kerenoc    | ko         | closed site |
 | ~~DVDPost.be~~              | EN  | MeV              | ko         | closed site |
 | ~~Mediadis~~                | EN  | Tian             | ko         | closed site |
