@@ -134,7 +134,7 @@ use utf8;
         return $url if ($url =~ m|^local://|);
 
         $self->{loadedUrl} = $url if ! $noSave;
-        return GCUtils::downloadFile($url, undef, $self, $post, $noSave);
+        return GCUtils::downloadFile($url, undef, $post, $noSave);
     }
 
     sub capWord

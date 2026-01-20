@@ -1322,7 +1322,7 @@ use Gtk3;
             if ($picUrl =~ m|^https?://|)
             {
                 $self->setWaitCursor($self->{lang}->{StatusGetImage});
-                GCUtils::downloadFile($picUrl, $picture, $self->{options}->{options});
+                GCUtils::downloadFile($picUrl, $picture);
                 $self->restoreCursor;
 
                  # Check for file size of returned file. If it's less than 1000, we'll reject it, since it's

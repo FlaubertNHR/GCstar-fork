@@ -475,7 +475,7 @@ sub configureHTTP
 
 sub downloadFile
 {
-    my ($url, $dest, $settings, $post, $noSave) = @_;
+    my ($url, $dest, $post, $noSave) = @_;
         my $debugPhase = 0;
         $debugPhase = 3 if $useCache;
         $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE} if ($debugPhase eq 0);

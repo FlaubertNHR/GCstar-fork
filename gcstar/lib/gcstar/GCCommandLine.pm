@@ -431,7 +431,7 @@ use strict;
         $suffix = ".jpg" if (!$suffix);
         $picture .= $suffix;
 
-        GCUtils::downloadFile($pictureUrl, $picture, $self->{parent}->{options});
+        GCUtils::downloadFile($pictureUrl, $picture);
 
         return $picture;
     }
