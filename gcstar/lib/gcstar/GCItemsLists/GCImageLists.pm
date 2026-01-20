@@ -1287,13 +1287,7 @@ my $timeOutBetweenEnhancements = 50;
                 $self->computeAllocation;
             });
         }
-        else
-        {
-            foreach (values %{$self->{lists}})
-            {
-                $_->setColumnsNumber($self->{columns}, 0);
-            }
-        }
+        $self->computeAllocation;
     }
 
     sub computeAllocation
