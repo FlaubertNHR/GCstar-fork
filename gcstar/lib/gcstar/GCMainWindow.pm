@@ -3979,11 +3979,9 @@ use Gtk3;
     {
         my $self = shift;
 
-        print "\nDBG checkPlugin ".$self->{plugin} if $self->{plugin};
         $self->{plugin} = undef;
         $self->{plugin} = $self->{model}->getPlugin($self->{model}->{preferences}->plugin);
         return if ! $self->{plugin};
-        print "\nDBG checkPlugin end ".$self->{plugin};
     }
 
     sub checkBorrowers
