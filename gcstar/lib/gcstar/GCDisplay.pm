@@ -222,7 +222,7 @@ use GCUtils;
             my $preprocess = $type->[2];
             if (!$preprocess)
             {
-                my $fieldType = $model->{fieldsInfo}->{$filter}->{type};
+                my $fieldType = $model->{fieldsInfo}->{$filter}->{type} || '';
                 $preprocess = ($fieldType eq 'date') ? 'GCDates::'.'numericDate'
                             : ($fieldType eq 'number') ? 'GCPreProcess::'.'noNullNumber'
                             : ($fieldType eq 'yesno') ? 'GCPreProcess::'.'noNullNumber'

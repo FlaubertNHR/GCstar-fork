@@ -52,7 +52,7 @@ use utf8;
         $self->set_can_focus(1);
         my $image = new Gtk3::Image;
         $self->add($image);
-        $self->refreshInfo($info);
+        $self->refreshInfo($info,0);
         $self->set_size_request($container->{style}->{vboxWidth}, $container->{style}->{vboxHeight});
         $self->show_all;
         return $self;
@@ -78,7 +78,6 @@ use utf8;
     sub refreshInfo
     {
         my ($self, $info, $cacheRefresh) = @_;
-
         $self->setInfo($info);
 
         $self->refreshPopup;
@@ -90,6 +89,7 @@ use utf8;
             {
                 $self->override_background_color('normal', $self->{style}->{inactiveBg});
             }
+
             $self->{previousPixbuf} = $pixbuf->copy;
             ($self->get_children)[0]->set_from_pixbuf($pixbuf);
         }
@@ -590,7 +590,6 @@ use utf8;
                 );
             }
         }
-        return $pixbuf;
     }
 
 

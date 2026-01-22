@@ -717,7 +717,6 @@ my $timeOutBetweenEnhancements = 50;
 
         # Remove event box from cache
         my $itemsArrayIdx = $self->displayedToItemsArrayIdx($displayed);
-
         $self->{cache}->[$idx]->{imageBox}->destroy;
         $self->{cache}->[$idx]->{imageBox} = 0;
 
@@ -929,7 +928,6 @@ my $timeOutBetweenEnhancements = 50;
                 $_->[2].(($nbSelected > 1) ? 'Plural' : ''));
         }
     }
-
     sub setHeader
     {
         my ($self, $header) = @_;
@@ -939,12 +937,12 @@ my $timeOutBetweenEnhancements = 50;
     sub showCurrent
     {
         my $self = shift;
-        return if ! $self->{columns};
         if ($self->{initializing})
         {
             Glib::Timeout->add(100 ,\&showCurrent, $self);
             return;
         }
+        return if ! $self->{columns};
 
         my $adj = $self->{scroll}->get_vadjustment;
         my $totalRows = int $self->{number} / $self->{columns};
@@ -1286,8 +1284,38 @@ my $timeOutBetweenEnhancements = 50;
             $self->signal_connect('size-allocate' => sub {
                 $self->computeAllocation;
             });
+            Glib::Source->remove($self->{timer})
+                if $self->{timer};
+            $self->{timer} = Glib::Timeout->add(300, sub {
+                $self->computeAllocation;
+                $self->show_all;
+                return 0;
+            });
         }
-        $self->computeAllocation;
+        else
+        {
+            print "\nDBG !!!!!!!!!!!!!!!!!!!!!!!!!! ImageList done\n";
+            foreach (values %{$self->{lists}})
+            {
+                $_->setColumnsNumber($self->{columns}, 0);
+            }
+        }
+    }
+
+    sub computeColumns
+    {
+        my $self = shift;
+
+        return 0 if !$self->{style}->{vboxWidth};
+        my $width = ($self->{scroll}->get_children)[0]->get_allocation->{width} - 15;
+        return 0 if $width < 0;
+        if ( ($self->{scroll}->get_hscrollbar->get_visible) ||
+             ($width > (($self->{columns} + 1) * $self->{style}->{vboxWidth})))
+        {
+            my $columns = int ($width / $self->{style}->{vboxWidth});
+            return $columns if ($columns)
+        }
+        return 0;
     }
 
     sub computeAllocation
@@ -1312,6 +1340,7 @@ my $timeOutBetweenEnhancements = 50;
                 {
                     $_->setColumnsNumber($columns, 1);
                 }
+                $self->showCurrent();
             }
             else
             {
