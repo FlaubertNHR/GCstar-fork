@@ -369,6 +369,8 @@ use utf8;
                 # Using background, so center accordingly
                 my $offsetX = (($self->{style}->{offsetX} / 2) * $self->{style}->{factor}) + (($boxWidth - ($width + $overlay->{paddingLeft} + $overlay->{paddingRight})) / 2);
                 my $offsetY = 15 * $self->{style}->{factor} + ($boxHeight - ($height + $overlay->{paddingTop} + $overlay->{paddingBottom}));
+                # Fix assertion error for tall images : gdk_pixbuf_composite assertion 'dest_y >= 0 && dest_y + dest_height <= dest->height'
+                $offsetY = 0 if $offsetY < 0;
 
                 # Make an empty pixbuf to work within
                 my $tempPixbuf =Gtk3::Gdk::Pixbuf->new('rgb', 1, 8,
