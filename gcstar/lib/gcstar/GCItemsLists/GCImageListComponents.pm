@@ -85,6 +85,7 @@ use utf8;
 
         {
             my $pixbuf = $self->createPixbuf($info, $cacheRefresh);
+
             if (! $self->{style}->{withImage})
             {
                 $self->override_background_color('normal', $self->{style}->{inactiveBg});
@@ -592,10 +593,8 @@ use utf8;
                 );
             }
         }
+        return $pixbuf;
     }
-
-
-
 }
 
 {
