@@ -76,7 +76,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             $self->{curInfo}->{released} = $xml->{boardgame}->{yearpublished};
             $self->{curInfo}->{released} =~ s/([^0-9])//g;
             $self->{curInfo}->{players} = $xml->{boardgame}->{minplayers}."-".$xml->{boardgame}->{maxplayers};
-            $self->{curInfo}->{playingtime} = $xml->{boardgame}->{playingtime}." mins";
+            $self->{curInfo}->{playingtime} = $xml->{boardgame}->{playingtime};
             $self->{curInfo}->{suggestedage} = $xml->{boardgame}->{age};
             $self->{curInfo}->{ratingpress} = $xml->{boardgame}->{statistics}->{ratings}->{average};
             
