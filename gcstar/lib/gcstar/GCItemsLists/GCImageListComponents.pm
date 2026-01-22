@@ -732,7 +732,7 @@ use utf8;
         my $origPixbuf = GCPixbuf::new_from_file($srcImage, $self->{defaultImage});
 
         # Get original picture format
-        my ($picFormat, $picWidth, $picHeight) = GCPixbuf::get_file_info($srcImage);
+        my ($picWidth, $picHeight) = ($origPixbuf->get_width, $origPixbuf->get_height);
         # Loop through possible sizes
         for (my $size = 0; $size < 5; $size++) {
             my $imgWidth;
