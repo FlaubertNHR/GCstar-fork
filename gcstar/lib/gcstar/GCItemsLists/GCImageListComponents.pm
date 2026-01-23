@@ -370,7 +370,10 @@ use utf8;
                 # Using background, so center accordingly
                 my $offsetX = (($self->{style}->{offsetX} / 2) * $self->{style}->{factor}) + (($boxWidth - ($width + $overlay->{paddingLeft} + $overlay->{paddingRight})) / 2);
                 my $offsetY = 15 * $self->{style}->{factor} + ($boxHeight - ($height + $overlay->{paddingTop} + $overlay->{paddingBottom}));
-                # Fix assertion error for tall images : gdk_pixbuf_composite assertion 'dest_y >= 0 && dest_y + dest_height <= dest->height'
+                # Fix assertions errors for tall or wide images : gdk_pixbuf_composite
+                #  'dest_y >= 0 && dest_y + dest_height <= dest->height'
+                #  'dest_x >= 0 && dest_x + dest_width <= dest->width'
+                $offsetX = 0 if $offsetX < 0;
                 $offsetY = 0 if $offsetY < 0;
 
                 # Make an empty pixbuf to work within
