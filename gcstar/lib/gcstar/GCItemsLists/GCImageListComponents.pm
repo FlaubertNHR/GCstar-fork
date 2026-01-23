@@ -83,22 +83,19 @@ use utf8;
         $self->refreshPopup;
         delete $self->{zoomedPixbufCache};
 
+        my $pixbuf = $self->createPixbuf($info, $cacheRefresh);
+
+        if (! $self->{style}->{withImage})
         {
-            my $pixbuf = $self->createPixbuf($info, $cacheRefresh);
-
-            if (! $self->{style}->{withImage})
-            {
-                $self->override_background_color('normal', $self->{style}->{inactiveBg});
-            }
-
-            $self->{previousPixbuf} = $pixbuf->copy;
-            ($self->get_children)[0]->set_from_pixbuf($pixbuf);
+            $self->override_background_color('normal', $self->{style}->{inactiveBg});
         }
+
+        $self->{previousPixbuf} = $pixbuf->copy;
+        ($self->get_children)[0]->set_from_pixbuf($pixbuf);
+
         if ($self->{selected})
         {
-            $self->{selected} = 0;
             $self->highlight;
-            $self->{selected} = 1;
         }
     }
 
@@ -107,13 +104,6 @@ use utf8;
         my $self = shift;
 
         $self->set_tooltip_markup($self->{dataManager}->getSummary($self->{info}->{idx}));
-    }
-
-    sub savePicture
-    {
-        my $self = shift;
-        $self->{previousPixbuf} = ($self->get_children)[0]->get_pixbuf->copy
-           if ($self->get_children)[0];
     }
 
     sub restorePicture
@@ -149,6 +139,7 @@ use utf8;
         my $self = shift;
         Glib::Source->remove($self->{zoomTimeout})
             if $self->{zoomTimeout};
+        $self->restorePicture;
     }
 
     # This method sets all the event callbacks
@@ -208,15 +199,12 @@ use utf8;
                 if (!$widget->{selected})
                 {
                     $widget->stopZoomAnimation;
-                    $widget->restorePicture;
                 }
             });
         }
 
-
         $self->signal_handler_disconnect($self->{keyHandler})
             if $self->{keyHandler};
-
         $self->{keyHandler} = $self->signal_connect('key-press-event' => sub {
             my ($widget, $event) = @_;
             my $displayed = $self->{container}->convertIdxToDisplayed($widget->{idx});
@@ -276,7 +264,6 @@ use utf8;
                                        || (($key eq 'Right') && ($column != 0));
             }
             return 1;
-
         });
     }
 
@@ -284,7 +271,6 @@ use utf8;
     {
         my ($self) = @_;
 
-        return if $self->{selected};
         $self->{selected} = 1;
         $self->set_sensitive(1);
         if (! $self->{style}->{withImage})
