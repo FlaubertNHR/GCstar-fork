@@ -1294,7 +1294,6 @@ my $timeOutBetweenEnhancements = 50;
         }
         else
         {
-            print "\nDBG !!!!!!!!!!!!!!!!!!!!!!!!!! ImageList done\n";
             foreach (values %{$self->{lists}})
             {
                 $_->setColumnsNumber($self->{columns}, 0);
