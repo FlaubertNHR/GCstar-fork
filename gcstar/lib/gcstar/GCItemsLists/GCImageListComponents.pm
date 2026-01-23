@@ -710,7 +710,7 @@ use utf8;
         }
         else
         {
-            $cacheFilename .= "Img_".$title;
+            $cacheFilename .= "Img_default";
         }
         $cacheFilename .= (defined $size ? $size : $self->{imageSize});
         $cacheFilename .= ".overlay"
