@@ -615,20 +615,18 @@ use utf8;
             imageSize => $imageSize,
             style => $style,
             cacheDir => $imagesDir.'/.cache/',
-            oldCacheDir => $imagesDir,
             defaultImage => $defaultImage,
             forceUpdate => 0,
         };
+
         $self->{cacheDir} =~ s/\/\//\//g;
         # Make sure destination directory exists
         if ( ! -d localName($self->{cacheDir}))
         {
             mkpath localName($self->{cacheDir});
         }
+
         bless ($self, $class);
-
-        $self->clearOldCache;
-
         return $self;
     }
 
