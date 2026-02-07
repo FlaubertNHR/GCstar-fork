@@ -127,8 +127,6 @@ use GCImport::GCImportBase;
             $plugin->{title} = $_;
             $plugin->{type} = 'load';
             $plugin->{urlField} = $self->{model}->{commonFields}->{url};
-            $plugin->setCookieJar($self->{options}->{parent}->{options}->cookieJar);
-            $plugin->setCacheWeb($self->{options}->{parent}->{options}->cacheWeb);
             $plugin->{searchField} = $titleField;
             #Initialize what will be pushed in the array
             my $info = {$titleField => $_};

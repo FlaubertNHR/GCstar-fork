@@ -513,9 +513,6 @@ use GCImport::GCImportBase;
                 $plugin->{bigPics} = $self->{options}->{parent}->{options}->bigPics;
 
                 # prepare the plugin
-                $plugin->setProxy($self->{options}->{parent}->{options}->proxy);
-                $plugin->setCookieJar($self->{options}->{parent}->{options}->cookieJar);
-                $plugin->setCacheWeb($self->{options}->{parent}->{options}->cacheWeb);
                 $plugin->{title} = $search;
                 $plugin->{pass} = $pass;
                 $plugin->{type} = 'load';
