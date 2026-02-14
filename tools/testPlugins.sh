@@ -173,6 +173,7 @@ test_Books() {
     test_site Books GCbooks "BibliotekaNarodowa" "Biblioteka Narodowa" "Harry Potter" # http://alpha.bn.org.pl/search*pol
     test_site Books GCbooks "Bokkilden"          "Bokkilden"           "Harry Potter"
     test_site Books GCbooks "Chapitre.com"       "Chapitre.com"        "Harry Potter"
+    test_site Books GCbooks "FnacFR"             "Fnac (FR)"           "Harry Potter"  # https://www.fnac.com/SearchResult/ResultList.aspx?Search=silo&sft=1&sa=0
     test_site Books GCbooks "GBooks"             "Google Books"        "Harry Potter"
     test_site Books GCbooks "Le-Livre"           "Le-Livre"            "Harry Potter"
     test_site Books GCbooks "LeyaOnline"         "LeyaOnline"          "Harry Potter"
@@ -184,7 +185,6 @@ test_Books() {
     #test_site Books GCbooks "Buscape"            "Buscape"             "Harry Potter"  # http://www.buscape.com.br/livros/harry-potter
     #test_site Books GCbooks "Casadelibro"        "Casadelibro"         "Harry Potter"  # https://www.casadellibro.com/libros-harry-potter?query=harry%20potter
     #test_site Books GCbooks "DoubanBook"         "Douban Book"         "Harry Potter"  # https://api.douban.com/v2/book/search?q=harry+potter&fields=id,title&apiKey=0ac44ae016490db2204ce0a042db2916
-    #test_site Books GCbooks "FnacFR"             "Fnac (FR)"           "Harry Potter"  # https://www.fnac.com/SearchResult/ResultList.aspx?Search=silo&sft=1&sa=0
     #test_site Books GCbooks "InternetBookShop"   "InternetBookShop"    "Harry Potter"  # https://www.ibs.it/algolia-search?ts=as&query=harry%20potter&query_seo=harry%20potter&qs=true
     #test_site Books GCbooks "ISBNdb"             "ISBNdb"              "9789544464912" # http://isbndb.com/search/all?query=9789544464912
 
