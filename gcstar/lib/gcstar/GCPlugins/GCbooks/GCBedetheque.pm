@@ -48,7 +48,7 @@ use GCPlugins::GCcomics::GCBedetheque;
         my $self  = $class->SUPER::new();
         bless( $self, $class );
 
-        $self->{ua}->default_header('Referer' => 'http://www.bedetheque.com');
+        $self->{ua}->default_header('Referer' => 'https://www.bedetheque.com');
 
         GCPlugins::GCbooks::GCbooksPluginsBase::initFieldNames($self);  
 

@@ -35,7 +35,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+
         $self->{inside}->{$tagname}++;
         if ($self->{parsingList})
         {
@@ -108,7 +108,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                             if ( $found >= 0 )
                             {
                                 $self->{curInfo}->{screenshot2} = substr($self->{curInfo}->{screenshot2}, $found +length('href="'),length($self->{curInfo}->{screenshot2})- $found -length('href="'));
-                                $self->{curInfo}->{screenshot2} = 'http://www.jeuxvideo.fr/' . substr($self->{curInfo}->{screenshot2}, 0,index($self->{curInfo}->{screenshot2},"\""));
+                                $self->{curInfo}->{screenshot2} = 'https://www.jeuxvideo.fr/' . substr($self->{curInfo}->{screenshot2}, 0,index($self->{curInfo}->{screenshot2},"\""));
 
                                 $html = $self->loadPage( $self->{curInfo}->{screenshot2} );
                                 $found = index($html,"div class=\"image_slideshow\">");
@@ -170,8 +170,8 @@ use GCPlugins::GCgames::GCgamesCommon;
 
     sub end
     {
-		my ($self, $tagname) = @_;
-		
+        my ($self, $tagname) = @_;
+
         $self->{inside}->{$tagname}--;
         if ($self->{parsingList})
         {
@@ -342,12 +342,12 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{curInfo}->{description} .= $origtext;
             }
         }
-    } 
+    }
 
     sub getTipsUrl
     {
         my $self = shift;
-        
+
         return $self->{url_tips};
     }
 
@@ -402,12 +402,12 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         return $html;
     }
-    
+
     sub RecupSolution
     {
         my ($self, $url) = @_;
-        
-        my $html = $self->loadPage('http://www.jeuxvideo.fr'.$url);
+
+        my $html = $self->loadPage('https://www.jeuxvideo.fr'.$url);
         my $savenexturl = '';
 
         my $found = index($html,"<a class=\"pull-right\" href=\"");
@@ -437,18 +437,18 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         return "<tpfdebuttpf>" . $html . "<tpffintpf>";
     }
-    
+
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-	
-        return 'http://www.jeuxvideo.fr/r/'.$word.'/';
+        my ($self, $word) = @_;
+
+        return 'https://www.jeuxvideo.fr/r/'.$word.'/';
     }
-    
+
     sub getItemUrl
     {
         my ($self, $url) = @_;
-		
+
         my $found = index($url,"tpfplatformtpf");
         if ( $found >= 0 )
         {
@@ -467,12 +467,12 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         return 'ZZZ JeuxVideo.fr';
     }
-    
+
     sub getAuthor
     {
         return 'Tian';
     }
-    
+
     sub getLang
     {
         return 'FR';
@@ -481,7 +481,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getCharset
     {
         my $self = shift;
-    
+
         return "ISO-8859-1";
     }
 

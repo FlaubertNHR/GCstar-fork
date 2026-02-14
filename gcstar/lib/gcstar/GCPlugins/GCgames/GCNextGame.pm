@@ -35,7 +35,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+
         $self->{inside}->{$tagname}++;
 
         if ($self->{parsingList})
@@ -199,8 +199,8 @@ use GCPlugins::GCgames::GCgamesCommon;
 
     sub end
     {
-	my ($self, $tagname) = @_;
-		
+       my ($self, $tagname) = @_;
+
         $self->{inside}->{$tagname}--;
     }
 
@@ -349,12 +349,12 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
 
         }
-    } 
+    }
 
     sub getTipsUrl
     {
         my $self = shift;
-        
+
         return ;
 
     }
@@ -419,7 +419,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{alreadyRetrieved} = {};
         return $html;
     }
-    
+
     sub getSearchUrl
     {
         my ($self, $word) = @_;
@@ -433,22 +433,22 @@ use GCPlugins::GCgames::GCgamesCommon;
             $self->{ean} = '';
         }
 
-        return 'http://next.videogame.it/magazine/review/?name='.$word;
+        return 'https://next.videogame.it/magazine/review/?name='.$word;
     }
-    
+
     sub getItemUrl
     {
-	my ($self, $url) = @_;
+        my ($self, $url) = @_;
 
         return $url if $url;
-        return 'http://next.videogame.it/';
+        return 'https://next.videogame.it/';
     }
 
     sub getName
     {
         return 'ZZZ NextGame (Videogame.it)';
     }
-    
+
     sub getCharset
     {
         my $self = shift;
@@ -459,7 +459,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         return 'TPF';
     }
-    
+
     sub getLang
     {
         return 'IT';

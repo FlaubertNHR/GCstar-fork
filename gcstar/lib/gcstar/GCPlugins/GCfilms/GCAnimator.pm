@@ -69,9 +69,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{image} = $attr->{src}
                   if !$self->{curInfo}->{image}
                       && ($attr->{id} eq "SlideShow" || $attr->{width} =~ m/3\d{2}/);
-                $self->{curInfo}->{image} = "http://www.animator.ru/" . $self->{curInfo}->{image}
+                $self->{curInfo}->{image} = "https://www.animator.ru/" . $self->{curInfo}->{image}
                   if $self->{curInfo}->{image} =~ m/^\//;
-                $self->{curInfo}->{image} = "http://www.animator.ru/db/" . $self->{curInfo}->{image}
+                $self->{curInfo}->{image} = "https://www.animator.ru/db/" . $self->{curInfo}->{image}
                   if $self->{curInfo}->{image} =~ m/^\.\.\//;
                 $self->{insideImage} = 0;
             }
@@ -203,13 +203,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return "http://www.animator.ru/db/?p=search&text=$word";
+        return "https://www.animator.ru/db/?p=search&text=$word";
     }
 
     sub getItemUrl
     {
         my ($self, $url) = @_;
-        return "http://www.animator.ru/" . $url;
+        return "https://www.animator.ru/" . $url;
     }
 
     sub preProcess

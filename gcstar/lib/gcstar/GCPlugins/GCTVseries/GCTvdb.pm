@@ -338,7 +338,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
 
     sub getSearchUrl
     {
-	   my ($self, $word) = @_;
+       my ($self, $word) = @_;
         return "https://www.thetvdb.com/api/GetSeries.php?seriesname=$word&language=".$self->siteLanguage();
     }
 

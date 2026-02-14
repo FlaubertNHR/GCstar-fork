@@ -41,9 +41,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-    
+
         $self->{inside}->{$tagname}++;
-                
+
         if ($self->{parsingList})
         {
             if ($tagname eq 'dvd')
@@ -65,7 +65,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif (($tagname eq 'star') && ($attr->{type} =~ /R.alisateur/))
             {
                 $self->{isDirector} = 1;
-            }    
+            }
             elsif ($tagname eq "media")
             {
                 $self->{isMedia} = 1;
@@ -147,7 +147,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($tagname eq "media")
             {
                 $self->{isMedia} = 1;
-            }            
+            }
             elsif ($tagname eq "dvdfr")
             {
                 $self->{insideRatingPress} = 1;
@@ -158,9 +158,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub end
     {
         my ($self, $tagname) = @_;
-        
+
         $self->{inside}->{$tagname}--;
-	$self->{insideTitleVO} = 0 if ($tagname eq "vo");
+        $self->{insideTitleVO} = 0 if ($tagname eq "vo");
     }
 
     sub text
@@ -168,12 +168,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $origtext) = @_;
 
         return if (length($origtext) < 2) && (! $self->{isID});
-           
+
         if ($self->{parsingList})
         {
             if ($self->{isID})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.dvdfr.com/api/dvd.php?id=$origtext";
+                $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.dvdfr.com/api/dvd.php?id=$origtext";
                 $self->{isID} = 0;
             }
             elsif ($self->{isDirector})
@@ -218,7 +218,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if ($origtext =~ m|/microapp/jaquette.php\?id=([0-9]*)|)
                 {
                     my $dir = int($1 / 1000);
-                    $self->{curInfo}->{image} = "http://dvdfr.com/images/dvd/cover_200x280/$dir/$1.jpg";
+                    $self->{curInfo}->{image} = "https://dvdfr.com/images/dvd/cover_200x280/$dir/$1.jpg";
                 }
                 else
                 {
@@ -339,7 +339,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
             }
         }
-    } 
+    }
 
     sub new
     {
@@ -370,34 +370,34 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         $self->{directorCounter} = 0;
         $self->{actorsCounter} = 0;
-        
+
         $self->{insideInfo} = 0;
 
         return $html;
     }
-    
+
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-    
-        $word = 'ean:'.$word
-	    if $word =~ /^[\dX]{8}[\dX]*$/;
 
-        return "http://www.dvdfr.com/api/search.php?title=$word";
+        $word = 'ean:'.$word
+        if $word =~ /^[\dX]{8}[\dX]*$/;
+
+        return "https://www.dvdfr.com/api/search.php?title=$word";
     }
-    
+
     sub getItemUrl
     {
         my ($self, $url) = @_;
-        
+
         return $url unless $url eq '';
-        return "http://www.dvdfr.com/";
+        return "https://www.dvdfr.com/";
     }
 
     sub changeUrl
     {
         my ($self, $url) = @_;
-        
+
         $url =~ s/\/dvd\//\/api\//;
 
         return $url;
@@ -407,12 +407,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         return "DVDFr.com";
     }
-    
+
     sub getAuthor
     {
         return 'MeV';
     }
-    
+
     sub getLang
     {
         return 'FR';

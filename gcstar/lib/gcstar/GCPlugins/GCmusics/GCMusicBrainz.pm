@@ -49,7 +49,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             foreach $release ( @{ $xml->{'release-list'}->{release} } )
             {
                 $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://musicbrainz.org/album/'.$release->{id}.'.html';
+                $self->{itemsList}[$self->{itemIdx}]->{url} = 'https://musicbrainz.org/album/'.$release->{id}.'.html';
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $release->{title};
                 if (ref($release->{'artist-credit'}->{'name-credit'}) eq "ARRAY")
                 {
@@ -97,7 +97,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                               ForceArray => ['track', 'event', 'relation', 'relation-list','tag'],
                               KeyAttr => {'track' => ''});
             $self->{curInfo}->{title} = $xml->{release}->{title};
-            $self->{curInfo}->{web} = 'http://musicbrainz.org/release/'.$xml->{release}->{id}.'.html';
+            $self->{curInfo}->{web} = 'https://musicbrainz.org/release/'.$xml->{release}->{id}.'.html';
             if (ref $xml->{release}->{'artist-credit'}->{'name-credit'} eq 'HASH')
             {
                 $self->{curInfo}->{artist} = $xml->{release}->{'artist-credit'}->{'name-credit'}->{artist}->{name};
@@ -139,11 +139,11 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                             my $id = $1;
                             if ($self->{bigPics})
                             {
-                                $self->{curInfo}->{cover} = "http://img.jamendo.com/albums/$id/covers/1.0.jpg";
+                                $self->{curInfo}->{cover} = "https://img.jamendo.com/albums/$id/covers/1.0.jpg";
                             }
                             else
                             {
-                                $self->{curInfo}->{cover} = "http://img.jamendo.com/albums/$id/covers/1.200.jpg";
+                                $self->{curInfo}->{cover} = "https://img.jamendo.com/albums/$id/covers/1.200.jpg";
                             }
                         }
                     }
@@ -245,18 +245,18 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             {
                 if ($self->{bigPics})
                 {
-                    $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$xml->{release}->{asin}.'.01.LZZZZZZZ.jpg'
+                    $self->{curInfo}->{cover} = 'https://images.amazon.com/images/P/'.$xml->{release}->{asin}.'.01.LZZZZZZZ.jpg'
                 }
                 else
                 {
-                    $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$xml->{release}->{asin}.'.01.MZZZZZZZ.jpg'
+                    $self->{curInfo}->{cover} = 'https://images.amazon.com/images/P/'.$xml->{release}->{asin}.'.01.MZZZZZZZ.jpg'
                 }
             }
 
             # Get other URL to try covers from coverartarchive.org
             if (!$self->{curInfo}->{cover})
             {
-                $self->{curInfo}->{nextUrl} = "http://coverartarchive.org/release/".$xml->{release}->{id};
+                $self->{curInfo}->{nextUrl} = "https://coverartarchive.org/release/".$xml->{release}->{id};
             }
         }
     }
@@ -311,21 +311,21 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             $format =~ s/%22/%5C%22/g;
         }
         #$word =~ s/\+/%20/g;
-        return "http://musicbrainz.org/ws/2/release/?fmt=xml&query=$key$word".$format;
+        return "https://musicbrainz.org/ws/2/release/?fmt=xml&query=$key$word".$format;
     }
 
     sub getItemUrl
     {
         my ($self, $url) = @_;
         return $url if $url;
-        return "http://musicbrainz.org/";
+        return "https://musicbrainz.org/";
     }
 
     sub changeUrl
     {
         my ($self, $url) = @_;
-        $url =~ s|http://musicbrainz.org/album/(.*?)\.html|http://musicbrainz.org/ws/2/release/$1?inc=artists+recordings&fmt=xml|;
-        $url =~ s|http://musicbrainz.org/release/(.*?)\.html|http://musicbrainz.org/ws/2/release/$1?inc=artists+recordings&fmt=xml|;
+        $url =~ s|https?://musicbrainz.org/album/(.*?)\.html|https://musicbrainz.org/ws/2/release/$1?inc=artists+recordings&fmt=xml|;
+        $url =~ s|https?://musicbrainz.org/release/(.*?)\.html|https://musicbrainz.org/ws/2/release/$1?inc=artists+recordings&fmt=xml|;
         return $url;
     }
 

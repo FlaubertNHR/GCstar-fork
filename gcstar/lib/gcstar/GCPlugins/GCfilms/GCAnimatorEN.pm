@@ -59,7 +59,7 @@ use GCPlugins::GCfilms::GCAnimator;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return "http://www.animator.ru/db/?ver=eng&p=search&text=$word";
+        return "https://www.animator.ru/db/?ver=eng&p=search&text=$word";
     }
 }
 

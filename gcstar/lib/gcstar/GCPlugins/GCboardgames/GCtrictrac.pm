@@ -265,11 +265,11 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         return $url if (($url =~ /^http:/) || ($url =~ /^https:/));
         if ($url =~ /^\//)
         {
-            return "http://trictrac.net".$url;
+            return "https://trictrac.net".$url;
         }
         else
         {
-            return "http://trictrac.net/".$url;
+            return "https://trictrac.net/".$url;
         }
     }
 

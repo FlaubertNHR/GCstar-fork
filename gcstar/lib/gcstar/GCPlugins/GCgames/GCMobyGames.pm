@@ -532,7 +532,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub normUrl
     {
         my ($self, $url) = @_;
-        $url = 'http://www.mobygames.com'.$url
+        $url = 'https://www.mobygames.com'.$url
                         if ($url =~ m|^/|);
         return $url
     }
@@ -540,7 +540,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return 'http://www.mobygames.com/search/?q='.$word.'&type=game';
+        return 'https://www.mobygames.com/search/?q='.$word.'&type=game';
     }
 
     sub getItemUrl
@@ -555,7 +555,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
 
         return $url if $url;
-        return 'http://www.mobygames.com/';
+        return 'https://www.mobygames.com/';
     }
 
     sub getName

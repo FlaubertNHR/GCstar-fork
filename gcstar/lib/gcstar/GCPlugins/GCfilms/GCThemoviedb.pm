@@ -171,7 +171,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             # If we're not passed a url, return a hint so that gcstar knows what type
             # of addresses this plugin handles
-            $url = "http://www.themoviedb.org";
+            $url = "https://www.themoviedb.org";
         }
         elsif (index($url, "api") < 0)
         {
@@ -181,7 +181,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ($found >= 0)
             {
                 my $id = substr(reverse($url), 0, $found);
-                $url = "http://api.themoviedb.org/2.1/Movie.getInfo/".$self->siteLanguage()."/xml/9fc8c3894a459cac8c75e3284b712dfc/"
+                $url = "https://api.themoviedb.org/2.1/Movie.getInfo/".$self->siteLanguage()."/xml/9fc8c3894a459cac8c75e3284b712dfc/"
                   . reverse($id);
             }
         }

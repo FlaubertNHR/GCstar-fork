@@ -38,7 +38,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $word) = @_;
         my $url;
 
-        $url="http://filmup.com/cgi-bin/search.cgi?ps=10&fmt=long&sy=0&q=".$word;
+        $url="https://filmup.com/cgi-bin/search.cgi?ps=10&fmt=long&sy=0&q=".$word;
         return $url;
     }
 
@@ -47,7 +47,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $url) = @_;
 
         return $url unless $url eq '';
-        return 'http://filmup.com/';
+        return 'https://filmup.com/';
     }
 
     sub getName

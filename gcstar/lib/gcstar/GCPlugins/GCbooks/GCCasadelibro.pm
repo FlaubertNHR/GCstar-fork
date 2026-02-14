@@ -35,7 +35,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+
         $self->{inside}->{$tagname}++;
 
         if ($self->{parsingList})
@@ -49,7 +49,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif (($tagname eq 'a') && ($self->{isBook}) && ($self->{isUrl}))
             {
                 $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.casadellibro.com" . $attr->{href};
+                $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.casadellibro.com" . $attr->{href};
                 $self->{isUrl} = 0 ;
                 $self->{isTitle} = 1 ;
             }
@@ -122,7 +122,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif (($tagname eq 'img') && ($attr->{id} eq 'imgFicha') && ($attr->{src} ne '/l/grande.gif'))
             {
-                $self->{curInfo}->{cover} = "http://www.casadellibro.com" . $attr->{src} ;
+                $self->{curInfo}->{cover} = "https://www.casadellibro.com" . $attr->{src} ;
             }
 
         }
@@ -201,7 +201,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isEditionPublication} = 0 ;
             }
         }
-       	else
+        else
         {
             if ($self->{isTitle})
             {
@@ -301,7 +301,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
 
         }
-    } 
+    }
 
     sub new
     {
@@ -364,48 +364,47 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $html =~ s|<strong>|<TPFSTARTTAGTPF>|gi;
             $html =~ s|</strong>|<TPFSTOPTAGTPF>|gi;
         }
-        
+
         return $html;
     }
-    
+
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-	
+        my ($self, $word) = @_;
+
         if ($self->{searchField} eq 'isbn')
         {
 
-            return "http://www.casadellibro.com/busquedas/resultados2?titbus=&autorbus=&isbnbus=" . $word. "&editbus=&idibus=0&encbus=0&sl1=-1";
-#            return "http://www.casadellibro.com/busquedas/quickResults/0,,1-i-" . $word. ",00.html?tBusq=t&tValueForSearch=" .$word. "&cFo=true&rOd=&NotQueryAgain=false";
+            return "https://www.casadellibro.com/busquedas/resultados2?titbus=&autorbus=&isbnbus=" . $word. "&editbus=&idibus=0&encbus=0&sl1=-1";
         }
         else
         {
             my $word2 = $word;
             $word2 =~ s|\+|%20|gi;
             return "https://www.casadellibro.com/?query=$word";
-            return "http://www.casadellibro.com/busquedas/quickResults2/0,," . $word2. ",00.html?Buscar=" .$word;
+            return "https://www.casadellibro.com/busquedas/quickResults2/0,," . $word2. ",00.html?Buscar=" .$word;
         }
 
     }
-    
+
     sub getItemUrl
     {
-		my ($self, $url) = @_;
-		
+        my ($self, $url) = @_;
+
         return $url if $url;
-        return 'http://www.casadellibro.com/';
+        return 'https://www.casadellibro.com/';
     }
 
     sub getName
     {
         return "ZZZ Casadelibro";
     }
-    
+
     sub getAuthor
     {
         return 'TPF';
     }
-    
+
     sub getLang
     {
         return 'ES';

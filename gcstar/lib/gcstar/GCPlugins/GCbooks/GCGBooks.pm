@@ -258,7 +258,7 @@ my $JSONResultsStructure = "";
     {
         my ($self, $url) = @_;
         return $url if $url;
-        return 'http://books.google.com'
+        return 'https://books.google.com'
     }
 
     sub getName

@@ -78,6 +78,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             $word =~ s/\+$//;
             $word =~ s/[kK][mM]\+*%23\+*/KM/;
             my $searchPattern = ($self->getSearchType() eq "exonumia") ? "150-149" : "147";
+            #https://fr.numista.com/catalogue/index.php?r=viaduc+de+millau&st=150-149&cat=y&im1=&im2=&ru=&ie=&ca=3&no=&v=&cu=&a=&dg=&i=&b=&m=&f=&t=&t2=&w=&mt=&u=&g=
             $url = $rootUrl."?r=$word&st=".$searchPattern."&cat=y&im1=&im2=&ru=&ie=&ca=3&no=&v=&a=&dg=&i=&b=&m=&f=&t=&t2=&w=&mt=&u=&g=&se=&c=&wi=&sw=";
         }
 

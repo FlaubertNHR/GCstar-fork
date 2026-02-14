@@ -61,7 +61,7 @@ use GCPlugins::GCstar::GCAmazonCommonBCGG;
         my ($self, $word) = @_;
 
         $word = $self->setSponsored($word);
-        return 'http://'.$self->baseWWWamazonUrl.'/s?i=aps&k='.$word.'&ref=nb_sb_noss_1&sprefix='.$word.',aps,606&url=search-alias=aps';
+        return 'https://'.$self->baseWWWamazonUrl.'/s?i=aps&k='.$word.'&ref=nb_sb_noss_1&sprefix='.$word.',aps,606&url=search-alias=aps';
     }
 }
 

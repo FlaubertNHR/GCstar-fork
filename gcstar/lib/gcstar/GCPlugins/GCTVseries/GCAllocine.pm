@@ -90,7 +90,7 @@ use GCPlugins::GCfilms::GCAllocine;
             $self->{hasField} = {
                 title      => 1,
                 season     => 1,
-                firstaired => 1            	
+                firstaired => 1
             };
         }
     }
@@ -105,8 +105,8 @@ use GCPlugins::GCfilms::GCAllocine;
     {
         my ($self, $word) = @_;
 
-        return "http://www.allocine.fr/rechercher/series/?q=$word";
-    } 
+        return "https://www.allocine.fr/rechercher/series/?q=$word";
+    }
 }
 
 1;

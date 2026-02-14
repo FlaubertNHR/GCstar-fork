@@ -254,7 +254,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{itemIdx}++;
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{url};
-                    $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = "http://www.imdb.com".$self->{url};
+                    $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = "https://www.imdb.com".$self->{url};
 
                     $self->{alreadyListed}->{$self->{url}} = 1;
 

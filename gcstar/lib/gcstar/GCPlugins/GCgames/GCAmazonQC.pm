@@ -55,7 +55,7 @@ use GCPlugins::GCstar::GCAmazonCommonBCGG;
         my ($self, $word) = @_;
         
         # load home page first to set cookies
-        #my $html = $self->loadPage('http://www.amazon.ca');        
+        my $html = $self->loadPage('https://www.amazon.ca');        
         $word = $self->setSponsored($word);
         return 'https://' . $self->baseWWWamazonUrl . '/s?k='.$word.'&i=videogames&__mk_fr_CA=%C3%85M%C3%85%C5%BD%C3%95%C3%91&crid=2CJV095JLIFQ1&sprefix='.$word.'%2Cvideogames%2C144&ref=nb_sb_noss_2';
    }

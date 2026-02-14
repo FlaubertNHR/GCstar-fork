@@ -50,7 +50,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             foreach $game ( keys( %{ $xml -> {'boardgame'}} ) )
             {
                  $self->{itemIdx}++;
-                 $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.boardgamegeek.com/xmlapi/boardgame/".$game;
+                 $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.boardgamegeek.com/xmlapi/boardgame/".$game;
                  # Better check how the name is returned, the bgg api can be a little funny here
                  if (ref($xml->{'boardgame'}->{$game}->{'name'}))
                  {

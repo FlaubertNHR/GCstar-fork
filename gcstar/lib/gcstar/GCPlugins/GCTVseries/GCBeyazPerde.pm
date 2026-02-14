@@ -90,7 +90,7 @@ use GCPlugins::GCfilms::GCBeyazPerde;
             $self->{hasField} = {
                 title      => 1,
                 season     => 1,
-                firstaired => 1            	
+                firstaired => 1
             };
         }
     }
@@ -99,8 +99,8 @@ use GCPlugins::GCfilms::GCBeyazPerde;
     {
         my ($self, $word) = @_;
 
-        return "http://www.beyazperde.com/aramak/series/?q=$word";
-    } 
+        return "https://www.beyazperde.com/aramak/series/?q=$word";
+    }
 }
 
 1;

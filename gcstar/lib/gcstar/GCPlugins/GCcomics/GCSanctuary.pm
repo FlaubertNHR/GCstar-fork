@@ -3,7 +3,7 @@ package GCPlugins::GCcomics::GCSanctuary;
 ###################################################
 #
 #  Copyright 2005-2007 Tian
-#  Copyright 2016-2022 Garenkreiz
+#  Copyright 2016-2022 Kerenoc
 #
 #  GCstar is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
@@ -428,7 +428,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         my ( $self, $url ) = @_;
 
         return $url if $url =~ /^http/;
-        return "http://www.sanctuary.fr" . $url;
+        return "https://www.sanctuary.fr" . $url;
     }
 
     sub getNumberPasses

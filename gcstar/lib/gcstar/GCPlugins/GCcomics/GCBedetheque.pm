@@ -68,7 +68,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         $self->{site_internal_id} = $array[1];
 
         return $url if $url =~ /^https?:/;
-        return "http://www.bedetheque.com/" . $url;
+        return "https://www.bedetheque.com/" . $url;
     }
 
     sub getNumberPasses
@@ -156,16 +156,16 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
         if ($self->{loadedUrl} !~ m/\/serie-/)
         {
-	        foreach my $item( ( 'Colourist', 'Illustrator', 'ISBN', 'Numberboards', 'Publisher',
-	                            'Collection', 'Serie', 'Title', 'Synopsis', 'Writer', 'Number',
-	                            'Volume', 'Cover', 'Cost', 'Label', 'Format', 'Publishdate' ) )
-	        {
-	            $self->{"is$item"} = 0;
-	        }        	
+            foreach my $item( ( 'Colourist', 'Illustrator', 'ISBN', 'Numberboards', 'Publisher',
+                                'Collection', 'Serie', 'Title', 'Synopsis', 'Writer', 'Number',
+                                'Volume', 'Cover', 'Cost', 'Label', 'Format', 'Publishdate' ) )
+            {
+                $self->{"is$item"} = 0;
+            }
         }
         else
         {
-        	$self->{isSynopsis} = 0;
+            $self->{isSynopsis} = 0;
         }
 
         return $html;
@@ -287,7 +287,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $self->{isSynopsis} = 1;
             }
             elsif ( ( $tagname eq "p" ) && $self->{isSynopsis} eq 1 ) {
-            	$self->{isSynopsis} = 3;
+                $self->{isSynopsis} = 3;
             }
             elsif ( ( $tagname eq "meta" ) && $attr->{itemprop} && ( $attr->{itemprop} eq "alternativeheadline" ) && ( $self->{isVolume} ne DONE ) ) {
                 $self->{curInfo}->{volume} = $attr->{content};
@@ -299,7 +299,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             }
             elsif ( ( $tagname eq "br" ) && $self->{isSynopsis} eq 3 )
             {
-            	$self->{curInfo}->{$self->{descriptionField}} .= "\n\n";   	
+                $self->{curInfo}->{$self->{descriptionField}} .= "\n\n";
             }
         }
     }
@@ -504,7 +504,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             }
             elsif ($tagname eq "p" && $self->{isSynopsis} eq 3)
             {
-            	$self->{isSynopsis} = DONE;
+                $self->{isSynopsis} = DONE;
             }
         }
     }

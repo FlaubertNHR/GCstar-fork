@@ -273,7 +273,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
-        my $base_url = 'http://www.port.hu/pls/ci/cinema.film_creator';
+        my $base_url = 'https://www.port.hu/pls/ci/cinema.film_creator';
         return "https://port.hu/kereso?type=movie&q=$word";
     }
 
@@ -281,7 +281,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $url) = @_;
 
-        return "http://www.port.hu$url";
+        return "https://www.port.hu$url";
     }
 
     sub getCharset

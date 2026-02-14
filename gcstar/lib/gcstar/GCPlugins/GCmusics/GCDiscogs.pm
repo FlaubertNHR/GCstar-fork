@@ -257,7 +257,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     {
         my ($self, $url) = @_;
 
-        $url = "http://www.discogs.com" if (!$url);
+        $url = "https://www.discogs.com" if (!$url);
 
         return $url;
     }

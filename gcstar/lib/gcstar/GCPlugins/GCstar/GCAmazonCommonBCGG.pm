@@ -92,7 +92,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             elsif ($self->{isUrl} eq 2 && $tagname eq 'a' && $attr->{href} =~ /keywords/)
             {
                 my $rootURL = '';
-                $rootURL = 'http://'.$self->baseWWWamazonUrl if ($attr->{href} =~ m/^\//);
+                $rootURL = 'https://'.$self->baseWWWamazonUrl if ($attr->{href} =~ m/^\//);
                 $self->{url} = $rootURL.$attr->{href};
                 #$self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title};
                 $self->{isUrl} = 0 ;
@@ -112,7 +112,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
         {
             if ($tagname eq 'a' && $attr->{href} && $attr->{href} =~ /esrb-teen-black-curtain/)
             {
-                $self->{curInfo}->{nextUrl} = 'http://'.$self->baseWWWamazonUrl.$attr->{href};
+                $self->{curInfo}->{nextUrl} = 'https://'.$self->baseWWWamazonUrl.$attr->{href};
             }
             # Detection of book themes based on best seller ranks
             elsif ($tagname eq 'ul' && $self->{isTheme} == 0 && $attr->{class} && $attr->{class} =~ m/zg_hrsr/)
@@ -951,28 +951,28 @@ use GCPlugins::GCstar::GCAmazonCommon;
         elsif ($lang eq 'JA')
         {
             $self->{translations} = {
-	            publisher     => "(Publisher|Manufacturer)",
-	            publication   => "(Release Date|Date First Available|発売日)",
-	            language      => "Language",
-	            isbn          => "ISBN",
-	            dimensions    => "Product Dimensions",
-	            series        => "Series",
-	            pages         => "pages",
-	            by            => "by",
-	            product       => "(登録情報|商品の説明|Product [Dd]escription|Product information|Product details)",
-	            brand         => "Brand",
-	            details       => "Technical Details",
-	            additional    => "Additional Information",
-	            end           => "Feedback",
-	            sponsored     => "Sponsored",
-	            description   => "Description",
-	            author        => "Author",
-	            translator    => "Translator",
-	            artist        => "Illustrator",
-	            platform      => "プラットフォーム",
-	            skip          => "Read more",
-	            end           => "(Frequently bought|Sponsored products|Customers who|Customer question|Customer reviews|What other items)",
-	        };
+                publisher     => "(Publisher|Manufacturer)",
+                publication   => "(Release Date|Date First Available|発売日)",
+                language      => "Language",
+                isbn          => "ISBN",
+                dimensions    => "Product Dimensions",
+                series        => "Series",
+                pages         => "pages",
+                by            => "by",
+                product       => "(登録情報|商品の説明|Product [Dd]escription|Product information|Product details)",
+                brand         => "Brand",
+                details       => "Technical Details",
+                additional    => "Additional Information",
+                end           => "Feedback",
+                sponsored     => "Sponsored",
+                description   => "Description",
+                author        => "Author",
+                translator    => "Translator",
+                artist        => "Illustrator",
+                platform      => "プラットフォーム",
+                skip          => "Read more",
+                end           => "(Frequently bought|Sponsored products|Customers who|Customer question|Customer reviews|What other items)",
+            };
         }
         else
         {

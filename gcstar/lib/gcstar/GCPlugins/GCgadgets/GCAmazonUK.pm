@@ -55,7 +55,7 @@ use GCPlugins::GCstar::GCAmazonCommonBCGG;
         my ($self, $word) = @_;
 
         $word = $self->setSponsored($word);
-        return 'http://' . $self->baseWWWamazonUrl . '/s?ref=nb_sb_noss_1&field-keywords=' . "$word";
+        return 'https://' . $self->baseWWWamazonUrl . '/s?ref=nb_sb_noss_1&field-keywords=' . "$word";
     }
 }
 

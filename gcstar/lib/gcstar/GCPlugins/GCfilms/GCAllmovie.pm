@@ -159,7 +159,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if ($self->{firstPass} eq 1)
                 {
                     # trigger the load of web page with the list of actors and roles
-                    $self->{curInfo}->{nextUrl} = "http://www.allmovie.com".$attr->{href};
+                    $self->{curInfo}->{nextUrl} = "https://www.allmovie.com".$attr->{href};
                     $self->{firstPass} = 0;
                 }
             }
@@ -435,15 +435,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         # Allmovie doesn't return correct results if searching with a prefix like 'the'
         $wordFiltered =~ s/^(the|a)?[+\s]+[^ a-zA-Z0-9]*\s*//i;
-        # return ('http://allmovie.com/search/all', ['q' => $wordFiltered,'submit' => 'SEARCH']);
-        return ('http://allmovie.com/search/all/' . $wordFiltered);
+        # return ('https://allmovie.com/search/all', ['q' => $wordFiltered,'submit' => 'SEARCH']);
+        return ('https://allmovie.com/search/all/' . $wordFiltered);
     }
 
     sub getItemUrl
     {
         my ($self, $url) = @_;
         return $url if $url =~ /^https?:/;
-        return "http://allmovie.com" . $url;
+        return "https://allmovie.com" . $url;
     }
 
     sub getName

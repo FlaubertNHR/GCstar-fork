@@ -617,7 +617,7 @@ use utf8;
 
         $url =~ s/http:/https:/;
         return $url if $url;
-        return 'http://www.jeuxvideo.com/';
+        return 'https://www.jeuxvideo.com/';
     }
 
     sub getSearchFieldsArray

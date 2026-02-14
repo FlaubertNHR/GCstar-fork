@@ -23,9 +23,9 @@ package GCPlugins::GCfilms::GCAnimeka;
 ###################################################
 
 ###################################
-#								  #
-#			Plugin soumis par MeV #
-#								  #
+#                                  #
+#            Plugin soumis par MeV #
+#                                  #
 ###################################
 
 use strict;
@@ -41,7 +41,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+
         $self->{inside}->{$tagname}++;
 
         if ($self->{parsingEnded})
@@ -84,7 +84,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($attr->{class} eq "picture")
                 {
-                    $self->{curInfo}->{image} = "http://animeka.com" . $attr->{src};
+                    $self->{curInfo}->{image} = "https://animeka.com" . $attr->{src};
                 }
                 elsif (($attr->{class} eq "animeslegendimg")
                     && ($attr->{src} =~ /^\/_distiller\/show_flag\.php\?id=/))
@@ -102,20 +102,20 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($tagname eq "td")
             {
                 $self->{insideInfos} = 1 if $attr->{class} eq "animestxt";
-								$self->{insideName} = 1 if $attr->{class} eq "animestitle";
-         	  }
+                $self->{insideName} = 1 if $attr->{class} eq "animestitle";
+            }
             elsif ($tagname eq "div")
             {
                 $self->{insideSynopsis} = 1 if $attr->{class} eq "synopsis";
                 $self->{insideAlternate} = 1 if $attr->{class} eq "alternate";
-         	}
+            }
         }
     }
 
     sub end
     {
-		my ($self, $tagname) = @_;
-		
+        my ($self, $tagname) = @_;
+
         $self->{inside}->{$tagname}--;
     }
 
@@ -126,7 +126,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return if ($self->{parsingEnded});
 
         return if length($origtext) < 2;
-           
+
         if ($self->{parsingList})
         {
             if ($self->{inside}->{script})
@@ -138,7 +138,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 return;
             }
-            
+
             if ($self->{isMovie})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
@@ -146,21 +146,21 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{isInfo} = 1;
                 return;
             }
-			elsif ($self->{isYear})
-			{
+            elsif ($self->{isYear})
+            {
                 $origtext =~ s/ : ([0-9]{4}) - [0-9]*\s*[A-Z]*/$1/;
                 $self->{itemsList}[ $self->{itemIdx} ]->{date} = $origtext;
                 $self->{isYear} = 0;
-			}
-			elsif ($self->{inside}->{u})
-			{
+            }
+            elsif ($self->{inside}->{u})
+            {
                 $self->{isYear} = 1 if $origtext =~ /Ann.e \/ nombre et format/;
-			}
+            }
         }
-       	else
+        else
         {
             $origtext =~ s/\s{2,}//g;
-            
+
             if ($self->{insideInfos})
             {
                 $origtext =~ s/(.*), $/$1/;
@@ -213,7 +213,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideAlternate} = 0;
             }
         }
-    } 
+    }
 
     sub new
     {
@@ -257,37 +257,33 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         return $html;
     }
-    
+
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-        
+        my ($self, $word) = @_;
+
         $word =~ s/\+/ /g;
-        # $self->loadPage("http://www.animeka.com/",0,1);
+        # $self->loadPage("https://www.animeka.com/",0,1);
         return ('https://www.animeka.com/search/index.html', ["req" => "$word", "type" => "animes"]); # POST request
-		return 'https://www.animeka.com/searchRequest.php?animes_hidden=animes_hidden&animes_title_filter='.$word;
-	    return ('http://www.animeka.com/search/index.html?type=animes', ["req" => "$word"]); # POST request
-        return "http://www.animeka.com/search/index.html?req=$word&type=animes";
-        return "http://www.animeka.com/search/index.html?req=$word&zone_series=1&go_search=1&cat=search";
     }
-    
+
     sub getItemUrl
     {
-		my ($self, $url) = @_;
-		
-        return "http://www.animeka.com" . $url;
+        my ($self, $url) = @_;
+
+        return "https://www.animeka.com" . $url;
     }
 
     sub getName
     {
         return "Animeka.com";
     }
-    
+
     sub getAuthor
     {
         return 'MeV';
     }
-    
+
     sub getLang
     {
         return 'FR';

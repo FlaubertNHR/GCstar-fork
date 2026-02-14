@@ -43,7 +43,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         $self->{hasField} = {
             title    => 1,
-			director => 1,
+            director => 1,
             date     => 1,
             country   => 1,
         };
@@ -56,19 +56,19 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $html) = @_;
 
         my $json = decode_json($html);
-        
+
         if ($self->{parsingList})
         {
             foreach my $item ( @{$json->{subjects}} )
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $item->{title};
-                $self->{itemsList}[$self->{itemIdx}]->{url} = "https://api.douban.com/v2/movie/subject/".$item->{id};             
-                $self->{itemsList}[$self->{itemIdx}]->{date} = $item->{year};   
-                $self->{itemsList}[$self->{itemIdx}]->{director} = $item->{directors}[0]->{name};                  
+                $self->{itemsList}[$self->{itemIdx}]->{url} = "https://api.douban.com/v2/movie/subject/".$item->{id};
+                $self->{itemsList}[$self->{itemIdx}]->{date} = $item->{year};
+                $self->{itemsList}[$self->{itemIdx}]->{director} = $item->{directors}[0]->{name};
             }
-        } 
-        else 
+        }
+        else
         {
             $self->{curInfo}->{webPage} = $json->{alt};
             $self->{curInfo}->{image} = $json->{images}->{large};
@@ -93,22 +93,22 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-	if ($self->{searchField} eq 'imdb')
+    if ($self->{searchField} eq 'imdb')
         {
-           return "http://api.douban.com/movie/subject/imdb/" .$word;
+           return "https://api.douban.com/movie/subject/imdb/" .$word;
         }
         else
         {
-           return "http://api.douban.com/v2/movie/search?q=" .$word;
+           return "https://api.douban.com/v2/movie/search?q=" .$word;
         }
     }
-    
+
     sub getItemUrl
     {
         my ($self, $url) = @_;
         return $url;
-    }	
-    
+    }
+
     sub changeUrl
     {
         my ($self, $url) = @_;
@@ -125,7 +125,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         return "ZZZ 豆瓣 - Douban";
     }
-    
 
     sub testURL
     {
@@ -147,22 +146,22 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         };
 
     }
-    
+
     sub getAuthor
     {
         return 'BW';
     }
-    
+
     sub getLang
     {
         return 'ZH';
     }
-    
+
     sub isPreferred
     {
         return 1;
     }
-    
+
     sub getSearchFieldsArray
     {
         return ['imdb', 'title'];
@@ -171,22 +170,22 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getCharset
     {
         my $self = shift;
-    
+
         return "UTF-8";
     }
 
     sub decodeEntitiesWanted
     {
         return 0;
-    } 
+    }
 
     sub siteLanguage
     {
         my $self = shift;
-        
+
         return 'ZH';
     }
-    
+
 }
 
 1;

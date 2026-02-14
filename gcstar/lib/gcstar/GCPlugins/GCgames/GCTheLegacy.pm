@@ -35,14 +35,14 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+
         $self->{inside}->{$tagname}++;
         if ($self->{parsingList})
         {
             if (($tagname eq 'a') && ( $attr->{class} eq 'aa' ))
             {
                 $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.thelegacy.de/Museum/" . $attr->{href};
+                $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.thelegacy.de/Museum/" . $attr->{href};
                 $self->{isName} = 1 ;
             }
         }
@@ -65,21 +65,21 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif (($tagname eq 'img') && ($attr->{src} =~ m|/pics/cover/Thumb|i))
             {
-                $self->{curInfo}->{boxpic} = "http://www.thelegacy.de" . $attr->{src};
+                $self->{curInfo}->{boxpic} = "https://www.thelegacy.de" . $attr->{src};
             }
             elsif (($tagname eq 'img') && ($attr->{src} =~ m|/pics/backcover/Thumb|i))
             {
-                $self->{curInfo}->{backpic} = "http://www.thelegacy.de" . $attr->{src};
+                $self->{curInfo}->{backpic} = "https://www.thelegacy.de" . $attr->{src};
             }
             elsif (($tagname eq 'img') && ($attr->{src} =~ m|/pics/screen|i))
             {
                 if ($self->{curInfo}->{screenshot1} eq '')
                 {
-                    $self->{curInfo}->{screenshot1} = "http://www.thelegacy.de" . $attr->{src};
+                    $self->{curInfo}->{screenshot1} = "https://www.thelegacy.de" . $attr->{src};
                 }
                 elsif ($self->{curInfo}->{screenshot2} eq '')
                 {
-                    $self->{curInfo}->{screenshot2} = "http://www.thelegacy.de" . $attr->{src};
+                    $self->{curInfo}->{screenshot2} = "https://www.thelegacy.de" . $attr->{src};
                 }
             }
             elsif ( (($tagname eq 'span') ||($tagname eq 'div')) && ($attr->{class} eq 'category'))
@@ -115,8 +115,8 @@ use GCPlugins::GCgames::GCgamesCommon;
 
     sub end
     {
-	my ($self, $tagname) = @_;
-		
+    my ($self, $tagname) = @_;
+
         $self->{inside}->{$tagname}--;
     }
 
@@ -204,12 +204,12 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{isDescription} = 1;
             }
         }
-    } 
+    }
 
     sub getTipsUrl
     {
         my $self = shift;
-        
+
         return ;
     }
 
@@ -270,18 +270,18 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         return $html;
     }
-    
+
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
+        my ($self, $word) = @_;
 
-        return "http://www.thelegacy.de/Museum/SQLlist_games.php3?logicalSearchConnection[]=AND&SearchValue=" . $word. "&searchEntity=TITLE&Review=&Forum=&type=&changed=&TopTen=&titel_id=&game_id=&titel=&first_letter=&misc=yes&quick=yes";
+        return "https://www.thelegacy.de/Museum/SQLlist_games.php3?logicalSearchConnection[]=AND&SearchValue=" . $word. "&searchEntity=TITLE&Review=&Forum=&type=&changed=&TopTen=&titel_id=&game_id=&titel=&first_letter=&misc=yes&quick=yes";
     }
-    
+
     sub getItemUrl
     {
-		my ($self, $url) = @_;
-		
+        my ($self, $url) = @_;
+
         return $url;
     }
 
@@ -289,12 +289,12 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         return 'ZZZ TheLegacy';
     }
-    
+
     sub getAuthor
     {
         return 'TPF';
     }
-    
+
     sub getLang
     {
         return 'DE';
@@ -303,7 +303,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getCharset
     {
         my $self = shift;
-    
+
         return "ISO-8859-15";
     }
 

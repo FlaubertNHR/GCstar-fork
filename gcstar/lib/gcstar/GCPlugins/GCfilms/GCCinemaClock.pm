@@ -23,9 +23,9 @@ package GCPlugins::GCfilms::GCCinemaClock;
 ###################################################
 
 ###################################
-#														   #
-#			Plugin soumis par MeV			   #
-#														   #
+#                                 #
+#       Plugin soumis par MeV     #
+#                                 #
 ###################################
 
 use strict;
@@ -70,22 +70,22 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     if ($attr->{src} =~ /^\/images\/dvd\/med\/(.*)\.gif/)
                     {
                         $self->{curInfo}->{image} =
-                          "http://www.cinemaclock.com/images/dvd/" . $1 . ".jpg";
+                          "https://www.cinemaclock.com/images/dvd/" . $1 . ".jpg";
                     }
                     elsif ($attr->{src} =~ /^\/images\/dvd\//)
                     {
                         $self->{curInfo}->{image} =
-                          "http://www.cinemaclock.com" . $attr->{src};
+                          "https://www.cinemaclock.com" . $attr->{src};
                     }
                     elsif ($attr->{src} =~ /^\/images\/posters\//)
                     {
                         $self->{curInfo}->{image} =
-                          "http://www.cinemaclock.com" . $attr->{src};
+                          "https://www.cinemaclock.com" . $attr->{src};
                     }
                     elsif ($attr->{src} =~ /^\/images\//)
                     {
                         $self->{curInfo}->{image} =
-                          "http://www.cinemaclock.com" . $attr->{src}
+                          "https://www.cinemaclock.com" . $attr->{src}
                           if !$self->{curInfo}->{image};
                     }
                 }
@@ -239,10 +239,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        
-        return "http://www.cinemaclock.com/search/$word";
 
-        return "http://www.cinemaclock.com/aw/csra.aw?"
+        return "https://www.cinemaclock.com/search/$word";
+
+        return "https://www.cinemaclock.com/aw/csra.aw?"
           . "p=clock&r=que&m=Montreal&j=f&key=$word";
     }
 
@@ -250,7 +250,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $url) = @_;
 
-        return "http://www.cinemaclock.com" . $url;
+        return "https://www.cinemaclock.com" . $url;
     }
 
     sub getName

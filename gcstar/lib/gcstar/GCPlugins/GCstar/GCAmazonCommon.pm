@@ -60,10 +60,10 @@ use GCPlugins::GCPluginsBase;
     {
         my ($self, $attr) = @_;
         my $url = $attr->{src};
-        return 'http://images.amazon.com/images/'.$1.'/'.$2.$3.'MZZZZZZZ.'.$5
-            if ($url =~ m%^http://.*?images[.-]amazon\.com/images/(P)/([A-Z0-9]*)(\.[0-9]+\.)?[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%);
-        return 'http://images.amazon.com/images/'.$1.'/'.$2.'.'.$3
-            if ($url =~ m%^http://.*?images[.-]amazon\.com/images/(I|G)/([-\%A-Z0-9a-z+]*)\._.*?_\.(jpg|gif)%);
+        return 'https://images.amazon.com/images/'.$1.'/'.$2.$3.'MZZZZZZZ.'.$5
+            if ($url =~ m%^https?://.*?images[.-]amazon\.com/images/(P)/([A-Z0-9]*)(\.[0-9]+\.)?[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%);
+        return 'https://images.amazon.com/images/'.$1.'/'.$2.'.'.$3
+            if ($url =~ m%^https?://.*?images[.-]amazon\.com/images/(I|G)/([-\%A-Z0-9a-z+]*)\._.*?_\.(jpg|gif)%);
         if ($attr->{id} eq 'prodImage')
         {
             $url =~ s/_AA[0-9]*_//;
@@ -99,14 +99,14 @@ use GCPlugins::GCPluginsBase;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return "http://www.amazon.".$self->{suffix}."/gp/search/?redirect=true&search-alias=".$self->{searchType}."&keywords=$word";
+        return "https://www.amazon.".$self->{suffix}."/gp/search/?redirect=true&search-alias=".$self->{searchType}."&keywords=$word";
     }
 
     sub getItemUrl
     {
         my ($self, $url) = @_;
         return $url if $url;
-        return 'http://www.amazon.'.$self->{suffix};
+        return 'https://www.amazon.'.$self->{suffix};
     }
 
     sub getAuthor

@@ -38,7 +38,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
         my ( $self, $tagname, $attr, $attrseq, $origtext ) = @_;
 
         if ( $self->{parsingList} )
-		{
+        {
             if (  ($tagname eq 'a')
                && $attr->{class} && ($attr->{class} =~ /product_link/) )
             {
@@ -47,9 +47,9 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
                 $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
                 $self->{itemsList}[ $self->{itemIdx} ]->{title} = $attr->{'data-title'};
                 # Result display doesn't manage arrays. Simple list fields are managed as texts. No push
-				$self->{itemsList}[ $self->{itemIdx} ]->{publisher} = $self->getName();
+                $self->{itemsList}[ $self->{itemIdx} ]->{publisher} = $self->getName();
             }
-			if ( !($self->{itemIdx} < 0) && $attr->{id})
+            if ( !($self->{itemIdx} < 0) && $attr->{id})
             {
                 if ($attr->{id} =~ /^prodTitle_/)
                 {
@@ -77,10 +77,10 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
                 elsif ($attr->{id} =~ /^AuthorHidden_/)
                 {
                     my $actor = $attr->{value};
-					$actor =~ s/^By //g;
+                    $actor =~ s/^By //g;
 # Result display doesn't manage arrays. Simple list fields are managed as texts. Actors are anyway retreived in a single string by Alfred
-#					$self->{itemsList}[ $self->{itemIdx} ]->{actors} .= ", " if $self->{itemsList}[ $self->{itemIdx} ]->{actors};
-					$self->{itemsList}[ $self->{itemIdx} ]->{actors} .= $actor;
+#                    $self->{itemsList}[ $self->{itemIdx} ]->{actors} .= ", " if $self->{itemsList}[ $self->{itemIdx} ]->{actors};
+                    $self->{itemsList}[ $self->{itemIdx} ]->{actors} .= $actor;
                 }
                 elsif ($attr->{id} =~ /_Instrument$/)
                 {
@@ -90,14 +90,14 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
                 {
                     $self->{insideVideo1Format} = 1;
                 }
-            }			
-		}
-		else {
-			if (($attr->{class} && $attr->{class} =~ /product-title/) || ($attr->{id} && $attr->{id} =~ /_lblTitle$/))
+            }
+        }
+        else {
+            if (($attr->{class} && $attr->{class} =~ /product-title/) || ($attr->{id} && $attr->{id} =~ /_lblTitle$/))
             {
                 $self->{insideTitle} = 1;
             }
-			elsif (($attr->{class} && $attr->{class} =~ /product-subtitle/) || ($attr->{id} && $attr->{id} =~ /_lblSubTitle$/))
+            elsif (($attr->{class} && $attr->{class} =~ /product-subtitle/) || ($attr->{id} && $attr->{id} =~ /_lblSubTitle$/))
             {
                 $self->{insideSubTitle} = 1;
             }
@@ -117,50 +117,50 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
             {
                 $self->{insideLevel} = 1;
             }
-			elsif ($tagname eq 'img')
+            elsif ($tagname eq 'img')
             {
                     my $src = $attr->{src};
-					$self->{curInfo}->{image} = $src
-					   if (length($src) > 0
-					       && $src =~ m/static.alfred.com/
-					       && ! $self->{curInfo}->{image});
+                    $self->{curInfo}->{image} = $src
+                       if (length($src) > 0
+                           && $src =~ m/static.alfred.com/
+                           && ! $self->{curInfo}->{image});
             }
         }
 
-	}
-	
+    }
+
     sub end {
         my ( $self, $tagname ) = @_;
-		
+
         if ( !$self->{parsingList} )
-		{
+        {
             if ($tagname eq 'html') # This is the end
-	        {
+            {
                 if ( $self->{subTitle} )
-			    {
-			        $self->{curInfo}->{title} = $self->{subTitle} . ' - ' . $self->{curInfo}->{title};
-			    }
+                {
+                    $self->{curInfo}->{title} = $self->{subTitle} . ' - ' . $self->{curInfo}->{title};
+                }
                 if ( $self->{curInfo}->{series} )
-			    {
-			        $self->{curInfo}->{title} = $self->{curInfo}->{series} . ' - ' . $self->{curInfo}->{title};
-			    }
-				$self->{curInfo}->{title} = $self->getName() . ' - ' . $self->{curInfo}->{title};
-			}
+                {
+                    $self->{curInfo}->{title} = $self->{curInfo}->{series} . ' - ' . $self->{curInfo}->{title};
+                }
+                $self->{curInfo}->{title} = $self->getName() . ' - ' . $self->{curInfo}->{title};
+            }
         }
 
     }
 
     sub text {
         my ( $self, $origtext ) = @_;
-		
-		# Remove carriage/return as well as starting and ending spaces
+
+        # Remove carriage/return as well as starting and ending spaces
         $origtext =~ s/[\r\n]//g;
         $origtext =~ s/^\s*//;
         $origtext =~ s/\s*$//;
-		return if ($origtext eq '');
-		
+        return if ($origtext eq '');
+
         if ( $self->{parsingList} )
-		{
+        {
             if ($self->{insideTitle})
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext;
@@ -176,8 +176,8 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
                 $self->{itemsList}[ $self->{itemIdx} ]->{video1Format} = $origtext;
                 $self->{insideVideo1Format} = 0;
             }
-		}
-		else
+        }
+        else
         {
             if ($self->{insideTitle})
             {
@@ -224,18 +224,18 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
             elsif ($self->{insideSynopsis})
             {
                 $self->{curInfo}->{synopsis} = $origtext;
-				push @{$self->{curInfo}->{publisher}}, [$self->getName()];
+                push @{$self->{curInfo}->{publisher}}, [$self->getName()];
                 $self->{insideSynopsis} = 0;
             }
             elsif ($self->{insideActors})
             {
-				$origtext =~ s/^By //g;
+                $origtext =~ s/^By //g;
                 push @{$self->{curInfo}->{actors}}, [$origtext];
                 $self->{insideActors} = 0;
             }
             elsif ($self->{insideInstrument})
             {
-				push @{$self->{curInfo}->{instrument}}, [$origtext];
+                push @{$self->{curInfo}->{instrument}}, [$origtext];
                 $self->{insideInstrument} = 0;
             }
             elsif ($self->{insideEnsemble})
@@ -245,7 +245,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
             }
             elsif ($self->{insideLevel})
             {
- 				push @{$self->{curInfo}->{level}}, [$origtext];
+                 push @{$self->{curInfo}->{level}}, [$origtext];
                 $self->{insideLevel} = 0;
             }
             elsif ($self->{insideVideo1Format})
@@ -286,7 +286,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
                 $self->{insideIdentifier}  = 1 if ($origtext eq 'Item Number:');
                 $self->{insideVideoFormat} = 1 if ($origtext eq 'Format:');
             }
-		}
+        }
 
     }
 
@@ -297,28 +297,28 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
         bless( $self, $class );
 
         $self->{hasField} = {
-			title           => 1,
-			publisher       => 1,
-	        series          => 0,	
-			director        => 0,
-			date            => 0,
-			time            => 0,
+            title           => 1,
+            publisher       => 1,
+            series          => 0,
+            director        => 0,
+            date            => 0,
+            time            => 0,
             identifier      => 1,
             upc             => 1,
             isbn10          => 1,
-	        isbn13          => 1,
-	        synopsis        => 0,
+            isbn13          => 1,
+            synopsis        => 0,
             actors          => 1,
-	        instrument      => 1,
-	        genre           => 0,
-	        level           => 0,
-	        video1Format    => 1,
-	        ratingPress     => 0,
+            instrument      => 1,
+            genre           => 0,
+            level           => 0,
+            video1Format    => 1,
+            ratingPress     => 0,
         };
-		
-		# Temporary storage of subtitle for inclusion in title
-		$self->{subTitle}  = undef;
-		
+
+        # Temporary storage of subtitle for inclusion in title
+        $self->{subTitle}  = undef;
+
         return $self;
     }
 
@@ -337,33 +337,31 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
         $self->{insideIdentifier}  = 0;
         $self->{insideVideoFormat} = 0;
 
-	    if ($self->{parsingList})
-	    {
+        if ($self->{parsingList})
+        {
 
         }
         else
-		{
-			$self->{curInfo}->{webSource} = $self->{loadedUrl};
-			$self->{curInfo}->{song} = [];
-		}
-		
+        {
+            $self->{curInfo}->{webSource} = $self->{loadedUrl};
+            $self->{curInfo}->{song} = [];
+        }
+
         return $html;
     }
 
     sub getSearchUrl {
         my ( $self, $word ) = @_;
-		my $searchvalue = 32 ;
-		my $strictmatching = 0;
-		
-		if ($strictmatching)
-		{
-			$searchvalue = 64 ;
-		}
-		return "https://www.alfred.com/search/ajax/grid/?t=".$word."&page=1&sort=relevance&grid=view";
-		return "https://www.alfred.com/search/products/?query=".$word;
-        return "http://www.alfred.com/Search/SearchResults.aspx?q=$word&type=Title";
+        my $searchvalue = 32 ;
+        my $strictmatching = 0;
+
+        if ($strictmatching)
+        {
+            $searchvalue = 64 ;
+        }
+        return "https://www.alfred.com/search/ajax/grid/?t=".$word."&page=1&sort=relevance&grid=view";
     }
-	
+
     sub getSearchCharset
     {
         my $self = shift;
@@ -374,7 +372,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
 
     sub getItemUrl {
         my ( $self, $url ) = @_;
-		
+
         return 'https://www.alfred.com' . $url;
     }
 
@@ -385,7 +383,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
     }
 
     sub getName {
-	
+
         return 'Alfred';
     }
 
@@ -396,7 +394,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
     }
 
     sub getAuthor {
-	
+
         return 'Nle - Kerenoc';
     }
 

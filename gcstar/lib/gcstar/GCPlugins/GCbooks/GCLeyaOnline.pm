@@ -212,7 +212,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $url) = @_;
 
         return $url if $url;
-        return 'http://www.leyaonline.pt/';
+        return 'https://www.leyaonline.pt/';
     }
 
     sub getName

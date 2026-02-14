@@ -37,13 +37,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
 
         return if $self->{ending};
-        
+
         if ($self->{parsingList})
         {
-        	if ($tagname eq 'h1' && $attr->{class} eq '')
-        	{
-        		$self->{ending} = 1; # empty search result
-        	}
+            if ($tagname eq 'h1' && $attr->{class} eq '')
+            {
+                $self->{ending} = 1; # empty search result
+            }
             elsif ($tagname eq 'h5' && $attr->{class} =~ m/card-title/)
             {
                 $self->{isTitle} = 1;
@@ -51,7 +51,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($self->{isTitle} eq 1 && $tagname eq 'a' && $attr->{title} ne '')
             {
                 $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.lalibrairie.com" . $attr->{href};
+                $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.lalibrairie.com" . $attr->{href};
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title};
                 $self->{isTitle} = 0;
             }
@@ -188,7 +188,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isISBN})
             {
-            	$origtext =~ s/-//g;
+                $origtext =~ s/-//g;
                 $self->{curInfo}->{isbn} = $origtext;
                 $self->{isISBN} = 0 ;
             }
@@ -196,11 +196,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 if ($origtext =~ m/Traduction : (.*)/s)
                 {
-                	my $text = $1;
-                	$text =~ s/\n/ /sg;
-                	$text =~ s/  */ /g;
-                	my $prefix = $self->{curInfo}->{translator} ? ", " : "";
-                	$self->{curInfo}->{translator} .= $prefix.$text;
+                    my $text = $1;
+                    $text =~ s/\n/ /sg;
+                    $text =~ s/  */ /g;
+                    my $prefix = $self->{curInfo}->{translator} ? ", " : "";
+                    $self->{curInfo}->{translator} .= $prefix.$text;
                 }
                 elsif ($origtext =~ m/Dimensions : (.*)/s)
                 {
@@ -248,7 +248,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub preProcess
     {
         my ($self, $html) = @_;
-        
+
         $self->{ending} = 0;
         return $html;
     }
@@ -256,13 +256,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-use URI::Escape;
-$word = uri_unescape($word);
+        use URI::Escape;
+        $word = uri_unescape($word);
         my $token;
         my $html = $self->loadPage("https://www.lalibrairie.com", undef, 1);
         if ($html =~ /"token" value="([^"]+)"/)
-        { 
-        	$token = $1;
+        {
+            $token = $1;
         }
         return ('https://www.lalibrairie.com/livres/recherche.html', ["searchLang" => "fra", "rapid-search" => "$word", "token" => $token] );
     }

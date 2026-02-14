@@ -138,8 +138,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         return "https://katalogi.bn.org.pl/primaws/rest/pub/pnxs/L/$url?vid=48OMNIS_NLOP:48OMNIS_NLOP&lang=pl&lang=pl"
             if $url;
-        #return "https://katalogi.bn.org.pl/primaws/rest/pub/pnxs/L/$url?vid=48OMNIS_NLOP:48OMNIS_NLOP&lang=pl&lang=pl&search_scope=NLOP_IZ_NZ&adaptor=Local%20Search%20Engine"
-        return 'http://alpha.bn.org.pl'
+        return 'https://alpha.bn.org.pl'
     }
 
     sub getName

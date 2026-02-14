@@ -42,14 +42,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return "http://www.csfd.cz/hledat/?q=$word";
+        return "https://www.csfd.cz/hledat/?q=$word";
     }
 
     sub getItemUrl
     {
         my ($self, $url) = @_;
 
-        $url = "http://www.csfd.cz" . $url if ($url !~ /^http:/);
+        $url = "https://www.csfd.cz" . $url if ($url !~ /^http:/);
         return $url;
     }
 

@@ -37,114 +37,114 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub parse
     {
         my ($self, $page) = @_;
-		return if (($page =~ /^bad isbn/) & ($page =~ /^The/));
+        return if (($page =~ /^bad isbn/) & ($page =~ /^The/));
         my $xml;
         my $xs = XML::Simple->new;
 
         if ($self->{parsingList})
         {
-			if ($page =~ /feed>$/)
-			{
-				$xml = $xs->XMLin(
+            if ($page =~ /feed>$/)
+            {
+                $xml = $xs->XMLin(
                     $page,
-					forceArray=>['author'],
+                    forceArray=>['author'],
                     KeyAttr    => ['']
                 );
-				foreach my $ItemMusic ( @{$xml->{'entry'}}){
-					$self->{itemIdx}++;
-					$self->{itemsList}[ $self->{itemIdx} ]->{'url'}  = $ItemMusic->{'id'};
-					$self->{itemsList}[ $self->{itemIdx} ]->{'title'}  = $ItemMusic->{'title'};
-					foreach my $tmp_author (@{$ItemMusic->{'author'}}){
-						{($self->{itemsList}[ $self->{itemIdx} ]->{'artist'} ne '' ) and $self->{itemsList}[ $self->{itemIdx} ]->{'artist'}.=',';}
-						$self->{itemsList}[ $self->{itemIdx} ]->{'artist'}.=$tmp_author->{'name'};
-					}
-				}
-			}
-			else
-			{
-				$xml = $xs->XMLin(
+                foreach my $ItemMusic ( @{$xml->{'entry'}}){
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{'url'}  = $ItemMusic->{'id'};
+                    $self->{itemsList}[ $self->{itemIdx} ]->{'title'}  = $ItemMusic->{'title'};
+                    foreach my $tmp_author (@{$ItemMusic->{'author'}}){
+                        {($self->{itemsList}[ $self->{itemIdx} ]->{'artist'} ne '' ) and $self->{itemsList}[ $self->{itemIdx} ]->{'artist'}.=',';}
+                        $self->{itemsList}[ $self->{itemIdx} ]->{'artist'}.=$tmp_author->{'name'};
+                    }
+                }
+            }
+            else
+            {
+                $xml = $xs->XMLin(
                     $page,
-					forceArray=>['author'],
+                    forceArray=>['author'],
                     KeyAttr    => ['']
                 );
-				$self->{itemIdx}++;
-				$self->{itemsList}[ $self->{itemIdx} ]->{'url'}  = $xml->{'id'};
-				$self->{itemsList}[ $self->{itemIdx} ]->{'title'}  = $xml->{'title'};
-				foreach my $tmp_author (@{$xml->{'author'}}){
-						$self->{itemsList}[ $self->{itemIdx} ]->{'artist'}.=$tmp_author->{'name'};
-						$self->{itemsList}[ $self->{itemIdx} ]->{'artist'}.=',';
-				}
-			}
+                $self->{itemIdx}++;
+                $self->{itemsList}[ $self->{itemIdx} ]->{'url'}  = $xml->{'id'};
+                $self->{itemsList}[ $self->{itemIdx} ]->{'title'}  = $xml->{'title'};
+                foreach my $tmp_author (@{$xml->{'author'}}){
+                        $self->{itemsList}[ $self->{itemIdx} ]->{'artist'}.=$tmp_author->{'name'};
+                        $self->{itemsList}[ $self->{itemIdx} ]->{'artist'}.=',';
+                }
+            }
         }
         else
         {
-				$xml =$xs->XMLin($page,
-					ForceArray => [ 'author' ],
-					KeyAttr => {'db:tag'=>'name','link'=>'rel'});
-			foreach my $tmp_author (@{$xml->{'author'}}){
-					{($self->{curInfo}->{artist} ne '' ) and $self->{curInfo}->{artist}.=','; }
-					$self->{curInfo}->{artist}.=$tmp_author->{'name'};
-			}
-			$self->{curInfo}->{title}=$xml->{'title'};
-			$self->{curInfo}->{web}=$xml->{'link'}->{'alternate'}->{'href'};
-			my $numTrack = 0;
-			foreach my $check(@{$xml->{'db:attribute'}}){
-				my $db_attr=$check->{'name'};
-				SWITCH: {
-					$db_attr eq 'publisher' and $self->{curInfo}->{producer}=$check->{'content'} ,last;
-					$db_attr eq 'pubdate' and $self->{curInfo}->{release}=$check->{'content'} ,last;
-					$db_attr eq 'ean' and $self->{curInfo}->{unique}=$check->{'content'} ,last;
-					$db_attr eq 'media' and $self->{curInfo}->{format}=$check->{'content'} ,last;
-					if ($db_attr eq 'tracks') 
-					{ 
-					   my @chains = split(/(?=\d+\.)/, $check->{'content'});
-					   if (scalar @chains eq 1)
-					   {
-					       @chains = split(/\n/, $check->{'content'});
-					   }
-					   foreach my $track ( @chains ){
-					   if ($track =~ m/\t/)
-					   {
-					       my @tracks = split(/\t[\t\s]*/, $track);
-					       print @tracks;
-					       $self->addTrack($tracks[1],$tracks[2], $tracks[0],"");
-					   }
-					   else
-					   {
-					       my $num = '';my $name=$track;my $duration;
+                $xml =$xs->XMLin($page,
+                    ForceArray => [ 'author' ],
+                    KeyAttr => {'db:tag'=>'name','link'=>'rel'});
+            foreach my $tmp_author (@{$xml->{'author'}}){
+                    {($self->{curInfo}->{artist} ne '' ) and $self->{curInfo}->{artist}.=','; }
+                    $self->{curInfo}->{artist}.=$tmp_author->{'name'};
+            }
+            $self->{curInfo}->{title}=$xml->{'title'};
+            $self->{curInfo}->{web}=$xml->{'link'}->{'alternate'}->{'href'};
+            my $numTrack = 0;
+            foreach my $check(@{$xml->{'db:attribute'}}){
+                my $db_attr=$check->{'name'};
+                SWITCH: {
+                    $db_attr eq 'publisher' and $self->{curInfo}->{producer}=$check->{'content'} ,last;
+                    $db_attr eq 'pubdate' and $self->{curInfo}->{release}=$check->{'content'} ,last;
+                    $db_attr eq 'ean' and $self->{curInfo}->{unique}=$check->{'content'} ,last;
+                    $db_attr eq 'media' and $self->{curInfo}->{format}=$check->{'content'} ,last;
+                    if ($db_attr eq 'tracks')
+                    {
+                       my @chains = split(/(?=\d+\.)/, $check->{'content'});
+                       if (scalar @chains eq 1)
+                       {
+                           @chains = split(/\n/, $check->{'content'});
+                       }
+                       foreach my $track ( @chains ){
+                       if ($track =~ m/\t/)
+                       {
+                           my @tracks = split(/\t[\t\s]*/, $track);
+                           print @tracks;
+                           $self->addTrack($tracks[1],$tracks[2], $tracks[0],"");
+                       }
+                       else
+                       {
+                           my $num = '';my $name=$track;my $duration;
                            $numTrack += 1;
-						   if ($name =~ m/^(\d+)\.*\s*(.*)\s([0-9:]*:\d+)\n*$/)
-						   {
-							 $num = $1;
-							 $name = $2;
-							 $duration = $3;
-						   }
-						   $num = $numTrack if ($num eq '');
-						   $name =~ s/^\d+\.(.*)/$1/;
-						   $name=~s/\n//g;
-						   $num=encode("utf8",$num);
-						   $name=encode("utf8",$name);
-						   $self->addTrack($name,$duration,$num,"");
-					   }
-					}
-					last SWITCH;}
-					;
-				}
-			}
-			$self->{curInfo}->{tracks} = $self->getTracks;
-			my $tmp_image=$xml->{'link'}->{'image'}->{'href'};
-			$tmp_image =~ s/spic/lpic/;
-			$self->{curInfo}->{cover}=$tmp_image;
+                           if ($name =~ m/^(\d+)\.*\s*(.*)\s([0-9:]*:\d+)\n*$/)
+                           {
+                             $num = $1;
+                             $name = $2;
+                             $duration = $3;
+                           }
+                           $num = $numTrack if ($num eq '');
+                           $name =~ s/^\d+\.(.*)/$1/;
+                           $name=~s/\n//g;
+                           $num=encode("utf8",$num);
+                           $name=encode("utf8",$name);
+                           $self->addTrack($name,$duration,$num,"");
+                       }
+                    }
+                    last SWITCH;}
+                    ;
+                }
+            }
+            $self->{curInfo}->{tracks} = $self->getTracks;
+            my $tmp_image=$xml->{'link'}->{'image'}->{'href'};
+            $tmp_image =~ s/spic/lpic/;
+            $self->{curInfo}->{cover}=$tmp_image;
             $self->{curInfo}->{running} = $self->getTotalTime;
             if ($self->{curInfo}->{release} =~ m/\-.*\-/)
             {
-                $self->{curInfo}->{release} = GCDates::strToTime($self->{curInfo}->{release},"%Y-%m-%d", $self->getLang());	
+                $self->{curInfo}->{release} = GCDates::strToTime($self->{curInfo}->{release},"%Y-%m-%d", $self->getLang());
             }
             elsif ($self->{curInfo}->{release} =~ m/\-/)
             {
-                $self->{curInfo}->{release} = GCDates::strToTime($self->{curInfo}->{release},"%Y-%m", $self->getLang()); 	
+                $self->{curInfo}->{release} = GCDates::strToTime($self->{curInfo}->{release},"%Y-%m", $self->getLang());
             }
-		}
+        }
     }
 
     sub new
@@ -164,7 +164,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
     sub preProcess
     {
-    	
+
         my ($self, $html) = @_;
 
         return $html;
@@ -172,16 +172,16 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-        return "http://api.douban.com/music/subjects?q=" .$word;
-	}
-    
+        my ($self, $word) = @_;
+        return "https://api.douban.com/music/subjects?q=" .$word;
+    }
+
     sub getItemUrl
     {
         my ($self, $url) = @_;
         return $url;
-    }	
-    
+    }
+
     sub changeUrl
     {
         my ($self, $url) = @_;
@@ -199,7 +199,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
         return "Douban";
         return "豆瓣 - Douban";
     }
-    
+
 
     sub testURL
     {
@@ -218,23 +218,23 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 artist => 1,
             };
     }
-    
+
     sub getAuthor
     {
         return 'BW';
     }
-    
+
     sub getLang
     {
         return 'ZH';
     }
-    
+
     sub isPreferred
     {
         return 1;
     }
 
-	sub getSearchFieldsArray
+    sub getSearchFieldsArray
     {
         return ['isbn', 'title'];
     }
@@ -242,22 +242,22 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub getCharset
     {
         my $self = shift;
-    
+
         return "UTF-8";
     }
 
     sub decodeEntitiesWanted
     {
         return 0;
-    } 
+    }
 
     sub siteLanguage
     {
         my $self = shift;
-        
+
         return 'ZH';
     }
-    
+
 }
 
 1;

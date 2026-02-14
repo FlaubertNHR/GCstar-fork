@@ -114,7 +114,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/node-synopsis/)
             {
-            	$self->{insideSynopsis} = 2;
+                $self->{insideSynopsis} = 2;
             }
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ m/node-dp-badges/)
             {
@@ -169,7 +169,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($tagname eq 'div' && $attr->{class} && $attr->{class}=~ m/node-dp-genres/)  # US Prime Video
             {
-            	$self->{insideGenre} = 1;
+                $self->{insideGenre} = 1;
             }
             elsif ($tagname eq 'div' && $attr->{id} && $attr->{id}=~ m/action-box-wrapper/)    # US Prime Video
             {

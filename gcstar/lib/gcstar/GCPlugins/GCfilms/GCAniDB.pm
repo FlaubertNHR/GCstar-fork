@@ -43,7 +43,7 @@ use Time::Piece;
 
         return if ($self->{parsingEnded});
 
-        if ($self->{parsingList}) #Process result list example http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=angel
+        if ($self->{parsingList}) #Process result list example https://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=angel
         {
             #If it is <title> tag, make it run once.
             if ($tagname eq 'link' && $attr->{rel} eq 'canonical' && $attr->{href} =~ m|/anime/(\d+)|)
@@ -362,7 +362,7 @@ use Time::Piece;
         $self->{curName} = undef;
         $self->{curUrl} = undef;
         $self->{isTdLabelTitle} = 0;
-        $self->{isOnlyRec} = 0; #Match only one result match and search result is auto redirected to the match page, such as http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=6+Heart+Princess
+        $self->{isOnlyRec} = 0; #Match only one result match and search result is auto redirected to the match page, such as https://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=6+Heart+Princess
         $self->{isMatchName} = 0; #If matched name exist. Search with non-alphebetic character such as Chinese, Japanese, Korean...
         $self->{mtitleIdx} = 0;
         $self->{serie} = '';
@@ -381,16 +381,15 @@ use Time::Piece;
     {
         my ($self, $word) = @_;
 
-        # return "http://anidb.net/perl-bin/animedb.pl?xuser=$usr&xpass=$pas&show=animelist&adb.search=$word";
-        return "http://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=$word";
+        return "https://anidb.net/perl-bin/animedb.pl?show=animelist&adb.search=$word";
     }
 
     sub getItemUrl
     {
         my ($self, $url) = @_;
 
-        # return 'http://anidb.net' . $url . "?xuser=$usr&xpass=$pas";
-        return 'http://anidb.net' . $url . '?';
+        # return 'https://anidb.net' . $url . "?xuser=$usr&xpass=$pas";
+        return 'https://anidb.net' . $url . '?';
     }
 
     sub getName

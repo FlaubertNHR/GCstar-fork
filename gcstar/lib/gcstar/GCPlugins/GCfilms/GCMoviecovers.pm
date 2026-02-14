@@ -164,7 +164,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 elsif (($self->{insideSynopsis}) && ($self->{inside}->{p}))
                 {
                     ($self->{curInfo}->{synopsis} .= $origtext) =~ s/^\s*//;
-		    $self->{insideSynopsis} = 0;
+                    $self->{insideSynopsis} = 0;
                 }
             }
             if ($self->{inside}->{th})
@@ -175,7 +175,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideTime}     = 1 if $origtext =~ m/Durée/;
                 $self->{insideNat}      = 1 if $origtext =~ m/Nationalité/;
                 $self->{insideDate}     = 1 if $origtext =~ m/Année/;
-		$self->{insideSynopsis} = 1 if $origtext =~ m/Résumé/;
+                $self->{insideSynopsis} = 1 if $origtext =~ m/Résumé/;
                 $self->{insideOriginal} = 1 if $origtext =~ m/Titre original/;
             }
 
@@ -215,14 +215,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
-        return "http://www.moviecovers.com/multicrit.html?titre=$word";
+        return "https://www.moviecovers.com/multicrit.html?titre=$word";
     }
 
     sub getItemUrl
     {
         my ($self, $url) = @_;
 
-        return "http://www.moviecovers.com" . $url;
+        return "https://www.moviecovers.com" . $url;
     }
 
     sub getName

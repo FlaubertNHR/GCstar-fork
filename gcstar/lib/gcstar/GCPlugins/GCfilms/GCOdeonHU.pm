@@ -65,7 +65,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 #if (! $self->{curInfo}->{image}) {
                 if ($attr->{src} =~ m:img/album/.*\.jpg$:)
                 {
-                    my $img = 'http://odeon.hu/';
+                    my $img = 'https://odeon.hu/';
                     $img .= $attr->{src};
                     $self->{curInfo}->{image} = $img;
                 }
@@ -261,7 +261,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingList})
         {
-            $html =~ s{</?span[^>]*>}{}gi;	# remove all <span> tags
+            $html =~ s{</?span[^>]*>}{}gi;    # remove all <span> tags
         }
 
         $self->{insideDescription} = 0;
@@ -274,7 +274,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
-        return "http://odeon.hu/kat.phtml?".
+        return "https://odeon.hu/kat.phtml?".
           "search=$word&scat=5&btn_hirlev.x=13&btn_hirlev.y=5";
     }
 
@@ -282,7 +282,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $url) = @_;
 
-        return "http://www.odeon.hu$url";
+        return "https://www.odeon.hu$url";
     }
 
     sub getName

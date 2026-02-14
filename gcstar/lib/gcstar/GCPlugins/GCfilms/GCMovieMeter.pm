@@ -41,14 +41,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my $url;
 
         $word =~ s/\+/ /g;
-        return "http://www.moviemeter.nl/site/zoeken/$word";
+        return "https://www.moviemeter.nl/site/zoeken/$word";
     }
 
     sub getItemUrl
     {
         my ($self, $url) = @_;
 
-        return 'http://www.moviemeter.nl'.$url;
+        return 'https://www.moviemeter.nl'.$url;
     }
 
     sub getCharset

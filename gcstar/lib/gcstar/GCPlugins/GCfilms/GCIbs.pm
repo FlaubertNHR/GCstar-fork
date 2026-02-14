@@ -353,7 +353,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $url) = @_;
 
         return $url if $url =~ /^http:/;
-        return "http://www.ibs.it" . $url;
+        return "https://www.ibs.it" . $url;
     }
 
     sub getName

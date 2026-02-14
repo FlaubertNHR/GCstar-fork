@@ -50,7 +50,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{itemIdx} = 0;
                     $self->{itemsList}[0]->{title} = '';
                     $self->{itemsList}[0]->{url} =
-                      'http://www.filmweb.pl/Film?id=' . $attr->{value};
+                      'https://www.filmweb.pl/Film?id=' . $attr->{value};
                 }
             }
 
@@ -127,7 +127,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($tagname eq 'h2' && ! $self->{curInfo}->{original})
             {
-            	$self->{isOriginal} = 1;
+                $self->{isOriginal} = 1;
             }
         }
     }
@@ -239,8 +239,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{time} = $1 * 60 + $2;
                 }
                 else
-                { 
-                	$self->{curInfo}->{time} = $origtext;
+                {
+                    $self->{curInfo}->{time} = $origtext;
                 }
 
                 $self->{isTime}          = 0;
@@ -269,8 +269,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isOriginal})
             {
-            	$self->{curInfo}->{original} .= $origtext;
-            	$self->{isOriginal} = 0;
+                $self->{curInfo}->{original} .= $origtext;
+                $self->{isOriginal} = 0;
             }
         }
     }
