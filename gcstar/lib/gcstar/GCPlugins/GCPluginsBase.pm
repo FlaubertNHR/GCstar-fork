@@ -353,17 +353,6 @@ use utf8;
         return $self->{curInfo};
     }
 
-    sub setProxy
-    {
-        my ($self, $proxy) = @_;
-        if ($proxy =~ m/^#/)
-        {
-            $self->{proxy} = ''
-        } else {
-            $self->{proxy} = $proxy;
-        }
-    }
-
     # Used to set the number of passes the plugin requires
     sub getNumberPasses
     {
