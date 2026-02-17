@@ -134,7 +134,7 @@ my $INDEX_FILE = 'list_file_digests.txt';
         my ($self, $fileName) = @_;
 
         print "Updating ",$fileName,"\n";
-        mkpath(basename($fileName)) if ! -r $fileName;
+        mkpath(dirname($fileName)) if ! -r $fileName;
         my $file = $fileName;
         $file =~ s|.*/lib/gcstar/||;
         $file =~ s|.*/share/gcstar/lib/||;
