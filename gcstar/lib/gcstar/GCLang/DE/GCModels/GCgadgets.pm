@@ -31,18 +31,18 @@
 
     our %lang = (
     
-        CollectionDescription => 'Gadgets collection',
-        Items => {0 => 'Gadget',
-                  1 => 'Gadget',
-                  X => 'Gadgets',
+        CollectionDescription => 'Gerätensammlung',
+        Items => {0 => 'Gerät',
+                  1 => 'Gerät',
+                  X => 'Geräten',
 		},
-        NewItem => 'New gadget',
+        NewItem => 'Neues Gerät',
     
         EAN => 'EAN',
         UPC => 'UPC',
-        Title => 'Item name',
-        Characteristics => 'Characteristic',
-        Description => 'Description',
+        Title => 'Artikelname',
+        Characteristics => 'Eigenschaften',
+        Description => 'Beschreibung',
         Notes => 'Notes',
         Quantity => 'Quantity',
         PurchaseDate => 'Purchase date',

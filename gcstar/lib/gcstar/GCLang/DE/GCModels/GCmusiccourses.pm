@@ -31,14 +31,14 @@
 
     our %lang = (
     
-        CollectionDescription => 'Music courses collection',
-        Items => {0 => 'Music course',
-                  1 => 'Music course',
-                  X => 'Music courses',
-                  lowercase1 => 'music course',
-                  lowercaseX => 'music courses'
+        CollectionDescription => 'Sammlung von Musikkursen',
+        Items => {0 => 'Musikkurs',
+                  1 => 'Musikkurs',
+                  X => 'Musikkursen',
+                  lowercase1 => 'Musikkurs',
+                  lowercaseX => 'Musikkursen'
                  },
-        NewItem => 'New music course',
+        NewItem => 'Neuer Musikkurs',
 		
 ###################################################
 #

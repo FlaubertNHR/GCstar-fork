@@ -31,15 +31,15 @@
 
     our %lang = (
 
-        CollectionDescription => 'Postcards collection',
-        Items => {0 => 'Postcard',
-                  1 => 'Postcard',
-                  X => 'Postcards',
-                  I1 => 'one postcard',
-                  D1 => ' the postcard',
-                  DX => 'the postcards',
+        CollectionDescription => 'Postkartensammlung',
+        Items => {0 => 'Postkarte',
+                  1 => 'Postkarte',
+                  X => 'Postkarten',
+                  I1 => 'eine Postkarte',
+                  D1 => ' die Postkarte',
+                  DX => 'die Postkarten',
                   DD1 => 'from the postcard ',
-                  M1 => 'this postcard',
+                  M1 => 'diese Postkarte',
                   #C1 => '',
                   #DA1 => '',
                   #DAX => '',

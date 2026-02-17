@@ -31,16 +31,16 @@
 
     our %lang = (
     
-        CollectionDescription => 'Building toys collection',
+        CollectionDescription => 'Bauspielzeugsammlung',
         Items => {0 => 'Sets',
                   1 => 'Set',
                   X => 'Sets',
                   lowercase1 => 'set',
                   lowercaseX => 'sets'
                   },
-        NewItem => 'New set',
+        NewItem => 'Neue Beschreibung',
     
-        SetDescription => 'Set description',
+        SetDescription => 'Set Beschreibung',
             Id => 'Id',
             Reference => 'Reference',
             Name => 'Name',
