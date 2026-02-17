@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Stamp collection',
+        CollectionDescription => 'Colección de sellos',
         Items => {0 => 'Sello',
                   1 => 'Sello',
                   lowercase1 => 'sello',

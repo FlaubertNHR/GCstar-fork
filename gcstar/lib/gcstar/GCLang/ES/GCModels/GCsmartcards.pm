@@ -31,19 +31,19 @@
 
     our %lang = (
     
-        CollectionDescription => 'Smart card collection',
-        Items => {0 => 'Smart card',
-                  1 => 'Smart card',
-                  X => 'Smart cards'},
-        NewItem => 'New smart card',
-        Currency => 'Currency',
+        CollectionDescription => 'Colección de tarjetas inteligentes',
+        Items => {0 => 'Tarjeta',
+                  1 => 'Tarjeta',
+                  X => 'Tarjetas'},
+        NewItem => 'Nueva tarjeta',
+        Currency => 'Moneda',
 
 	  Help => 'Help for fields',
 	  Help1 => 'Help',
 
 # Traduction des Champs "Main"
 
-        Main => 'The smart card',
+        Main => 'Principal',
 
         Cover => 'Picture',
 

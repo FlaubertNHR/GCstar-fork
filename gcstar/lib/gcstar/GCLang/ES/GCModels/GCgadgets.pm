@@ -31,12 +31,12 @@
 
     our %lang = (
     
-        CollectionDescription => 'Gadgets collection',
-        Items => {0 => 'Gadget',
-                  1 => 'Gadget',
-                  X => 'Gadgets',
+        CollectionDescription => 'Colección de dispositivos',
+        Items => {0 => 'Dispositivo',
+                  1 => 'Dispositivo',
+                  X => 'Dispositivos',
 		},
-        NewItem => 'New gadget',
+        NewItem => 'Nuevo dispositivo',
     
         EAN => 'EAN',
         UPC => 'UPC',

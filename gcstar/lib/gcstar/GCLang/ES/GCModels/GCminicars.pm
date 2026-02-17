@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Mini vehicles collection',
+        CollectionDescription => 'Colección de mini vehículos',
         Items => {0 => 'Vehículo',
                   1 => 'Vehículo',
                   X => 'Vehículos',
@@ -52,7 +52,7 @@
                   lowercaseEX => 'estos vehículos'             
                   },
         NewItem => 'Nuevo vehículo',
-        Currency => 'Currency',
+        Currency => 'Moneda',
 
 # Main fields
 

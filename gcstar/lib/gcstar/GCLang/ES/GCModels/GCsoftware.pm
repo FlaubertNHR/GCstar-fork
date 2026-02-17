@@ -31,13 +31,13 @@
 
     our %lang = (
     
-        CollectionDescription => 'Computer software collection',
-        Items => {0 => 'Application',
-                  1 => 'Application',
-                  X => 'Applications',
-                  lowercase1 => 'application',
-                  lowercaseX => 'applications'},
-        NewItem => 'New application',
+        CollectionDescription => 'Colección de aplicaciones informáticas',
+        Items => {0 => 'Aplicacion',
+                  1 => 'Aplication',
+                  X => 'Aplicationess',
+                  lowercase1 => 'aplicacion',
+                  lowercaseX => 'aplicacions'},
+        NewItem => 'Nueva aplicacion',
     
         Id => 'Id',
         Ean => 'EAN',

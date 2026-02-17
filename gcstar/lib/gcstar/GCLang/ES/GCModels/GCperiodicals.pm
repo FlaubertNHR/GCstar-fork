@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Periodicals collection',
+        CollectionDescription => 'Colección de revistas',
         Items => {0 => 'Revista',
                   1 => 'Revista',
                   lowercase1 => 'revista',
