@@ -1,7 +1,6 @@
 {
     package GCLang::FR::GCModels::GCTVseries;
 
-    use utf8;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
@@ -23,15 +22,16 @@
 #  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
 #
 ###################################################
-    
+
     use strict;
+    use utf8;
     use GCLang::GCLangUtils;
     use base 'Exporter';
 
     our @EXPORT = qw(%lang);
 
     our %lang = (
-    
+
         CollectionDescription => 'Collection de séries TV',
         Items => {0 => 'Série',
                   1 => 'Série',
@@ -56,7 +56,7 @@
         Producer => 'Producteur',
         Music => 'Musique',
      );
-     importTranslation('Films');
+     importTranslation('films');
 }
 
 1;
