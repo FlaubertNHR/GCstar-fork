@@ -487,6 +487,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                         && ! $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} );
                 $self->{isTitle} = 0;
                 $self->{isPublication} = 1 if $self->{type} eq 'search' && $self->{searchField} eq 'title';
+                $self->{isPublisher} = 1 if $self->{type} eq 'serie' && $self->{searchField} eq 'series';
             }
             elsif ($self->{isSerie})
             {
@@ -507,6 +508,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     }
                     $self->{isSerie} = 0;
                 }
+            }
+            elsif ($self->{isPublisher})
+            {
+                return if ($self->{itemIdx} < 0);
+                $origtext =~ s/^- *//;
+                return if ! $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{$self->{publisherField}} = $origtext;
+                $self->{isPublisher} = 0;
+                $self->{isPublication} = 1;
             }
             elsif ($self->{isPublication})
             {
