@@ -216,7 +216,7 @@ use filetest 'access';
         foreach (@$data)
         {
             #Perform the transformation for each image value
-            foreach my $pic(@{$self->{modelLoader}->{model}->{managedImages}})
+            foreach my $pic(@{$self->{modelLoader}->{model}->{fieldsImage}})
             {
                 $_->{$pic} 
                     = $self->{modelLoader}->transformPicturePath($_->{$pic}, undef, $_, $pic);
