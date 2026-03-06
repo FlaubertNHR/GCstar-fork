@@ -23,6 +23,8 @@ make_cmd="mingw32-make"
 make_options="SHELL=/usr/bin/sh"
 cpan="./cpanm --save-dists . "
 
+export LC_ALL=C
+
 mkdir $script_dir || echo "$script_dir exists"
 
 cd $script_dir
