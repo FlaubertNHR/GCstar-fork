@@ -101,7 +101,6 @@ windows_package:
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh msys2_packages'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh perl_dependencies'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh optional_dependencies'
-        - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh custom_libgd'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh optional_GD_dependencies'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh prepare_dependencies'
         - C:\msys64\usr\bin\bash -lc 'sh -x tools/build-GCstar-mingw64.sh prepare_files'

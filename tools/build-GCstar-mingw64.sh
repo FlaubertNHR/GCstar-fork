@@ -137,7 +137,7 @@ install_msys2_packages() {
   echo "-----------------------------------------"
   echo "- INSTALLING NATIVE DEPENDENCIES "
   echo "-----------------------------------------"
-  for p in gobject-introspection cairo gtk3 webp-pixbuf-loader
+  for p in gobject-introspection cairo gtk3 webp-pixbuf-loader libgd
   do
 	pacman -Sy --needed --noconfirm --noprogressbar mingw-w64-x86_64-$p
   done
