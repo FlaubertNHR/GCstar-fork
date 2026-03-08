@@ -87,15 +87,7 @@ BEGIN {
         }
         else
         {
-            # TODO This sort should be more complicated, depending on the type of field
-            if ($type eq 'date')
-            {
-                @sortedKeys = sort {GCDates::numericDate($a,1) <=> GCDates::numericDate($b,1)} keys %stats;
-            }
-            else
-            {
-                @sortedKeys = sort {$a cmp $b} keys %stats;
-            }
+            @sortedKeys = sort {$a cmp $b} keys %stats;
         }
         my $val;
         foreach my $key(@sortedKeys)
@@ -196,8 +188,7 @@ BEGIN {
                     $prev = 0;
                     next;
                 }
-                my @cmpDate = split m|/|, $date;
-                my $diff = GCDates::diffDate($date,$referenceDate);
+                my $diff = GCDates::diffDates($date,$referenceDate);
                 if ($diff > $prev + 1)
                 {
                     my @filler;
@@ -369,7 +360,7 @@ BEGIN {
 
         return $self;
     }
-
+                # using 0001/01/01 to compute difference
     sub checkVisible
     {
         my $self = shift;

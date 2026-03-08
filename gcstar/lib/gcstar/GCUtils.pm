@@ -906,8 +906,8 @@ sub gccmp
         my ($year, $month, $day, $sign, $prefix, $suffix) = splitDate($date,$reverse);
 
         return "" if ($year eq "" && $month eq "" && $day eq "");
-        $month = 1 if ! $month;
-        $day = 1 if ! $day;
+        $month = '01' if ! $month;
+        $day = '01' if ! $day;
         ($prefix, $suffix) = (-1, "") if ($sign eq -1 && $prefix eq "");
         return ($year, $month, $day, $sign, $prefix, $suffix);
     }
@@ -951,7 +951,7 @@ sub gccmp
         return ($year, $month, $day, $sign, $prefix, $suffix);
     }
 
-    sub diffDate
+    sub diffDates
     {
         my ($date1, $date2) = @_;
 
@@ -961,7 +961,7 @@ sub gccmp
         $year1 = $year1 -1 if $sign1 eq -1 && $suffix1; # ISO 8601 : 1 BCE == 0000
         $year2 = $year2 -1 if $sign2 eq -1 && $suffix2; # ISO 8601 : 1 BCE == 0000
 
-        my @cmpDate0 = (1, 1, 1);
+        my @cmpDate0 = (1, 1, 1);                   # date 0001/01/01
         my @cmpDate1 = ($year1, $month1, $day1);
         my @cmpDate2 = ($year2, $month2, $day2);
         $sign1 = -1 if $year1 =~ /^0+$/;            # Calc::Delta_Days does not respect ISO 8601
@@ -971,8 +971,9 @@ sub gccmp
         {
             if ($sign2 eq 1)
             {
+                # using 0001/01/01 to compute difference
                 my $diff1 = Date::Calc::Delta_Days(@cmpDate2,@cmpDate0);
-                my $diff2 = GCDates::numericDate($date1,1)-GCDates::numericDate("0001/01/01",1);
+                my $diff2 = $year1*12*31 + ($month1 - 1)*31 + $day1 - 12*31 -1;
                 return ($diff1 + $diff2);
             }
             else
@@ -984,13 +985,13 @@ sub gccmp
         {
             if ($sign2 eq 1)
             {
-                my @cmpDate2 = ($year2, $month2, $day2);
                 return Date::Calc::Delta_Days(@cmpDate2, @cmpDate1);
             }
             else
             {
+                # using 0001/01/01 to compute difference
                 my $diff1 = Date::Calc::Delta_Days(@cmpDate0,@cmpDate1);
-                my $diff2 = GCDates::numericDate("0001/01/01",1)-GCDates::numericDate($date2,1);
+                my $diff2 = 12*31 + 1 - $year2*12*31 - ($month2 - 1)*31 - $day2 ;
                 return ($diff1 + $diff2);
             }
         }
