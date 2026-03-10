@@ -32,7 +32,8 @@
     our %lang = (
         'Charset' => 'Zeichenkodierung',
         'Header' => 'Erste Zeile ignorieren',
-        'FieldsWithQuotes' => 'Fields with quotes',
+        'LabelsFirstLine' => 'Feldnamen im erste Zeile',
+        'FieldsWithQuotes' => 'Felder zwischen Anführungszeichen',
         'Separator' => 'Feldtrenner',
         'Plugin' => 'Zu verwendende Seite',
         'UseFirst' => 'Bei mehreren Ergebnissen erstes verwenden',

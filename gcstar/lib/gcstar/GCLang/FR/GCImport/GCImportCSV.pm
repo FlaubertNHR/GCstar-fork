@@ -32,6 +32,7 @@
     our %lang = (
         'Charset' => 'Codage',
         'Header' => 'Ignorer la première ligne',
+        'LabelsFirstLine' => 'Noms des champs dans la première ligne',
         'FieldsWithQuotes' => 'Champs avec guillemets',
         'Separator' => 'Séparateur',
         'Plugin' => 'Site à utiliser',

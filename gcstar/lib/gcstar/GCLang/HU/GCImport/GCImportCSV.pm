@@ -32,7 +32,8 @@
     our %lang = (
         'Charset' => 'Karakterkódolás',
         'Header' => 'Az első sor mellőzése',
-        'FieldsWithQuotes' => 'Fields with quotes',
+        'LabelsFirstLine' => 'Mezőnevek az első sorban',
+        'FieldsWithQuotes' => 'Idézetek közötti mezők',
         'Separator' => 'Elválasztó',
         'Plugin' => 'Használandó oldal',
         'UseFirst' => 'Az első kijelölése több talál esetén',

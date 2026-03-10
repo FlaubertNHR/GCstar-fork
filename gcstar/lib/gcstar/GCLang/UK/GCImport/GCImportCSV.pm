@@ -32,7 +32,8 @@
     our %lang = (
         'Charset' => 'Charset',
         'Header' => 'Ігнорувати перший рядок',
-        'FieldsWithQuotes' => 'Fields with quotes',
+        'LabelsFirstLine' => 'Назви полів у першому рядку',
+        'FieldsWithQuotes' => 'Поля між лапками',
         'Separator' => 'Розділювач',
         'Plugin' => 'Використовувати сайт',
         'UseFirst' => 'Використовувати перший, якщо знайдено декілька',

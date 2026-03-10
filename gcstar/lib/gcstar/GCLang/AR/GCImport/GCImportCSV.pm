@@ -44,7 +44,8 @@
     our %lang = (
         'Charset' => 'الترميز',
         'Header' => 'تجاهل السطر الأول',
-        'FieldsWithQuotes' => 'Fields with quotes',
+        'LabelsFirstLine' => 'أسماء الحقول في الصف الأول',
+        'FieldsWithQuotes' => 'الحقول بين علامتي الاقتباس',
         'Separator' => 'الفاصلة',
         'Plugin' => 'موقع سيتم إستعماله',
         'UseFirst' => 'حدد أول نتيجة',

@@ -32,6 +32,7 @@
     our %lang = (
         'Charset' => 'Charset',
         'Header' => 'Ignoriši prvu liniju',
+        'LabelsFirstLine' => 'Field names in first line',
         'FieldsWithQuotes' => 'Fields with quotes',
         'Separator' => 'Graničnik',
         'Plugin' => 'Sajt koji će da se koristi',

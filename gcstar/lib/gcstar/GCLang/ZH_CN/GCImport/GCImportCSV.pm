@@ -32,7 +32,8 @@
     our %lang = (
         'Charset' => '编码',
         'Header' => '忽略第一行',
-        'FieldsWithQuotes' => 'Fields with quotes',
+        'LabelsFirstLine' => '第一行中的字段名称',
+        'FieldsWithQuotes' => '引号之间的字段',
         'Separator' => '分隔符',
         'Plugin' => '使用网站',
         'UseFirst' => '当结果太多时使用第一个',

@@ -32,6 +32,7 @@
     our %lang = (
         'Charset' => 'Teckenkodning',
         'Header' => 'Ignorera första raden',
+        'LabelsFirstLine' => 'Field names in first line',
         'FieldsWithQuotes' => 'Fields with quotes',
         'Separator' => 'Separator',
         'Plugin' => 'Hemsida att använda',

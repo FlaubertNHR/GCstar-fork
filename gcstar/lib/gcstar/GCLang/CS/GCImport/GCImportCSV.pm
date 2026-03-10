@@ -32,7 +32,8 @@
     our %lang = (
         'Charset' => 'Charset',
         'Header' => 'Ignorovat první řádek',
-        'FieldsWithQuotes' => 'Fields with quotes',
+        'LabelsFirstLine' => 'Názvy polí v prvním řádku',
+        'FieldsWithQuotes' => 'Pole mezi uvozovkami',
         'Separator' => 'Oddělovač',
         'Plugin' => 'Použít server',
         'UseFirst' => 'Při více výsledcích použít první',

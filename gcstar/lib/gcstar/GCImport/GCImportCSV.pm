@@ -74,6 +74,23 @@ use GCImport::GCImportBase;
        return (['CSV (*.csv)', '.csv']);
     }
 
+    sub checkFirstLineIgnore
+    {
+        my ($self, $data) = @_;
+        my ($parent, $widget) = @{$data};
+        $self->{firstLineIgnoreWidget} = $widget;
+        $self->{firstLineHeadersWidget}->setValue(0) if $self->{firstLineHeadersWidget} && $widget->getValue;
+
+    }
+    sub checkFirstLineHeaders
+    {
+        my ($self, $data) = @_;
+        my ($parent, $widget) = @{$data};
+        $self->{firstLineHeadersWidget} = $widget;
+        $self->{firstLineIgnoreWidget}->setValue(0) if $self->{firstLineIgnoreWidget} && $widget->getValue;
+    }
+
+
     sub getOptions
     {
         my $self = shift;
@@ -118,7 +135,16 @@ use GCImport::GCImportBase;
                 name => 'withHeader',
                 type => 'yesno',
                 label => 'Header',
+                changedCallback => sub {shift; $self->checkFirstLineIgnore(@_)},
                 default => '1'
+            },
+
+            {
+                name => 'labelsFirstLine',
+                type => 'yesno',
+                label => 'LabelsFirstLine',
+                changedCallback => sub {shift; $self->checkFirstLineHeaders(@_)},
+                default => '0'
             },
 
             {
@@ -268,7 +294,11 @@ use GCImport::GCImportBase;
 
         my $sep = $self->{options}->{sep};
         my $ignoreFirstLine = $self->{options}->{withHeader};
+        my $labelsFirstLine = $self->{options}->{labelsFirstLine};
         my $fieldsWithQuotes = $self->{options}->{fieldsWithQuotes};
+
+        my $fieldsList = $self->{options}->{fields};
+        my @fields;
 
         my $resultsDialog;
         if ((!$self->{options}->{first}) && ($pluginEnabled))
@@ -279,7 +309,11 @@ use GCImport::GCImportBase;
         }
 
         my $i = 0;
-
+        my %name2field = ();
+        foreach my $field (@{$self->{model}->{fields}})
+        {
+            $name2field{$field->{displayed}} = $field->{value};
+        }
         while (<ITEMS>)
         {
             if ($ignoreFirstLine)
@@ -299,11 +333,19 @@ use GCImport::GCImportBase;
             # Special characters are escaped
             my @values =  split m/\Q$sep\E/;
 
+            if ($labelsFirstLine eq 1)
+            {
+                @fields = map {$name2field{$_} } @values;
+                $fieldsList = \@fields;
+                $labelsFirstLine = 2;
+                next;
+            }
+
             $result[$i] = {};
 
             my $j = 0;
             my $searchTitle = '';
-            foreach (@{$self->{options}->{fields}})
+            foreach (@{$fieldsList})
             {
                 $values[$j] = decode($self->{options}->{charset}, $values[$j])
                     if $self->{options}->{charset} ne 'utf8';
