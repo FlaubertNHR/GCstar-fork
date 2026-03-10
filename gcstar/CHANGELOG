@@ -20,6 +20,7 @@
         - The miniature picture for image list can be choosen for each item (coins, minicars, smartcards, software, stamps)
         - The images associated to items can be rotated
         - The performances of date operations are better (loading, sorting)
+        - Importing a CSV file can treat the first line as column labels (with GCstar's names)
 
     * New plugins
         - New videogames plugin for VGCollect (thanks to Giacomo Montagner)
@@ -85,6 +86,10 @@
         - Small fixes for detailed lists
         - Updater support for FHS systems
         - Correct number of items for expanded list widget
+        - Images not included when exporting (External, TGZ)
+        - Crashes when generating history statistics
+        - Updater creating empty files
+        - Inconsistencies in images lists
 
     * Contributors
         - Giacomo Montagner (VGCollect)
@@ -143,6 +148,7 @@
         - AmazonBR (Books) : access to Amazon Brazil (thanks to Knight Rider)
         - UPCitemDB (Gagdets) : test API, limit on calls per day
         - Alfred (MusicCources) : contribution by lesagnic / FiXx
+        - FNAC ES (Books) : new plugin based on FR and PT
 
     * Plugins evolutions
         - JeuxVideo (Games) : site changes, simplification
@@ -157,13 +163,16 @@
         - Noosfere : site changes (thanks to BMHD)
         - Discogs : support for subtracks, fixes, evolutions (thanks to Ilpiero)
         - Brikset : evolutions (thanks to Tian)
+        - FNAC (FR, PT) : changes in protection system
 
     * Plugins unavailable
         - Douban (Films) : moved to API v2 but a key is now required
         - TheLegacy (VideoGames) : closed because of the enforcement of GDPR
         - ComicBookDb (Comics) : unavailable from Europe (GDPR) then closed
         - ReservoirJeux (BoardGames) : closed site
-        - FNAC (FR) : protection system based on Javascript
+        - ISDNdb (Films) : paying site
+        - LeLivre (Books) : protection system (Cloudflare)
+        - Nukat (Books) : protection system (Anubis)
 
     * New features for developers
         - Main branch is the Gtk3 version, master branch is the original version (1.7.1)
