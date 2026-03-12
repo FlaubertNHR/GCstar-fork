@@ -927,7 +927,9 @@ my $timeOutBetweenEnhancements = 50;
                 $_->[0]->{$_->[1]},
                 $_->[2].(($nbSelected > 1) ? 'Plural' : ''));
         }
+        $self->{parent}->setNbItems($nbSelected);
     }
+
     sub setHeader
     {
         my ($self, $header) = @_;

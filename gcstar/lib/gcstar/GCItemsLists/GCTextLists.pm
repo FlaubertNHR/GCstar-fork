@@ -296,6 +296,7 @@ use Gtk3;
         {
             $menu->updateItem($_->[0]->{$_->[1]}, $_->[2]);
         }
+        $self->{parent}->setNbItems($nbSelected);
     }
 
     sub checkLock
@@ -1208,7 +1209,6 @@ use Gtk3;
 
         # Update menu items to reflect number of items selected
         $self->updateMenus($nbSelected);
-
     }
 
     sub savePreferences

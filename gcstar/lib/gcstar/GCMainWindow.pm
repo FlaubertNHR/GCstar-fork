@@ -2821,10 +2821,13 @@ use Gtk3;
     sub setNbItems
     {
         my $self = shift;
+        my $nbSelected = shift;
 
         return if !$self->{itemsView};
         my $number = $self->{itemsView}->getNbItems;
         my $status = " $number ".$self->{model}->getDisplayedItems($number);
+        $status .= ( $nbSelected ? " ($nbSelected)" : " (1)" )
+            if $number;
         $self->setStatus($status);
     }
 
