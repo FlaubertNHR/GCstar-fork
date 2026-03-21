@@ -5,7 +5,7 @@
     * New features for users
         - Improve consistency of drag'n drop of files : dropping a single GCS file will
           import it. To open it, use Shift Key while dropping (not possible on Windows Gtk3)
-        - Restore drag-and-drop in detailed item list to change the groups of selected items. 
+        - Restore drag-and-drop in detailed item list to change the groups of selected items.
           Use the control key to add to an additionnal group. Drop below the list to clear the
           group (for multiple value fields like tags or authors or actors)
         - The updater now supports changes of models (.gcm files) in addition to plugins and scripts (.pm files)
@@ -19,8 +19,9 @@
         - Export/import to/from Tellico for board games and comics
         - The miniature picture for image list can be choosen for each item (coins, minicars, smartcards, software, stamps)
         - The images associated to items can be rotated
-        - The performances of date operations are better (loading, sorting)
+        - The performances of date operations are improved (loading, sorting)
         - Importing a CSV file can treat the first line as column labels (with GCstar's names)
+        - Number of selected items in the status bar displayed in the status bar
 
     * New plugins
         - New videogames plugin for VGCollect (thanks to Giacomo Montagner)
@@ -35,7 +36,7 @@
         - New films plugin for CDON (Sweden) to replace Discshop
 
     * Plugins evolutions
-        - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API), 
+        - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API),
           TricTrac (JSON API), AdLibris (SV, FI), AniDB, BeyazPerde, Kinopoisk, Numista/Exonumia (EN, FR),
           Allocine
         - FNAC : restore plugins after web site changes, create ES plugin : may fails due to protection system
@@ -43,7 +44,7 @@
         - Multi-discs support on MusicBrainz
         - Keyword search on format for MusicBrainz (format:12"Vinyl Eliminator for example)
         - Keyword search on format for Discogs (format:vinyl OUtlandos for example)
-        - Keyword "sponsored:yes"/"sponsored:no" in the Title field to include/exclude sponsored items 
+        - Keyword "sponsored:yes"/"sponsored:no" in the Title field to include/exclude sponsored items
           (the default is "no" except for Gadgets collections)
         - Content rating for TheMovieDB (Films, Series, Episodes) (thanks to Wade Berrier)
         - Better searches and scraping for AniDB (thanks to Lee Lee)
@@ -67,10 +68,13 @@
         - Website Onet (Films) changed (Poland)
         - Website Saraiva (Books) closed (Brazil)
         - Website Stopklatka (Films) changed (Poland)
+        - website ISDNdb (Films) : paying site
+        - Website LeLivre (Books) : protection system (Cloudflare)
+        - Website Nukat (Books) : protection system (Anubis)
 
     * New features for developers
         - In models, a "miniature" attribute can be set to true for image tags. It allows, for each item to
-          choose which picture field to use for the image list ("Miniature" choice in the Right-Click popup menu on an image). 
+          choose which picture field to use for the image list ("Miniature" choice in the Right-Click popup menu on an image).
           An hidden short text tag "miniature" has to be added to allow to save the user's choice. See the Coins model as an example.
 
     * Packaging
@@ -170,9 +174,6 @@
         - TheLegacy (VideoGames) : closed because of the enforcement of GDPR
         - ComicBookDb (Comics) : unavailable from Europe (GDPR) then closed
         - ReservoirJeux (BoardGames) : closed site
-        - ISDNdb (Films) : paying site
-        - LeLivre (Books) : protection system (Cloudflare)
-        - Nukat (Books) : protection system (Anubis)
 
     * New features for developers
         - Main branch is the Gtk3 version, master branch is the original version (1.7.1)
@@ -189,7 +190,8 @@
         - Dependency on JSON library for GBooks, Douban and MusicBrainz, Themoviedb plugins
         - Dependency on webp-pixbuf-loader to support Webp in GTK3
         - Updates for Debian packaging (thanks to Varkolak)
-        - Upload of installer and archives to  Gitlab's Package Registry
+        - Use of Gitlab CI to generate packages for Linux and installer for Windows
+        - Upload of installer and archives to Gitlab's Package Registry
 
     * Bugs fixed
         - Errors when GCstar is used in minimum configuration (no optional dependencies)
