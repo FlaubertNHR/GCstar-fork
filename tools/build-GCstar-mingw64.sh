@@ -102,6 +102,9 @@ hack_makefile () {
 		int getOsVersion(void);' lib/win32.h
 	test -f FreeDB.pm && sed -i "/'DEFINE'/s/''/'-DPACKED='/" Makefile.PL
 
+	# patch Bit::Vector to prevent error with C23 compiler : https://rt.cpan.org/Public/Bug/Display.html?id=165142
+	test -f BitVector.c && pwd && patch -p1 ToolBox.h < ../../tools/bit-vector-c23-fix.patch
+
 	perl Makefile.PL verbose $* > hack.log
 
 	grep " LIBS =>" hack.log | sed 's/ *LIBS => \[*q\[*//' | sed 's/\]//g' | \
@@ -135,11 +138,12 @@ install_msys2_packages() {
   do
 	pacman -Sy --needed --noconfirm --noprogressbar mingw-w64-x86_64-$p
   done
+  pacman -Sy --needed --noconfirm --noprogressbar patch
 
   echo "-----------------------------------------"
   echo "- INSTALLING NATIVE DEPENDENCIES "
   echo "-----------------------------------------"
-  for p in gobject-introspection cairo gtk3 webp-pixbuf-loader libgd
+  for p in gobject-introspection cairo gtk3 webp-pixbuf-loader
   do
 	pacman -Sy --needed --noconfirm --noprogressbar mingw-w64-x86_64-$p
   done
@@ -162,7 +166,7 @@ install_perl_dependencies() {
   $cpan -n 'ExtUtils::Depends'
   $cpan -n 'ExtUtils::PkgConfig'
 
-  for m in Date::Calc LWP::Simple File::Which
+  for m in LWP::Simple File::Which
   do
 	$cpan -n "$m"
   done
@@ -180,6 +184,11 @@ install_perl_dependencies() {
 }
 
 install_optional_dependencies() {
+
+  install_perl_module 'Bit::Vector' hack_makefile
+  $cpan -n Date::Calc
+
+  return
 
   for m in Archive::Zip Date::Calc \
 		   MP3::Info MP3::Tag \
@@ -199,8 +208,9 @@ install_optional_dependencies() {
 }
 
 install_custom_libgd() {
-
-	# libgd with minimal images formats (jpeg, png)
+	#
+	# create libgd with minimal images formats (jpeg, png)
+	#
 
 	mkdir mingw-w64-libgd
 
@@ -236,7 +246,6 @@ install_optional_GD_dependencies() {
 }
 
 cat > ../list_dll_dependencies.txt <<EOFEOFEOF
-imagequant.dll
 libLerc.dll
 libatk-1.0-0.dll
 libbrotlicommon.dll
@@ -251,7 +260,6 @@ libdatrie-1.dll
 libdeflate.dll
 libepoxy-0.dll
 libexpat-1.dll
-libfeature_support.dll
 libffi-8.dll
 libfontconfig-1.dll
 libformw6.dll
@@ -270,6 +278,7 @@ libgraphite2.dll
 libgtk-3-0.dll
 libharfbuzz-0.dll
 libiconv-2.dll
+libimagequant.dll
 libintl-8.dll
 libjbig-0.dll
 libjpeg-8.dll
@@ -301,6 +310,7 @@ remove_unused_files() {
     #
     # prune unused files to reduce the application's size
     #
+
 	find . -name '*.pod' -exec rm -f {} \;
 	find . -name '*.a' | grep -v dll | while read f
 	do
@@ -318,59 +328,14 @@ remove_unused_files() {
 	done
 }
 
-install_prepare_files() {
-	#
-	# prepare the GCstar files for the Win32 distribution
-	#
-	DEST=../dist/win32
-	SRC=/mingw64
-
-  	# copy Perl runtime and dependencies
-  	mkdir -p $DEST/usr/bin $DEST/usr/lib $DEST/usr/share/icons
-  	cp -a $SRC/bin/perl.exe $SRC/bin/wperl.exe $DEST/bin/
-  	cat ../list_dll_dependencies.txt | while read f
-	do
-		cp -a $SRC/bin/$f $DEST/usr/bin/
-	done
-  	cp -a $SRC/lib/gdk-pixbuf-2.0 $SRC/lib/girepository-1.0 $SRC/lib/perl5 $DEST/usr/lib/
-  	cp -a $SRC/share/glib-2.0 $DEST/usr/share/
-	
-	# copy icons
-	cp -a $SRC/share/icons/hicolor $DEST/usr/share/icons/
-	
-	# copy locale for localisation
-	for d in $SRC/share/locale/*
-	do
-		l=${d/*\//}   # find language
-		mkdir -p $DEST/usr/share/locale/$l/LC_MESSAGES
-		cp -a $SRC/share/locale/$l/LC_MESSAGES/gtk30.mo $DEST/usr/share/locale/$l/LC_MESSAGES/
-	done
-
-  	# copy packaging tool
-  	cp -a packages/win32/* $DEST
-  	mv $DEST/*.bat $DEST/*.pl $DEST/bin
-
-	# remove unused files
-	( cd $DEST/usr/lib ; remove_unused_files )
-
-	# copy GCstar
-	mkdir -p $DEST
-	cd ../gcstar
-	cp -a LICENSE $DEST
-	cp -a lib share $DEST
-	mkdir $DEST/bin
-	cp -a bin/gcstar bin/gcstar_test.sh bin/gcstar_test.bat $DEST/bin/	
-}
-
 install_prepare_dependencies() {
 	#
 	# prepare the GCstar files for the Win32 distribution
 	#
-	DEST=../dist/win32
-	SRC=/mingw64	
 
-	# copy GCstar
-	mkdir -p $DEST
+	DEST=../dist/win32
+	SRC=/mingw64
+
 	cd ../gcstar
 
 	# copy Perl runtime and dependencies
@@ -396,6 +361,8 @@ install_prepare_dependencies() {
 
 	# remove unused files
 	( cd $DEST/usr/lib ; remove_unused_files )
+
+	# create the archive with the dependencies
 	cd ../dist
 	tar cfz ../GCstar_win32.tgz win32
 }
@@ -404,13 +371,13 @@ install_restore_dependencies() {
 	#
 	# restore GCstar dependencies from an archive
 	#
+
 	mkdir ../dist
 	cd ../dist
 	
 	grep "my  *\$VERSION *=" ../gcstar/bin/gcstar | sed "s/.*'\(.*\)';.*/\1/" > GCstar_version.txt
 	export version=$(cat GCstar_version.txt)
 	curl -o GCstar_win32.tgz "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/$version/GCstar_win32.tgz"
-	#curl -o GCstar_win32.tgz https://gitlab.com/GCstar/GCstar/-/package_files/74103308/download
 	tar xfz GCstar_win32.tgz
 
 	cd ../$script_dir
@@ -420,17 +387,18 @@ install_prepare_files() {
 	#
 	# prepare the GCstar files for the Win32 distribution
 	#
+
 	DEST=../dist/win32
 
-	# copy GCstar
 	mkdir -p $DEST
 
 	cd ../gcstar
+
 	# copy GCstar
 	cp -a LICENSE $DEST
 	cp -a lib share $DEST
 	mkdir $DEST/bin
-	cp -a bin/gcstar bin/gcstar_test.sh bin/gcstar_test.bat $DEST/bin/	
+	cp -a bin/gcstar $DEST/bin/	
 	
   	# copy packaging tool
   	cp -a packages/win32/* $DEST
@@ -442,8 +410,10 @@ install_create_installer() {
 	#
 	# generate GCstar installer program using NSIS
 	#
+
 	pacman -Sy --needed --noconfirm --noprogressbar mingw-w64-x86_64-nsis git
 	cd ../dist/win32
+
 	# append short commit sha to version number if not already done
 	shortsha=$(git rev-parse --short HEAD)
 	export CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHORT_SHA:-$shortsha}
@@ -461,6 +431,7 @@ install_upload_installer() {
 	#
 	# upload installer program to the Gitlab package registry
 	#
+
 	cd ..
 	f=$(echo GCstar*.exe)
 
