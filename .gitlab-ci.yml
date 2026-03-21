@@ -49,8 +49,8 @@ linux_packages:
         - mv ../*.deb .
         # generate RPM package
         - mkdir -p RPM/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
-        - tar cfz RPM/SOURCES/GCstar-v1.8.0.tar.gz gcstar
-        - cp RPM/SOURCES/GCstar-v1.8.0.tar.gz gcstar_1.8.0-latest.tar.gz
+        - tar cfz RPM/SOURCES/GCstar-v${version}.tar.gz gcstar
+        - cp RPM/SOURCES/GCstar-v${version}.tar.gz gcstar_${version}-latest.tar.gz
         - ls -l RPM/SOURCES
         - cp gcstar/packages/rpm/gcstar.spec RPM/SPECS
         - cd RPM
@@ -58,9 +58,9 @@ linux_packages:
         - cp RPMS/noarch/*.rpm ..
         - cd ..
         - ls -l
-        - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file gcstar*.deb "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/1.8.0/gcstar_1.8.0_-debian_all.deb?select=package_file"'
-        - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file gcstar*.rpm "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/1.8.0/gcstar_1.8.0-1.noarch.rpm?select=package_file"'
-        - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file gcstar*.tar.gz "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/1.8.0/gcstar_1.8.0-latest.tar.gz?select=package_file"'
+        - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file gcstar*.deb "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/${version}/gcstar_${version}_-debian_all.deb?select=package_file"'
+        - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file gcstar*.rpm "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/${version}/gcstar_${version}-1.noarch.rpm?select=package_file"'
+        - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file gcstar*.tar.gz "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/GCstar/${version}/gcstar_${version}-latest.tar.gz?select=package_file"'
     artifacts:
         name: "linux_packages"
         paths:

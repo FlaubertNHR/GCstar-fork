@@ -5,7 +5,7 @@ Desktop application to manage of various types of collections (books, comics, fi
 
 ## Software
 
-The application is written in Perl with Gtk modules : it runs on Linux, Windows and MacOS. The latest version is 1.8.0. 
+The application is written in Perl with Gtk modules : it runs on Linux, Windows and MacOS. The latest version is 1.8.1. 
 
 GCstar can be used with 4 companion apps:
 
@@ -45,7 +45,7 @@ Application de gestion de divers types de collections (livres, comics/bandes des
 
 ## Logiciel
 
-GCstar est écrit en Perl avec des extension Gtk : il tourne sur Linux, Windows et MacOS. La dernière version est la 1.8.0.
+GCstar est écrit en Perl avec des extension Gtk : il tourne sur Linux, Windows et MacOS. La dernière version est la 1.8.1.
 
 GCstar peut être utilisé avec quatre applications complémentaires :
 

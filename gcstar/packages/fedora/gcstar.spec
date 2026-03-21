@@ -1,5 +1,5 @@
 Name:           gcstar
-Version:        1.8.0
+Version:        1.8.1
 Release:        1%{?dist}
 Summary:        Personal collections manager
 
@@ -74,7 +74,7 @@ update-mime-database %{_datadir}/mime
 - use FHS option to install without patching
 
 * Mon Apr 3 2023 Kerenoc
-- prepare 1.8.0
+- prepare 1.8.1
 
 * Tue Mar 28 2023 Kerenoc
 - remove Provides fields

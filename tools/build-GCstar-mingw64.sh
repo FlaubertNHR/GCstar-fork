@@ -166,7 +166,7 @@ install_perl_dependencies() {
   $cpan -n 'ExtUtils::Depends'
   $cpan -n 'ExtUtils::PkgConfig'
 
-  for m in LWP::Simple File::Which
+  for m in LWP::Simple File::Which XML::Simple
   do
 	$cpan -n "$m"
   done
@@ -186,13 +186,10 @@ install_perl_dependencies() {
 install_optional_dependencies() {
 
   install_perl_module 'Bit::Vector' hack_makefile
-  $cpan -n Date::Calc
-
-  return
 
   for m in Archive::Zip Date::Calc \
 		   MP3::Info MP3::Tag \
-		   Image::ExifTool XML::Simple JSON Locale::Codes \
+		   Image::ExifTool JSON Locale::Codes \
 		   Ogg::Vorbis::Header::PurePerl CDDB::File Moo
   do
 	$cpan -n "$m"

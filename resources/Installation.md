@@ -14,7 +14,7 @@ On some Linux distributions, GCstar is available as a package and can be install
 
 #### Installation using a deb package ####
 
-Visit the [GCstar package registry page (1.8.0)](https://gitlab.com/GCstar/GCstar/-/packages/13986875) and download the latest .deb file then execute
+Visit the [GCstar package registry page (1.8.1)](https://gitlab.com/GCstar/GCstar/-/packages/13986875) and download the latest .deb file then execute
 
 ````
 sudo apt install ./gcstar*.deb
