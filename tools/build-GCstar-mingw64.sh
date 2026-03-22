@@ -18,7 +18,7 @@
 
 install_step=$1
 
-script_dir=Gtk3_Build
+script_dir=build-mingw64
 make_cmd="mingw32-make"
 make_options="SHELL=/usr/bin/sh"
 cpan="./cpanm --save-dists . "
