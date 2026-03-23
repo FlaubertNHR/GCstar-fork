@@ -134,7 +134,6 @@ use GCExportImport;
         my ($self, $options) = @_;
         $self->{options} = $options;
 
-        $options->{parent}->{items}->updateSelectedItemInfoFromPanel;
         my $alreadySaved = 0;
         if ($options->{newList})
         {
@@ -142,7 +141,6 @@ use GCExportImport;
             $alreadySaved = 1;
             $options->{parent}->setFile('');
         }
-        $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{ImportListTitle}.' ('.$options->{file}.')');
         my @tmpArray = @{$self->getItemsArray($options->{file})};
 
         if ($self->{parsingError})
@@ -168,10 +166,12 @@ use GCExportImport;
             $options->{parent}->newList($realModel, $self->{modelAlreadySet}, $alreadySaved);
         }
 
+        $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{ImportListTitle}.' ('.$options->{file}.')');
 
         my $generateId = $self->generateId;
         foreach my $info(@tmpArray)
         {
+            $options->{parent}->{saveIsNeeded} = 1;
             my $itemExists = 0;
             if ($options->{overwriteItems})
             {
@@ -195,7 +195,6 @@ use GCExportImport;
             if (! $itemExists)
             {
                 $options->{parent}->{items}->addItem($info, !$generateId, 1);
-                $options->{parent}->{items}->updateSelectedItemInfoFromPanel(1,['name']);
             }
         }
 

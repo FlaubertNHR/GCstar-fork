@@ -90,7 +90,6 @@ use GCImport::GCImportBase;
         $self->{firstLineIgnoreWidget}->setValue(0) if $self->{firstLineIgnoreWidget} && $widget->getValue;
     }
 
-
     sub getOptions
     {
         my $self = shift;
