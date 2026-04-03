@@ -117,7 +117,7 @@ use GCPlugins::GCPluginsBase;
     sub transformPlatform
     {
         my ($self, $platform) = @_;
-        
+
         $platform =~ s/^([\w ]*)\W{2}.*$/$1/ms;
         $platform =~ s/SONY //i;
         if ($platform =~ m/windows/i)
@@ -172,15 +172,15 @@ use GCPlugins::GCPluginsBase;
         $date =~ s/[\.`,]//g if ($lang ne 'PT');
         $date =~ s/\-\s*//;
         $date =~ s/ de / /g;
-        $date = GCDates::strToTime($date,"%e %B %Y",$lang);
-        $date = GCDates::strToTime($date,"%B %e %Y",$lang);
-        $date = GCDates::strToTime($date,"%e %b %Y",$lang);
-        $date = GCDates::strToTime($date,"%b %e %Y",$lang);
-        $date = GCDates::strToTime($date,"%B %e %Y",$lang);
-        $date = GCDates::strToTime($date,"%b %e %Y",$lang);
-        $date = GCDates::strToTime($date,"%B %Y",   $lang);
-        $date = GCDates::strToTime($date,"%e %b %Y","EN");
-        return $date if ($date =~ m|/.*/|);
+        my $newDate = $date;
+        foreach my $pattern ( ( "%e %B %Y", "%B %e %Y", "%e %b %Y", "%b %e %Y",
+                                "%B %e %Y", "%b %e %Y", "%B %Y" ) )
+        {
+            $newDate = GCDates::strToTime($date,$pattern,$lang);
+            return $newDate if ($newDate =~ m|/.*/|);
+            $newDate = GCDates::strToTime($date,$pattern,'EN');
+            return $newDate if ($newDate =~ m|/.*/|);
+        }
         $date =~ s/([a-z]+) /$1. /;
         $date = GCDates::strToTime($date,"%b %e %Y",$lang);
         return $date if ($date =~ m|/.*/|);
