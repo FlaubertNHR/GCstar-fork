@@ -408,7 +408,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isTitle} = 0;
             }
             elsif (($self->{isEdition} || $self->{isAuthor} eq 1) &&
-                    ($origtext eq '|' || $origtext =~ /^ *$self->{translations}->{by}$/i))
+                    ($origtext eq '|' || $origtext =~ /^ *($self->{translations}->{by}|by)$/i))
             {
                 $self->{isAuthor} = 2;
                 $self->{isEdition} = 0;
@@ -423,7 +423,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             # Capture of authors
             elsif ($self->{isAuthor} == 2)
             {
-                return if ($origtext =~ /$self->{translations}->{by}$/i);
+                return if ($origtext =~ /($self->{translations}->{by}|by)$/i);
                 if ($origtext eq '|')
                 {
                     $self->{isPublication} = 1;
