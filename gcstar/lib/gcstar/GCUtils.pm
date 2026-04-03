@@ -44,6 +44,7 @@ sub updateUI
     my $nbEvent = Gtk3::events_pending;
     while ($nbEvent && ($loopCount < 30))
     {
+        print "\nDBG updateUI $nbEvent";
         Gtk3::main_iteration;
         $loopCount++;
         $nbEvent = Gtk3::events_pending;
@@ -1198,9 +1199,9 @@ sub gccmp
         my $originalDate = $date;
         my $str;
 
-        if (exists($str2timeCache{"$date$format"}) )
+        if (exists($str2timeCache{"$date$format$lang"}) )
         {
-            return $str2timeCache{"$date$format"};
+            return $str2timeCache{"$date$format$lang"};
         }
 
         # if optional parameter $lang is set, use it for the input format
@@ -1249,7 +1250,7 @@ sub gccmp
         $month .= "/" if $month;
         $day .= "/" if $day;
         $str = "".$strSign."$day$month$year".$suffix;
-        $str2timeCache{"$originalDate$format"} = $str;
+        $str2timeCache{"$originalDate$format$lang"} = $str;
         return $str;
     }
 
