@@ -297,7 +297,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isISBN} = 1;
             }
-            elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/details-series/)
+            elsif (($tagname eq 'span' || $tagname eq 'a') && $attr->{class} && $attr->{class} =~ m/details-series/)
             {
                 $self->{isSerie} = 1;
             }
@@ -463,10 +463,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isTitle} = 0 ;
                 $self->{curInfo}->{$self->{titleField}} = $origtext;
                 my $volume = $self->{curInfo}->{$self->{titleField}};
-                $volume =~ s/(.*) -? ?(T|[Vv]olume|[Vv]ol|[Tt]ome|n°)[ \.]?(\d+).*/$1 $3/;
+                $volume =~ s/(.*) -? ?(T|[Vv]olume|[Vv]ol|[Tt]ome|n°|Book)[ \.]?(\d+).*/$1 $3/;
                 $volume =~ s/(.*) \#(\d+).*/$1 $2/;
                 $volume =~ s/(.*) (\d+): .*$/$1 $2/;
-                $volume =~ s/(.*) (\d+)$/$2/;
+                $volume =~ s/(.*) \(?(\d+)\)?$/$2/;
                 $self->{curInfo}->{$self->{seriesField}} = $1 if $2;
                 $self->{curInfo}->{volume} = $volume if ($volume =~ /^\d+$/);
                 $self->{isEdition} = 1;
@@ -502,7 +502,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{author} = $origtext;
                 $self->{isAuthor} = 2;
             }
-
             elsif ($self->{isAuthor} == 3)
             {
                 if ($origtext =~ m/$self->{translations}->{author}/i)
@@ -615,11 +614,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{curInfo}->{isbn} = $origtext;
                 $self->{isISBN} = 0 ;
             }
-            # Capture of series
-            elsif (($self->{isSerie} == 0) && index($origtext,$self->{translations}->{series}) eq 0)
-            {
-                $self->{isSerie} = 1 ;
-            }
             elsif ($self->{isSerie} == 1 && ! $self->{curInfo}->{$self->{seriesField}})
             {
                 $self->{curInfo}->{$self->{seriesField}} = $origtext;
@@ -646,6 +640,12 @@ use GCPlugins::GCstar::GCAmazonCommon;
                     return if ($origtext eq @{$genre}[0]);
                 }
                 push @{$self->{curInfo}->{genre}}, [$origtext];
+            }
+
+            # Capture of series
+            elsif (($self->{isSerie} == 0) && index($origtext,$self->{translations}->{series}) eq 0)
+            {
+                $self->{isSerie} = 1 ;
             }
 
             elsif ($origtext =~ /^$self->{translations}->{product}/)
