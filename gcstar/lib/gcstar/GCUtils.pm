@@ -44,7 +44,6 @@ sub updateUI
     my $nbEvent = Gtk3::events_pending;
     while ($nbEvent && ($loopCount < 30))
     {
-        print "\nDBG updateUI $nbEvent";
         Gtk3::main_iteration;
         $loopCount++;
         $nbEvent = Gtk3::events_pending;
