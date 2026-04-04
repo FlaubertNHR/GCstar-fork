@@ -230,11 +230,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isDetails} = 0;
                 $self->{isPublication} = 1;
             }
-            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ /_feature_div/)
-            {
-                $self->{isDetails} = 0;
-                $self->{isDescription} = 0;
-            }
             elsif (($tagname eq 'li' || $tagname eq 'tr') && $self->{isDetails} eq 2)
             {
                 $self->{curInfo}->{characteristics} .= "\n"
@@ -301,6 +296,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isSerie} = 1;
             }
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ m/seriesBulletWidget/)
+            {
+                $self->{isSerie} = 2;
+            }
             elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/details-(publication_date|release-date)/)
             {
                 $self->{isPublication} = 1;
@@ -312,6 +311,11 @@ use GCPlugins::GCstar::GCAmazonCommon;
             elsif ($tagname eq 'span' && $attr->{class} && $attr->{class} =~ m/language/)
             {
                 $self->{isLanguage} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{id} && $attr->{id} =~ /_feature_div/)
+            {
+                $self->{isDetails} = 0;
+                $self->{isDescription} = 0;
             }
         }
     }
@@ -463,6 +467,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{isTitle} = 0 ;
                 $self->{curInfo}->{$self->{titleField}} = $origtext;
                 my $volume = $self->{curInfo}->{$self->{titleField}};
+                $volume =~ s/(.*) *\((.*), *(T|[Vv]olume|[Vv]ol|[Tt]ome|n°|Book)[ \.]?(\d+)\).*/$2 \#$4/;
                 $volume =~ s/(.*) -? ?(T|[Vv]olume|[Vv]ol|[Tt]ome|n°|Book)[ \.]?(\d+).*/$1 $3/;
                 $volume =~ s/(.*) \#(\d+).*/$1 $2/;
                 $volume =~ s/(.*) (\d+): .*$/$1 $2/;
@@ -618,6 +623,15 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{curInfo}->{$self->{seriesField}} = $origtext;
                 $self->{isSerie} = 0 ;
+            }
+            elsif ($self->{isSerie} == 2)
+            {
+                if ($origtext =~ /(\d+)[^0-9]+(\d+).*:.*(.*)/)
+                {
+                    $self->{curInfo}->{$self->{seriesField}} = $3;
+                    $self->{curInfo}->{volume} = $1;
+                }
+                $self->{isSerie} = 3 ;
             }
 
             # Capture of book dimensions
