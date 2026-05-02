@@ -58,6 +58,8 @@ my $JSONResultsStructure = "";
             edition => 1,
         };
 
+        $self->{apiKey} = "AIzaSyC83NoMKzaNbmh-SVY3Iej7qisK62KynZM";
+
         $JSONResultsStructure="";
 
         return $self;
@@ -110,7 +112,7 @@ my $JSONResultsStructure = "";
                     # $self->{itemsList}[$self->{itemIdx}]->{url}=$_->{volumeInfo}->{infoLink};
 
                     # temporary introduce JSON of the book as URL to get it in the future.
-                    $self->{itemsList}[$self->{itemIdx}]->{url}="https://www.googleapis.com/books/v1/volumes/".$_->{id};
+                    $self->{itemsList}[$self->{itemIdx}]->{url}="https://www.googleapis.com/books/v1/volumes/".$_->{id}."?key=".$self->{apiKey};
 
                 }
             }
@@ -250,7 +252,7 @@ my $JSONResultsStructure = "";
         {
             $what = "intitle:";
         }
-        return "https://www.googleapis.com/books/v1/volumes?q=".$what.$word."&maxResults=40";
+        return "https://www.googleapis.com/books/v1/volumes?q=".$what.$word."&maxResults=40&key=".$self->{apiKey};
     }
 
     # Returns valid url for item from url got from other sources
