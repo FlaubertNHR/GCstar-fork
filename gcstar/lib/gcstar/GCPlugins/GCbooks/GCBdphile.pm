@@ -64,8 +64,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my $rand1 = lc(encode_base36(int(rand(1679616)),4));
         my $rand2 = lc(encode_base36(int(rand(1679616)),4));
         my $js_token="$ts.$rand1$rand2";
-        $self->{ua}->cookie_jar->set_cookie(0, 'js_token', $js_token,
-                             '/', 'bdphile.fr', 80, '', '', 300, 0);
+        if ($self->{ua}->cookie_jar)
+        {
+            $self->{ua}->cookie_jar->set_cookie(0, 'js_token', $js_token,
+                             '/', '.bdphile.fr', 80, '', '', 300, 0);
+            $self->{ua}->cookie_jar->save();
+            $self->{ua}->cookie_jar->load();
+        }
+
         $word = uri_unescape($word);
         $word = uri_escape_utf8($word);
         $word =~ s/%2B/+/g;
@@ -450,7 +456,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if ($self->{isTitle})
             {
-                print " ".$origtext;
                 if ($origtext =~ m/La série/)
                 {
                     $self->{itemIdx}--;
