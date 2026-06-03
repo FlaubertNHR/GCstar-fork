@@ -36,7 +36,7 @@ our @ebookExtensions = ('.txt','.htm','.html','.azw','.opf','.tr2','.tr3','.aeh'
                            '.mobi','.epub','.lrf','.lrx','.pdg','.doc','.odt','.cbr','.cbz','.djvu');
 
 our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram','.smil','.iso',
-                            '.cue','.bin','.mp3','.ogg','.oga','.flac');
+                            '.cue','.bin','.mp3','.ogg','.oga','.flac','m4a');
 
 {
     package GCGraphicComponent;
