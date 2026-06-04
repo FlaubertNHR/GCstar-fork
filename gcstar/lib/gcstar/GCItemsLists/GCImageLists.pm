@@ -447,7 +447,6 @@ my $timeOutBetweenEnhancements = 50;
                      idx => $idx,
                      title => $self->{parent}->transformTitle($info->{$self->{titleField}}),
                      picture => $displayedImage,
-                     borrower => $info->{$self->{borrowerField}},
                      sortValue => $self->{sortField} eq $self->{titleField}
                                                                             ? $self->{parent}->transformTitle($info->{$self->{titleField}})
                                                                             : $info->{$self->{sortField}},
@@ -455,6 +454,7 @@ my $timeOutBetweenEnhancements = 50;
                      displayed => 1,
                      autoid => $info->{$self->{idField}}
                    };
+        $item->{borrower} = $info->{$self->{borrowerField}} if ($self->{borrowerField});
         return $item;
     }
 
