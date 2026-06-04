@@ -150,7 +150,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideActors} = 2;
                 $self->{typeCrewCast} = $attr->{class};
             }
-            elsif (($tagname eq "section") && $attr->{class} && ($attr->{class} =~ m/synopsis/))
+            elsif (($tagname eq "section") && $attr->{class} && ($attr->{class} =~ m/(synopsis|description)/))
             {
                 $self->{insideSynopsis} = 1;
             }
