@@ -22,6 +22,7 @@
         - The performances of date operations are improved (loading, sorting)
         - Importing a CSV file can treat the first line as column labels (with GCstar's names)
         - Number of selected items in the status bar displayed in the status bar
+        - Drag and dropping a folder works for all default collections : items are added based on the file names
 
     * New plugins
         - New videogames plugin for VGCollect (thanks to Giacomo Montagner)

@@ -1879,8 +1879,18 @@ use Gtk3;
         {
             my $current = $importer->getSuffix;
             next if !$current;
-
-            if ($file =~ /$current$/)
+            if ($importer->isa('GCImport::GCImporterFolder') && -d localName($file))
+            {
+                $self->setWaitCursor($self->{lang}->{StatusGetInfo});
+                my %options;
+                my $dialog = $self->getDialog('Import');
+                $dialog->setModule($importer);
+                $dialog->{file}->setValue($file);
+                $dialog->show;
+                $self->restoreCursor();
+                return 1;
+            }
+            elsif ($file =~ /$current$/)
             {
                 $self->setWaitCursor($self->{lang}->{StatusGetInfo});
                 my %options;
@@ -1889,6 +1899,7 @@ use Gtk3;
                 $options{file} = $file;
                 $options{lang} = $self->{lang};
                 $importer->process(\%options);
+                $self->restoreCursor();
                 return 1;
             }
         }
@@ -3683,10 +3694,10 @@ use Gtk3;
         $self->set_default_size($self->{options}->width,$self->{options}->height);
 
         $self->drag_dest_set('all', [], ['copy', 'private','default','move','link','ask']);
-
         $self->signal_connect(drag_data_received => \&drop_handler, $self);
 
         my $target_list = Gtk3::TargetList->new();
+
         my $atom1 = Gtk3::Gdk::Atom::intern('text/uri-list',0);
         my $atom2 = Gtk3::Gdk::Atom::intern('text/plain',0);
         $target_list->add($atom1, 0, 0);
@@ -3739,7 +3750,7 @@ use Gtk3;
                     $self->loadUrl($files[0]);
                 }
                 elsif ((grep {$_ eq $extension} @GCBasicWidgets::videoExtensions)
-                         && ($self->{model}->{collection}->{name} eq 'GCfilms'))
+                         && ($self->{model}->{collection}->{name} =~ /^GC(films|TVseries|TVepisodes)/))
                 {
                     # At least one video file was dropped and a movie collection is open
                     $self->handleDroppedFiles(\@files, \@GCBasicWidgets::videoExtensions, 'trailer');

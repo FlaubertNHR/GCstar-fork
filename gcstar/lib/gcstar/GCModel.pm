@@ -1542,7 +1542,12 @@ our $linkNameSeparator = '##';
         return 0 if $self->isPersonal;
         my $extracter;
         (my $module = 'GCExtract::GCExtract'.$self->getName) =~ s/(GCExtract)GC(.)/$1\U$2\E/;
-        eval "use $module";
+        eval
+        {
+            "use $module";
+        };
+        return 0 if (!$@);
+
         my $extracterName = 'GCExtract::'.$self->getName.'Extracter';
         $extracter = new $extracterName(@_);
         #$self->{extracter} = ($extracter->{errors} ? 0 : $extracter);

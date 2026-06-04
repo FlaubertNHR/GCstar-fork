@@ -68,13 +68,13 @@ use GCImport::GCImportBase;
 
     sub getFilePatterns
     {
-       return ();
+        return (['Media folder', 'folder']);
     }
 
     #Return supported models name
     sub getModels
     {
-        return ['GCfilms', 'GCmusics'];
+        return ['GCfilms', 'GCmusics', 'GCbooks'];
     }
 
     sub getOptions
@@ -89,13 +89,18 @@ use GCImport::GCImportBase;
         }
         push @$pluginsList, "";
         my $suffixes = '';
+
         if ($self->{model}->{collection}->{name} eq 'GCmusics')
         {
-            $suffixes = "m3u,mp3,oga,ogg";
+            $suffixes = join ',' , map { s/\.//r } @GCBasicWidgets::audioExtensions;
         }
         elsif ($self->{model}->{collection}->{name} eq 'GCfilms')
         {
-            $suffixes = "avi,mkv,mov,mp4,mpg,ogg,ogv";
+            $suffixes = join ',' , map { s/\.//r } @GCBasicWidgets::videoExtensions;
+        }
+        elsif ($self->{model}->{collection}->{name} eq 'GCbooks')
+        {
+            $suffixes = join ',' , map { s/\.//r } @GCBasicWidgets::ebookExtensions;
         }
         return [
             {
@@ -126,7 +131,6 @@ use GCImport::GCImportBase;
                 label => 'Recursive',
                 default => '1'
             },
-
             {
                 name => 'suffixes',
                 type => 'short text',
@@ -209,6 +213,14 @@ use GCImport::GCImportBase;
         $plugin->{bigPics} = $self->{options}->{parent}->{options}->bigPics if $plugin;
 
         my $titleField = $self->{model}->{commonFields}->{title};
+        $titleField = 'series'      if ($self->{model}->getName eq 'GCcoins');
+        $titleField = 'series'      if ($self->{model}->getName eq 'GCcomics');
+        $titleField = 'modele'      if ($self->{model}->getName eq 'GCminicars');
+        $titleField = 'title1'      if ($self->{model}->getName eq 'GCsmartcards');
+        $titleField = 'name'        if ($self->{model}->getName eq 'GCTVepisodes');
+        $titleField = 'series'      if ($self->{model}->getName eq 'GCTVseries');
+        $titleField = 'designation' if ($self->{model}->getName eq 'GCwines');
+
         my $fileField = $self->{model}->{commonFields}->{play};
         my $commentField = ($self->{model}->getName eq 'GCfilms') ? 'comment' : 'comments';
 
@@ -376,7 +388,7 @@ use GCImport::GCImportBase;
 
             # Get info from the file (avi, mp3, ...)
             my $extracter = $self->{model}->getExtracter($self, $file, $self, $self->{model});
-            my $extracted = $extracter->getInfo;
+            my $extracted = $extracter? $extracter->getInfo : {};
             # Add info from file
             my $infoFromFile={$fileField => $file};
             foreach my $field(keys %$extracted)
@@ -443,7 +455,14 @@ use GCImport::GCImportBase;
                 }
             }
             $info->{$commentField} = $info->{comment};
-
+            if ($info->{$titleField} eq $self->{model}->{lang}->{NewItem} || ! $info->{$titleField})
+            {
+                $info->{$titleField} = $name;
+            }
+            if ($self->{model}->getName() eq "GCTVepisodes" && $info->{series} eq $self->{model}->{lang}->{NewSeries})
+            {
+                $info->{series} = basename($directory);
+            }
             if (! $plugin)
             {
                 push @result, $info;
