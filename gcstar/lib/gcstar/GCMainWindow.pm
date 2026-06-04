@@ -3769,6 +3769,17 @@ use Gtk3;
                     # At least one audio file was dropped and a music collection is open
                     $self->handleDroppedFiles(\@files, \@GCBasicWidgets::audioExtensions, 'playlist');
                 }
+                elsif ($extension eq ".urls")
+                {
+                    # dropping a file containing a list of URLs to web pages for collection items
+                    (my $file = $files[0]) =~ s/.*C://;
+                    open(my $fh, $file);
+                    while (! eof($fh))
+                    {
+                        (my $url = readline $fh) =~ s/[\n\r].*//g;
+                        $self->loadUrl($url) if ($url);
+                    }
+                }
                 else
                 {
                     my $fileName = $self->{options}->file;
