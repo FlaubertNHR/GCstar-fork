@@ -272,11 +272,18 @@ use utf8;
     {
         my $self = shift;
 
+        my $idx = $self->{wantedIdx};
+        my $url = $self->getItemUrl($self->{itemsList}[$idx]->{url});
+        return $self->loadUrls($url);
+    }
+
+    sub loadUrls
+    {
+        my ($self, $url) = @_;
+
         eval {
             $self->init;
         };
-        my $idx = $self->{wantedIdx};
-        my $url = $self->getItemUrl($self->{itemsList}[$idx]->{url});
         $self->{curInfo} = {};
         $self->loadUrl($url);
 

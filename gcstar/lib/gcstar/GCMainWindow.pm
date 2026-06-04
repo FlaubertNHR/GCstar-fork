@@ -273,7 +273,9 @@ use Gtk3;
             if (!$existing);
         $plugin->{bigPics} = $self->{options}->bigPics;
         $plugin->{curInfo} = {};
-        my $info = $plugin->loadUrl($url);
+        $plugin->{urlField} = $self->{model}->{commonFields}->{url};
+        $plugin->{bigPics} = $self->{options}->bigPics;
+        my $info = $plugin->loadUrls($url);
         $self->restoreCursor;
         return if ! $info->{$self->{model}->{commonFields}->{title}};
 
