@@ -117,7 +117,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideYearRuntime} = 2;
             }
-            elsif (($tagname eq "h3") && ($attr->{class} eq "movie-director"))
+            elsif (($tagname eq "p") && ($attr->{class} eq "movie-director"))
             {
                 $self->{insideDirector} = 1;
             }
