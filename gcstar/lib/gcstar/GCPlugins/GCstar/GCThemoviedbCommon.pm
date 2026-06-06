@@ -4,7 +4,7 @@ package GCPlugins::GCstar::GCThemoviedbCommon;
 #
 #  Copyright 2005-2010 Christian Jodar
 #  Copyright 2010-2016 Zombiepig
-#  Copyright 2020-2024 Kerenoc
+#  Copyright 2020-2026 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -38,7 +38,7 @@ use GCPlugins::GCPluginsBase;
     use GCUtils;
 
     my $apiRoot = "https://api.themoviedb.org/3";
-    my $apiKey = "?api_key=5d745f48f51cc8fd8118412d52db5a9a";
+    my $apiKey = "api_key=5d745f48f51cc8fd8118412d52db5a9a";
 
     sub parse
     {
@@ -58,71 +58,37 @@ use GCPlugins::GCPluginsBase;
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} = $serie->{name};
-                $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = $apiRoot."/tv/".$serie->{id}.$self->{apiKey};
+                $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = "$apiRoot/tv/$serie->{id}?$apiKey&$self->{language}";
                 $serie->{first_air_date} =~ s/-/\//g;
                 $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $serie->{first_air_date};
             }
         }
-        elsif ($self->{parsingList} && $self->{pass} eq 2)
+        elsif ($self->{loadedUrl} =~ m/credits/)
         {
-            if ($self->{loadedUrl} =~ m/credits/)
+            # save recurrent actors of serie
+            foreach my $actor ( @{$json->{cast}} )
             {
-                # save recurrent actors of serie
-                foreach my $actor ( @{$json->{cast}} )
-                {
-                    push @{$self->{data}->{actors}}, [$actor->{name}, $actor->{character}];
-                }
-                ($self->{nextUrl} = $self->{loadedUrl}) =~ s|credits|content_ratings|;
+                push @{$self->{data}->{actors}}, [$actor->{name}, $actor->{character}];
             }
-            elsif ($self->{loadedUrl} =~ m/content_ratings/)
-            {
-                my $fullLang = $GCOptions::options->getFullLang();
-                (my $lang = $fullLang) =~ s/\..*//;
-                (my $country = $lang) =~ s/.*_//;
-                $lang =~ s/_.*//;
-                # find the country rating, othewise default to US rating if available
-                my ($result) = grep { $_->{iso_3166_1} eq $country } @{$json->{results}};
-                my ($resultUS) = grep { $_->{iso_3166_1} eq 'US' } @{$json->{results}};
-                my $resultDefault =  @{$json->{results}}[0];
-                $self->{data}->{age} = GCUtils::ageContentRating($result->{rating},$country, $self->{searchType})
-                    if ($result && $country);
-                $self->{data}->{age} = GCUtils::ageContentRating($resultUS->{rating},'US', $self->{searchType})
-                    if ($resultUS && ! $self->{data}->{age} && $country ne 'US');
-                $self->{data}->{age} = GCUtils::ageContentRating($resultDefault->{rating},$resultDefault->{iso_3166_1}, $self->{searchType})
-                    if ($resultDefault && ! $self->{data}->{age});
-            }
-            else
-            {
-                foreach my $season ( @{$json->{seasons}} )
-                {
-                    $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{series} = $json->{name};
-                    my $urlField = ($self->{searchType} eq 'tvseries') ? 'url' : 'nextUrl';
-                    $self->{itemsList}[$self->{itemIdx}]->{$urlField} = $apiRoot."/tv/".$json->{id}."/season/".$season->{season_number}.$self->{apiKey};
-                    $season->{air_date} =~ s/-/\//g;
-                    $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $season->{air_date};
-                    $self->{itemsList}[$self->{itemIdx}]->{season} = $season->{season_number};
-                }
-
-                $self->{data}->{name} = $json->{name};
-                $self->{data}->{original} = $json->{original_name};
-                $self->{data}->{time} = $json->{episode_run_time}[0];
-                foreach my $genre ( @{$json->{genres}} )
-                {
-                    $self->{data}->{genre} .= $genre->{name}.", "
-                        if ($self->{data}->{genre} !~ m/$genre->{name}/);
-                }
-                $self->{data}->{genre} =~ s/, $//;
-                foreach my $country (@{$json->{origin_country}} )
-                {
-                    $self->{data}->{country} .= $country.", "
-                        if ($self->{data}->{country} !~ m/$country/);
-                }
-                $self->{data}->{country} =~ s/, $//;
-                $self->{data}->{id} = $json->{id};
-                # trigger loading the credit page to get actors
-                $self->{nextUrl} = $apiRoot."/tv/".$self->{data}->{id}."/credits".$self->{apiKey};
-            }
+            ($self->{curInfo}->{nextUrl} = $self->{loadedUrl}) =~ s|credits|content_ratings|;
+        }
+        elsif ($self->{loadedUrl} =~ m/content_ratings/)
+        {
+            my $fullLang = $GCOptions::options->getFullLang();
+            (my $lang = $fullLang) =~ s/\..*//;
+            (my $country = $lang) =~ s/.*_//;
+            $lang =~ s/_.*//;
+            # find the country rating, othewise default to US rating if available
+            my ($result) = grep { $_->{iso_3166_1} eq $country } @{$json->{results}};
+            my ($resultUS) = grep { $_->{iso_3166_1} eq 'US' } @{$json->{results}};
+            my $resultDefault =  @{$json->{results}}[0];
+            $self->{data}->{age} = GCUtils::ageContentRating($result->{rating},$country, $self->{searchType})
+                if ($result && $country);
+            $self->{data}->{age} = GCUtils::ageContentRating($resultUS->{rating},'US', $self->{searchType})
+                 if ($resultUS && ! $self->{data}->{age} && $country ne 'US');
+             $self->{data}->{age} = GCUtils::ageContentRating($resultDefault->{rating},$resultDefault->{iso_3166_1}, $self->{searchType})
+                 if ($resultDefault && ! $self->{data}->{age});
+            $self->{curInfo} = { %{$self->{data}} };
         }
         elsif ($self->{loadedUrl} =~ /season/)
         {
@@ -134,11 +100,12 @@ use GCPlugins::GCPluginsBase;
             $self->{data}->{director} =~ s/, $//;
             $self->{data}->{image} = "https://image.tmdb.org/t/p/w440_and_h660_face".$json->{poster_path};
             $self->{data}->{season} = $json->{season_number};
-            $self->{data}->{webPage} = "https://www.themoviedb.org/tv/".$self->{data}->{id}."/season/".$self->{data}->{season}
-                    ."?language=".$self->siteLanguage();
-            my ($year, $month, $day) = split m|-|, $json->{air_date};
+            $self->{data}->{webPage} = "https://www.themoviedb.org/tv/$self->{data}->{id}/season/$self->{data}->{season}"
+                    ."?$self->{language}";
+            my ($year, $month, $day) = split m|-|, $json->{first_air_date}; # S
             $self->{data}->{firstaired} = "$day/$month/$year";
             $self->{data}->{synopsis} = $json->{overview}."\n\n" if $json->{overview};
+            $self->{data}->{time} = $json->{episode_run_time}; # S
             foreach my $lang ( @{$json->{spoken_languages}} )
             {
                 $self->{data}->{audio} .= $lang->{name}.', ';
@@ -180,17 +147,77 @@ use GCPlugins::GCPluginsBase;
             }
             elsif ($self->{searchType} eq 'tvseries')
             {
+                $self->{data}->{season_synopsis} = "";
                 foreach my $episode ( @{$json->{episodes}} )
                 {
                     push @{$self->{data}->{episodes}}, [$episode->{episode_number}, $episode->{name}];
                     $self->{data}->{season_synopsis} .= $episode->{episode_number}." : ".$episode->{name}. " (".$episode->{runtime}."')";
                     $self->{data}->{season_synopsis} .= "\n    ".$episode->{overview}."\n\n";
                 }
-                $self->{data}->{series} = $self->{data}->{name};
+                $self->{data}->{series} = $json->{name}
+                    if (! $self->{data}->{series} && ! $json->{season_number});
                 $self->{data}->{title} = $self->{data}->{name}." - ".$json->{name};
+                $self->{data}->{name} = $json->{name}." - ".$json->{seasons}[0]->{name};
+                my ($year, $month, $day) = split m|-|, $json->{air_date};
+                $self->{data}->{firstaired} = "$day/$month/$year";
+                #while (my ($key, $value) = each %{$self->{data}}) {
+                #    print "[$key] = $value\n";
+                #    $self->{curInfo}->{$key} = $self->{data}->{$key};
+                #}
+                #$self->{curInfo} = { %{$self->{data}} };
+                $self->{data}->{synopsis} .= $self->{data}->{season_synopsis};
+                if (! $self->{data}->{series})
+                {
+                    $self->{curInfo}->{nextUrl} = "$apiRoot/tv/$self->{currentId}?$apiKey&append_to_response=release_dates&$self->{language}";
+                }
+                else
+                {
+                    $self->{curInfo}->{nextUrl} = "$apiRoot/tv/$self->{data}->{id}/credits?$apiKey&$self->{language}";
+                }
+            }
+        }
+        else
+        {
+            if ($self->{pass} eq 2)
+            {
+                foreach my $season ( @{$json->{seasons}} )
+                {
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{series} = $json->{name};
+                    my $urlField = ($self->{searchType} eq 'tvseries') ? 'url' : 'nextUrl';
+                    $self->{itemsList}[$self->{itemIdx}]->{$urlField} = "$apiRoot/tv/$json->{id}/season/$season->{season_number}?$apiKey&$self->{language}";
+                    $season->{air_date} =~ s/-/\//g;
+                    $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $season->{air_date};
+                    $self->{itemsList}[$self->{itemIdx}]->{season} = $season->{season_number};
+                }
+            }
+            $self->{data}->{name} = $json->{name};
+            $self->{data}->{series} = $json->{name};
+            $self->{data}->{original} = $json->{original_name};
+            $self->{data}->{time} = $json->{episode_run_time}[0];
 
-                $self->{curInfo} = { %{$self->{data}} };
-                $self->{curInfo}->{synopsis} .= $self->{data}->{season_synopsis};
+            $self->{data}->{synopsis} = $json->{overview}."\n\n".$self->{data}->{synopsis};
+            foreach my $genre ( @{$json->{genres}} )
+            {
+                $self->{data}->{genre} .= $genre->{name}.", "
+                    if ($self->{data}->{genre} !~ m/$genre->{name}/);
+            }
+            $self->{data}->{genre} =~ s/, $//;
+            foreach my $country (@{$json->{origin_country}} )
+            {
+                $self->{data}->{country} .= $country.", "
+                    if ($self->{data}->{country} !~ m/$country/);
+            }
+            $self->{data}->{country} =~ s/, $//;
+            $self->{data}->{id} = $json->{id};
+            if ($json->{number_of_seasons} eq '1')
+            {
+                $self->{curInfo}->{nextUrl} = "$apiRoot/tv/$self->{data}->{id}/season/1?$apiKey&$self->{language}";
+            }
+            else
+            {
+                # trigger loading the credit page to get actors
+                $self->{curInfo}->{nextUrl} = "$apiRoot/tv/$self->{data}->{id}/credits?$apiKey&$self->{language}";
             }
         }
     }
@@ -210,12 +237,22 @@ use GCPlugins::GCPluginsBase;
             # Url isn't for the movie db api, so we need to find the movie id
             # and return a url corresponding to the api page for this movie
             print "\nPlugin TheMovieDB suspicious url :".$url;
-            my $found = index(reverse($url), "/");
-            if ($found >= 0)
+            if ($url =~ /\/tv\/(\d+).*(language=.*)?/)
             {
-                my $id = substr(reverse($url), 0, $found);
-                  $url ="https://api.themoviedb.org/2.1/Movie.getInfo/en/xml/9fc8c3894a459cac8c75e3284b712dfc/"
-                  . reverse($id);
+                my $id = $1;
+                my $language = $2 ? $2 : "language=en-EN";
+                my $season = "";
+                $season = $1 if ($url =~ /(\/season\/\d+)/);
+                # https://www.themoviedb.org/tv/73586-yellowstone/season/4?language=fr-FR
+                #https://api.themoviedb.org/3/tv/73586/season/4?api_key=5d745f48f51cc8fd8118412d52db5a9a&language=fr-FR
+                $url = "$apiRoot/tv/$id$season?$apiKey&append_to_response=release_dates&$language";
+                if ($self->{currentId} != $id || $self->{language} != $language)
+                {
+                    # new serie
+                    $self->{currentId} = $id;
+                    $self->{language} = $language;
+                    $self->{data} = {};
+                }
             }
         }
         return $url;
@@ -225,7 +262,7 @@ use GCPlugins::GCPluginsBase;
     {
         my ($self, $html) = @_;
 
-        $self->{data} = undef if ($self->{parsingList} && $self->{pass} eq 1);
+        $self->{data} = undef if ($self->{pass} eq 1);
 
         return $html;
     }
@@ -239,8 +276,8 @@ use GCPlugins::GCPluginsBase;
     {
         my ($self, $word) = @_;
 
-        $self->{apiKey} = $apiKey."&language=".$self->siteLanguage();
-        return "https://api.themoviedb.org/3/search/tv".$self->{apiKey}."&query=$word";
+        $self->{language} = "language=".$self->siteLanguage();
+        return "$apiRoot/search/tv?$apiKey&$self->{language}&query=$word";
     }
 
     sub getNumberPasses
