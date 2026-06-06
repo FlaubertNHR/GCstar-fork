@@ -70,6 +70,11 @@ use GCPlugins::GCPluginsBase;
             {
                 push @{$self->{data}->{actors}}, [$actor->{name}, $actor->{character}];
             }
+            foreach my $crew ( @{$json->{crew}} )
+            {
+                $self->{data}->{director} .=  $crew->{name}.", "
+                    if ($crew->{job} eq 'Director');
+            }
             ($self->{curInfo}->{nextUrl} = $self->{loadedUrl}) =~ s|credits|content_ratings|;
         }
         elsif ($self->{loadedUrl} =~ m/content_ratings/)
@@ -92,11 +97,6 @@ use GCPlugins::GCPluginsBase;
         }
         elsif ($self->{loadedUrl} =~ /season/)
         {
-            foreach my $crew ( @{$json->{crew}} )
-            {
-                $self->{data}->{director} .=  $crew->{name}.", "
-                    if ($crew->{job} eq 'Director');
-            }
             $self->{data}->{director} =~ s/, $//;
             $self->{data}->{image} = "https://image.tmdb.org/t/p/w440_and_h660_face".$json->{poster_path};
             $self->{data}->{season} = $json->{season_number};
@@ -210,6 +210,7 @@ use GCPlugins::GCPluginsBase;
             }
             $self->{data}->{country} =~ s/, $//;
             $self->{data}->{id} = $json->{id};
+            $self->{data}->{ratingpress} = $json->{vote_average};
             if ($json->{number_of_seasons} eq '1')
             {
                 $self->{curInfo}->{nextUrl} = "$apiRoot/tv/$self->{data}->{id}/season/1?$apiKey&$self->{language}";
