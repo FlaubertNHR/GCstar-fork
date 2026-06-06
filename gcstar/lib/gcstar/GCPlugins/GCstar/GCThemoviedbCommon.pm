@@ -75,6 +75,7 @@ use GCPlugins::GCPluginsBase;
                 $self->{data}->{director} .=  $crew->{name}.", "
                     if ($crew->{job} eq 'Director');
             }
+            $self->{data}->{director} =~ s/, $//;
             ($self->{curInfo}->{nextUrl} = $self->{loadedUrl}) =~ s|credits|content_ratings|;
         }
         elsif ($self->{loadedUrl} =~ m/content_ratings/)
@@ -103,6 +104,7 @@ use GCPlugins::GCPluginsBase;
             $self->{data}->{webPage} = "https://www.themoviedb.org/tv/$self->{data}->{id}/season/$self->{data}->{season}"
                     ."?$self->{language}";
             my ($year, $month, $day) = split m|-|, $json->{first_air_date}; # S
+            ($year, $month, $day) = split m|-|, $json->{air_date} if  ($self->{searchType} eq 'tvepisodes');
             $self->{data}->{firstaired} = "$day/$month/$year";
             $self->{data}->{synopsis} = $json->{overview}."\n\n" if $json->{overview};
             $self->{data}->{time} = $json->{episode_run_time}; # S
@@ -110,8 +112,7 @@ use GCPlugins::GCPluginsBase;
             {
                 $self->{data}->{audio} .= $lang->{name}.', ';
             }
-
-            if ($self->{searchType} eq 'tvepisodes')
+            if ($self->{searchType} eq 'tvepisodes' && $self->{pass})
             {
                 foreach my $episode ( @{$json->{episodes}} )
                 {
@@ -160,20 +161,15 @@ use GCPlugins::GCPluginsBase;
                 $self->{data}->{name} = $json->{name}." - ".$json->{seasons}[0]->{name};
                 my ($year, $month, $day) = split m|-|, $json->{air_date};
                 $self->{data}->{firstaired} = "$day/$month/$year";
-                #while (my ($key, $value) = each %{$self->{data}}) {
-                #    print "[$key] = $value\n";
-                #    $self->{curInfo}->{$key} = $self->{data}->{$key};
-                #}
-                #$self->{curInfo} = { %{$self->{data}} };
                 $self->{data}->{synopsis} .= $self->{data}->{season_synopsis};
-                if (! $self->{data}->{series})
-                {
-                    $self->{curInfo}->{nextUrl} = "$apiRoot/tv/$self->{currentId}?$apiKey&append_to_response=release_dates&$self->{language}";
-                }
-                else
-                {
-                    $self->{curInfo}->{nextUrl} = "$apiRoot/tv/$self->{data}->{id}/credits?$apiKey&$self->{language}";
-                }
+            }
+            if (! $self->{data}->{series})
+            {
+                $self->{curInfo}->{nextUrl} = "$apiRoot/tv/$self->{data}->{id}?$apiKey&append_to_response=release_dates&$self->{language}";
+            }
+            else
+            {
+                $self->{curInfo}->{nextUrl} = "$apiRoot/tv/$self->{data}->{id}/credits?$apiKey&$self->{language}";
             }
         }
         else
@@ -247,12 +243,12 @@ use GCPlugins::GCPluginsBase;
                 # https://www.themoviedb.org/tv/73586-yellowstone/season/4?language=fr-FR
                 #https://api.themoviedb.org/3/tv/73586/season/4?api_key=5d745f48f51cc8fd8118412d52db5a9a&language=fr-FR
                 $url = "$apiRoot/tv/$id$season?$apiKey&append_to_response=release_dates&$language";
-                if ($self->{currentId} != $id || $self->{language} != $language)
+                if ($self->{data}->{id} != $id || $self->{language} != $language)
                 {
                     # new serie
-                    $self->{currentId} = $id;
                     $self->{language} = $language;
                     $self->{data} = {};
+                    $self->{data}->{id} = $id;
                 }
             }
         }
