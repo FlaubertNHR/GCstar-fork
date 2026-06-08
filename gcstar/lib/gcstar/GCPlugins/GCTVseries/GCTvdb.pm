@@ -3,6 +3,7 @@ package GCPlugins::GCTVseries::GCTvdb;
 ###################################################
 #
 #  Copyright 2005-2007 Tian
+#  Copyright 2018-2026 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -38,7 +39,33 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
     sub parse
     {
         my ($self, $page) = @_;
-        return if $page =~ /^<!DOCTYPE html/;
+
+        # HTML web page from drag and drop
+        if ($page =~ /^<!DOCTYPE html/)
+        {
+            if ($self->{loadedUrl} =~ /seasons/)
+            {
+                $page =~ s/.*artwork\/upload[^"]*series=//s;
+                $page =~ s/".*//s;
+
+                return if ($page !~ /^(\d+)&season=(\d+)/);
+                $self->{seriesid} = $1;
+                $self->{seasonid} = $2;
+                $self->{curInfo}->{nextUrl} = "https://www.thetvdb.com/api/A8CC4AF70D0385F3/series/".$self->{seriesid}."/all/".$self->siteLanguage().".xml";
+                return;
+            }
+            else
+            {
+               $page =~ s/.*favorite_button"[^"]*"series" data-id="//s;
+               $page =~ s/".*//s;
+               return if ($page !~ /^\d+$/);
+               $self->{seriesid} = $page;
+               $self->{curInfo}->{nextUrl} = "https://www.thetvdb.com/api/A8CC4AF70D0385F3/series/".$self->{seriesid}."/all/".$self->siteLanguage().".xml";
+               return;
+            }
+        }
+
+        # XML API
         my $xml;
         my $xs = XML::Simple->new;
 
@@ -148,12 +175,8 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
 
                 # Need to grab the banners info too
                 my $response = $self->loadPage('https://www.thetvdb.com/api/A8CC4AF70D0385F3/series/'.$self->{seriesid}.'/banners.xml');
-                my $result;
-                eval {
-                    $result = $response->decoded_content;
-                };
                 my $bannersxml = $xs->XMLin(
-                    $result,
+                    $response,
                     ForceArray => ['Banner'],
                     KeyAttr    => [],
                 );
@@ -239,7 +262,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                 # Find banner
                 foreach my $banner (@{$bannersxml->{Banner}})
                 {
-                    if ($banner->{Season} == $self->{curInfo}->{season})
+                    if (!$banner->{Season} || !$self->{curInfo}->{season} || $banner->{Season} == $self->{curInfo}->{season})
                     {
                         $self->{curInfo}->{image} = "https://thetvdb.com/banners/".$banner->{BannerPath}
                             if (!$self->{curInfo}->{image});
@@ -247,7 +270,6 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                 }
 
                 $self->{curInfo}->{name} = "temp";
-
             }
             else
             {
@@ -286,7 +308,6 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                 $self->{curInfo}->{webPage} = $self->{itemsList}[$self->{wantedIdx}]->{url};
                 $self->{curInfo}->{episodes} = $self->{itemsList}[$self->{wantedIdx}]->{episodes};
             }
-
         }
     }
 
@@ -335,11 +356,6 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                 $self->{seriesid} = $1;
                 $url = "https://www.thetvdb.com/api/A8CC4AF70D0385F3/series/".$self->{seriesid}."/all/".$self->siteLanguage().".xml";
             }
-            elsif ($url =~ /\/series\/(.*)/)
-            {
-                my $seriesname = $1;
-                return "https://www.thetvdb.com/api/GetSeries.php?seriesname=$seriesname&language=".$self->siteLanguage();
-            }
         }
         return $url;
     }
@@ -363,15 +379,22 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
 
     sub needsLanguageTest
     {
-        return 0;
+        return 1;
     }
 
     sub testURL
     {
         my ($self, $url) = @_;
-        $url =~ /[\?&]lid=([0-9]+)*/;
-        my $id = $1;
-        return ($id == $self->siteLanguageCode());
+        if ($url =~ /[\?&]lid=([0-9]+)*/)
+        {
+            my $id = $1;
+            return ($id == $self->siteLanguageCode());
+        }
+        else
+        {
+            return ($self->siteLanguageCode() eq 7);
+        }
+
     }
 
     sub getReturnedFields
