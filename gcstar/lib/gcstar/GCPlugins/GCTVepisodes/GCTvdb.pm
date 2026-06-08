@@ -3,6 +3,7 @@ package GCPlugins::GCTVepisodes::GCTvdb;
 ###################################################
 #
 #  Copyright 2005-2007 Tian
+#  Copyright 2018-2026 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -38,7 +39,46 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
     sub parse
     {
         my ($self, $page) = @_;
-        return if $page =~ /^<!DOCTYPE html/;
+
+        if ($page =~ /^local:/)
+        {
+            # add episode info to serie info
+            $self->{curInfo} = { %{$self->{itemsList}[$self->{wantedIdx}]} };
+            return;
+        }
+
+        # HTML web page from drag and drop
+        if ($page =~ /^<!DOCTYPE html/)
+        {
+            if ($self->{loadedUrl} =~ /seasons/)
+            {
+                $page =~ s/.*artwork\/upload[^"]*series=//s;
+                $page =~ s/".*//s;
+
+                return if ($page !~ /^(\d+)&season=(\d+)/);
+                $self->{seriesid} = $1;
+                $self->{seasonid} = $2;
+                $self->{curInfo}->{nextUrl} = "https://www.thetvdb.com/api/A8CC4AF70D0385F3/series/".$self->{seriesid}."/all/".$self->siteLanguage().".xml";
+                return;
+            }
+            elsif ($self->{loadedUrl} =~ /episodes\/()/)
+            {
+                $page =~ s/.*"(\/series\/[^\/]*\/seasons\/official\/\d+)//s;
+                $self->{curInfo}->{nextUrl} = "https://www.thetvdb.com".$1;
+                return;
+            }
+            else
+            {
+               $page =~ s/.*favorite_button"[^"]*"series" data-id="//s;
+               $page =~ s/".*//s;
+               return if ($page !~ /^\d+$/);
+               $self->{seriesid} = $page;
+               $self->{curInfo}->{nextUrl} = "https://www.thetvdb.com/api/A8CC4AF70D0385F3/series/".$self->{seriesid}."/all/".$self->siteLanguage().".xml";
+               return;
+            }
+        }
+
+        # XML API
         my $xml;
         my $xs = XML::Simple->new;
 
@@ -100,7 +140,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                         if (!ref($xml->{Series}->{Genre}));
                     $self->{itemsList}[$self->{itemIdx}]->{runtime} = $xml->{Series}->{Runtime}
                         if (!ref($xml->{Series}->{Runtime}));
-                    $self->{itemsList}[$self->{itemIdx}]->{url}  = "https://www.thetvdb.com/?tab=episode&seriesid=".$episode->{seriesid}."&seasonid=".$episode->{seasonid}."&id=".$episode->{id}."&lid=".$self->siteLanguageCode();
+                    $self->{itemsList}[$self->{itemIdx}]->{url}  = "local://www.thetvdb.com/?tab=episode&seriesid=".$episode->{seriesid}."&seasonid=".$episode->{seasonid}."&id=".$episode->{id}."&lid=".$self->siteLanguageCode();
                 }
             }
             elsif ($self->{pass} != 2)
@@ -114,28 +154,36 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
 
                 # Need to grab the generic series info too
                 my $response = $self->loadPage('https://www.thetvdb.com/api/A8CC4AF70D0385F3/series/'.$xml->{Episode}[0]->{seriesid}.'/'.$self->siteLanguage().'.xml');
-                my $result;
-                eval {
-                    $result = $response->decoded_content;
-                };
                 my $seriesxml = $xs->XMLin(
-                    $result,
+                    $response,
                     ForceArray => ['Series'],
                     KeyAttr    => [],
                 );
-                $self->{curInfo}->{season} = $xml->{Episode}[0]->{SeasonNumber};
-                $self->{curInfo}->{episode} = $xml->{Episode}[0]->{EpisodeNumber};
-                $self->{curInfo}->{name} = $xml->{Episode}[0]->{EpisodeName};
+                my $episode = $xml->{Episode}[0];
+                if ($self->{episodeid})
+                {
+                    foreach my $ep (@{$xml->{Episode}})
+                    {
+                        next if ($ep->{id} != $self->{episodeid});
+                        $episode = $ep;
+                    }
+                }
+                $self->{curInfo}->{season} = $episode->{SeasonNumber};
+                $self->{curInfo}->{episode} = $episode->{EpisodeNumber};
+                $self->{curInfo}->{name} = $episode->{EpisodeName};
+                $self->{curInfo}->{director} = $episode->{Director}
+                        if (!ref($episode->{Director}));
+                $self->{curInfo}->{title} = $self->{curInfo}->{name};
                 $self->{curInfo}->{series} = $seriesxml->{Series}[0]->{SeriesName};
-                $self->{curInfo}->{director} = $xml->{Episode}[0]->{Director}
-                    if (!ref($xml->{Episode}[0]->{Director}));
+                $self->{curInfo}->{director} = $episode->{Director}
+                    if (!ref($episode->{Director}));
                 $self->{curInfo}->{director} =~ s/^\|//;
                 $self->{curInfo}->{director} =~ s/\|$//;
-                $self->{curInfo}->{firstaired} = $xml->{Episode}[0]->{FirstAired}
-                    if (!ref($xml->{Episode}[0]->{FirstAired}));
+                $self->{curInfo}->{firstaired} = $episode->{FirstAired}
+                    if (!ref($episode->{FirstAired}));
                 $self->{curInfo}->{firstaired} =~ s/(.*)-(.*)-(.*)/$3\/$2\/$1/;
-                $self->{curInfo}->{writer} = $xml->{Episode}[0]->{Writer}
-                    if (!ref($xml->{Episode}[0]->{Writer}));
+                $self->{curInfo}->{writer} = $episode->{Writer}
+                    if (!ref($episode->{Writer}));
                 $self->{curInfo}->{writer} =~ s/^\|//;
                 $self->{curInfo}->{writer} =~ s/\|$//;
 
@@ -162,11 +210,11 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                 }
 
                 $self->{curInfo}->{time} =  $seriesxml->{Series}[0]->{Runtime};
-                $self->{curInfo}->{image} = "https://thetvdb.com/banners/".$xml->{Episode}[0]->{filename}
-                        if (!ref($xml->{Episode}[0]->{filename}));
-                $self->{curInfo}->{synopsis} = $xml->{Episode}[0]->{Overview}
-                    if (!ref($xml->{Episode}[0]->{Overview}));
-                $self->{curInfo}->{webPage}  = "https://www.thetvdb.com/?tab=episode&seriesid=".$xml->{Episode}[0]->{seriesid}."&seasonid=".$xml->{Episode}[0]->{seasonid}."&id=".$xml->{Episode}[0]->{id}."&lid=".$self->siteLanguageCode();
+                $self->{curInfo}->{image} = "https://thetvdb.com/banners/".$episode->{filename}
+                        if (!ref($episode->{filename}));
+                $self->{curInfo}->{synopsis} = $episode->{Overview}
+                    if (!ref($episode->{Overview}));
+                $self->{curInfo}->{webPage}  = "https://www.thetvdb.com/?tab=episode&seriesid=".$episode->{seriesid}."&seasonid=".$episode->{seasonid}."&id=".$episode->{id}."&lid=".$self->siteLanguageCode();
             }
             else
             {
@@ -207,7 +255,6 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                     if ($self->{itemsList}[$self->{wantedIdx}]->{overview});
                 $self->{curInfo}->{webPage} = $self->{itemsList}[$self->{wantedIdx}]->{url};
             }
-
         }
     }
 
@@ -251,9 +298,10 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
             # Url isn't for the tvdb api, so we need to find the episode id
             # and return a url corresponding to the api page for this movie
 
-            $url =~ /[\?&]id=([0-9]+)*/;
-            my $id = $1;
-            $url = "https://www.thetvdb.com/api/A8CC4AF70D0385F3/episodes/$id/".$self->siteLanguage().".xml";
+            if ($url =~ /\/episodes\/(\d+)/)
+            {
+                $self->{episodeid} = $1;
+            }
         }
         return $url;
     }
@@ -283,9 +331,16 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
     sub testURL
     {
         my ($self, $url) = @_;
-        $url =~ /[\?&]lid=([0-9]+)*/;
-        my $id = $1;
-        return ($id == $self->siteLanguageCode());
+        if ($url =~ /[\?&]lid=([0-9]+)*/)
+        {
+            my $id = $1;
+            return ($id == $self->siteLanguageCode());
+        }
+        else
+        {
+            return ($self->siteLanguageCode() eq 7);
+        }
+
     }
 
     sub getReturnedFields
