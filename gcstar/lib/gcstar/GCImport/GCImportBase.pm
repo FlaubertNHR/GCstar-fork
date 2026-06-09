@@ -152,7 +152,8 @@ use GCExportImport;
         my $realModel = $self->getModelName;
 
         # Here we really know the model so we force a new list if needed
-        if ((ref($options->{parent}->{model}) ne 'HASH') && ($options->{parent}->{model}->getName ne $realModel))
+        if (! $options->{parent}->{model} ||
+            (ref($options->{parent}->{model}) ne 'HASH') && ($options->{parent}->{model}->getName ne $realModel))
         {
             if ($options->{newList} eq 0)
             {

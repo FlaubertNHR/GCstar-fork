@@ -117,6 +117,7 @@ use GCImport::GCImportBase;
         $backend->setParameters(file => $file);
         my $loaded = $backend->load(0);
         my $itemsArray = $loaded->{data};
+        $self->{parsingError} = $loaded->{error}[0];
         if ($copyPics)
         {
             $self->copyPictures($itemsArray, $file);

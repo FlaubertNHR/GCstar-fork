@@ -86,7 +86,6 @@ use GCBackend::GCBackendXmlCommon;
             if ($@)
             {
                 my $errorDesc = $@;
-
                 # Here we will fix the collection if an invalid character was found by trying to remove it.
                 # There should be room for optimisation here
 
@@ -274,9 +273,9 @@ use GCBackend::GCBackendXmlCommon;
                 {
                     if (! $globalModelLoader->setCurrentModel($attrs{type}))
                     {
-                        die $globalModelLoader->{lang}->{ErrorModelNotFound}.$attrs{type}
+                        die $GCMainWindow::mainFrame->{lang}->{ErrorModelNotFound}.$attrs{type}
                            ."\n\n"
-                           .$globalModelLoader->getUserModelsDirError."\n";
+                           .$GCMainWindow::mainFrame->getUserModelsDirError."\n";
                     }
                 }
             }

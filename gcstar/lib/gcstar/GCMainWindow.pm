@@ -34,6 +34,8 @@ BEGIN {
     package => 'Glib::IO');
 }
 
+our $mainFrame; # global GCFrame : necessary for some plugins
+
 use Gtk3;
 
 {
@@ -1449,7 +1451,6 @@ use Gtk3;
         $self->initProgress($self->{lang}->{StatusLoad});
         $self->{openingFile} = 1;
         my $previousFile = $self->{options}->file;
-        $self->setFile($filename);
         $self->savePreferences;
         my $previousModel;
         $previousModel = $self->{model}->getName
@@ -1489,6 +1490,7 @@ use Gtk3;
                 $self->refreshFilters;
                 $self->viewAllItems;
                 $self->addFileHistory($filename);
+                $self->setFile($filename);
                 $self->{options}->save;
                 $self->selectFirst;
                 $self->refreshTitle;
@@ -1511,12 +1513,13 @@ use Gtk3;
 
         if (!$success)
         {
-            if ($previousFile)
+            if ($previousFile && $previousFile ne $filename)
             {
                 $success = $self->openFile($previousFile);
             }
             else
             {
+                $self->setFile("");
                 $self->endProgress;
             }
         }
@@ -3531,6 +3534,7 @@ use Gtk3;
             });
         }
 
+        $mainFrame = $self;
         return $self;
     }
 
@@ -4075,8 +4079,8 @@ use Gtk3;
             $lang = $self->{items}->getInformation->{lang};
             $lang =~ s/^(\w*).*$/$1/ if $lang;
         }
-        $self->{panel}->setSpellChecking($self->{options}->spellCheck,
-                                         $lang);
+        $self->{panel}->setSpellChecking($self->{options}->spellCheck,$lang)
+            if ($self->{panel});
     }
 
     sub loadPrevious
