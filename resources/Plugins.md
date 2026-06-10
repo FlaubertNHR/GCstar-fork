@@ -33,6 +33,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Google Books          | EN   | MW                            | ok     | to fix (covers) |
 | LaLibrairie           | FR   | TPF-Kerenoc                   | ok     | |
 | LeyaOnline            | PT   | Kerenoc                       | ok     | |
+| Open Library          | EN   | Kerenoc                       | ok     | |
 | NooSFere              | FR   | Varkolak                      | ok     | |
 | Bol                   | IT   | TPF-UnclePetros               | nok    | to fix (moved to Mondadori) |
 | Casadelibro           | ES   | PPF                           | nok    | to fix | 

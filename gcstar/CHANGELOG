@@ -35,6 +35,7 @@
         - New TV Series plugin for BeyazPerde (TR) based on the Allocine plugin code
         - New books plugin for LaLibrairie (France) to remplace the Chapitre plugin
         - New films plugin for CDON (Sweden) to replace Discshop
+        - New books plugin for Open Library (US)
 
     * Plugins evolutions
         - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API),
