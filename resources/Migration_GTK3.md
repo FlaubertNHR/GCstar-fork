@@ -1,12 +1,12 @@
 # Migration from GTK2 to GTK3
-As Gtk2 is no longer supported on Debian and Ubuntu, the migration was initiated to keep GCstar up-to-date. 
+As Gtk2 was no longer supported on Debian and Ubuntu, the migration was initiated to keep GCstar up-to-date. As the GTK3 version is quite stable, the migration to Gtk4 should be considered.
 
 ## Process
 
 - [x] Try to rapidly achieve a version with the major screens and dialog
 - [x] Commenting out some non essential code with #GTK to come back later to fix it
 - [x] Identify systematic refactoring (from the docs)
-- [ ] Test on Windows, Linux, MacOS
+- [x] Test on Windows, Linux, MacOS
 
 ## Status
 
@@ -55,7 +55,7 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration was initiated
 - CriticalDialog doesn't open when pb with files
 - residual warnings from Gtk3.pm and Glib/Object/Introspection.pm
 - displayInWindow method call inconsistent and {itemWindow} fields not used
-- inactive up key in search results list (
+- inactive up key in search results list 
 
 ## Gtk3 design choices ##
 

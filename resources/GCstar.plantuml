@@ -1,0 +1,68 @@
+@startuml
+package "Abstracts" #AAAAAA {
+abstract class AbstractList
+abstract AbstractCollection
+
+class ArrayList {
+  Object[] elementData
+  size()
+}
+}
+
+package "MainWindow" #AAAAAA {
+
+class Frame {
+    Items items
+    ImageList itemsView
+    filter()
+}
+
+}
+package "ImageLists" #DDAAAA {
+
+class ImageList {
+    parent
+    displayed
+    BaseImageList currentList
+
+    showCurrent()
+    setFilter()
+    computeAllocation()
+}
+
+class BaseImageList {
+    selectedIndexes
+    displayedToIdx
+    displayedToItemsArray
+
+    refresh()
+    showCurrent()
+    setFilter()
+    getFirstVisibleIdx()
+    displayedToItemsArrayIdx()
+}
+
+}
+
+
+package "Data" #DDDDDD {
+
+class Items {
+  Frame parent
+  currentItem
+  Object[] itemArray
+
+  display()
+  displayInPanel()
+  updateSelectedInfoFromPanel()
+}
+
+
+MainWindow --> Items : items
+MainWindow --> ImageList : itemsView
+
+ImageList --> Frame : parent
+
+ImageList --> BaseImageList : currentList
+ImageList --> BaseImageList : idxToList
+@enduml
