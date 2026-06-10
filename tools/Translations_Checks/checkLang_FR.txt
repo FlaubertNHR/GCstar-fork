@@ -6,6 +6,7 @@ Lang FR
 Errors:
 
 
+GCModels/GCsmartcards.pm 'NewItem' => 'New smart card',
 
 Warnings:
 
@@ -96,6 +97,16 @@ GCModels/GCmusics.pm 'Unique' => 'ISRC/EAN',
 GCModels/GCperiodicals.pm 'Articles' => 'Articles',
 GCModels/GCperiodicals.pm 'Date' => 'Date',
 GCModels/GCperiodicals.pm 'General' => 'General',
+GCModels/GCpostcards.pm 'Collage' => 'Collage',
+GCModels/GCpostcards.pm 'Delcampe' => 'Delcampe',
+GCModels/GCpostcards.pm 'Dimensions' => 'Dimensions',
+GCModels/GCpostcards.pm 'Ebay' => 'Ebay',
+GCModels/GCpostcards.pm 'Excellent' => 'Excellent',
+GCModels/GCpostcards.pm 'Format' => 'Format',
+GCModels/GCpostcards.pm 'Index' => 'Index,',
+GCModels/GCpostcards.pm 'Internet' => 'Internet',
+GCModels/GCpostcards.pm 'Observations' => 'Observations',
+GCModels/GCpostcards.pm 'Type' => 'Type',
 GCModels/GCsmartcards.pm 'Catalog1' => 'Phonecote / Infopuce (YT)',
 GCModels/GCsmartcards.pm 'Catalog2' => 'La Cote en Poche',
 GCModels/GCsmartcards.pm 'Quotationnew30' => 'Cotation Autre',
