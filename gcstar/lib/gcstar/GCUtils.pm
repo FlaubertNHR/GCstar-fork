@@ -464,10 +464,20 @@ sub configureHTTP
 {
     my ($options) = @_;
 
-    $ua->cookie_jar(HTTP::Cookies::Netscape->new(
-            'file' => $options->{cookieJar},
-            'autosave' => 1))
-        if $options->{cookieJar};
+    if (! $ua->cookie_jar)
+    {
+        if ($options->{cookieJar})
+        {
+            $ua->cookie_jar(HTTP::Cookies::Netscape->new(
+                'file' => $options->{cookieJar},
+                'autosave' => 1));
+        }
+        else
+        {
+           $ua->cookie_jar(HTTP::Cookies::Netscape->new());
+        }
+    }
+
     my $proxy = $options->{proxy} =~ m/^#/ ? "" : $options->{proxy};
     $ua->proxy(['http','https'], $proxy);
     $useCache = $options->{cacheWeb} if defined $options->{cacheWeb};
@@ -528,6 +538,9 @@ sub downloadFile
             {
                 $response = $ua->get($url);
             }
+            #print "[Headers Out Real]\n", $outgoing_headers, "\n\n";
+            #print "[Headers Out]\n", $response->request()->as_string(), "\n\n";
+            #print "[Headers In]:\n", $response->headers()->as_string, "\n\n";
             # code to handle correctly 301 and 302 response messages
             if ($response->code == '301' || $response->code == '302' || $response->code == '308')
             {
@@ -1198,14 +1211,16 @@ sub gccmp
         my $originalDate = $date;
         my $str;
 
+        # if optional parameter $lang is set, use it for the input format
+        $lang = $lang // $ENV{LANG};
+        $lang =~ s/^DE$/de-DE/; # prevent conversion to nds-DE
+
         if (exists($str2timeCache{"$date$format$lang"}) )
         {
             return $str2timeCache{"$date$format$lang"};
         }
 
-        # if optional parameter $lang is set, use it for the input format
-        $lang = $lang // $ENV{LANG};
-        $lang =~ s/^DE$/de-DE/; # prevent conversion to nds-DE
+
         $date =~ s/,//g;
         my $sign = ($date =~ /^-/) ? -1 : 1;
         my $suffix = "";
