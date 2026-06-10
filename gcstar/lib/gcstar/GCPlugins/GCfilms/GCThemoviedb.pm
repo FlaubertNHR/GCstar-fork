@@ -177,12 +177,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             # Url isn't for the movie db api, so we need to find the movie id
             # and return a url corresponding to the api page for this movie
-            my $found = index(reverse($url), "/");
-            if ($found >= 0)
+            if ($url =~ /\/movie\/(\d+).*(language=.*)?/)
             {
-                my $id = substr(reverse($url), 0, $found);
-                $url = "https://api.themoviedb.org/2.1/Movie.getInfo/".$self->siteLanguage()."/xml/9fc8c3894a459cac8c75e3284b712dfc/"
-                  . reverse($id);
+                my $id = $1;
+                my $language = $2 ? $2 : "language=en-EN";
+                $url = "$apiRoot/movie/$id$apiKey&append_to_response=release_dates&$language";
             }
         }
         return $url;
