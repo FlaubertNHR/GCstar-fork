@@ -37,12 +37,13 @@ linux_packages:
         - cp -r gcstar/packages/debian .
         - ls -l debian
         # append short commit sha to version number if not already done
-        - shortsha=$(git rev-parse --short HEAD)
+        - export version=$(grep "my  *\$VERSION *=" gcstar/bin/gcstar | sed "s/.*'\(.*\)';.*/\1/")
+        - echo "version=$version"        - shortsha=$(git rev-parse --short HEAD)
         - export CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHORT_SHA:-$shortsha}
         - sed "/my \$VERSION[^-]*;/s/';/-$CI_COMMIT_SHORT_SHA';/" < gcstar/bin/gcstar > tmp.txt
         - mv tmp.txt gcstar/bin/gcstar
-        - export version=$(grep "my  *\$VERSION *=" gcstar/bin/gcstar | sed "s/.*'\(.*\)';.*/\1/")
-        - echo "version=$version"
+        - export version_sha=$(grep "my  *\$VERSION *=" gcstar/bin/gcstar | sed "s/.*'\(.*\)';.*/\1/")
+        - echo "version_sha=$version"
         - chmod +x gcstar/install
         # generate DEB package
         - dpkg-buildpackage -rfakeroot -b -nc -uc -us --no-sign
