@@ -227,7 +227,7 @@ use GCPlugins::GCPluginsBase;
         {
             # If we're not passed a url, return a hint so that gcstar knows what type
             # of addresses this plugin handles
-            $url = "https://www.themoviedb.org";
+            $url = "https://www.themoviedb.org/tv";
         }
         elsif (index($url, "api") < 0)
         {
