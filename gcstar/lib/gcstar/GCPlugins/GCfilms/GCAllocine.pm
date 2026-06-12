@@ -244,6 +244,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ($self->{insideTitle} eq 1)
             {
                 $self->{curInfo}->{title} = $origtext if ! $self->{curInfo}->{title};
+                $self->{curInfo}->{name} = $origtext;     # drag and drop for series
                 $self->{insideTitle} = 0;
 
                 return if ($self->{curInfo}->{actors});
@@ -458,7 +459,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $url) = @_;
 
-        return $self->{rootUrl} . $url;
+        if ($url)
+        {
+        	return $self->{rootUrl} . $url;
+        }
+        else
+        {
+        	return $self->{rootUrl}."/film";
+        }
+        
     }
 
     sub getCharset

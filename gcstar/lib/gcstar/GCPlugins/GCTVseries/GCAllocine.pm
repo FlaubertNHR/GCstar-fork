@@ -107,6 +107,21 @@ use GCPlugins::GCfilms::GCAllocine;
 
         return "https://www.allocine.fr/rechercher/series/?q=$word";
     }
+
+    sub getItemUrl
+    {
+        my ($self, $url) = @_;
+
+        if ($url)
+        {
+            return $self->{rootUrl} . $url;
+        }
+        else
+        {
+            return $self->{rootUrl}."/series";
+        }
+    }
+
 }
 
 1;
