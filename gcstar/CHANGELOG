@@ -81,7 +81,7 @@
 
     * Packaging
         - Option for the "install" script to support FHS (--fhs) : some packaging patches can be avoided
-        - Windows : Mingw64 Perl 5.38.2 + Gtk3 3.24.43
+        - Windows : Mingw64 Perl 5.38.2 + Gtk 3.24.48
 
     * Bug fixes
         - Problems opening or importing user extended collections
