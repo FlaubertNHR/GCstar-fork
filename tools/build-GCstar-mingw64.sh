@@ -166,10 +166,12 @@ install_perl_dependencies() {
   $cpan -n 'ExtUtils::Depends'
   $cpan -n 'ExtUtils::PkgConfig'
 
-  for m in LWP::Simple File::Which XML::Simple
+  for m in File::Which XML::Simple
   do
 	$cpan -n "$m"
   done
+
+  install_perl_module 'LWP::Simple' hack_makefile --no-programs
 
   # installation ask if external tests need to be performed
   yes n | $cpan -n "LWP::Protocol::https"
@@ -217,9 +219,9 @@ install_custom_libgd() {
 	wget https://raw.githubusercontent.com/msys2/MINGW-packages/master/mingw-w64-libgd/mingw-getline-link.patch
 	wget https://raw.githubusercontent.com/msys2/MINGW-packages/master/mingw-w64-libgd/mingw-replace-posix_memalign.patch
 
-	grep -v libtiff PKGBUILD | grep -v libavif | grep -v libheif | grep -v libwebp | grep -v xpm-nox |\
+	grep -v libtiff PKGBUILD | grep -v libavif | grep -v libheif | grep -v xpm-nox |\
 		sed 's/_AVIF=ON/_AVIF=OFF/' | sed 's/_HEIF=ON/_HEIF=OFF/' | sed 's/_XPM=ON/_XPM=OFF/' | \
-		sed 's/_TIFF=ON/_TIFF=OFF/' | sed 's/_WEBP=ON/_WEBP=OFF/' > tmp.txt
+		sed 's/_TIFF=ON/_TIFF=OFF/'  > tmp.txt
 
 	mv tmp.txt PKGBUILD
 
@@ -231,7 +233,7 @@ install_custom_libgd() {
 
 install_optional_GD_dependencies() {
 
-  install_perl_module 'GD' hack_makefile --lib_gd_path /mingw64/lib  --options "PNG"
+  install_perl_module 'GD' hack_makefile --lib_gd_path /mingw64/lib --lib_ft_path /mingw64/lib --options "PNG,FT"
 
   # prevent interactivity in JSON module installation
   export PERL_CANARY_STABILITY_NOPROMPT=1 # for JSON
