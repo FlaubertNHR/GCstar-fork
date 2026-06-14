@@ -166,12 +166,10 @@ install_perl_dependencies() {
   $cpan -n 'ExtUtils::Depends'
   $cpan -n 'ExtUtils::PkgConfig'
 
-  for m in File::Which XML::Simple
+  for m in File::Which XML::Simple LWP::Simple
   do
 	$cpan -n "$m"
   done
-
-  install_perl_module 'LWP::Simple' hack_makefile --no-programs
 
   # installation ask if external tests need to be performed
   yes n | $cpan -n "LWP::Protocol::https"
