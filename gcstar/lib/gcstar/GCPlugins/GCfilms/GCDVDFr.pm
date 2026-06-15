@@ -3,6 +3,7 @@ package GCPlugins::GCfilms::GCDVDFr;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2017-2026 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -398,7 +399,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $url) = @_;
 
-        $url =~ s/\/dvd\//\/api\//;
+        $url =~ s/dvd\/f(\d+)-.*/api\/dvd.php?id=$1/;
 
         return $url;
     }
