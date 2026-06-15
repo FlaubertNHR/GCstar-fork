@@ -752,7 +752,17 @@ use GCPlugins::GCstar::GCAmazonCommon;
     sub getItemUrl
     {
         my ($self, $url) = @_;
-        return $url;
+
+        my $baseURL = $self->baseWWWamazonUrl;
+
+        if (! $url)
+        {
+            return "https://$baseURL";
+        }
+        elsif ($url =~ /$baseURL/)
+        {
+            return $url;
+        }
     }
 
     sub getSearchFieldsArray
