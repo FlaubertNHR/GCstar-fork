@@ -55,10 +55,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{edition} = $item->{first_publish_year};
                 $self->{itemsList}[$self->{itemIdx}]->{cover} = "$coverRoot$item->{cover_i}-M.jpg"
                     if ($item->{cover_i});
-                
+
                 foreach my $author ( @{$item->{author_name}} )
                 {
-                	$self->{itemsList}[$self->{itemIdx}]->{authors} .= $author.",";
+                    $self->{itemsList}[$self->{itemIdx}]->{authors} .= $author.",";
                 }
                 $self->{itemsList}[$self->{itemIdx}]->{authors} =~ s/,$//;
             }
@@ -67,18 +67,28 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             $self->{curInfo}->{title} = $json->{title};
             $self->{curInfo}->{web} = "$apiRoot".$json->{key};
-            $self->{curInfo}->{description} = ($json->{description}->{value})
-                                                ? $json->{description}->{value}
-                                                : $json->{description};
+            $self->{curInfo}->{description} = $json->{description} if $json->{description};
+            $self->{curInfo}->{description} = $json->{description}->{value}
+                if (ref $json->{description} eq 'HASH' && $json->{description}->{value});
             $self->{curInfo}->{authors} = $self->{itemsList}[$self->{wantedIdx}]->{authors};
+            if (ref $json->{authors} eq 'ARRAY')
+            {
+                foreach my $author ( @{$json->{authors}})
+                {
+                    $self->{curInfo}->{authors} .= $author.",";
+                }
+                $self->{curInfo}->{authors} =~ s/,$//;
+            }
             $self->{curInfo}->{publication} = $self->{itemsList}[$self->{wantedIdx}]->{edition};
+            $self->{curInfo}->{publication} = $json->{publish_date} if $json->{publish_date};
+            $self->{curInfo}->{publisher} = $json->{publishers}[0] if $json->{publishers};
             $self->{curInfo}->{cover} = $self->{itemsList}[$self->{wantedIdx}]->{cover};
             $self->{curInfo}->{cover} = "https://covers.openlibrary.org/b/id/".$json->{covers}[0]."-M.jpg"
                 if ($json->{covers});
-            
+
             foreach my $subject ( @{$json->{subjects}} )
             {
-            	$self->{curInfo}->{genre} .= $subject.",";
+                $self->{curInfo}->{genre} .= $subject.",";
             }
             $self->{curInfo}->{genre} =~ s/,$//;
        }
@@ -106,7 +116,22 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $url) = @_;
 
-        return $url;
+        if (! $url)
+        {
+            return "$apiRoot";
+        }
+        elsif ($url =~ m/.json/)
+        {
+            return $url;
+        }
+        elsif ($url =~ m/\/works\/([^\/]+)/)
+        {
+            return "$apiRoot/works/$1.json";
+        }
+        elsif ($url =~ m/\/books\/([^\/]+)/)
+        {
+            return "$apiRoot/books/$1.json";
+        }
     }
 
     sub preProcess
