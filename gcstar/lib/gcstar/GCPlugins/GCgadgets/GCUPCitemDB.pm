@@ -3,7 +3,7 @@ package GCPlugins::GCgadgets::GCUPCitemDB;
 ###################################################
 #
 #  Copyright 2005-2009 Tian
-#  Copyright 2016-2019 Kerenoc
+#  Copyright 2016-2026 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -28,16 +28,16 @@ use utf8;
 
 {
     package GCPlugins::GCgadgets::GCPluginUPCitemDB;
-    
+
     use base qw(GCPluginParser);
 
     use JSON qw( decode_json );
- 
+
     sub getName
     {
         return "UPC item DB";
     }
-    
+
     sub getEanField
     {
         return 'ean';
@@ -50,15 +50,15 @@ use utf8;
 
     sub getSearchFieldsArray
     {
-    	my $self = shift;
-    	
+        my $self = shift;
+
         return ['ean'];
     }
 
     sub getCharset
     {
         my $self = shift;
-        
+
         return "ISO-8859-2";
         return "UTF-8";
     }
@@ -72,14 +72,28 @@ use utf8;
     {
         my ($self, $word) = @_;
 
-        return 'https://api.upcitemdb.com/prod/trial/lookup?upc='.$word;
+        return "https://api.upcitemdb.com/prod/trial/lookup?upc=".$word;
     }
 
     sub getItemUrl
     {
         my ($self, $word) = @_;
 
-        return 'local://'.$word;
+        return $word if ($word =~ /upcitemdb.com/);
+        return "local://$word" if $word;
+        return "https://www.upcitemdb.com";
+    }
+
+    sub changeUrl
+    {
+        my ($self, $url) = @_;
+
+        if ($url =~ /upcitemdb.com\/upc\/(\d+)/)
+        {
+            $self->{reference} = $1;
+            $url = "https://api.upcitemdb.com/prod/trial/lookup?upc=$1";
+        }
+        return $url;
     }
 
     #initialize
@@ -96,7 +110,22 @@ use utf8;
         };
 
         $self->{result} = '';
+        $self->{reference} = '';
+
         return $self;
+    }
+
+    sub addItem
+    {
+        my ($self, $item) = @_;
+
+        $self->{curInfo}->{ean} = $item->{ean};
+        $self->{curInfo}->{title} = $item->{title};
+        $self->{curInfo}->{brand} = $item->{brand};
+        $self->{curInfo}->{description} = $item->{description};
+        $self->{curInfo}->{dimensions} = $item->{dimension};
+        $self->{curInfo}->{cover} = $item->{images}[0] if ($item->{images});
+        $self->{curInfo}->{web} = 'https://www.upcitemdb.com/upc/'.$item->{ean};
     }
 
     sub preProcess
@@ -106,32 +135,34 @@ use utf8;
         $self->{parsingEnded} = 0;
         $self->{insideResults} = 0;
 
-        #IF we;re parsing a list, populate it
         if ($self->{parsingList})
         {
-            #Here we have decoded json
+            # Search list
             $self->{result} = decode_json($html);
             for my $item (@{$self->{result}->{items}})
             {
-            	$self->{itemIdx}++;
-            	$self->{itemsList}[$self->{itemIdx}]->{title} = $item->{title};
-            	$self->{itemsList}[$self->{itemIdx}]->{ean} = $item->{ean};
-            	$self->{itemsList}[$self->{itemIdx}]->{url} = $self->{itemIdx};
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $item->{title};
+                $self->{itemsList}[$self->{itemIdx}]->{ean} = $item->{ean};
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{itemIdx};
             }
+        }
+        elsif ($self->{reference})
+        {
+            # URL dropped
+            $self->{result} = decode_json($html);
+            for my $item (@{$self->{result}->{items}})
+            {
+                $self->addItem($item) if ($item->{ean} eq $self->{reference});
+            }
+            $self->{reference} = "";
         }
         else
         {
-        	# JSON already parsed
-        	return if (! $html =~ m|local://(\d+)|);
-        	$html =~ s|.*//||;
-        	my $info = $self->{result}->{items}[$html];
-            $self->{curInfo}->{ean} = $info->{ean};
-            $self->{curInfo}->{title} = $info->{title};
-            $self->{curInfo}->{brand} = $info->{brand};
-            $self->{curInfo}->{description} = $info->{description};
-            $self->{curInfo}->{dimensions} = $info->{dimension};
-            $self->{curInfo}->{cover} = $info->{images}[0] if ($info->{images});       	
-            $self->{curInfo}->{web} = 'https://www.upcitemdb.com/upc/'.$info->{ean};
+            # JSON already parsed
+            return if (! $html =~ m|local://(\d+)|);
+            $html =~ s|.*//||;
+            $self->addItem($self->{result}->{items}[$html]);
         }
     }
 }
