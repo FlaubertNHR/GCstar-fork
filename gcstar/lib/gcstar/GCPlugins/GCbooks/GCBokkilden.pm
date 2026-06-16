@@ -58,7 +58,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isTitle} && $tagname eq 'a')
             {
-                $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.bokkilden.no".$attr->{href};
                 $self->{isBook} = 1;
             }
             elsif ($self->{isBook} && $tagname eq 'cite')
@@ -309,9 +309,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getItemUrl
     {
         my ($self, $url) = @_;
-        return "https://www.bokkilden.no/$url"
-            if $url !~ m|https?://www.bokkilden.no/|;
-        return $url;
+
+        return $url if $url;
+        return "https://www.bokkilden.no/".$url;
     }
 
     sub getCharset
