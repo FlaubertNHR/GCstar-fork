@@ -280,7 +280,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $url) = @_;
 
-        return $url;
+        return $url if $url;
+        return "https://www.adlibris.com/";
     }
 
     sub getAuthor
