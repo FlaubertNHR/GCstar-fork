@@ -204,6 +204,7 @@ test_Films() {
     test_site Films GCfilms AnimatorEN        "AnimatorEN"              "PEK"
     test_site Films GCfilms Animeka           "Animeka.com"             "Avatar"
     test_site Films GCfilms BeyazPerde        "Beyaz Perde (TR)"        "Avatar"
+    test_site Films GCfilms BeyazPerde        "CDON (SE)"               "Avatar"
     test_site Films GCfilms CSFD              "CSFD.cz"                 "Avatar"
     test_site Films GCfilms Douban            "豆瓣 - Douban"            "Avatar"
     test_site Films GCfilms DVDEmpire         "DVDEmpire (EN)"          "Avatar"
