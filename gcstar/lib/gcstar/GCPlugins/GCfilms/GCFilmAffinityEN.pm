@@ -4,6 +4,7 @@ package GCPlugins::GCfilms::GCFilmAffinityEN;
 #
 #  Copyright 2005-2007 Tian
 #  Edited 2009 by FiXx
+#  Copyright 2016-2026 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -51,7 +52,7 @@ use GCPlugins::GCfilms::GCFilmAffinityCommon;
         $self->{patternActors} = qr/cast/i;
         $self->{patternGenre} = qr/genre/i;
         $self->{patternSynopsis} = qr/synopsis/i;
-        $self->{patternSearch} = qr/^Showing\sresults\s+for\s+/;
+        $self->{patternSearch} = qr/results\s+for\s+/;
         $self->{patternLists} = qr/Add to lists/;
                 
         return $self;
