@@ -324,8 +324,8 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub changeUrl
     {
         my ($self, $url) = @_;
-        $url =~ s|https?://musicbrainz.org/album/(.*?)\.html|https://musicbrainz.org/ws/2/release/$1?inc=artists+recordings&fmt=xml|;
-        $url =~ s|https?://musicbrainz.org/release/(.*?)\.html|https://musicbrainz.org/ws/2/release/$1?inc=artists+recordings&fmt=xml|;
+        $url =~ s|https?://musicbrainz.org/album/(.*)|https://musicbrainz.org/ws/2/release/$1?inc=artists+recordings&fmt=xml|;
+        $url =~ s|https?://musicbrainz.org/release/(.*)|https://musicbrainz.org/ws/2/release/$1?inc=artists+recordings&fmt=xml|;
         return $url;
     }
 
