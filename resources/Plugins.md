@@ -183,25 +183,25 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 
 ## Video games
     
-| Plugin        | Lang | Authors        | Status | Comment |
-| ------        | ---- | -------        | ------ | ------- |
-| Amazon (BR)   | PT   | TPF-Kerenoc    | ok     |         |
-| Amazon (CA)   | EN   | TPF-Kerenoc    | ok     |         |
-| Amazon (DE    | DE   | TPF-Kerenoc    | ok     |         |
-| Amazon (FR)   | FR   | TPF-Kerenoc    | ok     |         |
-| Amazon (IT)   | IT   | TPF-Kerenoc    | ok     |         |
-| Amazon (JA)   | JA   | TPF-Kerenoc    | ok     |         |
-| Amazon (PL)   | PL   | TPF-Kerenoc    | ok     |         |
-| Amazon (QC)   | FR   | TPF-Kerenoc    | ok     |         |
-| Amazon (UK)   | EN   | TPF-Kerenoc    | ok     |         |
-| Amazon (US)   | EN   | TPF-Kerenoc    | ok     |         |
-| GameSpot      | EN   | Tian - Kerenoc | ok     |         |
-| JeuxVideoCom  | FR   | Tian - TPF     | ok     | require cookies.txt |
-| MobyGames     | EN   | TPF            | ok     |         |
-| JeuxVideoFr   | FR   | Tian           | nok    | some pages are broken |
-| NextGames     | IT   | TPF            | nok    | site moved to videogames.it |
-| VGCollect     | EN   | Gimont         | ok     |         |
-| ~~Alapage~~   | FR   | TPF            | ko     |         |
-| ~~DicoDuNet~~ | FR   | TPF            | ko     |         |
-| ~~Ludus~~     | IT   | TPF            | ko     |         |
-|~~TheLegac~~   | DE   | TPF            | ko     | site closed before GDPR enforcement |
+| Plugin          | Lang | Authors        | Status | Comment |
+| ------          | ---- | -------        | ------ | ------- |
+| Amazon (BR)     | PT   | TPF-Kerenoc    | ok     |         |
+| Amazon (CA)     | EN   | TPF-Kerenoc    | ok     |         |
+| Amazon (DE      | DE   | TPF-Kerenoc    | ok     |         |
+| Amazon (FR)     | FR   | TPF-Kerenoc    | ok     |         |
+| Amazon (IT)     | IT   | TPF-Kerenoc    | ok     |         |
+| Amazon (JP)     | JP   | TPF-Kerenoc    | ok     |         |
+| Amazon (PL)     | PL   | TPF-Kerenoc    | ok     |         |
+| Amazon (QC)     | FR   | TPF-Kerenoc    | ok     |         |
+| Amazon (UK)     | EN   | TPF-Kerenoc    | ok     |         |
+| Amazon (US)     | EN   | TPF-Kerenoc    | ok     |         |
+| GameSpot        | EN   | Tian - Kerenoc | ok     |         |
+| JeuxVideoCom    | FR   | Tian - TPF     | ok     | require cookies.txt |
+| MobyGames       | EN   | TPF            | ok     |         |
+| VGCollect       | EN   | Gimont         | ok     |         |
+| ~~Alapage~~     | FR   | TPF            | ko     |         |
+| ~~DicoDuNet~~   | FR   | TPF            | ko     |         |
+| ~~JeuxVideoFr~~ | FR   | Tian           | ko     | content outdated |
+| ~~Ludus~~       | IT   | TPF            | ko     |         |
+| ~~NextGames~~   | IT   | TPF            | ko     | news site videogames.it |
+| ~~TheLegac~~    | DE   | TPF            | ko     | site closed before GDPR enforcement |
