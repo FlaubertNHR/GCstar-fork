@@ -32,7 +32,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
 
-    sub start {
+    sub start
+    {
         my ( $self, $tagname, $attr, $attrseq, $origtext ) = @_;
 
         $self->{inside}->{$tagname}++;
@@ -189,7 +190,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
     }
 
-    sub end {
+    sub end
+    {
         my ( $self, $tagname ) = @_;
 
         $self->{inside}->{$tagname}--;
@@ -273,75 +275,76 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             $self->{itemsList}[ $self->{itemIdx} ]->{date} = $3;
             }
             elsif ( ( $self->{inMovie} ) && ( $self->{isActors} ) )
-        {
+            {
                 $self->{itemsList}[ $self->{itemIdx} ]->{actors} .= $origtext . ', ';
                 $self->{isActors} = 0;
             }
         }
-        else {
+        else
+        {
             $origtext =~ s/^\s*//;
 
             return if !$origtext;
-            if ( $self->{parsingEnded} )
-        {
-                return;
-            }
+            return if ( $self->{parsingEnded} );
+
             if ( $self->{isTitle} eq 2)
             {
+                $origtext =~ s/[\t\n\r]//g;
                 $self->{curInfo}->{title} = $origtext; #"short text"
                 $self->{curInfo}->{original} = $origtext; #"short text"
                 $self->{isTitle} = 0 ;
             }
-        elsif ($self->{isContent})
-        {
-            if ( $self->{isRating})
+            elsif ($self->{isContent})
             {
-            $self->{curInfo}->{ratingpress} = int($origtext * 2); #"number"
-            $self->{isRating} = 0 ;
+                if ( $self->{isRating})
+                {
+                    $self->{curInfo}->{ratingpress} = int($origtext * 2); #"number"
+                    $self->{isRating} = 0 ;
+                }
+                elsif ( ( !$self->{SynopsisEnded} )
+                 && ( $origtext eq 'Synopsis' ) )
+                {
+                    $self->{startSynopsis} = 1 ;
+                }
+                elsif ( $self->{isSynopsis} )
+                {
+                    $self->{curInfo}->{synopsis} .= "\n\n" if $self->{synopsisLineBreak};
+                    $self->{curInfo}->{synopsis} .= $origtext ; #"long text"
+                    $self->{curInfo}->{synopsis} .= " " if $self->{synopsisLineBreak};
+                    $self->{synopsisLineBreak} = 0 ;
+                }
+                elsif ( $self->{isActor} )
+                {
+                    push @{$self->{curInfo}->{actors}}, [$origtext]
+                        if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                    $self->{actorsCounter}++;
+                    $self->{isActor} = 0 ;
+                }
+                elsif ( $self->{isGenre} )
+                {
+                    push @{$self->{curInfo}->{genre}}, [$origtext];
+                    $self->{isGenre} = 0 ;
+                }
+                elsif ( $self->{isDirector} )
+                {
+                   $self->{curInfo}->{director} .= $origtext; #"long text"
+                    $self->{isDirector} = 0 ;
+                    $self->{isDirectors} = 0 ;
+                }
+                elsif ( $self->{isAudio} )
+                {
+                    (my $language = $origtext) =~ s/([^:]*):(.*)/$1/ ;
+                    my $audio = $2 ;
+                    $language =~ s/\s// ;
+                    $audio =~ s/\r// ;
+                    push @{$self->{curInfo}->{audio}}, [$language, $audio];
+                }
             }
-            elsif ( ( !$self->{SynopsisEnded} )
-             && ( $origtext eq 'Synopsis' ) )
-            {
-            $self->{startSynopsis} = 1 ;
-            }
-            elsif ( $self->{isSynopsis} )
-            {
-            $self->{curInfo}->{synopsis} .= "\n\n" if $self->{synopsisLineBreak};
-            $self->{curInfo}->{synopsis} .= $origtext ; #"long text"
-            $self->{curInfo}->{synopsis} .= " " if $self->{synopsisLineBreak};
-            $self->{synopsisLineBreak} = 0 ;
-            }
-            elsif ( $self->{isActor} )
-            {
-                push @{$self->{curInfo}->{actors}}, [$origtext]
-                    if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
-                $self->{actorsCounter}++;
-                $self->{isActor} = 0 ;
-            }
-            elsif ( $self->{isGenre} )
-            {
-                push @{$self->{curInfo}->{genre}}, [$origtext];
-                $self->{isGenre} = 0 ;
-            }
-            elsif ( $self->{isDirector} )
-            {
-            $self->{curInfo}->{director} .= $origtext; #"long text"
-                $self->{isDirector} = 0 ;
-                $self->{isDirectors} = 0 ;
-            }
-            elsif ( $self->{isAudio} )
-            {
-            (my $language = $origtext) =~ s/([^:]*):(.*)/$1/ ;
-            my $audio = $2 ;
-            $language =~ s/\s// ;
-            $audio =~ s/\r// ;
-                push @{$self->{curInfo}->{audio}}, [$language, $audio];
-            }
-        }
         }
     }
 
-    sub new {
+    sub new
+    {
         my $proto = shift;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
@@ -353,84 +356,91 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             actors => 1,
             age    => 1,
             time   => 1,
-        image  => 1,
+            image  => 1,
         };
 
         $self->{isInfo}   = 0;
         $self->{isMovie}  = 0;
         $self->{inMovie}  = 0;
-    $self->{isContent} = 0;
-    $self->{isImage} = 0;
+        $self->{isContent} = 0;
+        $self->{isImage} = 0;
         $self->{curName}  = undef;
         $self->{curUrl}   = undef;
 
         return $self;
     }
 
-    sub preProcess {
+    sub preProcess
+    {
         my ( $self, $html ) = @_;
 
         $self->{parsingEnded} = 0;
 
-    if ($self->{parsingList})
-    {
-        $html =~ s/<\/nobr>[ ]*~[ ]*<nobr>/~~~/g ;
-        $html =~ s/<b>Phone #:<\/b>/<endsearch>here<\/endsearch>/g ;
-
-    }
-    else
-    {
-        $html =~ s/<b>([0-9\.]*)<\/b> out of <b>5<\/b>/<rating>$1<\/rating>/g ; #/
-        $html =~ s/<b>Actors:<\/b>/<actors>/g ;
-        $html =~ s/<b>Writers:<\/b>/<\/actors>/g ;
-        $html =~ s/<b>Directors:<\/b>(.*cast_id[^\/]*<\/a>)/<directors>$1<\/directors>/g ; #/
-        $html =~ s/<b>Genre<\/b>(.*cat_id[^\/]*<\/a>)/<genres>$1<\/genres>/g ; #/
-        $html =~ s/<b>Audio:<\/b>/<audio><\/audio>/g ;
-        $html =~ s/<font face='[^']*' size='[^']*' color='#FFFFFF'>i<\/font>/ /g ;
-    }
+        if ($self->{parsingList})
+        {
+            $html =~ s/<\/nobr>[ ]*~[ ]*<nobr>/~~~/g ;
+            $html =~ s/<b>Phone #:<\/b>/<endsearch>here<\/endsearch>/g ;
+        }
+        else
+        {
+            $html =~ s/<b>([0-9\.]*)<\/b> out of <b>5<\/b>/<rating>$1<\/rating>/g ; #/
+            $html =~ s/<b>Actors:<\/b>/<actors>/g ;
+            $html =~ s/<b>Writers:<\/b>/<\/actors>/g ;
+            $html =~ s/<b>Directors:<\/b>(.*cast_id[^\/]*<\/a>)/<directors>$1<\/directors>/g ; #/
+            $html =~ s/<b>Genre<\/b>(.*cat_id[^\/]*<\/a>)/<genres>$1<\/genres>/g ; #/
+            $html =~ s/<b>Audio:<\/b>/<audio><\/audio>/g ;
+            $html =~ s/<font face='[^']*' size='[^']*' color='#FFFFFF'>i<\/font>/ /g ;
+        }
 
         return $html;
     }
 
-    sub getSearchUrl {
+    sub getSearchUrl
+    {
         my ( $self, $word ) = @_;
 
-    my $searchvalue = 32 ;
-    my $strictmatching = 0;
-    if ($strictmatching)
-    {
-        $searchvalue = 64 ;
-    }
+        my $searchvalue = 32 ;
+        my $strictmatching = 0;
+        if ($strictmatching)
+        {
+            $searchvalue = 64 ;
+        }
         return "https://www.dvdempire.com/Exec/v1_search_all.asp?string=$word&pp=5&search_refined=$searchvalue";
     }
 
-    sub getItemUrl {
+    sub getItemUrl
+    {
         my ( $self, $url ) = @_;
 
         return 'https://www.dvdempire.com/' . $url;
     }
 
-    sub changeUrl {
+    sub changeUrl
+    {
         my ( $self, $url ) = @_;
 
         return $url;
     }
 
-    sub getName {
+    sub getName
+    {
         return "DVDEmpire (EN)";
     }
 
-    sub getCharset {
+    sub getCharset
+    {
         my $self = shift;
 
         return "UTF-8";
     }
 
-    sub getAuthor {
+    sub getAuthor
+    {
         return 'FiXx';
     }
 
-    sub getLang {
+    sub getLang
+    {
         return 'EN';
     }
 }
