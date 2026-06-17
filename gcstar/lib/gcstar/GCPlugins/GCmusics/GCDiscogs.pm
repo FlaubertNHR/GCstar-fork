@@ -266,7 +266,11 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     {
         my ($self, $url) = @_;
 
-        return $self->getItemUrl($url);
+        if ($url =~ /www.discogs.com\/(fr\/)?(master|release)\/(\d+).*/)
+        {
+            $url = "https://api.discogs.com/$2s/$3";
+        }
+        return $url;
     }
 
     sub getName
