@@ -97,7 +97,9 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getItemUrl
     {
         my ($self, $url) = @_;
-        return $url;
+
+        return $url if ($url =~ /vgcollect.com/);
+        return "https://vgcollect.com/".$url;
     }
 
     sub getCharset
