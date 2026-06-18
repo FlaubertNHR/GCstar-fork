@@ -172,13 +172,14 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 
 ## TV Series
 
-| Plugin       | Lang         | Authors             | Status | Comment |
-| ------       | ----         | -------             | ------ | ------- |
-| Allocine     | FR           | Tian - Kerenoc      | ok     | limited initial implementation |
-| Beyaz Perde  | TR           | Kerenoc             | ok     | |
+| Plugin       | Lang         | Authors             | Status  | Comment |
+| ------       | ----         | -------             | ------  | ------- |
+| Allocine     | FR           | Tian - Kerenoc      | ok      |         |
+| Beyaz Perde  | TR           | Kerenoc             | ok      |         |
 | Imdb         | EN           | Kerenoc             | testing |         |
-| TheMovieDB   | DE EN ES FR  | Zombiepig - Kerenoc | ok     |         |
-| Tvdb         | EN ES FR IT  | Zombiepieg          | ok     |         |
+| MyAnimeList  | EN           | Kerenoc             | ok      |         |
+| TheMovieDB   | DE EN ES FR  | Zombiepig - Kerenoc | ok      |         |
+| Tvdb         | EN ES FR IT  | Zombiepieg          | ok      |         |
 
 
 ## Video games
