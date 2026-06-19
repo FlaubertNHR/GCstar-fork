@@ -32,10 +32,11 @@
         - New Amazon IT plugins for books, comics, fillms, gadgets and videogames
         - Extend AdLibris to Norwegian version
         - New books plugin for Portuguese LeyaOneline (replaces Mediabooks)
-        - New TV Series plugin for BeyazPerde (TR) based on the Allocine plugin code
+        - New TV series plugin for BeyazPerde (TR) based on the Allocine plugin code
         - New books plugin for LaLibrairie (France) to remplace the Chapitre plugin
         - New films plugin for CDON (Sweden) to replace Discshop
         - New books plugin for Open Library (US)
+        - New TV series and comics plugins for MyAnimeList (US)
 
     * Plugins evolutions
         - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API),
@@ -59,20 +60,22 @@
         - Website Buscape (Books) changed (Brazil)
         - Website Chapitre (Books) closed (France)
         - Website CineMotions (Films) closed (France)
-        - Website Discshop (Films) close (Sweden), replaced by CDON
         - Website DVDPost (Films) closed (Belgium)
+        - Website Discshop (Films) closed (Sweden), replaced by CDON
         - Website IMdb (Films) removed (paying account required)
+        - Website JeuxVideoFR (Games) : site not updated
         - Website Le-Livre (Books) protected (France)
+        - Website LeLivre (Books) : protection system (Cloudflare)
         - Website Marlin (Books) closed (Poland)
         - Website Mediabooks (Books) closed (Portugal), replaced by LeyaOnline
         - Website NasheKino (Films) closed (Russia)
-        - Website NuKat (Books) protected (Poland)
+        - Website NextGame (Games) : new site, focused on news
+        - Website Nukat (Books) : protection system (Anubis)
         - Website Onet (Films) changed (Poland)
         - Website Saraiva (Books) closed (Brazil)
         - Website Stopklatka (Films) changed (Poland)
+        - Website TheLegacy (Games) : closed
         - website ISDNdb (Films) : paying site
-        - Website LeLivre (Books) : protection system (Cloudflare)
-        - Website Nukat (Books) : protection system (Anubis)
 
     * New features for developers
         - In models, a "miniature" attribute can be set to true for image tags. It allows, for each item to
