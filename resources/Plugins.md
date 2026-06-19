@@ -80,6 +80,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Amazon FR-QC       | FR   | Varkolak-Kerenoc         | ok         | |
 | Bdphile            | FR   | Jonas-Kerenoc-MNormand   | ok         | migration from books plugin done    |
 | Bedetheque         | FR   | Mckmonster-Jpa31-Kerenoc | to improve | writer search not working           |
+| MyAnimeList        | EN   | Kerenoc                  | ok         | |
 | Sanctuary          | FR   | Kerenoc                  | ok         | replaces MangaSanctuary             |
 | ~~ComicBookDb~~    | EN   | Zombiepig                | no         | site closed in 2019                 |
 | ~~MangaSanctuary~~ | FR   | Biggriffon               | nok        | changes in web site, replaced by Sanctuary |

@@ -230,7 +230,7 @@ test_Films() {
     #test_site Films GCfilms PortHU "port.hu" "Avatar"
 
     # sites that closed or changed
-    # Alapage Alpacine AnimeNfo CartelesMetropoliGlobal CartelesPeliculas CulturaliaNet Cinemotions 
+    # Alapage Alpacine AnimeNfo CartelesMetropoliGlobal CartelesPeliculas CulturaliaNet Cinemotions
     # DVDPost Mediadis Metropoli MonsieurCinema Onet Stopklatka
 
     merge_files Films GCfilms GCstar -f Test_Films_*_new.gcs
@@ -249,6 +249,7 @@ test_Comics() {
     test_site Comics GCcomics AmazonQC       "Amazon (QC)"      "Mushishi"
     test_site Comics GCcomics AmazonUK       "Amazon (UK)"      "Mushishi"
     test_site Comics GCcomics AmazonUS       "Amazon (US)"      "Mushishi"
+    test_site Comics GCcomics MyAnimeList    "MyAnimeList"      "Mushishi"
 
     #test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen" # site closed in 2019
 
@@ -447,6 +448,7 @@ test_Series() {
     test_site Series GCTVseries Tvdb_ES       "Tvdb ES"           "Good Omens"
     test_site Series GCTVseries Tvdb_FR       "Tvdb FR"           "Good Omens"
     test_site Series GCTVseries Tvdb_IT       "Tvdb IT"           "Good Omens"
+    test_site Series GCTVseries MyAnimeList   "MyAnimeList"       "Mushishi"
 
     merge_files Series GCTVseries GCstar -f Test_Series_*_new.gcs
 }

@@ -37,75 +37,90 @@ use GCPlugins::GCPluginsBase;
     sub start
     {
         my ( $self, $tagname, $attr, $attrseq, $origtext ) = @_;
-        
+
         if ($self->{parsingList})
         {
-        	if ($tagname eq 'div' && $attr->{class} && $attr->{class} eq "title")
-        	{
+            if ($tagname eq 'tr')
+            {
+                $self->{isItem} = 1;
+            }
+            elsif ($tagname eq 'a' && $self->{isItem} && $attr->{'data-l-content-type'} && ! $self->{isTitle})
+            {
                 $self->{itemIdx}++;
-                # $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.adlibris.com" . $attr->{href};
-                $self->{isTitle} = 1 ;        		
-        	}
-        	elsif ($self->{isTitle} && $tagname eq 'a')
-        	{
-        		$self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
-        	}
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                $self->{isTitle} = 1;
+            }
         }
         else
         {
-        	if ($tagname eq 'h1' && $attr->{class} && $attr->{class} =~ /title-name/)
-        	{
-        		$self->{isTitle} = 1;
-        	}
-        	elsif ($tagname eq 'p' && $attr->{itemprop} && $attr->{itemprop} eq 'description')
-        	{
-        		$self->{isDescription} = 1;
-        	}
-        	elsif ($self->{isDescription} && $tagname eq 'div')
-        	{
-        		$self->{isDescription} = 0;
-        	}
-        	elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /score-label/)
-        	{
-        		$self->{isRating} = 1;
-        	}
-        	elsif ($tagname eq 'h2')
-        	{
-        		$self->{isInformation} = 'searching';
-        	}
-        	elsif ($self->{isInformation} =~ /(Genres|Themes|Demographic)/ && $tagname eq 'a' && $attr->{title})
-        	{
-        		$self->{curInfo}->{genre} .= $attr->{title}.",";
-        	}
-        	elsif ($tagname eq 'img' && $attr->{itemprop} && $attr->{itemprop} eq 'image')
-        	{
-        		$self->{curInfo}->{image} = $attr->{'data-src'};
-        	}
-        	elsif ($tagname eq 'td' && $attr->{class} && $attr->{class} =~ /episode-number/)
-        	{
-        		$self->{episodeNumber} = $attr->{'data-raw'} if ($attr->{'data-raw'});
-        	}
+            if ($attr->{itemprop} && $attr->{itemprop} =~ /name/)
+            {
+                $self->{isTitle} = 1;
+            }
+            elsif ($attr->{itemprop} && $attr->{itemprop} eq 'description')
+            {
+                $self->{isSynopsis} = 1;
+                $self->{curInfo}->{genre} =~ s/, $//;
+                $self->{curInfo}->{writer} =~ s/, $// if $self->{curInfo}->{writer};
+                if ($self->{searchType} eq 'comics' && $self->{curInfo}->{genre})
+                {
+                    $self->{curInfo}->{synopsis} .= "Genres : ".$self->{curInfo}->{genre}."\n\n";
+                }
+            }
+            elsif ($self->{isSynopsis} && $tagname eq 'div' && $self->{searchType} eq 'tvseries')
+            {
+                $self->{isSynopsis} = 0;
+            }
+            elsif ($self->{isSynopsis} && $tagname eq 'h2' && $self->{searchType} eq 'comics')
+            {
+                $self->{isSynopsis} = $self->{isSynopsis} eq 1 ? 2 : 0;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} && $attr->{class} =~ /score-label/)
+            {
+                $self->{isRating} = 1;
+            }
+            elsif ($tagname eq 'h2')
+            {
+                $self->{isInformation} = 'searching';
+            }
+            elsif ($self->{isInformation} =~ /(Genres|Themes|Demographic)/ && $tagname eq 'a' && $attr->{title})
+            {
+                $self->{curInfo}->{genre} .= $attr->{title}.", ";
+            }
+            elsif ($tagname eq 'img' && $attr->{itemprop} && $attr->{itemprop} eq 'image')
+            {
+                $self->{curInfo}->{image} = $attr->{'data-src'};
+            }
+            elsif ($tagname eq 'td' && $attr->{class} && $attr->{class} =~ /episode-number/)
+            {
+                $self->{episodeNumber} = $attr->{'data-raw'} if ($attr->{'data-raw'});
+            }
         }
     }
 
     sub end
     {
         my ( $self, $tagname ) = @_;
-        
+
         if ($tagname eq 'div' && $self->{isInformation})
         {
-        	$self->{isInformation} = 'info';
+            $self->{isInformation} = 'info';
         }
         elsif ($tagname eq 'table')
         {
-        	$self->{episodeNumber} = -1;
+            $self->{episodeNumber} = -1;
         }
         elsif ($tagname eq 'h2' && $self->{isInformation} && $self->{isInformation} ne 'info')
         {
-        	$self->{isInformation} = undef;
+            $self->{isInformation} = undef;
+        }
+        elsif ($tagname eq 'tr')
+        {
+            $self->{isItem} = 0;
+            $self->{isTitle} = 0;
         }
     }
-    
+
     sub text
     {
         my ( $self, $origtext ) = @_;
@@ -114,37 +129,44 @@ use GCPlugins::GCPluginsBase;
         $origtext =~ s/\n*//g;
 
         return if ( $origtext eq '' );
-        
-        if ($self->{parsingList} && $self->{isTitle})
-                
+
+        if ($self->{parsingList})
         {
-        	$self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} = $origtext;
-        	$self->{isTitle} = 0;
+            if ($self->{isTitle} eq 1)
+            {
+               $self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} = $origtext;
+               $self->{isTitle} = 2;
+            }
         }
         else
         {
-        	if ($self->{isTitle})
-        	{
-                $self->{curInfo}->{$self->{seriesField}} = $origtext;
+            if ($self->{isTitle})
+            {
+                $self->{curInfo}->{series} = $origtext if ($origtext !~ /(Top|Manga|Anime|Episodes)/);
                 $self->{isTitle} = 0;
-        	}
-        	elsif ($self->{isDescription})
-        	{
-        		$self->{curInfo}->{synopsis} .= $origtext;
-        	}
-        	elsif ($self->{isRating})
-        	{
-        		$self->{curInfo}->{ratingpress} = $origtext;
-        		$self->{isRating} = 0;
-        	}
+            }
+            elsif ($self->{isSynopsis} eq 1 || $self->{isSynopsis} eq 3)
+            {
+                $self->{curInfo}->{synopsis} .= $origtext." " if ($origtext ne 'Edit');
+            }
+            elsif ($self->{isSynopsis} eq 2 && $origtext eq 'Background')
+            {
+                $self->{curInfo}->{synopsis} .= "\n\n".$origtext."\n";
+                $self->{isSynopsis} = 3;
+            }
+            elsif ($self->{isRating})
+            {
+                $self->{curInfo}->{ratingpress} = $origtext;
+                $self->{isRating} = 0;
+            }
             elsif ($self->{isInformation} eq 'searching' && $origtext eq 'Information')
             {
                 $self->{isInformation} = 'info';
-            }    	
-        	elsif ($self->{isInformation} eq 'info')
-        	{
-        		$self->{isInformation} = $origtext;
-        	}
+            }
+            elsif ($self->{isInformation} eq 'info')
+            {
+                $self->{isInformation} = $origtext;
+            }
             elsif ($self->{isInformation} =~ /Premiered/)
             {
                 ($self->{curInfo}->{firstaired} = $origtext) =~ s/[^0-9]*(\d+).*/$1/;
@@ -155,25 +177,37 @@ use GCPlugins::GCPluginsBase;
             }
             elsif ($self->{isInformation} =~ /Rating/)
             {
-                ($self->{curInfo}->{ages} = $origtext) =~ s/[^0-9]*(\d+).*/$1/;
+                ($self->{curInfo}->{age} = $origtext) =~ s/[^0-9]*(\d+).*/$1/;
             }
             elsif ($self->{isInformation} =~ /Episodes/ && ! $self->{curInfo}->{synopsis})
             {
-                $self->{curInfo}->{synopsis} = $origtext." episodes\n";
+                $self->{curInfo}->{synopsis} = "$origtext episodes\n\n";
                 $self->{curInfo}->{nextUrl} = $self->{loadedUrl}."/episode"
                     if ($self->{loadedUrl} !~ /\/episode/);
             }
+            elsif ($self->{isInformation} =~ /Published/)
+            {
+                ($self->{curInfo}->{publishdate} = $origtext) =~ s/.*([0-9][0-9][0-9][0-9]) to.*/$1/;
+            }
+            elsif ($self->{isInformation} =~ /Authors/)
+            {
+                $self->{curInfo}->{writer} .= $origtext.", ";
+            }
+            elsif ($self->{isInformation} =~ /Volumes/ && ! $self->{curInfo}->{synopsis})
+            {
+                $self->{curInfo}->{synopsis} = "$origtext volumes\n\n";
+            }
             elsif ($self->{episodeNumber} >= 0)
             {
-            	if ($origtext eq 'Vote')
-            	{
-            		$self->{episodeNumber} = -1;
-            	}
-            	else
-            	{
-            		$self->{curInfo}->{episodes}[$self->{episodeNumber}-1] .= $origtext."\n"
-            	       if ($origtext ne $self->{episodeNumber});
-            	}
+                if ($origtext eq 'Vote')
+                {
+                    $self->{episodeNumber} = -1;
+                }
+                else
+                {
+                    $self->{curInfo}->{episodes}[$self->{episodeNumber}-1] .= "$origtext\n"
+                       if ($origtext ne $self->{episodeNumber});
+                }
             }
         }
     }
@@ -189,15 +223,10 @@ use GCPlugins::GCPluginsBase;
     sub preProcess
     {
         my ($self, $html) = @_;
-        
+
         $self->{episodeNumber} = -1;
 
         return $html;
-    }
-
-    sub decodeEntitiesWanted
-    {
-        return 0;
     }
 
     sub getSearchUrl
@@ -206,45 +235,14 @@ use GCPlugins::GCPluginsBase;
 
         my $category = "manga";
         $category = "anime" if ($self->{searchType} eq 'tvseries');
-        return "https://myanimelist.net/anime.php?q=$word&cat=$category";
+        return "https://myanimelist.net/$category.php?q=$word&cat=$category";
     }
 
     sub getNumberPasses
     {
         my $self = shift;
 
-        return(1);
-    }
-
-    sub getReturnedFields
-    {
-        my $self = shift;
-
-        if ($self->{pass} == 1 && $self->{searchType} eq 'tvseries')
-        {
-            $self->{hasField} = {
-                $self->{titleField} => 1,
-                firstaired => 1,
-            };
-        }
-        elsif ($self->{pass} == 2 && $self->{searchType} eq 'tvseries')
-        {
-            $self->{hasField} = {
-                series => 1,
-                season => 1,
-                firstaired => 1,
-            };
-        }
-        else
-        {
-            $self->{hasField} = {
-	            title => 1,
-	            authors => 1,
-	            publication => 0,
-	            format => 1,
-	            edition => 0,
-            };
-        }
+        return 1;
     }
 
     sub changeUrl
