@@ -27,6 +27,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Bedetheque            | FR   | Mckmonster-Jpa31-Kerenoc      | to improve | writer search not working |
 | BibliotekaNarodowa    | PL   | MW                            | ok     | migration to json API |
 | Bokkilden             | NO   | Tian                          | ok     | |
+| BookBrainz            | EN   | Kerenoc                       | ok     | minimal information from API |
 | Fnac (ES)             | ES   | TPF-Kerenoc                   | ok     | sometimes fails (protection system?) |
 | Fnac (FR)             | FR   | TPF-Kerenoc                   | ok     | sometimes fails (protection system?) |
 | Fnac (PT)             | PT   | TPF-Kerenoc                   | ok     | sometimes fails (protection system?) |

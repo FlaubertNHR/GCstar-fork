@@ -172,6 +172,7 @@ test_Books() {
     test_site Books GCbooks "Bdphile"            "Bdphile"             "Aquablue"
     test_site Books GCbooks "BibliotekaNarodowa" "Biblioteka Narodowa" "Harry Potter" # http://alpha.bn.org.pl/search*pol
     test_site Books GCbooks "Bokkilden"          "Bokkilden"           "Harry Potter"
+    test_site Books GCbooks "BookBrainz"         "BookBrainz"          "Montana 1948"    
     test_site Books GCbooks "Chapitre.com"       "Chapitre.com"        "Harry Potter"
     test_site Books GCbooks "FnacFR"             "Fnac (FR)"           "Harry Potter"  # https://www.fnac.com/SearchResult/ResultList.aspx?Search=silo&sft=1&sa=0
     test_site Books GCbooks "GBooks"             "Google Books"        "Harry Potter"
