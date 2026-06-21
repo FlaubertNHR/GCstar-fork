@@ -50,13 +50,9 @@ use GCPlugins::GCcomics::GCBedetheque;
 
         $self->{ua}->default_header('Referer' => 'https://www.bedetheque.com');
 
-        GCPlugins::GCbooks::GCbooksPluginsBase::initFieldNames($self);  
+        GCPlugins::GCbooks::GCbooksPluginsBase::initFieldNames($self);
 
-        $self->{hasField} = {
-            serie => 1,
-            title  => 1,
-            volume => 1,
-          };
+        $self->getReturnedFields();
 
         $self->{last_cover}       = "";
         $self->{site_internal_id} = "";

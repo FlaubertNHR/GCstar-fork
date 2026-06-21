@@ -170,9 +170,10 @@ test_Books() {
     test_site Books GCbooks "AmazonUK"           "Amazon (UK)"         "David Copperfield"
     test_site Books GCbooks "AmazonUS"           "Amazon (US)"         "East of Eden"
     test_site Books GCbooks "Bdphile"            "Bdphile"             "Aquablue"
+    test_site Books GCbooks "Bedetheque"         "Bedetheque"          "Aquablue"
     test_site Books GCbooks "BibliotekaNarodowa" "Biblioteka Narodowa" "Harry Potter" # http://alpha.bn.org.pl/search*pol
     test_site Books GCbooks "Bokkilden"          "Bokkilden"           "Harry Potter"
-    test_site Books GCbooks "BookBrainz"         "BookBrainz"          "Montana 1948"    
+    test_site Books GCbooks "BookBrainz"         "BookBrainz"          "Montana 1948"
     test_site Books GCbooks "Chapitre.com"       "Chapitre.com"        "Harry Potter"
     test_site Books GCbooks "FnacFR"             "Fnac (FR)"           "Harry Potter"  # https://www.fnac.com/SearchResult/ResultList.aspx?Search=silo&sft=1&sa=0
     test_site Books GCbooks "GBooks"             "Google Books"        "Harry Potter"
@@ -240,9 +241,6 @@ test_Films() {
 test_Comics() {
     collection_header "COMICS
                                     "
-    test_site Comics GCcomics Bdphile        "Bdphile"          "Aquablue"
-    test_site Comics GCcomics Bedetheque     "Bedetheque"       "Aquablue"
-    test_site Comics GCcomics Sanctuary      "Sanctuary"        "Mushishi"
     test_site Comics GCcomics AmazonCA       "Amazon (CA)"      "Mushishi"
     test_site Comics GCcomics AmazonDE       "Amazon (DE)"      "Mushishi"
     test_site Comics GCcomics AmazonFR       "Amazon (FR)"      "Mushishi"
@@ -250,7 +248,11 @@ test_Comics() {
     test_site Comics GCcomics AmazonQC       "Amazon (QC)"      "Mushishi"
     test_site Comics GCcomics AmazonUK       "Amazon (UK)"      "Mushishi"
     test_site Comics GCcomics AmazonUS       "Amazon (US)"      "Mushishi"
+    test_site Comics GCcomics Bdphile        "Bdphile"          "Aquablue"
+    test_site Comics GCcomics Bedetheque     "Bedetheque"       "Aquablue"
     test_site Comics GCcomics MyAnimeList    "MyAnimeList"      "Mushishi"
+    test_site Comics GCcomics Sanctuary      "Sanctuary"        "Mushishi"
+
 
     #test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen" # site closed in 2019
 

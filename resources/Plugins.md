@@ -24,7 +24,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Amazon PL             | PL   | Varkolak-Kerenoc              | ok     | |
 | Amazon FR-QC          | FR   | Varkolak-Kerenoc              | ok     | |
 | Bdphile               | FR   | Jonas-Kerenoc-MNormand        | ok     | |
-| Bedetheque            | FR   | Mckmonster-Jpa31-Kerenoc      | to improve | writer search not working |
+| Bedetheque            | FR   | Mckmonster-Jpa31-Kerenoc      | ok     | |
 | BibliotekaNarodowa    | PL   | MW                            | ok     | migration to json API |
 | Bokkilden             | NO   | Tian                          | ok     | |
 | BookBrainz            | EN   | Kerenoc                       | ok     | minimal information from API |
@@ -80,7 +80,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Amazon PL          | PL   | Varkolak-Kerenoc         | ok         | |
 | Amazon FR-QC       | FR   | Varkolak-Kerenoc         | ok         | |
 | Bdphile            | FR   | Jonas-Kerenoc-MNormand   | ok         | migration from books plugin done    |
-| Bedetheque         | FR   | Mckmonster-Jpa31-Kerenoc | to improve | writer search not working           |
+| Bedetheque         | FR   | Mckmonster-Jpa31-Kerenoc | ok         | |
 | MyAnimeList        | EN   | Kerenoc                  | ok         | |
 | Sanctuary          | FR   | Kerenoc                  | ok         | replaces MangaSanctuary             |
 | ~~ComicBookDb~~    | EN   | Zombiepig                | no         | site closed in 2019                 |

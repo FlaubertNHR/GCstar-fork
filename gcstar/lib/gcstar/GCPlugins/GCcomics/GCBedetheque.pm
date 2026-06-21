@@ -33,6 +33,9 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
 
+    use JSON qw( decode_json );
+
+
     use constant DONE => 2;
 
     sub getSearchUrl
@@ -41,10 +44,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
         my $token="" ;
 
-        if ($self->{searchField} eq 'writer')
+        if ($self->{searchField} eq $self->{authorField} )
         {
-            return "https://www.bedetheque.com/search/tout?RechTexte=$word&RechWhere=7";
-         }
+            return "https://www.bedetheque.com/ajax/auteurs?term=$word";
+        }
         elsif ($self->{searchField} eq $self->{seriesField} )
         {
             $word =~ s/ *\(.*\)//;
@@ -73,7 +76,23 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
     sub getNumberPasses
     {
+        my $self = shift;
+
+        # two pass to choose an author then an album
+        return 3 if ($self->{searchField} eq $self->{authorField});
         return 1;
+    }
+
+    sub getReturnedFields
+    {
+        my $self = shift;
+
+        $self->{hasField} = {
+            $self->{seriesField} => 1,
+            title  => 1,
+            volume => 1,
+            $self->{authorField} => 1,
+        };
     }
 
     sub getName
@@ -107,11 +126,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
         $self->initFieldNames();
 
-        $self->{hasField} = {
-            $self->{seriesField} => 1,
-            title  => 1,
-            volume => 1,
-          };
+        $self->getReturnedFields();
 
         $self->{last_cover}       = "";
         $self->{site_internal_id} = "";
@@ -169,6 +184,38 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         }
 
         return $html;
+    }
+
+    sub parse
+    {
+        my ($self, $html) = @_;
+
+        if ($self->{parsingList} && $self->{loadedUrl} =~ /ajax/)
+        {
+            return if ($html =~ /^<!DOCTYPE html/ || ! $html || $html eq 'riendutout');
+
+            if ($self->{loadedUrl} =~ /ajax\/auteurs\?term/)
+            {
+                my $json = decode_json($html);
+                for my $item (@{$json})
+                {
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{authors} = $item->{value};
+                    $item->{value} =~ s/ /\+/g;
+                    $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = "https://www.bedetheque.com/ajax/auteur_id?AUTEUR=".$item->{value};
+                }
+            }
+            elsif ($self->{parsingList} && $self->{loadedUrl} =~ /ajax\/auteur_id/)
+            {
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = "https://www.bedetheque.com/search/albums?RechIdSerie=&RechIdAuteur=".$html.
+                    "&RechSerie=&RechTitre=&RechEditeur=&RechCollection=&RechStyle=&RechAuteur=&RechISBN=&RechParution=&RechOrigine=&RechLangue=&RechMotCle=&RechDLDeb=&RechDLFin=&RechCoteMin=&RechCoteMax=&RechEO=0";
+            }
+        }
+        else
+        {
+            HTML::Parser::parse($self,$html);
+        }
     }
 
     sub start
