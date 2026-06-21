@@ -14,7 +14,7 @@ On some Linux distributions, GCstar is available as a package and can be install
 
 #### Installation using a deb package ####
 
-Visit the [GCstar package registry page (1.8.1)](https://gitlab.com/GCstar/GCstar/-/packages/13986875) and download the latest .deb file then execute
+Visit the [GCstar package registry page (1.8.1)](https://gitlab.com/GCstar/GCstar/-/packages/62541568) and download the latest .deb file then execute
 
 ````
 sudo apt install ./gcstar*.deb
@@ -86,7 +86,7 @@ If GCstar was already installed, copy the **gcstar** script in the appropriate b
 
 ## Windows 
 
-For the latest versions, Windows installers are available from the [Package Registry](https://gitlab.com/GCstar/GCstar/-/packages/13986875). Installers are also available for older versions : [1.7.2](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.2) and [1.7.3](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.3).
+For the latest versions, Windows installers are available from the [Package Registry](https://gitlab.com/GCstar/GCstar/-/packages/62541568). Installers are also available for older versions : [1.7.2](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.2) and [1.7.3](https://gitlab.com/GCstar/GCstar/-/tags/v1.7.3).
 
 After being developped on Windows using ActivePerl then Strawberry Perl, as these environment don't provide a reliable support of Gtk, GCstar is now based on MSYS2/mingw64. The installation of all the dependencies requires some tweaking that was implemented in the [build-GCstar-mingw64.sh](https://gitlab.com/GCstar/GCstar/-/blob/main/tools/build-GCstar-mingw64.sh) script.
 

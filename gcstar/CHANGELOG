@@ -37,6 +37,7 @@
         - New films plugin for CDON (Sweden) to replace Discshop
         - New books plugin for Open Library (US)
         - New TV series and comics plugins for MyAnimeList (US)
+        - New books plugin for BookBrainz (US) : the API lacks some information
 
     * Plugins evolutions
         - Website evolutions : CSFD, FilmUp, Mobygames, IMDb, Biblioteka Narodowa (JSON API),

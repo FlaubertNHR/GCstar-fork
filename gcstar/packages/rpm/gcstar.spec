@@ -1,6 +1,6 @@
 Summary: GCstar, Collection manager
 Name:    gcstar
-Version: 1.8.1.RC
+Version: 1.8.1
 Release: 1
 Group:   Applications/Databases
 License: GPLv2
@@ -81,8 +81,10 @@ De nouveaux types de collections peuvent être ajoutés par les utilisateurs.
 %attr(0755,root,root) /usr/bin/gcstar
 
 %changelog
+* Sun Jun 21 2026 Kerenoc
+  - rpm package for 1.8.1 version
 * Thu Jun 11 2026 Kerenoc
-  - Prepare 1.8.1.RC version
+  - Prepare 1.8.1 version
 * Sun Mar 10 2024 Kerenoc
   - follow FHS rules
 * Sat Jun 10 2023 Kerenoc
