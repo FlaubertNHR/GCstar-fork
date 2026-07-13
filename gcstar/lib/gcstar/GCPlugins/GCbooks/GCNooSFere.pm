@@ -3,7 +3,7 @@ package GCPlugins::GCbooks::GCNooSFere;
 ###################################################
 #
 #  Copyright 2005-2006 Tian
-#  Copyright 2016-2018 Kerenoc
+#  Copyright 2016-2026 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -34,7 +34,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
 
     use URI::Escape;
-    
+
     use GCUtils;
 
     sub start
@@ -190,7 +190,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 # Evite de fausses remontées de la valeur <<série>> contenues dans <<Critiques>>, si l'ouvrage n'en fait pas partie.Exemple Haute-Ecole.
             }
             elsif ($self->{isDescription} eq 1)
-	        {
+            {
                 $self->{curInfo}->{description} .= "\n" if ($self->{curInfo}->{description}) && $tagname =~ /(div|p|br|hr)/;
             }
         }
@@ -199,7 +199,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub wasUrlDetected()
     {
         my ($self, $url) = @_;
-        
+
         foreach (@{$self->{itemsList}})
         {
             return 1 if ($_->{url} eq $url);
@@ -244,7 +244,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     return if $_ eq $self->{loadUrl};
                 }
                 push @{$self->{loadedUrls}}, $self->{loadUrl};
-                
+
                 my $html = $self->loadPage($self->{loadUrl} , 0, 0 );
                 my $found = index($html,"Fiche livre&nbsp;: les &eacute;ditions");
                 if ( $found >= 0 )
@@ -258,7 +258,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                          my $index1 = index($html, "\"",$index0);
                          my $index2 = index($html, "\'",$index0);
                          $index1 = $index2 if ($index1 <1 || $index2 < $index1);
-                         
+
                          my $url = "https://www.noosfere.org/livres/niourf.asp?numlivre=" . substr($html,$index0,$index1-$index0);
                          if (! $self->wasUrlDetected($url))
                          {
@@ -269,7 +269,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                              $self->{itemsList}[$self->{itemIdx}]->{publisher} = $self->{savePublisher};
                              $self->{itemsList}[$self->{itemIdx}]->{edition} = $self->{saveEdition};
                              $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
-                             
+
                              $index2 = index($html, "numediteur", $index0);
                              $index2 = index($html, ">", $index2);
                              my $index3 = index($html, "<", $index2);
@@ -282,7 +282,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                                  $index5 = index($html, "</", $index4);
                                  $self->{itemsList}[$self->{itemIdx}]->{edition} = substr($html, $index4+1, $index5-$index4-1);
                              }
-                             
+
                              $index2 = index($html, "coll.", $index0);
                              $index2 = index($html, "<A", $index2);
                              my $index3 = index($html, "A>", $index2);
@@ -295,7 +295,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                                  $index5 = index($html, "</", $index4);
                                  $self->{itemsList}[$self->{itemIdx}]->{publisher} = substr($html, $index4+1, $index5-$index4-1);
                              }
-                             
+
                              $index2 = index($html, "numserie", $index0);
                              $index2 = index($html, ">", $index2);
                              my $index3 = index($html, "<", $index2);
@@ -343,10 +343,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $origtext) = @_;
 
-        # Enleve les blancs en debut de chaine
-        # $origtext =~ s/^\s+//;
-        # Enleve les blancs en fin de chaine
-        # $origtext =~ s/\s+$//g;
+        $origtext =~ s/^\s+//;
+        $origtext =~ s/\s+$//g;
+        $origtext =~ s/\r\n$//;
 
         if ($self->{parsingList})
         {
@@ -418,11 +417,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($origtext =~ m/Pas de texte sur la quatri.me de couverture\./i)
             {
-                $self->{curInfo}->{description} = "Pas de texte sur la quatrième de couverture \n	ou concerne un autre ouvrage.\n\n";
+                $self->{curInfo}->{description} = "Pas de texte sur la quatrième de couverture \n    ou concerne un autre ouvrage.\n\n";
                 return;
             }
-
-            if ($origtext =~ m/Titre original/)
+            elsif ($origtext =~ m/Titre original/)
             {
                 $self->{isTranslation} = 1;
             }
@@ -464,6 +462,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
                    my $annee = $2;
                    my $date = "01/".($trimestre*3-2)."/".$annee;
                    $self->{curInfo}->{publication} = $self->decodeDate($date);
+               }
+               elsif ($origtext =~ m/D.*p.*t l.*gal :\s*/)
+               {
+                   $self->{isPublication} = 1;
                }
                elsif ($origtext =~ m/Genre  *:  *(.*)/)
                {
@@ -538,13 +540,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isTranslator} > 0)
             {
+                return if ($origtext =~ /& *$/);
                 $origtext = ", ".$origtext if ($self->{curInfo}->{translator});
-                $self->{curInfo}->{translator} .= $origtext if ($origtext ne ", &");
+                $self->{curInfo}->{translator} .= $origtext;
             }
-            elsif ($self->{isArtist} > 0 && $origtext)
+            elsif ($self->{isArtist} > 0)
             {
+                return if ($origtext =~ /& *$/);
                 $origtext = ", ".$origtext if ($self->{curInfo}->{artist});
-                $self->{curInfo}->{artist} .= $origtext if ($origtext ne ", &");
+                $self->{curInfo}->{artist} .= $origtext;
             }
             elsif ($origtext =~ m/Traduction de/i)
             {
@@ -628,8 +632,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $word) = @_;
 
-	    #return "https://www.noosfere.org/livres/cyborg_livre.asp?mini=1000&maxi=3000&mode=Idem&EtOuParution=NS&isbn=". $word;
-        #return "https://www.noosfere.org/livres/cyborg_livre.asp?mini=1000&maxi=3000&mode=Tous&EtOuParution=NS&titre=". $word;
         return "https://www.noosfere.org/noosearch_simple.asp?Mots=". $word;
     }
 
