@@ -626,6 +626,11 @@ use strict;
             {
                 $self->{panel}->{$field}->addHistory($info->{$field});
             }
+            if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'date' && $info->{$field} eq 'current')
+            {
+                my ($sec,$min,$hour,$mday,$mon,$year,$wday,$yday,$isdst) = localtime(time);
+                $info->{$field} = sprintf('%02d/%02d/%4d', $mday, $mon+1, 1900+$year);
+            }
             $self->{itemArray}->[$nbItems]->{$field} = $info->{$field};
         }
 
