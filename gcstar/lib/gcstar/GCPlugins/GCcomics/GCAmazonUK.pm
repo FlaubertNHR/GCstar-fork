@@ -54,6 +54,7 @@ use GCPlugins::GCstar::GCAmazonCommonBCGG;
         my ($self, $word) = @_;
 
         $word = $self->setSponsored($word);
+        return "https://www.amazon.co.uk/s?k=$word&i=stripbooks&language=en_UK&ref=nb_sb_noss_1";
         return 'https://'.$self->baseWWWamazonUrl.'/s?i=stripbooks&k='.$word.'&ref=nb_sb_noss_1&language=en_UK&url=search-alias=stripbooks';
     }
 }
