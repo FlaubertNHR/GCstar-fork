@@ -1220,7 +1220,6 @@ sub gccmp
             return $str2timeCache{"$date$format$lang"};
         }
 
-
         $date =~ s/,//g;
         my $sign = ($date =~ /^-/) ? -1 : 1;
         my $suffix = "";
@@ -1257,7 +1256,7 @@ sub gccmp
             }
         }
         $str = parseDate($date, $format, $lang);
-        $str = $originalDate if ! $str;
+        return $originalDate if ! $str;
         my ($year, $month, $day, $signN, $prefixN, $suffixN) = GCDates::splitDate($str);
         $year = $year - 1 if $signBC eq -1 && $suffix;
         my $strSign = ($sign eq -1 || $signBC eq -1) ? "-" : "";
