@@ -53,6 +53,8 @@
         General => 'Fiche de l\'épisode',
         Writer => 'Scénariste',
         Seen => 'Épisode déjà vu',
+        FilterSeenNo => 'Episodes _non vus',
+        FilterSeenYes => 'Episodes _déjà vus',
     );
     # Both of them are required as importTranslation doesn't recurse
     importTranslation('films');

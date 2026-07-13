@@ -55,6 +55,10 @@
         Time => 'Durée épisode',
         Producer => 'Producteur',
         Music => 'Musique',
+        General => 'Fiche de la série',
+        Seen => 'Série déjà vue',
+        FilterSeenNo => 'Séries _non vues',
+        FilterSeenYes => 'Séries _déjà vues',
      );
      importTranslation('films');
 }
