@@ -1,7 +1,7 @@
 Source: gcstar
 Section: x11
 Priority: optional
-Maintainer: Alexander Wirt <formorer@debian.org>, Nyall <nyall@zombiepigs.net>, Kerenoc
+Maintainer: Kerenoc <kerenoc01@gmail.com>
 Build-Depends-Indep: libgtk3-perl, libgtk3-simplelist-perl,
     libwww-perl, libxml-parser-perl, libxml-simple-perl
 Build-Depends: debhelper (>= 7), quilt (>=0.40)
