@@ -29,7 +29,7 @@ use strict;
     #
     # This is seen as $main->{items}
     #
-    use XML::Parser;
+    #use XML::Parser;
     use Storable;
     use File::Copy;
     use File::Path;
@@ -553,7 +553,7 @@ use strict;
         # for tags, merge lists without duplicates instead of overwriting
 
         $info->{tags} = '' if (! defined  $info->{tags});
-        # tags are either saved as an XML tag or an attribute of the item tag
+        # tags are either saved as an xml tag or an attribute of the item tag
         # they need to be "normalized"
         if (ref $info->{tags} ne "ARRAY")
         {
@@ -598,6 +598,10 @@ use strict;
             {
                 $self->{panel}->{$field}->addHistory($info->{$field});
             }
+            if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'formatted')
+            {
+                $info->{$field} = GCItemPanel::formatLabel($self->{parent}, $self->{model}->{fieldsInfo}->{$field}->{init}, $info);
+            }
             $self->{itemArray}->[$idx]->{$field} = $info->{$field};
         }
     }
@@ -630,6 +634,10 @@ use strict;
             {
                 my ($sec,$min,$hour,$mday,$mon,$year,$wday,$yday,$isdst) = localtime(time);
                 $info->{$field} = sprintf('%02d/%02d/%4d', $mday, $mon+1, 1900+$year);
+            }
+            if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'formatted')
+            {
+                $info->{$field} = GCItemPanel::formatLabel($self->{parent}, $self->{model}->{fieldsInfo}->{$field}->{init}, $info);
             }
             $self->{itemArray}->[$nbItems]->{$field} = $info->{$field};
         }
