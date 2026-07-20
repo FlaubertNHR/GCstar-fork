@@ -202,6 +202,7 @@ use GCExportImport;
         $options->{parent}->{items}->updateSelectedItemInfoFromPanel;
         $options->{parent}->checkPanelVisibility;
         $options->{parent}->viewAllItems;
+        $options->{parent}->markAsUpdated if @tmpArray;
         $self->{options}->{parent}->restoreCursor;
         return $self->getEndInfo;
     }
