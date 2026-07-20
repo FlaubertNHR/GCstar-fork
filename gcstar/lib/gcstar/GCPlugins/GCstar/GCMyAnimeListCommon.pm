@@ -50,6 +50,11 @@ use GCPlugins::GCPluginsBase;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 $self->{isTitle} = 1;
             }
+            elsif( $attr->{class} && $attr->{class} eq 'h1 edit-info')
+            {
+                $self->{itemIdx} = 0;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
+            }
         }
         else
         {
@@ -136,6 +141,12 @@ use GCPlugins::GCPluginsBase;
             {
                $self->{itemsList}[$self->{itemIdx}]->{$self->{titleField}} = $origtext;
                $self->{isTitle} = 2;
+            }
+            elsif ($self->{maybeItemPage} && $origtext eq 'taratata')
+            {
+                $self->{itemIdx} = 0;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
+                $self->{maybeItemPage} = 0;
             }
         }
         else
@@ -235,7 +246,14 @@ use GCPlugins::GCPluginsBase;
 
         my $category = "manga";
         $category = "anime" if ($self->{searchType} eq 'tvseries');
-        return "https://myanimelist.net/$category.php?q=$word&cat=$category";
+        if ($word =~ /id(\d+)/)
+        {
+            return "https://myanimelist.net/$category/$1";
+        }
+        elsif ($word)
+        {
+            return "https://myanimelist.net/$category.php?q=$word&cat=$category";
+        }
     }
 
     sub getNumberPasses
