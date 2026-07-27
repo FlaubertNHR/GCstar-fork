@@ -101,6 +101,12 @@ name="GCgames">
                 init=""
                 group="info"
                 imported="true"/>
+	<field value="language"
+		type="history text"
+		label="Language"
+		init=""
+		group="info"
+		imported="true"/>				
         <field value="players"
                 type="short text"
                 label="Players"
@@ -164,27 +170,34 @@ name="GCgames">
                 max="10"
                 group="details"
                 imported="true"/>
-        <field value="case"
+        <field value="works"
                 type="yesno"
-                label="Case"
-                init="1"
+                label="Works"
+                init="0"
                 group="details"
-                notnull="true"
+                notnull="false"
                 imported="false"/>
         <field value="manual"
                 type="yesno"
                 label="Manual"
-                init="1"
+                init="0"
                 group="details"
-                notnull="true"
+                notnull="false"
                 imported="false"/>
         <field value="exclusive"
                 type="yesno"
                 label="Exclusive"
                 init="0"
                 group="details"
-                notnull="true"
-                imported="true"/>
+                notnull="false"
+                imported="false"/>
+	<field value="walkt"
+		type="yesno"
+		label="Walkt"
+		init="0"
+		group="details"
+                 notnull="false"
+		imported="true"/>				
         <field value="added"
                 type="date"
                 label="PanelAdded"
@@ -200,6 +213,18 @@ name="GCgames">
                 step="0.1"
                 group="details"
                 imported="false"/>
+	<field value="mobyRate"
+		type="number"
+		label="MobyScore"
+		init="0"
+		group="details"
+		imported="false"/>	
+	<field value="mobyRank"
+		type="number"
+		label="MobyRank"
+		init="0"
+		group="details"
+		imported="false"/>							
         <field value="resolutions"
                 type="single list"
                 label="Resolutions"
@@ -317,17 +342,19 @@ name="GCgames">
                         <item type="box">
                             <item type="value" for="boxpic" width="200" height="200"/>
                         </item>
-                        <item type="table" title="Information" rows="6" cols="5">
+                        <item type="table" title="Information" rows="7" cols="5">
                             <item type="label" for="platform" row="0" col="0"/>
                             <item type="value" for="platform" row="0" col="1"/>
-                            <item type="label" for="players" row="1" col="0"/>
-                            <item type="value" for="players" row="1" col="1"/>
-                            <item type="label" for="editor" row="2" col="0"/>
-                            <item type="value" for="editor" row="2" col="1"/>
-                            <item type="label" for="developer" row="3" col="0"/>
-                            <item type="value" for="developer" row="3" col="1"/>
-                            <item type="label" for="released" row="4" col="0"/>
-                            <item type="value" for="released" row="4" col="1"/>
+			    <item type="label" for="language" row="1" col="0"/>
+			    <item type="value" for="language" row="1" col="1"/>
+                            <item type="label" for="players" row="2" col="0"/>
+                            <item type="value" for="players" row="2" col="1"/>
+                            <item type="label" for="editor" row="3" col="0"/>
+                            <item type="value" for="editor" row="3" col="1"/>
+                            <item type="label" for="developer" row="4" col="0"/>
+                            <item type="value" for="developer" row="4" col="1"/>
+                            <item type="label" for="released" row="5" col="0"/>
+                            <item type="value" for="released" row="5" col="1"/>
                         </item>
 
                     </item>
@@ -341,10 +368,15 @@ name="GCgames">
                 </item>
                 <item type="tab" value="details" title="Details">
                     <item type="table" rows="7" cols="5">
-                        <item type="line" row="0" col="0" colspan="3">
-                            <item type="value" for="case" />
+                        <item type="line" row="0" col="0" colspan="5">
+                            <item type="value" for="works" />
                             <item type="value" for="manual" />
+		            <item type="value" for="walkt" />
                             <item type="value" for="exclusive" />
+			    <item type="label" for="mobyRate" />							    
+			    <item type="value" for="mobyRate"  width="4"/>	
+			    <item type="label" for="mobyRank" />							    
+			    <item type="value" for="mobyRank" width="5"/>	
                         </item>
                         <item type="label" for="rating" row="1" col="0"/>
                         <item type="value" for="rating" row="1" col="1"/>
@@ -438,55 +470,57 @@ name="GCgames">
                     <item type="value" for="boxpic" width="140"/>
                 </item>
                 <item type="box" expand="true">
-                    <item type="table" rows="6" cols="2" expand="true">
-                        <item type="label" for="genre" row="0" col="0"/>
-                        <item type="value" for="genre" flat="true" row="0" col="1" expand="true"/>
-                        <item type="label" for="developer" row="1" col="0"/>
-                        <item type="value" for="developer" row="1" col="1" expand="true"/>
-                        <item type="label" for="players" row="2" col="0"/>
-                        <item type="value" for="players" row="2" col="1" expand="true"/>
-                        <item type="label" for="released" row="3" col="0"/>
-                        <item type="value" for="released" row="3" col="1" expand="true"/>
-                        <item type="label" for="completion" row="4" col="0"/>
-                        <item type="value" for="completion" row="4" col="1" expand="true"/>
-                        <item type="label" for="location" row="5" col="0"/>
-                        <item type="value" for="location" row="5" col="1" expand="true"/>
-                    </item>
-                </item>
-            </item>
-            <item type="value" for="description" height="5em"/>
-            <item type="table" rows="1" cols="2" expand="true">
-                <item type="value" for="screenshot1" row="0" col="0" width="200" height="150" expand="true"/>
-                <item type="value" for="screenshot2" row="0" col="1" width="200" height="150" expand="true"/>
-            </item>
-            <item type="expander" title="Codes">
-                <item type="value" for="code" expand="true"/>
-            </item>
-            <item type="expander" title="Unlockables">
-                <item type="value" for="unlockable" expand="true"/>
-            </item>
-            <item type="expander" title="Secrets">
-                <item type="value" for="secrets" expand="true" height="5em"/>
-            </item>
-            <item type="expander" title="PanelLending">
-                <item type="table" rows="4" cols="2" expand="true">
-                    <item type="label" for="borrower" row="0" col="0"/>
-                    <item type="value" for="borrower" row="0" col="1" expand="true"/>
-                    <item type="label" for="lendDate" row="1" col="0"/>
-                    <item type="value" for="lendDate" row="1" col="1" expand="true"/>
-                    <item type="line" row="2" col="0" colspan="2" height="12" expand="true"/>
-                    <item type="line"  row="3" col="0" colspan="2" expand="true">
-                        <item type="box" width="50" style="page"/>
-                        <item type="value" for="borrowings" expand="true"/>
-                        <item type="box" width="50" style="page"/>
-                    </item>
-                </item>
-            </item>
-            <item type="expander" title="PanelTags">
-                <item expand="true" for="tags" type="value" />
-                <item type="value" for="favourite" collapse="true" />
-            </item>
-        </panel>
-    </panels>
+					<item type="table" rows="7" cols="2" expand="true">
+						<item type="label" for="genre" row="0" col="0"/>
+						<item type="value" for="genre" flat="true" row="0" col="1" expand="true"/>
+						<item type="label" for="developer" row="1" col="0"/>
+						<item type="value" for="developer" row="1" col="1" expand="true"/>
+						<item type="label" for="language" row="2" col="0"/>
+						<item type="value" for="language" row="2" col="1"/>							
+						<item type="label" for="players" row="3" col="0"/>
+						<item type="value" for="players" row="3" col="1" expand="true"/>
+						<item type="label" for="released" row="4" col="0"/>
+						<item type="value" for="released" row="4" col="1" expand="true"/>
+						<item type="label" for="completion" row="5" col="0"/>
+						<item type="value" for="completion" row="5" col="1" expand="true"/>
+						<item type="label" for="location" row="6" col="0"/>
+						<item type="value" for="location" row="6" col="1" expand="true"/>
+					</item>
+				</item>
+			</item>
+			<item type="value" for="description" height="5em"/>
+			<item type="table" rows="1" cols="2" expand="true">
+				<item type="value" for="screenshot1" row="0" col="0" width="200" height="150" expand="true"/>
+				<item type="value" for="screenshot2" row="0" col="1" width="200" height="150" expand="true"/>
+			</item>
+			<item type="expander" title="Codes">
+				<item type="value" for="code" expand="true"/>
+			</item>
+			<item type="expander" title="Unlockables">
+				<item type="value" for="unlockable" expand="true"/>
+			</item>
+			<item type="expander" title="Secrets">
+				<item type="value" for="secrets" expand="true" height="5em"/>
+			</item>
+			<item type="expander" title="PanelLending">
+				<item type="table" rows="4" cols="2" expand="true">
+					<item type="label" for="borrower" row="0" col="0"/>
+					<item type="value" for="borrower" row="0" col="1" expand="true"/>
+					<item type="label" for="lendDate" row="1" col="0"/>
+					<item type="value" for="lendDate" row="1" col="1" expand="true"/>
+					<item type="line" row="2" col="0" colspan="2" height="12" expand="true"/>
+					<item type="line"  row="3" col="0" colspan="2" expand="true">
+						<item type="box" width="50" style="page"/>
+						<item type="value" for="borrowings" expand="true"/>
+						<item type="box" width="50" style="page"/>
+					</item>
+				</item>
+			</item>
+			<item type="expander" title="PanelTags">
+				<item expand="true" for="tags" type="value" />
+				<item type="value" for="favourite" values="favouriteYesno" collapse="true" />
+			</item>
+		</panel>
+	</panels>
 
 </collection>
