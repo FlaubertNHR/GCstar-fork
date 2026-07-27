@@ -51,6 +51,8 @@
         
         'Separator' => ' : ',
 
+        'Cancel' => 'Cancelar', 
+
         'Warning' => '<b>Aviso</b> :
 
 La información descargada desde Internet (gracias a
@@ -100,53 +102,62 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
 
 #Splash
         'SplashInit' => 'Inicialización',
-        'SplashLoad' => 'Cargando películas',
+        'SplashLoad' => 'Cargando Colección',
         'SplashDisplay' => 'Mostrando Colección',
-        'SplashSort' => 'Sorting Collection',
+        'SplashSort' => 'Organizando Colección',
         'SplashDone' => 'Listo',
 
 #Import from GCfilms
         'GCfilmsImportQuestion' => 'Parece que antes usaba GCfilms. ¿Qué quiere importar desde GCfilms a GCstar? (No afectará a GCfilms, si todavía quiere seguir usándolo)',
         'GCfilmsImportOptions' => 'Preferencias',
-        'GCfilmsImportData' => 'Listado de películas',
+        'GCfilmsImportData' => 'Colección de películas',
 
 #Menus
         'MenuFile' => '_Archivo',	
-            'MenuNewList' => '_Nueva lista de películas',	
-            'MenuStats' => 'Statistics',
+            'MenuNewList' => '_Nueva colección',
+	    'MenuOpen' => '_Cargar colección',
+	    'MenuSave' => '_Guardar',
+            'MenuSaveAs' => 'Guardar co_mo',
+	    'MenuProperties' => 'Características',
+            'MenuStats' => 'Estadísticas',
             'MenuHistory' => '_Ficheros abiertos recientemente',
-            'MenuLend' => '_Ver {lowercaseX} prestadas', # Accepts model codes
+            'MenuLend' => '_Ver {lowercaseX} prestad@s', # Accepts model codes
             'MenuImport' => '_Importar',
             'MenuExport' => '_Exportar',	
-            'MenuAddItem' => '_Add {lowercase1}', # Accepts model codes
+            'MenuAddItem' => 'Aña_dir {lowercase1}', # Accepts model codes
+            'Quit' => '_Salir', 
 
         'MenuEdit'  => '_Editar',
             'MenuDuplicate' => '_Duplicar {lowercase1}', # Accepts model codes
             'MenuDuplicatePlural' => '_Duplicar {lowercaseX}', # Accepts model codes
-            'MenuEditSelectAllItems' => 'Select _all {lowercaseX}', # Accepts model codes
+            'MenuEditSelectAllItems' => 'Seleccionar tod@s l@s {lowercaseX}', # Accepts model codes
             'MenuEditDeleteCurrent' => '_Eliminar {lowercase1} actual',, # Accepts model codes
             'MenuEditDeleteCurrentPlural' => '_Eliminar {lowercaseX} actual', # Accepts model codes
             'MenuEditFields' => '_Cambiar campos de la colección',
             'MenuEditLockItems' => '_Bloquear la información',
+            'MenuFindReplace' => '_Buscar y _Reemplazar',
         
         'MenuDisplay' => '_Visualización',        
             'MenuSavedSearches' => 'Búsquedas guardadas',
                 'MenuSavedSearchesSave' => 'Guardar búsqueda actual',
                 'MenuSavedSearchesEdit' => 'Modificar búsquedas guardadas',
+            'MenuSearch' => '_Búsqueda',             
             'MenuAdvancedSearch' => 'Búsqueda _avanzada',
-            'MenuViewAllItems' => '_Ver todas {lowercasePX}', # Accepts model codes	
-            'MenuNoFilter' => '_Todas las películas',	
+            'MenuRandom' => 'Selección Aleatoria',
+            'MenuViewAllItems' => '_Ver tod@s l@s {lowercasePX}', # Accepts model codes	
+            'MenuNoFilter' => '_Todos los elementos',	
 
-        'MenuConfiguration' => '_Configuración',	
-            'MenuDisplayMenu' => 'Display',
-                'MenuDisplayFullScreen' => 'Full screen',
+        'MenuConfiguration' => '_Configuración',
+            'MenuPreferences' => 'Preferencias',	
+            'MenuDisplayMenu' => 'Visualización',
+                'MenuDisplayFullScreen' => 'Pantalla Completa',
                 'MenuDisplayMenuBar' => 'Menus',
-                'MenuDisplayToolBar' => 'Toolbar',
-                'MenuDisplayStatusBar' => 'Bottom bar',
+                'MenuDisplayToolBar' => 'Barra herramientas',
+                'MenuDisplayStatusBar' => 'Barra Inferior',
             'MenuDisplayOptions' => '_Información a mostrar',
             'MenuBorrowers' => 'Pres_tatarios',	
             'MenuToolbarConfiguration' => 'Controles de la barra de _herramientas',
-            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
+            'MenuDefaultValues' => 'Valores por Defecto', # Accepts model codes
             'MenuGenresConversion' => 'Conversión de _géneros',
 
         'MenuBookmarks' => 'Mis _Colecciones',
@@ -154,6 +165,7 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
             'MenuBookmarksEdit' => '_Editar colecciones favoritas',
 
         'MenuHelp' => '_?',
+            'MenuHelp' => 'Ayuda',
             'MenuHelpContent' => '_?',
             'MenuAllPlugins' => 'Ver _complementos',
             'MenuBugReport' => 'Comunicar un _fallo',
@@ -169,26 +181,26 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'ContextImageEditor' => 'Editor de Imágenes',  
         'ContextImgFront' => 'Frontal',
         'ContextImgBack' => 'Trasera',
-        'ContextImgRotate' => 'Rotate',
-        'ContextChooseFile' => 'Choose a File',
-        'ContextChooseFolder' => 'Choose a Folder',
+        'ContextImgRotate' => 'Rotar',
+        'ContextChooseFile' => 'Escoge un fichero',
+        'ContextChooseFolder' => 'Escoge una carpeta',
 
         'DialogEnterNumber' => 'Introduzca un valor por favor',
 
         'RemoveConfirm' => '¿Realmente quiere eliminar {lowercaseE1}?', # Accepts model codes 
         'RemoveConfirmPlural' => '¿Realmente quiere eliminar {lowercaseEX}?', # Accepts model codes
 
-        'DefaultNewItem' => 'Elemento nuevo',
-        'NewItemTooltip' => 'Añadir una nueva película',
-        'NoItemFound' => 'Ninguna película encontrada. ¿Quiere intentar una nueva búsqueda en otro sitio?',
-        'OpenList' => '¿Qué lista de películas abrir?',	
-        'SaveList' => '¿En qué fichero quiere guardar el listado?',	
-        'SaveListTooltip' => 'Guardar el listado actual', 
+        'DefaultNewItem' => 'Nuev@ {lowercase1}', # Accepts model codes
+        'NewItemTooltip' => 'Añadir nuev@ {lowercase1}', # Accepts model codes
+        'NoItemFound' => 'No se encontró nada. ¿Quiere intentar una nueva búsqueda en otro sitio?',
+        'OpenList' => 'Seleccione colección',	
+        'SaveList' => '¿En qué fichero quiere guardar la colección?',	
+        'SaveListTooltip' => 'Guardar la colección actual', 
         'SaveUnsavedChanges' => 'Hay cambios sin guardar en su colección. ¿Quiere guardarlos?',
         'SaveDontSave' => 'No guardar',
         'PreferencesTooltip' => 'Cambiar sus preferencias',
-        'ViewTooltip' => 'Cambiar el tipo de lista',
-        'PlayTooltip' => 'Reproducir archivo de video asociado {lowercaseAP1}', # Accepts model codes
+        'ViewTooltip' => 'Cambiar el tipo de colección',
+        'PlayTooltip' => 'Reproducir archivo asociado a {lowercaseAP1}', # Accepts model codes
         'PlayFileNotFound' => 'No se encontró el fichero a reproducir:',
         'PlayRetry' => 'Reintentar',
         
@@ -565,7 +577,7 @@ Logo y diseño web por le Spektre',
         'BorrowersImportType' => 'Formato del fichero:',
         'BorrowersImportFile' => 'Fichero:',
 
-        'BorrowedTitle' => '{X} prestadas', # Accepts model codes		
+        'BorrowedTitle' => '{X} prestad@s', # Accepts model codes		
         'BorrowedDate' => 'Desde el',	
         'BorrowedDisplayInPanel' => 'Mostrar {lowercase1} en la ventana principal', # Accepts model codes	
 
@@ -580,7 +592,6 @@ Logo y diseño web por le Spektre',
         'SearchTitle' => 'Búsqueda de {lowercasePX}', # Accepts model codes		
         'SearchNoField' => 'No field have been selected for the search box.
 Add some of them in the Filters tab of the collection settings.',
-                
         'QueryReplaceField' => 'Campo a sustituir',
         'QueryReplaceOld' => 'Nombre actual',	
         'QueryReplaceNew' => 'Nuevo nombre',	
@@ -621,6 +632,7 @@ Add some of them in the Filters tab of the collection settings.',
         'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Propiedades de la colección',
         'PropertiesDefaultPicture' => 'Imagen predeterminada',
+	'PropertiesTitle' => 'Características',
 
         'MailProgramsTitle' => 'Programas para enviar correos',
         'MailProgramsName' => 'Nombre',

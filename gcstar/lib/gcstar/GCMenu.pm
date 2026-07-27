@@ -610,14 +610,18 @@ use Gtk3;
             $self->{menuFile}->append($fto);
         }
 
-        my $newdb = Gtk3::ImageMenuItem->new_from_stock('gtk-new');
+        my $newdb = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuNewList}); 
+        my $newdbImage = Gtk3::Image->new_from_stock('gtk-new', 'menu');
+        $newdb->set_image($newdbImage);           
         $newdb->set_accel_path('<main>/File/gtk-new');
         $newdb->signal_connect ('activate' => sub {
             $self->{parent}->newList;
         });
         $self->{menuFile}->append($newdb);
 
-        my $opendb = Gtk3::ImageMenuItem->new_from_stock('gtk-open');
+        my $opendb = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuOpen});       
+        my $opendbImage = Gtk3::Image->new_from_stock('gtk-open', 'menu');
+        $opendb->set_image($opendbImage);        
         $opendb->set_accel_path('<main>/File/gtk-open');
         $opendb->signal_connect ('activate' => sub {
             $self->{parent}->openList;
@@ -627,14 +631,16 @@ use Gtk3;
         $self->{menuFile}->append(Gtk3::SeparatorMenuItem->new);
         ############################
 
-        $self->{savedb} = Gtk3::ImageMenuItem->new_from_stock('gtk-save');
+        $self->{savedb} = Gtk3::ImageMenuItem->new_from_stock('gtk-save'); # NHR TODO
         $self->{savedb}->set_accel_path('<main>/File/gtk-save');
         $self->{savedb}->signal_connect ('activate' => sub {
             $self->{parent}->saveList;
         });
         $self->{menuFile}->append($self->{savedb});
 
-        my $saveasdb = Gtk3::ImageMenuItem->new_from_stock('gtk-save-as');
+        my $saveasdb = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuSaveAs});       
+        my $saveasdbImage = Gtk3::Image->new_from_stock('gtk-save-as', 'menu');
+        $saveasdb->set_image($saveasdbImage);
         $saveasdb->set_accel_path('<main>/File/gtk-save-as');
         $saveasdb->signal_connect ('activate' => sub {
             $self->{parent}->saveAs;
@@ -652,7 +658,9 @@ use Gtk3;
         });
         $self->{menuFile}->append($self->{newitem});
 
-        my $properties = Gtk3::ImageMenuItem->new_from_stock('gtk-properties');
+        my $properties = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuProperties});
+        my $propertiesImage = Gtk3::Image->new_from_stock('gtk-properties', 'menu');
+        $properties->set_image($propertiesImage);
         $properties->set_accel_path('<main>/File/gtk-properties');
         $properties->signal_connect ('activate' => sub {
             $self->{parent}->properties;
@@ -736,12 +744,14 @@ use Gtk3;
         $self->{menuFile}->append(Gtk3::SeparatorMenuItem->new);
         ############################
 
-        my $leave = Gtk3::ImageMenuItem->new_from_stock('gtk-quit');
+        my $leave =  Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{Quit});
         $leave->set_accel_path('<main>/File/gtk-quit');
-        $self->{menuFile}->append($leave);
+        my $quitImage = Gtk3::Image->new_from_stock('gtk-quit', 'menu');
+        $leave->set_image($quitImage);
         $leave->signal_connect('activate' ,sub {
             $self->{parent}->leave;
         });
+        $self->{menuFile}->append($leave);
 
         my $fileitem = Gtk3::MenuItem->new_with_mnemonic($parent->{lang}->{MenuFile});
         $fileitem->set_submenu($self->{menuFile});
@@ -795,7 +805,9 @@ use Gtk3;
         $self->{menuEdit}->append(Gtk3::SeparatorMenuItem->new);
         ############################
 
-        my $queryReplaceItem = Gtk3::ImageMenuItem->new_from_stock('gtk-find-and-replace');
+        my $queryReplaceItemImage = Gtk3::Image->new_from_stock('gtk-find-and-replace', 'menu');
+        my $queryReplaceItem = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuFindReplace});
+        $queryReplaceItem->set_image($queryReplaceItemImage);
         $queryReplaceItem->set_accel_path('<main>/Edit/gtk-find-and-replace');
         $queryReplaceItem->signal_connect('activate' , sub {
             $self->{parent}->queryReplace;
@@ -839,7 +851,9 @@ use Gtk3;
 
         $self->{menuDisplay}->append(Gtk3::SeparatorMenuItem->new);
 
-        my $search = Gtk3::ImageMenuItem->new_from_stock('gtk-find');
+        my $searchImage = Gtk3::Image->new_from_stock('gtk-find', 'menu');   
+        my $search = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuSearch});          
+        #$search->set_image($searchImage);  
         $search->set_accel_path('<main>/Display/gtk-find');
         $search->signal_connect('activate' , sub {
                 $self->{parent}->search('all');
@@ -855,7 +869,9 @@ use Gtk3;
         });
         $self->{menuDisplay}->append($advancedSearch);
 
-        my $random = Gtk3::ImageMenuItem->new_from_stock('gtk-execute');
+        my $random = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuRandom});
+        my $randomImage = Gtk3::Image->new_from_stock('gtk-execute', 'menu');   
+        $random->set_image($randomImage);     
         $random->set_accel_path('<main>/Display/gtk-execute');
         $random->signal_connect('activate' , sub {
                 $self->{parent}->randomItem;
@@ -892,7 +908,9 @@ use Gtk3;
             $self->{menuConfig}->append($cto);
         }
 
-        my $options = Gtk3::ImageMenuItem->new_from_stock('gtk-preferences');
+        my $options = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuPreferences});
+        my $optionsImage = Gtk3::Image->new_from_stock('gtk-preferences', 'menu');   
+        $options->set_image($optionsImage);            
         $options->set_accel_path('<main>/Config/gtk-preferences');
         $options->signal_connect('activate' , sub {
             my ($widget, $window) = @_;
@@ -988,7 +1006,9 @@ use Gtk3;
             $self->{menuHelp}->append($hto);
         }
 
-        my $help = Gtk3::ImageMenuItem->new_from_stock('gtk-help');
+        my $help = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuHelp});
+        my $helpImage = Gtk3::Image->new_from_stock('gtk-help', 'menu');
+        $help->set_image($helpImage);
         $help->set_accel_path('<main>/Help/Content');
         $help->signal_connect('activate' , sub {
             my ($widget, $window) = @_;
@@ -1014,7 +1034,9 @@ use Gtk3;
             $window->reportBug;
         }, $self->{parent});
         $self->{menuHelp}->append($bug);
-        my $about = Gtk3::ImageMenuItem->new_from_stock('gtk-about');
+        my $about = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuAbout});
+        my $aboutImage = Gtk3::Image->new_from_stock('gtk-about', 'menu');
+        $about->set_image($aboutImage);        
         $about->set_accel_path('<main>/Help/gtk-about');
         $about->signal_connect('activate' , sub {
             my ($widget, $window) = @_;

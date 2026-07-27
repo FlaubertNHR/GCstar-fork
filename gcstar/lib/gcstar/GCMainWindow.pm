@@ -2512,6 +2512,7 @@ use Gtk3;
         $self->getDialog('Borrowed')->{returned}->get_children->set_label($self->{lang}->{PanelReturned});
         $self->getDialog('Borrowed')->{display}->get_children->set_label($self->{lang}->{BorrowedDisplayInPanel});
         $self->getDialog('Search')->set_title($self->{lang}->{SearchTitle});
+     	$self->getDialog('Properties')->set_title($self->{lang}->{PropertiesTitle});           
         $self->getDialog('AdvancedSearch')->set_title($self->{lang}->{SearchTitle});
     }
 
@@ -4126,7 +4127,6 @@ use Gtk3;
             $self->leave;
         }
 
-        $GCGraphicComponent::somethingChanged = 0;
         $self->{changedChecked} = Glib::Timeout->add(1000 , sub {
             if ($GCGraphicComponent::somethingChanged)
             {
