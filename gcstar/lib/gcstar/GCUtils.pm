@@ -523,13 +523,14 @@ sub downloadFile
         }
         if ($debugPhase < 2 || !(-f $debugFile) || $noSave)
         {
-            $ua->agent('Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0');
-            $ua->ssl_opts(verify_hostname => 0);
-            $ua->default_headers->referer($url);
+            $ua->agent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');            
+            $ua->ssl_opts(verify_hostname => 0, SSL_verify_mode => 0);
+            $ua->default_headers->referer('https://google.com'); # Entrar simulando venir desde Google evita sospechas
+
             $ua->default_header('Accept-Encoding' => 'gzip'); #gzip, deflate, br, zstd
             $ua->default_header('Accept' => 'text/html,application/xhtml+xml,application/xml,application/json;q=0.9,image/avif,image/webp,*/*;q=0.8');
             $ua->default_header('Accept-Language' => 'fr,fr-FR;q=0.8,en-US;q=0.5,en;q=0.3');
-            $ua->default_header('Connection' => 'keep-alive');
+            $ua->default_header('Connection' => 'keep-alive'); 
             if ($post)
             {
                 $response = $ua->post($url, $post);
@@ -1220,6 +1221,7 @@ sub gccmp
             return $str2timeCache{"$date$format$lang"};
         }
 
+
         $date =~ s/,//g;
         my $sign = ($date =~ /^-/) ? -1 : 1;
         my $suffix = "";
@@ -1256,7 +1258,7 @@ sub gccmp
             }
         }
         $str = parseDate($date, $format, $lang);
-        return $originalDate if ! $str;
+        $str = $originalDate if ! $str;
         my ($year, $month, $day, $signN, $prefixN, $suffixN) = GCDates::splitDate($str);
         $year = $year - 1 if $signBC eq -1 && $suffix;
         my $strSign = ($sign eq -1 || $signBC eq -1) ? "-" : "";
